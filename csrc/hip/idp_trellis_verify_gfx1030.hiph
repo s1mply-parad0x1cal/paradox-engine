@@ -1,0 +1,156 @@
+#pragma once
+#include "idp_trellis_gfx1030.hiph"
+
+namespace pdx::gfx1030 {
+
+// One lane owns the 32-bit words for one row of a physical supertile.
+// The previous word at the circular seam is already in this register file.
+template<int R, int Q>
+PDX_DEVICE int verify_quad(const uint32_t (&words)[R]) {
+    constexpr int bits = (Q + 1) * R;
+    constexpr int last = (bits - 1) / 32;
+    uint32_t window = words[last];
+    if constexpr (bits % 32)
+        window = window_left(window, words[(last + R - 1) % R], bits % 32);
+    if constexpr (R == 24) {
+        return pack_i8x4(decode_field<R>(window >> 18), decode_field<R>(window >> 12),
+                         decode_field<R>(window >> 6), decode_field<R>(window));
+    } else {
+        using S = QuadSchedule<R>;
+        return pack_i8x4(decode_field<R>(window >> (R - S::b0)),
+                         decode_field<R>(window >> (S::b2 + S::b3)),
+                         decode_field<R>(window >> S::b3), decode_field<R>(window));
+    }
+}
+
+template<int Q, int R, int M>
+PDX_DEVICE void verify_groups(const uint32_t (&words)[R], const int *x, int (&dot)[M]) {
+    int w0 = verify_quad<R,Q>(words), w1 = verify_quad<R,Q+1>(words);
+    int w2 = verify_quad<R,Q+2>(words), w3 = verify_quad<R,Q+3>(words);
+    #pragma unroll
+    for (int t = 0; t < M; ++t) {
+        int4 a = lds128(x + t*K_TILE*32 + Q);
+        dot[t] = dp4a_s8(w0, a.x, dot[t]);
+        dot[t] = dp4a_s8(w1, a.y, dot[t]);
+        dot[t] = dp4a_s8(w2, a.z, dot[t]);
+        dot[t] = dp4a_s8(w3, a.w, dot[t]);
+    }
+    __builtin_amdgcn_sched_barrier(0);
+    if constexpr (Q + 4 < 32) verify_groups<Q+4>(words, x, dot);
+}
+
+template<int Q, int R>
+PDX_DEVICE void store_quad_groups(const uint32_t (&words)[R], int4 *dst) {
+    dst[Q/4*64] = make_int4(verify_quad<R,Q>(words), verify_quad<R,Q+1>(words),
+                            verify_quad<R,Q+2>(words), verify_quad<R,Q+3>(words));
+    if constexpr (Q + 4 < 32) store_quad_groups<Q+4>(words, dst);
+}
+
+#ifdef PDX_VERIFY_LDS
+constexpr bool verify_lds = true;
+#else
+constexpr bool verify_lds = false;
+#endif
+
+template<int R, int M, bool LDS>
+PDX_DEVICE void verify_product(const uint32_t *stream, const int *x, int4 *shared_w, int (&dot)[M], bool active) {
+    uint32_t words[R];
+    if (active && (!LDS || threadIdx.x < 64)) {
+        #pragma unroll
+        for (int i = 0; i < R; ++i) words[i] = cached(stream + i*32);
+        if constexpr (LDS) store_quad_groups<0>(words, shared_w + threadIdx.x);
+        else verify_groups<0>(words, x, dot);
+    }
+    if constexpr (LDS) {
+        __syncthreads();
+        const int slice = threadIdx.x / 64;
+        #pragma unroll 1
+        for (int group = 0; active && group < 8; ++group) {
+            int4 w = shared_w[group*64 + threadIdx.x%64];
+            #pragma unroll
+            for (int t = 0; t < M; ++t) {
+                if ((t & 1) != slice) continue;
+                int4 a = lds128(x + t*K_TILE*32 + 4*group);
+                dot[t] = dp4a_s8(w.x, a.x, dot[t]);
+                dot[t] = dp4a_s8(w.y, a.y, dot[t]);
+                dot[t] = dp4a_s8(w.z, a.z, dot[t]);
+                dot[t] = dp4a_s8(w.w, a.w, dot[t]);
+            }
+        }
+        __syncthreads();
+    }
+}
+
+template<int M, int RATE, bool LDS>
+__global__ void __launch_bounds__(128) __attribute__((amdgpu_waves_per_eu(8)))
+verify_project(Projection p, int tiles) {
+    static_assert(M >= 2 && M <= 9);
+    constexpr int rows_per_wg = LDS ? 64 : 128;
+    alignas(16) __shared__ int activation[M*K_TILE*32];
+    __shared__ float dx[M*K_TILE];
+    __shared__ int4 unpacked[LDS ? 8*64 : 1];
+    int lane = threadIdx.x % 32;
+    int begin = p.blocks*blockIdx.z/p.split, end = p.blocks*(blockIdx.z+1)/p.split;
+    for (int task = blockIdx.x; task < tiles; task += gridDim.x) {
+        int tile = task, first_row = 0, index = 0;
+        while (index+1 < p.sections) {
+            int count = (p.section[index].rows + rows_per_wg-1)/rows_per_wg;
+            if (tile < count) break;
+            tile -= count;
+            first_row += p.section[index++].rows;
+        }
+        Section s = p.section[index];
+        int row = tile*rows_per_wg + threadIdx.x%rows_per_wg;
+        int physical = first_row + row;
+        float acc[M] = {};
+        for (int base = begin; base < end; base += K_TILE) {
+            int span = min(K_TILE, end-base);
+            for (int i = threadIdx.x; i < M*K_TILE*8; i += blockDim.x) {
+                int slot = i/8, kb = slot%K_TILE;
+                if (kb < span)
+                    reinterpret_cast<int4*>(activation)[i] =
+                        reinterpret_cast<const int4*>(p.x)[((slot/K_TILE)*p.blocks+base+kb)*8+i%8];
+            }
+            if (threadIdx.x < M*K_TILE && threadIdx.x%K_TILE < span)
+                dx[threadIdx.x] = p.dx[(threadIdx.x/K_TILE)*p.blocks+base+threadIdx.x%K_TILE];
+            __syncthreads();
+            for (int b = 0; b < span; ++b) {
+                int kb = base + b;
+                int nw = kb*(s.rows/32) + row/32;
+                // A short last tile leaves whole waves inactive. All threads still join LDS barriers.
+                int dot[M] = {};
+                const int *x = activation + b*32;
+                if (row < s.rows || LDS) {
+                    // Inactive producer lanes carry zeros and never read a second copy of a tile.
+                    const uint32_t *words = s.words + (row < s.rows ? nw*s.rate*32 + lane : 0);
+                    if constexpr (RATE) verify_product<RATE,M,LDS>(words,x,unpacked,dot,row<s.rows);
+                    else switch (s.rate) {
+                        #define RATE_CASE(r) case r: verify_product<r,M,LDS>(words,x,unpacked,dot,row<s.rows); break
+                        RATE_CASE(8); RATE_CASE(9); RATE_CASE(10); RATE_CASE(11); RATE_CASE(12);
+                        RATE_CASE(13); RATE_CASE(14); RATE_CASE(15); RATE_CASE(16); RATE_CASE(24);
+                        #undef RATE_CASE
+                    }
+                }
+                if (row >= s.rows) continue;
+                float sw = __half2float(__ushort_as_half(cached(s.scales+nw*32+lane)));
+                #pragma unroll
+                for (int t = 0; t < M; ++t) {
+                    if (LDS && (t & 1) != threadIdx.x/64) continue;
+                    if (p.audit && row/32 == s.rows/64)
+                        p.audit[((kb*p.sections+index)*M+t)*32+lane] = dot[t];
+                    float term = __fmul_rn(float(dot[t]),sw);
+                    if (p.split == 1) acc[t] = fmaf(term,dx[t*K_TILE+b],acc[t]);
+                    else p.workspace[((kb*(p.rows/32)+physical/32)*M+t)*32+lane] = term;
+                }
+            }
+            __syncthreads();
+        }
+        if (p.split == 1 && row < s.rows) {
+            int out = p.row_ids ? p.row_ids[physical] : physical;
+            #pragma unroll
+            for (int t = 0; t < M; ++t)
+                if (!LDS || (t & 1) == threadIdx.x/64) p.output[t*p.rows+out] = acc[t];
+        }
+    }
+}
+} // namespace pdx::gfx1030

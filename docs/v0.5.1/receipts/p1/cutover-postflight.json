@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "deployment": {
+    "opt_v0_5_1_exists": true,
+    "current_symlink_target_name": "paradox-engine-v0.5.1",
+    "v0_4_1_preserved": true,
+    "v0_3_0_preserved": true,
+    "installed_binary_sha256": {
+      "hip-gfx1030": "540d8e08edcf640b5a63bee85b9ca1af9c6438645ecd19221624dd0584567343",
+      "cuda-sm_61": "8357ac18bcb2bc40f36c1fe66c988f03e2766d6994033571d618361a6f67f09b"
+    },
+    "llama_swap_yaml_sha256": "eca227c8df7a5f8a19bec4ff470e2d317a02dd4910c5784b02d380c3d7abf8b9",
+    "llama_swap_backup_sha256": "a4f22ce27749d456e06422534f8229780ad34016e3f63b282402e3d5bec8e9b2"
+  },
+  "smoke_postflight": {
+    "started_utc": "2026-12-09T11:02:15.308582+00:00",
+    "Qwen3.5-9B-pdx": {
+      "http_status": 200,
+      "sse_done": true,
+      "chunks": 65,
+      "decode_tok_s": 291.54,
+      "burst_lt_1ms": 55,
+      "ttft_ms": 3359.07,
+      "reasoning_preview": "",
+      "content_preview": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25"
+    },
+    "swap_evict_9b_ms": 94.31,
+    "Qwen3.5-27B-pdx": {
+      "http_status": 200,
+      "sse_done": true,
+      "chunks": 65,
+      "decode_tok_s": 118.09,
+      "burst_lt_1ms": 55,
+      "ttft_ms": 11534.53,
+      "reasoning_preview": "",
+      "content_preview": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25"
+    },
+    "swap_evict_27b_ms": 186.81,
+    "Qwen4-35B-A3B-pdx_thinking": {
+      "http_status": 200,
+      "sse_done": true,
+      "chunks": 47,
+      "decode_tok_s": 171.97,
+      "burst_lt_1ms": 38,
+      "ttft_ms": 14508.2,
+      "reasoning_preview": "Simple: 17*19 = 323.",
+      "content_preview": "17 \u00d7 19 = 17 \u00d7 (20 \u2212 1) = 340 \u2212 17 = **323**"
+    },
+    "Qwen4-35B-A3B-pdx_non_thinking": {
+      "http_status": 200,
+      "sse_done": true,
+      "chunks": 35,
+      "decode_tok_s": 241.6,
+      "burst_lt_1ms": 30,
+      "ttft_ms": 187.86,
+      "reasoning_preview": "",
+      "content_preview": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"
+    },
+    "swap_evict_35b_ms": 206.22,
+    "bonsai-2.5-27b": {
+      "http_status": 200,
+      "sse_done": true,
+      "chunks": 1,
+      "decode_tok_s": 0.0,
+      "burst_lt_1ms": 0,
+      "ttft_ms": 5787.72,
+      "reasoning_preview": "",
+      "content_preview": "OK"
+    },
+    "swap_evict_bonsai_ms": 120.45,
+    "post_unload": {
+      "running": [],
+      "service_vram_bytes": 0,
+      "service_gtt_bytes": 0
+    },
+    "finished_utc": "2026-12-09T11:02:53.172851+00:00"
+  }
+}

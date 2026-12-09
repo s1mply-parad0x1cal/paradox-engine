@@ -1,0 +1,19 @@
+#pragma once
+#include "wave32_gfx1030.hiph"
+namespace pdx::runtime {
+// Pascal's RSQ rounds a piecewise approximation. Keep its normalized curve
+// in the code object's constant section. Exponent scaling is exact in FP32.
+static __device__ __constant__ float4 rsqrt_curve[128]={
+#include "rsqrt_coefficients.inc"
+};
+PDX_DEVICE float model_rsqrt(float x) {
+    unsigned bits=__float_as_uint(x), exponent=(bits>>23)&255;
+    if (x<=0 || exponent==0 || exponent==255) return rsqrtf(x);
+    int e=int(exponent)-127;
+    unsigned index=(unsigned(e&1)<<6)|((bits>>17)&63);
+    float4 c=rsqrt_curve[index];
+    double z=double(bits&131071)*(1.0/131072.0)-0.5;
+    float units=float(double(c.x)+(double(c.y)+z*(double(c.z)+z*double(c.w))));
+    return units*__uint_as_float(unsigned(127-24-(e>>1))<<23);
+}
+}

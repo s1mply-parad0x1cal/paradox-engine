@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "gate": "V5.1-P1",
+  "status": "PASS",
+  "compile_matrix_targets": 10,
+  "all_zero_spills": true,
+  "v1_retired": true,
+  "transcode_9b_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "transcode_27b_sha256": "f90c94ca25e07c62b734837fa7988c28959db4858f423d2744274283c1502e0a",
+  "transcode_entry_mismatches": 0,
+  "gpu_unpack_mismatches": 0,
+  "greedy_32_32_exact_9b_sm61": true,
+  "greedy_32_32_exact_9b_gfx1030": true,
+  "greedy_32_32_exact_27b_gfx1030": true,
+  "rollbacks_9b_sm61": 27,
+  "rollbacks_9b_gfx1030": 27,
+  "rollbacks_27b_gfx1030": 27,
+  "qwen4_35b_nonreg_pass": true,
+  "live_cutover_all_routes_http_200": true,
+  "live_cutover_max_evict_ms": 206.22,
+  "post_unload_vram_bytes": 0,
+  "post_unload_gtt_bytes": 0,
+  "receipts": [
+    "docs/v0.5.1/receipts/p1/compile-matrix.json",
+    "docs/v0.5.1/receipts/p1/transcode-parity.json",
+    "docs/v0.5.1/receipts/p1/cutover-postflight.json"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "arch": "sm_75",
+  "backend": "cuda",
+  "display_name": "NVIDIA Turing (sm_75)",
+  "wave_size": 32,
+  "max_shared_mem_bytes": 49152,
+  "max_registers_per_thread": 64,
+  "use_model_rsqrt": false,
+  "gdn_verify_threads": 256,
+  "projection": {
+    "m1_threads": 128,
+    "verify_variant": "register",
+    "split_k_m1_goal": 30,
+    "split_k_batch_goal": 30,
+    "split_k_max": 4
+  },
+  "support_level": "L1"
+}

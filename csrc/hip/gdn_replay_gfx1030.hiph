@@ -1,0 +1,114 @@
+#pragma once
+#include "gdn_gfx1030.hiph"
+
+namespace pdx::runtime {
+// One journal entry per layer/token. A verification pass leaves committed state
+// intact. Replaying its accepted prefix needs only Q/K/V and decay/beta.
+struct Replay {
+    float *qkv;
+    float2 *ab;
+};
+struct ReplayLayer { Gdn gdn; Replay input; };
+
+__global__ void save_replay(Replay dst, const float *qkvz, const float2 *ab, int m, int cw, int qkvz_w, int vh) {
+    int t=blockIdx.y, i=blockIdx.x*blockDim.x+threadIdx.x;
+    if (i<cw) dst.qkv[t*cw+i]=qkvz[t*qkvz_w+i];
+    if (i<vh) dst.ab[t*vh+i]=ab[t*vh+i];
+}
+
+template<int Columns, bool Commit>
+__global__ __launch_bounds__(512) void replay_gdn(Gdn g,const float *raw,const float2 *ab,
+        float *out,int m,const ReplayLayer *layers,const Cursor *cur) {
+    static_assert(Columns==64 || Columns==128);
+    constexpr int threads=Columns*4;
+    if constexpr (Commit) {
+        auto layer=layers[blockIdx.y];
+        g=layer.gdn;raw=layer.input.qkv;ab=layer.input.ab;m=cur->count;
+    }
+    const int cw=g.conv_width(), qkvz_w=g.qkvz(), vw=g.value_width(), vh=g.value_heads, vg=g.value_group();
+    const int tid=threadIdx.x,h=blockIdx.x/(128/Columns),col0=(blockIdx.x%(128/Columns))*Columns;
+    const int col=tid%Columns+col0,strip=tid/Columns;
+    const int stride=Commit?cw:qkvz_w;
+    __shared__ float q[128],k[128],v[128],history[3][3][128],partial[2][Columns];
+    float state[32];
+    #pragma unroll
+    for(int j=0;j<32;++j) state[j]=from_bf(g.state(0)[h*16384+(strip*32+j)*128+col]);
+    if(tid<128) {
+        for(int p=0;p<3;++p)
+            for(int j=0;j<3;++j) history[p][j][tid]=from_bf(g.hist(0)[j*cw+channel(g,h,p,tid)]);
+    }
+    for(int t=0;t<m;++t) {
+        if(tid<128) {
+            #pragma unroll
+            for(int p=0;p<3;++p) {
+                int c=channel(g,h,p,tid);
+                float now=bf(raw[t*stride+c]);
+                float prev[3]={history[p][0][tid],history[p][1][tid],history[p][2][tid]};
+                float y=conv_act(g.conv_w+c*4,prev,now);
+                if(p==0) q[tid]=y; else if(p==1) k[tid]=y; else v[tid]=y;
+                history[p][0][tid]=prev[1];history[p][1][tid]=prev[2];history[p][2][tid]=now;
+            }
+        }
+        __syncthreads();
+        float iq=model_rsqrt(block_sum<threads>(tid<128?q[tid]*q[tid]:0.f)+1e-6f);
+        float ik=model_rsqrt(block_sum<threads>(tid<128?k[tid]*k[tid]:0.f)+1e-6f);
+        if(tid<128) { q[tid]=(q[tid]*iq)*kInvSqrt128;k[tid]*=ik; }
+        __syncthreads();
+        float2 gates=ab[t*vh+h];
+        float decay=gdn_exp(gates.x);
+        float kw=k[strip*32+(tid%32)],qw=q[strip*32+(tid%32)];
+        for(int step=0;step<2;++step) {
+            if(strip%2==step) {
+                float kv=step?partial[strip/2][col-col0]:0.f;
+                #pragma unroll
+                for(int j=0;j<32;++j) {
+                    state[j]*=decay;kv=fmaf(state[j],__shfl(kw,j,32),kv);
+                }
+                partial[strip/2][col-col0]=kv;
+            }
+            __syncthreads();
+        }
+        float delta=(v[col]-(partial[0][col-col0]+partial[1][col-col0]))*gates.y;
+        __syncthreads();
+        for(int step=0;step<2;++step) {
+            if(strip%2==step) {
+                float y=step?partial[strip/2][col-col0]:0.f;
+                #pragma unroll
+                for(int j=0;j<32;++j) {
+                    float updated=fmaf(__shfl(kw,j,32),delta,state[j]);
+                    if constexpr (!Commit) y=fmaf(updated,__shfl(qw,j,32),y);
+                    state[j]=bf(updated);
+                }
+                if constexpr (!Commit) partial[strip/2][col-col0]=y;
+            }
+            __syncthreads();
+        }
+        if constexpr (!Commit) {
+            float y=bf(partial[0][col-col0]+partial[1][col-col0]);
+            if constexpr (Columns==128) {
+                float inv=model_rsqrt(block_sum<threads>(strip==0?y*y:0.f)/128+1e-6f);
+                if(strip==0)
+                    out[t*vw+h*128+col]=bf(bf(y*inv)*g.gain[col]*silu(bf(raw[t*stride+cw+h*128+col])));
+            } else if(strip==0) out[t*vw+h*128+col]=y;
+        }
+        __syncthreads();
+    }
+    if constexpr (Commit) {
+        #pragma unroll
+        for(int j=0;j<32;++j) g.state(0)[h*16384+(strip*32+j)*128+col]=bits_bf(state[j]);
+        // Peer heads and column halves read the same old history. Publish new
+        // history separately after every reader completes.
+        if(tid<128 && col0==0)
+            for(int p=0;p<3;++p) if(p==2 || h%vg==0)
+                for(int j=0;j<3;++j) g.extra_c[(g.layer*3+j)*cw+channel(g,h,p,tid)]=bits_bf(history[p][j][tid]);
+    }
+}
+
+__global__ void normalize_gdn_columns(Gdn g,const float *raw,float *out) {
+    int h=blockIdx.x,t=blockIdx.y,d=threadIdx.x;
+    const int vw=g.value_width(), qkvz_w=g.qkvz(), cw=g.conv_width();
+    float *elem=out+t*vw+h*128+d;
+    float y=*elem,inv=model_rsqrt(block_sum<128>(y*y)/128+1e-6f);
+    *elem=bf(bf(y*inv)*g.gain[d]*silu(bf(raw[t*qkvz_w+cw+h*128+d])));
+}
+}

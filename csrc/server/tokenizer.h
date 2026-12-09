@@ -1,0 +1,262 @@
+#pragma once
+#include "json.h"
+#include <algorithm>
+#include <array>
+#include <fstream>
+#include <unordered_map>
+#define PCRE2_CODE_UNIT_WIDTH 8
+#include <pcre2.h>
+namespace pdx::server {
+#include "unicode.inc"
+template <class T, class K> auto lookup(const T &table, K key) {
+    auto it =
+        std::lower_bound(std::begin(table), std::end(table), key, [](auto &row, K k) { return row.key < k; });
+    return it != std::end(table) && it->key == key ? it : nullptr;
+}
+
+class Tokenizer {
+    const size_t context_limit;
+    std::vector<std::string> pieces;
+    std::vector<int> special;
+    std::array<int, 256> byte_id{};
+    struct Merge {
+        int rank, id;
+    };
+    std::unordered_map<uint64_t, Merge> pairs;
+    struct Link {
+        int id, prev, next;
+    };
+    struct Edge {
+        int rank, pos, next, id, left, right;
+    };
+    std::vector<Link> links;
+    std::vector<Edge> heap;
+    std::vector<unsigned> cps;
+    std::string normalized;
+    bool use_nfc = false;
+    pcre2_code *regex = nullptr;
+    pcre2_match_data *match = nullptr;
+    static uint64_t pair(int a, int b) { return uint64_t(unsigned(a)) << 32 | unsigned(b); }
+    static bool later(const Edge &a, const Edge &b) {
+        return a.rank > b.rank || (a.rank == b.rank && a.pos > b.pos);
+    }
+    void offer(int p) {
+        if (p < 0)
+            return;
+        int n = links[p].next;
+        if (n < 0)
+            return;
+        auto it = pairs.find(pair(links[p].id, links[n].id));
+        if (it == pairs.end())
+            return;
+        heap.push_back({it->second.rank, p, n, it->second.id, links[p].id, links[n].id});
+        std::push_heap(heap.begin(), heap.end(), later);
+    }
+    void bpe(View v, std::vector<int> &out) {
+        links.clear();
+        heap.clear();
+        for (unsigned char c : v) {
+            int i = links.size();
+            links.push_back({byte_id[c], i - 1, i + 1});
+        }
+        links.back().next = -1;
+        for (int i = 0; i < int(links.size()); ++i)
+            offer(i);
+        while (!heap.empty()) {
+            std::pop_heap(heap.begin(), heap.end(), later);
+            auto e = heap.back();
+            heap.pop_back();
+            auto &l = links[e.pos], &r = links[e.next];
+            if (l.id != e.left || l.next != e.next || r.id != e.right)
+                continue;
+            l.id = e.id;
+            l.next = r.next;
+            r.id = -1;
+            if (l.next >= 0)
+                links[l.next].prev = e.pos;
+            offer(l.prev);
+            offer(e.pos);
+        }
+        for (int i = 0; i >= 0; i = links[i].next) {
+            demand(out.size() < context_limit, "context limit");
+            out.push_back(links[i].id);
+        }
+    }
+    static unsigned cc(unsigned c) {
+        auto p = lookup(classes, c);
+        return p ? p->value : 0;
+    }
+    void append_cp(unsigned c) {
+        if (c >= 0xac00 && c < 0xd7a4) {
+            auto s = c - 0xac00;
+            append_cp(0x1100 + s / 588);
+            append_cp(0x1161 + s % 588 / 28);
+            if (s % 28)
+                append_cp(0x11a7 + s % 28);
+            return;
+        }
+        if (auto d = lookup(decomp, c)) {
+            append_cp(d->first);
+            if (d->second)
+                append_cp(d->second);
+            return;
+        }
+        cps.push_back(c);
+        unsigned cl = cc(c);
+        if (cl)
+            for (size_t i = cps.size() - 1; i && cc(cps[i - 1]) > cl; --i)
+                std::swap(cps[i - 1], cps[i]);
+    }
+    static unsigned composition(unsigned a, unsigned b) {
+        if (a >= 0x1100 && a <= 0x1112 && b >= 0x1161 && b <= 0x1175)
+            return 0xac00 + (a - 0x1100) * 588 + (b - 0x1161) * 28;
+        if (a >= 0xac00 && a < 0xd7a4 && (a - 0xac00) % 28 == 0 && b > 0x11a7 && b <= 0x11c2)
+            return a + b - 0x11a7;
+        auto p = lookup(compose, uint64_t(a) << 21 | b);
+        return p ? p->value : 0;
+    }
+    View nfc(View v) {
+        if (std::all_of(v.begin(), v.end(), [](unsigned char c) { return c < 128; }))
+            return v;
+        cps.clear();
+        for (size_t i = 0; i < v.size();)
+            append_cp(codepoint(v, i));
+        unsigned previous = 0;
+        size_t starter = 0, n = 0;
+        for (unsigned c : cps) {
+            unsigned cl = cc(c), merged = 0;
+            if (n && (previous == 0 || previous < cl))
+                merged = composition(cps[starter], c);
+            if (merged)
+                cps[starter] = merged;
+            else {
+                if (!cl)
+                    starter = n;
+                cps[n++] = c;
+                previous = cl;
+            }
+        }
+        normalized.clear();
+        for (size_t i = 0; i < n; ++i) {
+            char bytes[4];
+            normalized.append(bytes, utf8(bytes, cps[i]));
+        }
+        return normalized;
+    }
+    void ordinary(View raw, std::vector<int> &out) {
+        View v = use_nfc ? nfc(raw) : raw;
+        size_t pos = 0;
+        while (pos < v.size()) {
+            int rc = pcre2_match(regex, (PCRE2_SPTR)v.data(), v.size(), pos,
+                                 PCRE2_ANCHORED | PCRE2_NO_UTF_CHECK, match, nullptr);
+            demand(rc > 0, "pretokenizer failed");
+            auto end = pcre2_get_ovector_pointer(match)[1];
+            demand(end > pos, "empty tokenizer match");
+            bpe(v.substr(pos, end - pos), out);
+            pos = end;
+            demand(out.size() <= context_limit, "context limit");
+        }
+    }
+
+  public:
+    explicit Tokenizer(const char *path, size_t context = 32768) : context_limit(context), pieces(248320) {
+        std::ifstream f(path, std::ios::binary | std::ios::ate);
+        auto sz = f.tellg();
+        demand(sz > 0 && sz < (32 << 20), "invalid tokenizer file");
+        std::string data(sz, 0);
+        f.seekg(0);
+        f.read(data.data(), sz);
+        Json j(600000);
+        j.parse(data.data(), data.size());
+        int model = j.field(0, "model"), vocab = j.field(model, "vocab"), merges = j.field(model, "merges");
+        demand(vocab >= 0 && merges >= 0, "expected Qwen BPE tokenizer");
+        std::array<int, 512> bytes;
+        bytes.fill(-1);
+        int extra = 256;
+        for (int i = 0; i < 256; ++i)
+            bytes[(i >= 33 && i <= 126) || (i >= 161 && i <= 172) || i >= 174 ? i : extra++] = i;
+        std::unordered_map<View, int> ids;
+        ids.reserve(250000);
+        for (int i = vocab + 1; i < j[vocab].end; i = j[i].end) {
+            int id = j.number(i, -1);
+            demand(id >= 0 && id < 248320, "invalid vocab ID");
+            ids.emplace(j[i].key, id);
+            View key = j[i].key;
+            auto &piece = pieces[id];
+            for (size_t p = 0; p < key.size();) {
+                unsigned c = codepoint(key, p);
+                demand(c < bytes.size() && bytes[c] >= 0, "invalid byte-level vocabulary");
+                piece += char(bytes[c]);
+            }
+            if (piece.size() == 1)
+                byte_id[(unsigned char)piece[0]] = id;
+        }
+        pairs.reserve(250000);
+        std::string joined;
+        for (int i = merges + 1; i < j[merges].end; i = j[i].end) {
+            View s = j.str(i);
+            size_t cut = s.find(' ');
+            demand(cut != View::npos, "invalid merge");
+            View a = s.substr(0, cut), b = s.substr(cut + 1);
+            joined.assign(a);
+            joined.append(b);
+            pairs.emplace(pair(ids.at(a), ids.at(b)), Merge{i, ids.at(joined)});
+        }
+        int added = j.field(0, "added_tokens");
+        for (int i = added + 1; i < j[added].end; i = j[i].end) {
+            int id = j.number(j.field(i, "id"), -1);
+            pieces.at(id) = j.str(j.field(i, "content"));
+            special.push_back(id);
+        }
+        std::sort(special.begin(), special.end(), [&](int a, int b) {
+            return pieces[a].size() != pieces[b].size() ? pieces[a].size() > pieces[b].size() : a < b;
+        });
+        int norm = j.field(0, "normalizer");
+        if (norm >= 0 && j[norm].type == '{') {
+            int nt = j.field(norm, "type");
+            use_nfc = (nt >= 0 && j[nt].type == '"' && j[nt].text == "NFC");
+        }
+        auto seq = j.field(j.field(0, "pre_tokenizer"), "pretokenizers");
+        View pattern = j.str(j.field(j.field(seq + 1, "pattern"), "Regex"));
+        int err;
+        size_t off;
+        regex = pcre2_compile((PCRE2_SPTR)pattern.data(), pattern.size(), PCRE2_UTF | PCRE2_UCP, &err, &off,
+                              nullptr);
+        demand(regex, "invalid tokenizer pattern");
+        match = pcre2_match_data_create_from_pattern(regex, nullptr);
+        prefault(links, max_input_bytes);
+        prefault(heap, 2 * max_input_bytes);
+        prefault(cps, max_input_bytes);
+        prefault(normalized, 3 * max_input_bytes);
+    }
+    ~Tokenizer() {
+        pcre2_match_data_free(match);
+        pcre2_code_free(regex);
+    }
+    void encode(View s, std::vector<int> &out) {
+        demand(s.size() <= max_input_bytes, "prompt byte limit");
+        size_t p = 0, plain = 0;
+        while ((p = s.find('<', p)) != View::npos) {
+            int selected = -1;
+            for (int id : special)
+                if (s.substr(p).starts_with(pieces[id])) {
+                    selected = id;
+                    break;
+                }
+            if (selected < 0) {
+                ++p;
+                continue;
+            }
+            ordinary(s.substr(plain, p - plain), out);
+            demand(out.size() < context_limit, "context limit");
+            out.push_back(selected);
+            p += pieces[selected].size();
+            plain = p;
+        }
+        ordinary(s.substr(plain), out);
+        demand(out.size() <= context_limit, "context limit");
+    }
+    View piece(int id) const { return pieces.at(id); }
+    bool has_nfc_normalizer() const { return use_nfc; }
+};
+} // namespace pdx::server

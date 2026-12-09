@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "gate": "V5.1-P2",
+  "status": "PASS",
+  "qualified_pascal_580_config": "Case_A (default environment; native P8 drop to 4.894W)",
+  "csrc_flags_added": false,
+  "observer_effect_blocked_p8": false,
+  "stage1_no_cuda_unpolled_or_energy_watts": 4.848,
+  "case_a_polled_p8_tail30_watts": 4.843,
+  "case_a_unpolled_180s_watts": 4.894,
+  "annual_kwh_at_p8": 42.87,
+  "annual_cost_usd_at_p8": 9.57,
+  "annual_savings_vs_p2_kwh": 348.31,
+  "annual_savings_vs_p2_usd": 77.72,
+  "cold_wake_25_cycles_p8_count": 25,
+  "cold_wake_divergences": 0,
+  "cold_wake_matched_delta_ttft_median_ms": 45.995,
+  "case_a_hot_k6_tok_s": 89.52,
+  "case_d_hot_k6_change_pct": -0.424,
+  "rollbacks_verified": 27,
+  "receipts": [
+    "docs/v0.5.1/receipts/p2/stage-attribution.json",
+    "docs/v0.5.1/receipts/p2/env-ab-results.json",
+    "docs/power-tuning.md"
+  ]
+}

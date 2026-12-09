@@ -1,0 +1,16 @@
+#pragma once
+#ifdef PDX_MODEL_DESCRIPTOR
+namespace pdx::runtime::shape {
+#include PDX_MODEL_DESCRIPTOR
+constexpr int key_width = key_heads * 128, value_width = value_heads * 128;
+constexpr int query_width = query_heads * 256, kv_width = kv_heads * 256;
+constexpr int conv_width = 2 * key_width + value_width, qkvz = conv_width + value_width;
+constexpr int gated_qkv = 2 * query_width + 2 * kv_width;
+constexpr int value_group = value_heads / key_heads, query_group = query_heads / kv_heads;
+constexpr int prefill_queries = query_group == 6 ? 8 : 16;
+static_assert(value_heads % key_heads == 0 && query_heads % kv_heads == 0);
+static_assert((context & (context-1)) == 0 && hidden % 128 == 0 && intermediate % 128 == 0);
+}
+#else
+#include "../common/pdx_descriptors.h"
+#endif

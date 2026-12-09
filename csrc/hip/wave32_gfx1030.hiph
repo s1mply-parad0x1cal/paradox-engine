@@ -1,0 +1,23 @@
+#pragma once
+#include <hip/hip_runtime.h>
+#include <hip/hip_fp16.h>
+#include "../include/idp_trellis_common.h"
+#ifdef __HIP_DEVICE_COMPILE__
+static_assert(__AMDGCN_WAVEFRONT_SIZE == 32, "Wave32 required");
+#if !(defined(__gfx1030__) || defined(__gfx1031__) || defined(__gfx1100__) || defined(__gfx1101__) || defined(__gfx1201__))
+#error "Unsupported AMDGCN Wave32 target architecture"
+#endif
+#endif
+namespace pdx {
+template<class T> PDX_DEVICE T cached(const T *p) { return *p; }
+// The HIP alignbit operand order is (high, low, right shift).
+PDX_DEVICE uint32_t window_left(uint32_t low,uint32_t high,unsigned shift) {
+    return shift ? __builtin_amdgcn_alignbit(high,low,32-shift) : high;
+}
+PDX_DEVICE int4 lds128(const int *p) {
+    using I4 = int __attribute__((ext_vector_type(4)));
+    using Local = I4 __attribute__((address_space(3)));
+    I4 v = *(const Local *)p;
+    return make_int4(v[0],v[1],v[2],v[3]);
+}
+}

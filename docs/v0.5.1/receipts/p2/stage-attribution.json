@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "gpu_name": "NVIDIA GeForce GTX 1070",
+  "pci_bdf": "0000:05:00.0",
+  "arch": "sm_61",
+  "nvidia_driver_version": "580.196.07",
+  "kernel_version": "7.3.7-2-cachyos",
+  "stage_window_s": 120.0,
+  "repeats": 2,
+  "runs": [
+    {
+      "run": 1,
+      "stages": {
+        "1": {
+          "name": "no_cuda_baseline",
+          "duration_s": 120.36,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.846,
+          "tail30_power_draw_watts_min": 4.537,
+          "tail30_power_draw_watts_max": 5.065,
+          "energy_counter_watts_avg": 4.874,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 92.31
+        },
+        "2": {
+          "name": "init_enum_only",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.734,
+          "tail30_power_draw_watts_min": 4.442,
+          "tail30_power_draw_watts_max": 5.065,
+          "energy_counter_watts_avg": 4.84,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 92.31
+        },
+        "3": {
+          "name": "retained_ctx_0B",
+          "duration_s": 120.34,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 23.06,
+          "tail30_power_draw_watts_avg": 4.793,
+          "tail30_power_draw_watts_min": 4.442,
+          "tail30_power_draw_watts_max": 5.064,
+          "energy_counter_watts_avg": 9.034,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 176.31
+        },
+        "4": {
+          "name": "arena_allocated_unpopulated",
+          "duration_s": 120.37,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.724,
+          "tail30_power_draw_watts_min": 4.442,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 4.862,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "5": {
+          "name": "arena_populated",
+          "duration_s": 120.33,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 22.05,
+          "tail30_power_draw_watts_avg": 4.836,
+          "tail30_power_draw_watts_min": 4.537,
+          "tail30_power_draw_watts_max": 5.255,
+          "energy_counter_watts_avg": 8.898,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "6": {
+          "name": "graph_and_stream_instantiated",
+          "duration_s": 120.34,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 23.06,
+          "tail30_power_draw_watts_avg": 4.762,
+          "tail30_power_draw_watts_min": 4.442,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 9.033,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "7": {
+          "name": "kernel_exec_sync_idle",
+          "duration_s": 120.34,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 23.06,
+          "tail30_power_draw_watts_avg": 4.839,
+          "tail30_power_draw_watts_min": 4.633,
+          "tail30_power_draw_watts_max": 5.064,
+          "energy_counter_watts_avg": 8.999,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "8": {
+          "name": "resources_freed_ctx_retained",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 6.02,
+          "tail30_power_draw_watts_avg": 4.828,
+          "tail30_power_draw_watts_min": 4.44,
+          "tail30_power_draw_watts_max": 5.065,
+          "energy_counter_watts_avg": 5.472,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 176.31
+        },
+        "9": {
+          "name": "released_cuda_ctx",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.738,
+          "tail30_power_draw_watts_min": 4.44,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 4.859,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 92.31
+        }
+      }
+    },
+    {
+      "run": 2,
+      "stages": {
+        "1": {
+          "name": "no_cuda_baseline",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.692,
+          "tail30_power_draw_watts_min": 4.44,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 4.823,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 92.31
+        },
+        "2": {
+          "name": "init_enum_only",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.783,
+          "tail30_power_draw_watts_min": 4.537,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 4.817,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 92.31
+        },
+        "3": {
+          "name": "retained_ctx_0B",
+          "duration_s": 120.42,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 23.05,
+          "tail30_power_draw_watts_avg": 4.861,
+          "tail30_power_draw_watts_min": 4.68,
+          "tail30_power_draw_watts_max": 4.968,
+          "energy_counter_watts_avg": 9.005,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 176.31
+        },
+        "4": {
+          "name": "arena_allocated_unpopulated",
+          "duration_s": 120.43,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.775,
+          "tail30_power_draw_watts_min": 4.44,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 4.875,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "5": {
+          "name": "arena_populated",
+          "duration_s": 120.33,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 22.05,
+          "tail30_power_draw_watts_avg": 4.759,
+          "tail30_power_draw_watts_min": 4.536,
+          "tail30_power_draw_watts_max": 5.064,
+          "energy_counter_watts_avg": 8.838,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "6": {
+          "name": "graph_and_stream_instantiated",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 23.07,
+          "tail30_power_draw_watts_avg": 4.791,
+          "tail30_power_draw_watts_min": 4.537,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 8.914,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "7": {
+          "name": "kernel_exec_sync_idle",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 23.06,
+          "tail30_power_draw_watts_avg": 4.86,
+          "tail30_power_draw_watts_min": 4.68,
+          "tail30_power_draw_watts_max": 5.065,
+          "energy_counter_watts_avg": 9.088,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 5106.31
+        },
+        "8": {
+          "name": "resources_freed_ctx_retained",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P2",
+            "P5",
+            "P8"
+          ],
+          "time_to_stable_idle_s": 6.02,
+          "tail30_power_draw_watts_avg": 4.791,
+          "tail30_power_draw_watts_min": 4.536,
+          "tail30_power_draw_watts_max": 4.969,
+          "energy_counter_watts_avg": 5.496,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 176.31
+        },
+        "9": {
+          "name": "released_cuda_ctx",
+          "duration_s": 120.35,
+          "sample_count": 121,
+          "final_pstate": "P8",
+          "pstates_seen": [
+            "P8"
+          ],
+          "time_to_stable_idle_s": 0.0,
+          "tail30_power_draw_watts_avg": 4.821,
+          "tail30_power_draw_watts_min": 4.44,
+          "tail30_power_draw_watts_max": 5.255,
+          "energy_counter_watts_avg": 4.841,
+          "tail30_clocks_gr_mhz": 139,
+          "tail30_clocks_mem_mhz": 405,
+          "tail30_util_gpu_pct": 0,
+          "vram_used_mib": 92.31
+        }
+      }
+    }
+  ],
+  "summary": {
+    "1": {
+      "name": "no_cuda_baseline",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.769,
+      "energy_watts_median": 4.848,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "2": {
+      "name": "init_enum_only",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.758,
+      "energy_watts_median": 4.829,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "3": {
+      "name": "retained_ctx_0B",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.827,
+      "energy_watts_median": 9.02,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "4": {
+      "name": "arena_allocated_unpopulated",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.75,
+      "energy_watts_median": 4.869,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "5": {
+      "name": "arena_populated",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.798,
+      "energy_watts_median": 8.868,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "6": {
+      "name": "graph_and_stream_instantiated",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.777,
+      "energy_watts_median": 8.973,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "7": {
+      "name": "kernel_exec_sync_idle",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.85,
+      "energy_watts_median": 9.043,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "8": {
+      "name": "resources_freed_ctx_retained",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.809,
+      "energy_watts_median": 5.484,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    },
+    "9": {
+      "name": "released_cuda_ctx",
+      "final_pstates": [
+        "P8",
+        "P8"
+      ],
+      "power_draw_watts_median": 4.78,
+      "energy_watts_median": 4.85,
+      "clocks_gr_mhz_median": 139,
+      "clocks_mem_mhz_median": 405
+    }
+  }
+}

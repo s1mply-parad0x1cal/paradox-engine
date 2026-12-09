@@ -1,0 +1,78 @@
+// Physical views of the 64K ledger. Offsets below are within their named section.
+static constexpr size_t MiB = 1ull << 20;
+static constexpr size_t rollback_offset = 128*MiB, next_history_offset = 228*MiB;
+static constexpr size_t hidden_plane = 512ull*shape::hidden*sizeof(float);
+float *res(){return scratch<float>(4,0,hidden_plane);}
+float *add(){return scratch<float>(4,hidden_plane,hidden_plane);}
+float *normalized(){return scratch<float>(4,2*hidden_plane,hidden_plane);}
+int *q8(){return scratch<int>(5,0,512ull*shape::intermediate);}
+float *dx(){return scratch<float>(5,512ull*shape::intermediate,512ull*shape::intermediate/128*4);}
+float *target_h(){return scratch<float>(6,0,hidden_plane);}
+float *shifted_h(){return scratch<float>(6,hidden_plane,hidden_plane);}
+float *last(){return hybrid<float>(4)+1024;}
+float *draft_h(){return hybrid<float>(4)+1024+shape::hidden;}
+Cursor *cursor(){return hybrid<Cursor>(4);}
+int *ids(){return hybrid<int>(4)+128;}
+int *top(){return hybrid<int>(4)+768;}
+Verdict *vote(){return reinterpret_cast<Verdict*>(hybrid<int>(4)+1000);}
+float *logit_buffer(){return scratch<float>(6,2*hidden_plane,9ull*248320*4);}
+Best *best_tiles(){return scratch<Best>(6,30*MiB);}
+float *layer_raw(){return scratch<float>(7,0,512ull*shape::qkvz*4);}
+float *att_out(){return scratch<float>(7,32*MiB,512ull*shape::value_width*4);}
+float *gate_up(){return scratch<float>(7,0,512ull*shape::intermediate*8);}
+float *joined_input(){return scratch<float>(7,0,2*hidden_plane);}
+int *bench_ids(){return hybrid<int>(4)+32768;}
+ReplayLayer *replay_layers(){return reinterpret_cast<ReplayLayer*>(hybrid<uint8_t>(4)+192*1024);}
+Replay journal(int layer) {
+    size_t n=9ull*shape::conv_width, gates=9ull*shape::value_heads*2;
+    size_t off=layer*(n+gates)*4;
+    return {scratch<float>(2,off,n*4),scratch<float2>(2,off+n*4,gates*4)};
+}
+Kv cache(int layer,bool large) {
+    auto k=hybrid<KvRow>(0)+size_t(layer)*shape::context*2;
+    auto tk=large?scratch<KvRow>(7,232*MiB,1024*sizeof(KvRow)):hybrid<KvRow>(3)+layer*18;
+    return {k,k+shape::context,tk,tk+(large?512:9)};
+}
+void attention(const Layer &l,float *raw,float *out,int m,int offset,int maxpos,bool large,bool keys_only=false) {
+    Kv kv=cache(l.attention,large);
+    auto q=scratch<Query>(7,44*MiB,size_t(m)*shape::query_heads*sizeof(Query));
+    ops.prepare_heads(raw,l.qn,l.kn,cursor(),offset,kv,q,m,stream);
+    if(!keys_only) {
+        size_t bytes=large?pdx::backend::prefill_workspace_bytes(maxpos,m):size_t(m)*shape::query_heads*attention_splits(maxpos+offset+m)*sizeof(Partial);
+        require(48*MiB+bytes<=232*MiB,"attention workspace overlaps tentative KV");
+        if (large && coexist.enabled && m >= 192 && maxpos >= 8192)
+            ops.launch_attention_sliced(kv,q,cursor(),offset,maxpos,m,l.attention==shape::decoder_layers-shape::linear_layers,
+                                        scratch<Partial>(7,48*MiB,bytes),raw,out,stream,128,
+                                        [](void *ctx) { static_cast<Runtime *>(ctx)->sync_slice(true, true); },this);
+        else
+            ops.launch_attention(kv,q,cursor(),offset,maxpos,m,l.attention==shape::decoder_layers-shape::linear_layers,
+                                 scratch<Partial>(7,48*MiB,bytes),raw,out,stream);
+    }
+    if(large)ops.commit_kv(kv,cursor(),m,offset,m,stream);
+}
+bool half_columns=false;
+void recurrent(const Layer &l,const float *raw,const float *norm_input,float *out,int m) {
+    auto ab=scratch<float2>(7,44*MiB,512*shape::value_heads*sizeof(float2));
+    ops.gdn_gates(l.gdn,norm_input,ab,m,stream);
+    if(m<=9) {
+        ops.save_replay(journal(l.gdn.layer),raw,ab,m,stream);
+        ops.replay_gdn_decode(l.gdn,raw,ab,out,m,half_columns,stream);
+        return;
+    }
+    size_t off=48*MiB;
+    auto plane=[&](size_t floats) {
+        auto p=scratch<float>(7,off,floats*4);off+=floats*4;return p;
+    };
+    const size_t vectors=size_t(m)*shape::value_width;
+    const size_t chunks=size_t((m+63)/64)*shape::value_heads;
+    const size_t tile=shape::value_heads*64*128;
+    WY w{plane(vectors),plane(vectors),plane(vectors),plane(chunks*64*64),plane(chunks*64*64),
+         plane(chunks*64),plane(state_size),plane(tile),plane(tile),plane(tile)};
+    ops.gdn_prefill(l.gdn,w,raw,ab,out,m,false,false,stream);
+}
+void commit(int m,bool include_mtp) {
+    ops.replay_gdn_commit(replay_layers(),cursor(),m,stream);
+    PDX_CHECK(pdx::backend::memcpy_d2d_async(hybrid<U16>(2),layers[0].gdn.extra_c,shape::linear_layers*conv_size*2,stream));
+    for(int i=0;i<shape::decoder_layers-shape::linear_layers+int(include_mtp);++i)
+        ops.commit_kv(cache(i,false),cursor(),0,0,m,stream);
+}

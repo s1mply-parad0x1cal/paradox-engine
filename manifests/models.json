@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "base_model": "Qwen/Qwen3.5-9B",
+      "license": "apache-2.0",
+      "hf_repo": "s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX",
+      "hf_revision": "0d208c91fd51a05ac06dc4c4c645ec336639ca80",
+      "pdx_filename": "Qwen3.5-9B-idp-v2-v0.5.1.pdx",
+      "byte_size": 3702685696,
+      "sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "pdx_format_version": 2,
+      "chat_template_family": "qwen35",
+      "tokenizer_normalizer": "NFC",
+      "engram_mode": "NONE",
+      "compatible_engine_range": ">=0.5.1,<0.6.0",
+      "engine_capabilities": {
+        "lossless_stochastic_mtp_min_version": "0.4.1",
+        "desktop_coexist_min_version": "0.4.1",
+        "energy_telemetry_probe_min_version": "0.1.1",
+        "max_speculative_k": 8,
+        "default_speculative_k": 6,
+        "supports_temperature_gt_zero_mtp": true,
+        "supports_mid_prefill_cancellation": true
+      },
+      "qualified_matrix": [
+        {
+          "arch": "sm_61",
+          "device_name": "NVIDIA GeForce GTX 1070",
+          "backend": "CUDA",
+          "max_qualified_ctx": 4096,
+          "arena_bytes": 5169451008,
+          "measured_peak_vram_mib": 5066.0,
+          "zero_gtt_spill": null,
+          "receipt_path": "docs/v0.2/receipts/p3/sm/bench-4096.json"
+        },
+        {
+          "arch": "sm_61",
+          "device_name": "NVIDIA GeForce GTX 1070",
+          "backend": "CUDA",
+          "max_qualified_ctx": 16384,
+          "arena_bytes": 5169451008,
+          "measured_peak_vram_mib": 5066.0,
+          "zero_gtt_spill": null,
+          "receipt_path": "docs/v0.2/receipts/p3/sm/bench-16384.json"
+        },
+        {
+          "arch": "sm_61",
+          "device_name": "NVIDIA GeForce GTX 1070",
+          "backend": "CUDA",
+          "max_qualified_ctx": 32768,
+          "arena_bytes": 5169451008,
+          "measured_peak_vram_mib": 5066.0,
+          "zero_gtt_spill": null,
+          "receipt_path": "docs/v0.2/receipts/p3/sm/bench-32768.json"
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 4096,
+          "arena_bytes": 5169451008,
+          "measured_peak_vram_mib": 5081.71484375,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.2/receipts/p3/hip/bench-4096.json"
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 16384,
+          "arena_bytes": 5169451008,
+          "measured_peak_vram_mib": 5081.71484375,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.2/receipts/p3/hip/bench-16384.json"
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 32768,
+          "arena_bytes": 5169451008,
+          "measured_peak_vram_mib": 5081.7109375,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.2/receipts/p3/hip/bench-32768.json"
+        }
+      ]
+    },
+    {
+      "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+      "base_model": "Qwen/Qwen3.5-27B",
+      "license": "apache-2.0",
+      "hf_repo": "s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX",
+      "hf_revision": "d01fb38263af603e90b649e99532de48f3550521",
+      "pdx_filename": "Qwen3.5-27B-idp-v2-v0.5.1.pdx",
+      "byte_size": 10765615104,
+      "sha256": "f90c94ca25e07c62b734837fa7988c28959db4858f423d2744274283c1502e0a",
+      "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "pdx_format_version": 2,
+      "chat_template_family": "qwen35",
+      "tokenizer_normalizer": "NFC",
+      "engram_mode": "NONE",
+      "compatible_engine_range": ">=0.5.1,<0.6.0",
+      "engine_capabilities": {
+        "lossless_stochastic_mtp_min_version": "0.4.1",
+        "desktop_coexist_min_version": "0.4.1",
+        "energy_telemetry_probe_min_version": "0.1.1",
+        "max_speculative_k": 8,
+        "default_speculative_k": 6,
+        "supports_temperature_gt_zero_mtp": true,
+        "supports_mid_prefill_cancellation": true
+      },
+      "qualified_matrix": [
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 4096,
+          "arena_bytes": 13705961472,
+          "measured_peak_vram_mib": 13234.09375,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.3/receipts/p2/stock-bench-4096.json",
+          "voltage_offset_mv": 0,
+          "pp512_tok_s": 577.5521714608009,
+          "pp2048_tok_s": 585.9380587940777,
+          "greedy_tok_s": 26.44338533177152,
+          "hot_k6_tok_s": 93.18578916715201
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 32768,
+          "arena_bytes": 13705961472,
+          "measured_peak_vram_mib": 13234.83203125,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.3/receipts/p2/stock-bench-32768.json",
+          "voltage_offset_mv": 0,
+          "pp512_tok_s": 388.2140636610406,
+          "pp2048_tok_s": 391.5405821871977,
+          "greedy_tok_s": 25.191296407091347,
+          "hot_k6_tok_s": 70.5183650757797
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 65536,
+          "arena_bytes": 13705961472,
+          "measured_peak_vram_mib": 13234.09375,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.3/receipts/p2/stock-bench-65536.json",
+          "voltage_offset_mv": 0,
+          "pp512_tok_s": 280.44037903269975,
+          "pp2048_tok_s": 282.26356636157027,
+          "greedy_tok_s": 23.24251200711802,
+          "hot_k6_tok_s": 63.33278906717729
+        }
+      ],
+      "cold_load_receipt_path": "docs/v0.3/receipts/p2/cold-load.json"
+    },
+    {
+      "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+      "base_model": "Qwen/Qwen4-35B-A3B",
+      "license": "apache-2.0",
+      "hf_repo": "s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX",
+      "hf_revision": "33c2773bd136976171b7583238f4aa1abaed5357",
+      "pdx_filename": "Qwen4-35B-A3B-idp-v2-v0.5.pdx",
+      "byte_size": 12418711552,
+      "sha256": "c8d9b704f7998dad8cfce4835912b637b32658a17242b3652620369360fcfb61",
+      "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "pdx_format_version": 2,
+      "chat_template_family": "qwen4",
+      "tokenizer_normalizer": "NONE",
+      "engram_mode": "PDXE_HOST_Q6",
+      "compatible_engine_range": ">=0.5.0,<0.6.0",
+      "min_host_mem_available_bytes": 19864223744,
+      "engram_sidecar": {
+        "pdxe_filename": "Qwen4-35B-A3B-engram-q6-v0.5.pdxe",
+        "byte_size": 16640376832,
+        "sha256": "d06ed760644a250e5eb9cde283a18e61b38bf5ac0af72af0512f134f792c1441",
+        "data_sha256": "0fc1341dce4d0aafbc903c2dda206c6eac0f9a9ed1072561da5fd3ba14fd303c",
+        "model_uuid": "b08b14139f9f533789d1c07ac7923001",
+        "quant_scheme": "Q6_SYM_ROW128",
+        "rows": 160003584,
+        "dim": 128,
+        "pinned_staging_bytes": 2097152
+      },
+      "engine_capabilities": {
+        "lossless_stochastic_mtp_min_version": "0.5.0",
+        "desktop_coexist_min_version": "0.5.0",
+        "energy_telemetry_probe_min_version": "0.2.0",
+        "max_speculative_k": 8,
+        "default_speculative_k": 6,
+        "supports_temperature_gt_zero_mtp": true,
+        "supports_mid_prefill_cancellation": true,
+        "supports_reasoning_effort": [
+          "off",
+          "low",
+          "high",
+          "xhigh"
+        ],
+        "supports_preserve_thinking": true
+      },
+      "qualified_matrix": [
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 4096,
+          "arena_bytes": 13675626496,
+          "measured_peak_vram_mib": 13217.140625,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.5/receipts/p2/bench-64k.json",
+          "pp512_tok_s": 543.84,
+          "pp2048_tok_s": 545.64,
+          "greedy_tok_s": 84.32,
+          "hot_k6_tok_s": 127.06,
+          "hot_k6_joules_per_tok": 1.5371
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 32768,
+          "arena_bytes": 13675626496,
+          "measured_peak_vram_mib": 13217.23046875,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.5/receipts/p2/bench-64k.json",
+          "pp512_tok_s": 534.87,
+          "pp2048_tok_s": 536.71,
+          "greedy_tok_s": 82.07,
+          "hot_k6_tok_s": 123.58,
+          "hot_k6_joules_per_tok": 1.5958
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 65536,
+          "arena_bytes": 13675626496,
+          "measured_peak_vram_mib": 13217.22265625,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.5/receipts/p2/bench-64k.json",
+          "pp512_tok_s": 523.53,
+          "pp2048_tok_s": 525.74,
+          "greedy_tok_s": 79.54,
+          "hot_k6_tok_s": 148.89,
+          "hot_k6_joules_per_tok": 1.3398
+        }
+      ]
+    }
+  ]
+}

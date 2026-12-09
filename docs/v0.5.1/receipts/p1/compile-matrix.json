@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "warp_sync_source_audit": {
+    "unmasked_cuda_warp_intrinsics": 0,
+    "syncwarp_sites": [
+      "csrc/cuda/fattn_gqa_sm61.cuh:193",
+      "csrc/runtime/pdx_v2_kernels.cuh:906",
+      "csrc/runtime/pdx_v2_kernels.cuh:1934",
+      "csrc/runtime/pdx_v2_kernels.cuh:1939",
+      "csrc/runtime/pdx_v2_kernels.cuh:2053",
+      "csrc/runtime/pdx_v2_kernels.cuh:2058"
+    ]
+  },
+  "target_count": 10,
+  "all_zero_spills": true,
+  "targets": [
+    {
+      "backend": "cuda",
+      "arch": "sm_61",
+      "status": "PASS",
+      "kernel_count": 282,
+      "ptxas_kernel_count": 136,
+      "max_regs": 227,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 3318,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 3090,
+        "VOTE": 271,
+        "WARPSYNC": 0
+      },
+      "binary_sha256": "8357ac18bcb2bc40f36c1fe66c988f03e2766d6994033571d618361a6f67f09b"
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_75",
+      "status": "PASS",
+      "kernel_count": 282,
+      "ptxas_kernel_count": 136,
+      "max_regs": 228,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 3578,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 3315,
+        "VOTE": 529,
+        "WARPSYNC": 139
+      },
+      "binary_sha256": "6e9415eab7358db743346b5ee361c120ed8b3081481150c52ea7f666e8a45bce"
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_86",
+      "status": "PASS",
+      "kernel_count": 282,
+      "ptxas_kernel_count": 136,
+      "max_regs": 239,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 3452,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 3287,
+        "VOTE": 189,
+        "WARPSYNC": 143
+      },
+      "binary_sha256": "6d78b2c23704f0f700f0a770f16880f6207de050a6651a7c8a5707f0926f5d5f"
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_89",
+      "status": "PASS",
+      "kernel_count": 282,
+      "ptxas_kernel_count": 136,
+      "max_regs": 239,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 3452,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 3287,
+        "VOTE": 189,
+        "WARPSYNC": 143
+      },
+      "binary_sha256": "0789b303a6c065a061441bf79b2ee9cf1a4a67051cad084e6c34309ecd514a38"
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_120",
+      "status": "PASS",
+      "kernel_count": 282,
+      "ptxas_kernel_count": 136,
+      "max_regs": 246,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 3316,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 3962,
+        "VOTE": 219,
+        "WARPSYNC": 1008
+      },
+      "binary_sha256": "fcf0bc9854cc0b51ce606b0dc055b825c3391df362f591b010605b5482f61fc4"
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1030",
+      "status": "PASS",
+      "kernel_count": 409,
+      "max_vgpr": 127,
+      "max_sgpr": 61,
+      "max_v2_lds_bytes": 16416,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "540d8e08edcf640b5a63bee85b9ca1af9c6438645ecd19221624dd0584567343"
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1031",
+      "status": "PASS",
+      "kernel_count": 409,
+      "max_vgpr": 127,
+      "max_sgpr": 61,
+      "max_v2_lds_bytes": 16416,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "eea38347c55aa71be687cb660952bafcd721ae659fd423c1f54e4df18cd7c5be"
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1100",
+      "status": "PASS",
+      "kernel_count": 409,
+      "max_vgpr": 130,
+      "max_sgpr": 61,
+      "max_v2_lds_bytes": 16416,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "5b27b897c32a593cb6367c1b7845cbed662c97f1d2c1274961df946e05829123"
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1101",
+      "status": "PASS",
+      "kernel_count": 409,
+      "max_vgpr": 130,
+      "max_sgpr": 61,
+      "max_v2_lds_bytes": 16416,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "198b447052667120aa1eae4b1f3b0f6faf8ef21ea378408716439765cce9c484"
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1201",
+      "status": "PASS",
+      "kernel_count": 409,
+      "max_vgpr": 130,
+      "max_sgpr": 62,
+      "max_v2_lds_bytes": 16416,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "7e4602d3ee48a512f8eaee964326d82e2e28e91e8bdf2474830e361a1a807567"
+    }
+  ]
+}

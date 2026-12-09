@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "gate": "V5.1-P3",
+  "status": "PASS",
+  "step0_v050_tag_private": true,
+  "github_repo_private": true,
+  "hf_repos_private": true,
+  "hf_repos_single_commit_squashed": true,
+  "hf_pinned_shas_match": {
+    "Qwen3.5-9B-IDP-PDX": "0d208c91fd51a05ac06dc4c4c645ec336639ca80",
+    "Qwen3.5-27B-IDP-PDX": "d01fb38263af603e90b649e99532de48f3550521",
+    "Qwen4-35B-A3B-IDP-PDX": "33c2773bd136976171b7583238f4aa1abaed5357"
+  },
+  "root_license_apache_2_0": true,
+  "root_notice_qwen_attributions": true,
+  "new_v051_docs_privacy_hits": 0,
+  "git_history_scan_commits": 55,
+  "git_history_secret_hits": 0,
+  "git_history_local_path_or_id_hits": true,
+  "history_rewrite_performed": false,
+  "public_launch_history_recommendation": "Export an orphaned/squashed public repository commit (or stripped public mirror) excluding historical local logs/paths rather than rewriting private development history unilaterally.",
+  "cleanroom_rehearsal_status": "PASS",
+  "cleanroom_probe_version": "0.2.1",
+  "cleanroom_sha256sums_verified": 4,
+  "cleanroom_legacy_v1_rejected": true,
+  "cleanroom_zip_privacy_leaks": 0,
+  "cleanroom_tmp_non_symlink_bytes": 136646,
+  "cleanroom_tmp_under_50_mib": true,
+  "receipts": [
+    "docs/v0.5.1/receipts/p1/gate.json",
+    "docs/v0.5.1/receipts/p2/gate.json",
+    "docs/v0.5.1/public-readiness-audit.json"
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "transcode": {
+    "9b": {
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "src_sha256": "9b616bfdb5a55fff200e86925015394c70137fac20245896739b8745f3f8d838",
+      "dst_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "file_bytes": 3702685696,
+      "arena_bytes": 5169451008,
+      "entries_verified": 581,
+      "entry_mismatches": 0,
+      "payload_slab_bit_identical": true
+    },
+    "27b": {
+      "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+      "src_sha256": "44b9451cb1f9d75cf5af1c811d6a50067028f28ac14fc66f06b773fdec246eb1",
+      "dst_sha256": "f90c94ca25e07c62b734837fa7988c28959db4858f423d2744274283c1502e0a",
+      "file_bytes": 10765615104,
+      "arena_bytes": 13705961472,
+      "entries_verified": 1133,
+      "entry_mismatches": 0,
+      "payload_slab_bit_identical": true
+    }
+  },
+  "gpu_unpack_verification": {
+    "9b": {
+      "total_entries": 581,
+      "quant_entries_unpacked_gpu": 213,
+      "mismatches": 0
+    },
+    "27b": {
+      "total_entries": 1133,
+      "quant_entries_unpacked_gpu": 413,
+      "mismatches": 0
+    }
+  },
+  "v1_retirement_checks": {
+    "paradox_probe_version": "paradox-probe 0.2.1",
+    "runtime_v1_rejection": {
+      "hip-gfx1030": {
+        "returncode": 1,
+        "rejected_with_unsupported_pdx_version": true
+      },
+      "cuda-sm_61": {
+        "returncode": 1,
+        "rejected_with_unsupported_pdx_version": true
+      }
+    },
+    "probe_v1_rejection": {
+      "status": "PASS",
+      "message": "unsupported_pdx_version (expected pdx_format_version == 2)"
+    },
+    "render_chat_auto_qwen35_parity": true,
+    "render_chat_auto_qwen4_parity": true,
+    "render_chat_legacy_v1_v2_rejected": {
+      "v1": {
+        "returncode": 2,
+        "rejected": true
+      },
+      "v2": {
+        "returncode": 2,
+        "rejected": true
+      }
+    }
+  },
+  "runtime_parity": {
+    "9b_sm61": {
+      "model_path": "artifacts/Qwen3.5-9B-idp-v2-v0.5.1.pdx",
+      "generation": {
+        "k0_full": {
+          "prompts": 32,
+          "tokens_per_prompt": 64,
+          "bit_exact_vs_v1": true,
+          "h2d_bytes_all_zero": true,
+          "d2h_bytes_per_step": 40,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "k6_hot": {
+          "prompts": 32,
+          "tokens_per_prompt": 64,
+          "bit_exact_vs_v1": true,
+          "h2d_bytes_all_zero": true,
+          "d2h_bytes_per_step": 40,
+          "alloc_calls": 1,
+          "free_calls": 1
+        }
+      },
+      "rollbacks": {
+        "128": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "1024": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "4096": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        }
+      }
+    },
+    "9b_gfx1030": {
+      "model_path": "artifacts/Qwen3.5-9B-idp-v2-v0.5.1.pdx",
+      "generation": {
+        "k0_full": {
+          "prompts": 32,
+          "tokens_per_prompt": 64,
+          "bit_exact_vs_v1": true,
+          "h2d_bytes_all_zero": true,
+          "d2h_bytes_per_step": 40,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "k6_hot": {
+          "prompts": 32,
+          "tokens_per_prompt": 64,
+          "bit_exact_vs_v1": true,
+          "h2d_bytes_all_zero": true,
+          "d2h_bytes_per_step": 40,
+          "alloc_calls": 1,
+          "free_calls": 1
+        }
+      },
+      "rollbacks": {
+        "128": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "1024": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "4096": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        }
+      }
+    },
+    "27b_gfx1030": {
+      "model_path": "artifacts/Qwen3.5-27B-idp-v2-v0.5.1.pdx",
+      "generation": {
+        "k0_full": {
+          "prompts": 32,
+          "tokens_per_prompt": 64,
+          "bit_exact_vs_v1": true,
+          "h2d_bytes_all_zero": true,
+          "d2h_bytes_per_step": 40,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "k6_hot": {
+          "prompts": 32,
+          "tokens_per_prompt": 64,
+          "bit_exact_vs_v1": true,
+          "h2d_bytes_all_zero": true,
+          "d2h_bytes_per_step": 40,
+          "alloc_calls": 1,
+          "free_calls": 1
+        }
+      },
+      "rollbacks": {
+        "128": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "1024": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        },
+        "65536": {
+          "checks": 9,
+          "all_zero_diff": true,
+          "alloc_calls": 1,
+          "free_calls": 1
+        }
+      }
+    },
+    "qwen4_35b_gfx1030_nonreg": {
+      "prompts_k0_eq_hk6": 8,
+      "rollback_65536_checks": 9,
+      "all_zero_diff": true,
+      "status": "PASS"
+    }
+  },
+  "compile_targets_passed": 10
+}

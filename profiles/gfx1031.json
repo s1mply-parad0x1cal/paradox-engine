@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "arch": "gfx1031",
+  "backend": "hip",
+  "display_name": "AMD RDNA2 Navi 22 (gfx1031)",
+  "wave_size": 32,
+  "max_shared_mem_bytes": 32768,
+  "max_registers_per_thread": 128,
+  "use_model_rsqrt": true,
+  "gdn_verify_threads": 512,
+  "projection": {
+    "m1_threads": 64,
+    "verify_variant": "register",
+    "split_k_m1_goal": 4096,
+    "split_k_batch_goal": 160,
+    "split_k_max": 8
+  },
+  "support_level": "L1"
+}

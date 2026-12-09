@@ -1,0 +1,7 @@
+.p0-cache/
+__pycache__/
+/artifacts/*.pdx
+/artifacts/*.pdxe
+/artifacts/*.partial
+build/
+

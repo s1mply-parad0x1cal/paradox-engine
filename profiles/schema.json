@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paradox-engine.local/profiles/schema.json",
+  "title": "Paradox Engine Hardware Architecture Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "arch",
+    "backend",
+    "display_name",
+    "wave_size",
+    "max_shared_mem_bytes",
+    "max_registers_per_thread",
+    "use_model_rsqrt",
+    "gdn_verify_threads",
+    "projection",
+    "support_level"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "arch": {
+      "type": "string",
+      "enum": ["sm_61", "sm_75", "sm_86", "sm_89", "sm_120", "gfx1030", "gfx1031", "gfx1100", "gfx1101", "gfx1201"]
+    },
+    "backend": {
+      "type": "string",
+      "enum": ["cuda", "hip"]
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "wave_size": {
+      "type": "integer",
+      "const": 32
+    },
+    "max_shared_mem_bytes": {
+      "type": "integer",
+      "minimum": 16384,
+      "maximum": 262144
+    },
+    "max_registers_per_thread": {
+      "type": "integer",
+      "minimum": 32,
+      "maximum": 256
+    },
+    "use_model_rsqrt": {
+      "type": "boolean"
+    },
+    "gdn_verify_threads": {
+      "type": "integer",
+      "enum": [256, 512]
+    },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "m1_threads",
+        "verify_variant",
+        "split_k_m1_goal",
+        "split_k_batch_goal",
+        "split_k_max"
+      ],
+      "properties": {
+        "m1_threads": {
+          "type": "integer",
+          "enum": [64, 128]
+        },
+        "verify_variant": {
+          "type": "string",
+          "enum": ["register", "lds"]
+        },
+        "split_k_m1_goal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "split_k_batch_goal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "split_k_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      }
+    },
+    "support_level": {
+      "type": "string",
+      "enum": ["L0", "L1", "L2", "L3", "L4", "L5", "L6"]
+    }
+  }
+}
