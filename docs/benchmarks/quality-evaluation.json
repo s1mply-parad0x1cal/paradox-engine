@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "wikitext_2_raw_test": {
+      "bytes": 1290590,
+      "sha256": "173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08",
+      "ctx_len": 512,
+      "stride": 512
+    },
+    "openai_humaneval": {
+      "url": "https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz",
+      "sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef",
+      "num_problems": 164
+    },
+    "openai_gsm8k_test": {
+      "url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+      "num_problems": 100,
+      "slice": "test[0:100]"
+    },
+    "agentic_tooluse_24": {
+      "num_cases": 24,
+      "positive_tool_cases": 18,
+      "abstention_cases": 6
+    }
+  },
+  "results": [
+    {
+      "label": "Qwen3.5-9B-pdx-v2 (3.70 GB, hip/gfx1030)",
+      "kind": "pdx",
+      "wikitext2_perplexity": {
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.24937,
+        "ppl": 9.48178,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.24865,
+        "llama_cpp_ppl": 9.47496,
+        "top1_acc": 0.520824,
+        "elapsed_s": 193.709,
+        "corpus_tokens": 297193
+      },
+      "downstream": {
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "reasoning_effort": "off",
+        "humaneval": {
+          "total": 164,
+          "passed": 134,
+          "pass_at_1": 0.8171,
+          "completion_tokens": 35404,
+          "elapsed_s": 193.35,
+          "effective_tok_s": 183.11,
+          "failed_task_ids_sample": [
+            "HumanEval/26",
+            "HumanEval/38",
+            "HumanEval/50",
+            "HumanEval/54",
+            "HumanEval/59",
+            "HumanEval/67",
+            "HumanEval/70",
+            "HumanEval/75",
+            "HumanEval/77",
+            "HumanEval/83",
+            "HumanEval/91",
+            "HumanEval/93"
+          ]
+        },
+        "gsm8k": {
+          "total": 100,
+          "correct": 93,
+          "exact_match": 0.93,
+          "completion_tokens": 34801,
+          "elapsed_s": 176.15,
+          "effective_tok_s": 197.56
+        },
+        "tooluse_24": {
+          "total": 24,
+          "passed": 24,
+          "accuracy": 1.0,
+          "tool_call_cases": "18/18",
+          "abstention_cases": "6/6",
+          "elapsed_s": 18.81,
+          "missed_ids": []
+        }
+      }
+    },
+    {
+      "label": "Qwen3.5-9B-pdx-v2 (3.70 GB, cuda/sm_61)",
+      "kind": "pdx",
+      "wikitext2_perplexity": {
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.24902,
+        "ppl": 9.47843,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.2483,
+        "llama_cpp_ppl": 9.4716,
+        "top1_acc": 0.520946,
+        "elapsed_s": 734.012,
+        "corpus_tokens": 297193
+      }
+    },
+    {
+      "label": "Qwen3.5-9B-UD-IQ3_XXS.gguf (4.10 GB, llama.cpp hip/gfx1030)",
+      "kind": "llamacpp",
+      "wikitext2_perplexity": {
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.1634,
+        "ppl": 8.70066,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.16262,
+        "llama_cpp_ppl": 8.69393,
+        "top1_acc": 0.532254,
+        "elapsed_s": 177.929,
+        "corpus_tokens": 297193
+      },
+      "downstream": {
+        "model_id": "Qwen3.5-9B-MTP-UD-IQ3_XXS.gguf",
+        "reasoning_effort": "off",
+        "humaneval": {
+          "total": 164,
+          "passed": 140,
+          "pass_at_1": 0.8537,
+          "completion_tokens": 38024,
+          "elapsed_s": 457.2,
+          "effective_tok_s": 83.17,
+          "failed_task_ids_sample": [
+            "HumanEval/24",
+            "HumanEval/38",
+            "HumanEval/50",
+            "HumanEval/54",
+            "HumanEval/70",
+            "HumanEval/77",
+            "HumanEval/93",
+            "HumanEval/101",
+            "HumanEval/106",
+            "HumanEval/108",
+            "HumanEval/113",
+            "HumanEval/115"
+          ]
+        },
+        "gsm8k": {
+          "total": 100,
+          "correct": 95,
+          "exact_match": 0.95,
+          "completion_tokens": 35879,
+          "elapsed_s": 436.78,
+          "effective_tok_s": 82.15
+        },
+        "tooluse_24": {
+          "total": 24,
+          "passed": 24,
+          "accuracy": 1.0,
+          "tool_call_cases": "18/18",
+          "abstention_cases": "6/6",
+          "elapsed_s": 18.84,
+          "missed_ids": []
+        }
+      }
+    },
+    {
+      "label": "Qwen3.5-9B-UD-Q3_K_XL.gguf (4.90 GB, llama.cpp hip/gfx1030)",
+      "kind": "llamacpp",
+      "wikitext2_perplexity": {
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.13563,
+        "ppl": 8.46234,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.13489,
+        "llama_cpp_ppl": 8.45608,
+        "top1_acc": 0.538578,
+        "elapsed_s": 225.137,
+        "corpus_tokens": 297193
+      }
+    },
+    {
+      "label": "Qwen3.5-27B-pdx-v2 (10.77 GB, hip/gfx1030)",
+      "kind": "pdx",
+      "wikitext2_perplexity": {
+        "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.04325,
+        "ppl": 7.71563,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.04285,
+        "llama_cpp_ppl": 7.71255,
+        "top1_acc": 0.551791,
+        "elapsed_s": 532.13,
+        "corpus_tokens": 297193
+      },
+      "downstream": {
+        "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+        "reasoning_effort": "off",
+        "humaneval": {
+          "total": 164,
+          "passed": 155,
+          "pass_at_1": 0.9451,
+          "completion_tokens": 37986,
+          "elapsed_s": 476.36,
+          "effective_tok_s": 79.74,
+          "failed_task_ids_sample": [
+            "HumanEval/38",
+            "HumanEval/50",
+            "HumanEval/93",
+            "HumanEval/115",
+            "HumanEval/126",
+            "HumanEval/127",
+            "HumanEval/132",
+            "HumanEval/134",
+            "HumanEval/145"
+          ]
+        },
+        "gsm8k": {
+          "total": 100,
+          "correct": 98,
+          "exact_match": 0.98,
+          "completion_tokens": 34823,
+          "elapsed_s": 445.72,
+          "effective_tok_s": 78.13
+        },
+        "tooluse_24": {
+          "total": 24,
+          "passed": 24,
+          "accuracy": 1.0,
+          "tool_call_cases": "18/18",
+          "abstention_cases": "6/6",
+          "elapsed_s": 51.01,
+          "missed_ids": []
+        }
+      }
+    },
+    {
+      "label": "Qwen3.5-27B-UD-IQ3_XXS.gguf (12.00 GB, llama.cpp hip/gfx1030)",
+      "kind": "llamacpp",
+      "wikitext2_perplexity": {
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.00339,
+        "ppl": 7.41412,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.00299,
+        "llama_cpp_ppl": 7.4112,
+        "top1_acc": 0.558371,
+        "elapsed_s": 516.734,
+        "corpus_tokens": 297193
+      }
+    },
+    {
+      "label": "Qwen4-35B-A3B-pdx-v2 + PDXE_HOST_Q6 (12.42 + 16.64 GB, hip/gfx1030)",
+      "kind": "pdx",
+      "wikitext2_perplexity": {
+        "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.05286,
+        "ppl": 7.79012,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.0522,
+        "llama_cpp_ppl": 7.785,
+        "top1_acc": 0.556102,
+        "elapsed_s": 751.271,
+        "corpus_tokens": 297193
+      },
+      "downstream": {
+        "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+        "reasoning_effort": "off",
+        "humaneval": {
+          "total": 164,
+          "passed": 148,
+          "pass_at_1": 0.9024,
+          "completion_tokens": 33487,
+          "elapsed_s": 242.28,
+          "effective_tok_s": 138.21,
+          "failed_task_ids_sample": [
+            "HumanEval/9",
+            "HumanEval/10",
+            "HumanEval/32",
+            "HumanEval/38",
+            "HumanEval/50",
+            "HumanEval/75",
+            "HumanEval/81",
+            "HumanEval/101",
+            "HumanEval/102",
+            "HumanEval/115",
+            "HumanEval/118",
+            "HumanEval/120"
+          ]
+        },
+        "gsm8k": {
+          "total": 100,
+          "correct": 100,
+          "exact_match": 1.0,
+          "completion_tokens": 21801,
+          "elapsed_s": 181.4,
+          "effective_tok_s": 120.18
+        },
+        "tooluse_24": {
+          "total": 24,
+          "passed": 23,
+          "accuracy": 0.9583,
+          "tool_call_cases": "17/18",
+          "abstention_cases": "6/6",
+          "elapsed_s": 42.45,
+          "missed_ids": [
+            "tu_16"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Qwen4-35B-A3B-pdx-v2 + PDXE_HOST_Q4 (12.42 + 11.52 GB, hip/gfx1030)",
+      "kind": "pdx",
+      "wikitext2_perplexity": {
+        "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+        "ctx_len": 512,
+        "stride": 512,
+        "num_chunks": 580,
+        "scored_tokens": 148480,
+        "mean_nll_nats": 2.05401,
+        "ppl": 7.7991,
+        "llama_cpp_scored_tokens": 147900,
+        "llama_cpp_mean_nll_nats": 2.05338,
+        "llama_cpp_ppl": 7.79421,
+        "top1_acc": 0.556674,
+        "elapsed_s": 750.296,
+        "corpus_tokens": 297193
+      },
+      "downstream": {
+        "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+        "reasoning_effort": "off",
+        "humaneval": {
+          "total": 164,
+          "passed": 149,
+          "pass_at_1": 0.9085,
+          "completion_tokens": 31990,
+          "elapsed_s": 230.36,
+          "effective_tok_s": 138.87,
+          "failed_task_ids_sample": [
+            "HumanEval/9",
+            "HumanEval/10",
+            "HumanEval/32",
+            "HumanEval/38",
+            "HumanEval/50",
+            "HumanEval/91",
+            "HumanEval/95",
+            "HumanEval/101",
+            "HumanEval/115",
+            "HumanEval/118",
+            "HumanEval/120",
+            "HumanEval/125"
+          ]
+        },
+        "gsm8k": {
+          "total": 100,
+          "correct": 98,
+          "exact_match": 0.98,
+          "completion_tokens": 23146,
+          "elapsed_s": 183.84,
+          "effective_tok_s": 125.9
+        },
+        "tooluse_24": {
+          "total": 24,
+          "passed": 24,
+          "accuracy": 1.0,
+          "tool_call_cases": "18/18",
+          "abstention_cases": "6/6",
+          "elapsed_s": 41.21,
+          "missed_ids": []
+        }
+      }
+    }
+  ]
+}

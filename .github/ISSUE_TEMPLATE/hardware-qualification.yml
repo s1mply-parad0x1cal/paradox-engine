@@ -1,0 +1,61 @@
+name: Hardware Qualification Receipt (L1 -> L3/L6)
+description: Submit a redacted paradox-probe ZIP bundle to promote an L1 GPU architecture to L3 or L6
+title: "[Qualify]: <PARADOX_ARCH> on <GPU Model>"
+labels: ["hardware-qualification"]
+body:
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - cuda
+        - hip
+    validations:
+      required: true
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Target Architecture (PARADOX_ARCH)
+      options:
+        - sm_75 (NVIDIA Turing)
+        - sm_86 (NVIDIA Ampere)
+        - sm_89 (NVIDIA Ada Lovelace)
+        - sm_120 (NVIDIA Blackwell)
+        - gfx1031 (AMD RDNA2 Navi 22)
+        - gfx1100 (AMD RDNA3 Navi 31)
+        - gfx1101 (AMD RDNA3 Navi 32)
+        - gfx1201 (AMD RDNA4 Navi 48)
+        - sm_61 (Regression / Driver Check)
+        - gfx1030 (Regression / Driver Check)
+    validations:
+      required: true
+  - type: input
+    id: gpu_model
+    attributes:
+      label: GPU Model & VRAM
+      placeholder: "e.g., NVIDIA GeForce RTX 4090 (24 GiB) or AMD Radeon RX 7900 XTX (24 GiB)"
+    validations:
+      required: true
+  - type: input
+    id: driver_os
+    attributes:
+      label: Driver / CUDA or ROCm / Linux or WSL2 Kernel Version
+      placeholder: "e.g., NVIDIA 590.xx / CUDA 12.9 / Ubuntu 24.04 (or WSL2)"
+    validations:
+      required: true
+  - type: dropdown
+    id: suite
+    attributes:
+      label: Qualification Suite Executed
+      options:
+        - L3 Bringup (stage0_inventory, stage1_primitives, stage2_microbench)
+        - L6 Full Model Qualification (bringup + stage3_operators + stage4_qualify)
+    validations:
+      required: true
+  - type: textarea
+    id: bundle
+    attributes:
+      label: Attach paradox-probe Bundle & Paste Summary JSON
+      description: Drag-and-drop your redacted `probe-*.zip` file below and paste the top-level stdout JSON summary from `paradox-probe`.
+    validations:
+      required: true

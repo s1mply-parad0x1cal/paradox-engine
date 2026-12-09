@@ -44,7 +44,8 @@ class ServingEngine final : public server::Engine {
     std::string_view chat_template_family() const override { return r.chat_template_family; }
 
     explicit ServingEngine(const server::Options &opts)
-        : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr, opts.device, opts.pdxe),
+        : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr, opts.device, opts.pdxe, false, -1,
+            pdx::parse_pdxe_residency(opts.pdxe_mode ? opts.pdxe_mode : "host")),
           checkpoint(r, 0), serve_opts(opts) {
         server::prefault(saved, r.RING);
         r.coexist.enabled = opts.coexist;

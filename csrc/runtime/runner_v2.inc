@@ -1,6 +1,11 @@
 // Included inside struct pdx::runtime::Runtime in csrc/runtime/runner.cu
 
-void init_v2(const MappedPdxImage &image, const char *pdx_path, const char *cli_pdxe, bool verify_pdxe_sha) {
+int32_t *v2_ple_tok_hist() const {
+    return reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(v2_cursor) + 16);
+}
+
+void init_v2(const MappedPdxImage &image, const char *pdx_path, const char *cli_pdxe, bool verify_pdxe_sha,
+             pdx::PdxeResidency eff_pdxe_mode, const PdxeProbeInfo &pdxe_probe, size_t pdxe_vram_off) {
     is_moe_qsa = true;
     size_t diag_used = 0;
     for (const auto &e : tensors) {
@@ -15,7 +20,15 @@ void init_v2(const MappedPdxImage &image, const char *pdx_path, const char *cli_
         }
     }
 
-    pdxe.init(pdx_path, cli_pdxe, image.meta.engram, verify_pdxe_sha);
+    if (eff_pdxe_mode == pdx::PdxeResidency::Vram && pdxe_probe.present) {
+        pdxe.init_vram(pdxe_probe, image.meta.engram, base + pdxe_vram_off, pdxe_probe.vram_slab_bytes);
+        if (pdxe_probe.vram_slab_bytes > pdxe_probe.data_bytes) {
+            CU(pdx::backend::memset_device(base + pdxe_vram_off + pdxe_probe.data_bytes, 0,
+                                           pdxe_probe.vram_slab_bytes - pdxe_probe.data_bytes));
+        }
+    } else {
+        pdxe.init(pdx_path, cli_pdxe, image.meta.engram, verify_pdxe_sha, eff_pdxe_mode);
+    }
 
     const int n_qsa_tot = (L - G) + 1;
     const string main = "model.language_model.";
@@ -248,6 +261,7 @@ void v2_reset() {
     CU(pdx::backend::memset_async(v2_last_hc, 0, 4ull * H * 2, stream));
     CU(pdx::backend::memset_async(v2_draft_hc, 0, 4ull * H * 2, stream));
     CU(pdx::backend::memset_async(v2_cursor, 0, 64, stream));
+    CU(pdx::backend::memset_async(v2_ple_tok_hist(), 0xFF, 2 * sizeof(int32_t), stream));
     host_last_tok = host_prev1 = host_prev2 = -1;
     CU(pdx::backend::stream_sync(stream));
 }
@@ -311,6 +325,22 @@ void v2_project(Group g, int m, float *out, const float *raw, size_t ws_off, siz
 }
 
 void v2_ple(const V2Layer &vl, int m, int fixed_pos, bool commit_direct, size_t ws_off, size_t ws_limit) {
+    if (pdxe.vram_active) {
+        v2::V2PdxeVramParams vp{};
+        vp.rows = pdxe.vram_rows;
+        vp.mode = pdxe.hdr.mode;
+        vp.row_bytes = pdxe.hdr.row_bytes;
+        vp.eos_token_id = pdxe.eos_token_id;
+        vp.heads_per = pdxe.heads_per;
+        for (int k = 0; k < 3; ++k)
+            vp.mults[k] = pdxe.mults[k];
+        for (int h = 0; h < 16; ++h) {
+            vp.head_offsets[h] = pdxe.head_offsets[h];
+            vp.head_vocabs[h] = pdxe.head_vocabs[h];
+        }
+        v2::v2_pdxe_vram_gather_k<<<dim3(16, m), 32, 0, stream>>>(
+            vp, v2_ids, v2_ple_tok_hist(), v2_ple_dev_buf, m);
+    }
     float *emb_f32 = v2_ws<float>(ws_off, size_t(m) * H, ws_limit);
     v2::v2_bf16_to_f32_k<<<(size_t(m) * H + 255) / 256, 256, 0, stream>>>(v2_ple_dev_buf, emb_f32, m * H);
 
@@ -326,7 +356,7 @@ void v2_ple(const V2Layer &vl, int m, int fixed_pos, bool commit_direct, size_t 
         v2_res_hc, key_raw, normed, v2_ple_conv_hist, vl.ple_conv_w, v2_cursor, fixed_pos, m, 4 * H);
     if (commit_direct) {
         v2::v2_ple_commit_k<<<(size_t(m) * 4 * H + 255) / 256, 256, 0, stream>>>(
-            v2_ple_conv_hist, normed, fixed_pos, nullptr, m, 4 * H);
+            v2_ple_conv_hist, normed, fixed_pos, nullptr, m, 4 * H, v2_ple_tok_hist(), v2_ids);
     }
 }
 
@@ -684,7 +714,7 @@ void v2_commit(int m, bool include_mtp) {
     v2::v2_qsa_commit_kv_k<<<n_commit, 256, 0, stream>>>(v2_qsa_dev, n_commit, v2_cursor, RING, mtp_idx);
     if (v2_layers[image_ple_layer_idx()].has_ple) {
         v2::v2_ple_commit_k<<<(size_t(9) * 4 * H + 255) / 256, 256, 0, stream>>>(
-            v2_ple_conv_hist, v2_ple_norm_v, 0, v2_cursor, 0, 4 * H);
+            v2_ple_conv_hist, v2_ple_norm_v, 0, v2_cursor, 0, 4 * H, v2_ple_tok_hist(), v2_ids);
     }
     (void)m;
 }
@@ -926,7 +956,7 @@ void v2_pref(const int *tokens, int m, int pos, bool use_mtp) {
         sampling::count(v2_hist_ptr, v2_ids, m, nullptr, stream);
 #endif
     v2_target(m, pos, m >= 64, 0, 1, coexist.enabled, false);
-    if (v2_layers[image_ple_layer_idx()].has_ple) {
+    if (pdxe.active && v2_layers[image_ple_layer_idx()].has_ple) {
         v2_overlap_pdxe(tokens, m);
         CU(pdx::backend::stream_wait_event(stream, pdxe.ple_ready_ev));
     }

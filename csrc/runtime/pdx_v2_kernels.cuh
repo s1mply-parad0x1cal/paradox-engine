@@ -570,11 +570,108 @@ __global__ void v2_ple_conv_combine_k(U16 *res_hc, const float *gated_in, const 
     res_hc[idx] = v2_bits_bf(combined);
 }
 
+struct V2PdxeVramParams {
+    const uint8_t *rows;
+    uint32_t mode;      // 1 = PDXE_HOST_Q6 (104 B/row), 2 = PDXE_HOST_Q4 (72 B/row)
+    uint32_t row_bytes; // 104 or 72
+    int32_t eos_token_id;
+    int32_t heads_per;
+    uint64_t mults[3];
+    uint64_t head_offsets[16];
+    uint64_t head_vocabs[16];
+};
+
+PDX_DEVICE float v2_fp16_to_fp32(uint16_t h) {
+    uint32_t sign = static_cast<uint32_t>(h & 0x8000u) << 16;
+    uint32_t exp = (h >> 10) & 0x1Fu;
+    uint32_t mant = h & 0x03FFu;
+    uint32_t f32 = 0;
+    if (exp == 0) {
+        if (mant == 0) {
+            f32 = sign;
+        } else {
+            exp = 1;
+            while ((mant & 0x0400u) == 0) {
+                mant <<= 1;
+                --exp;
+            }
+            mant &= 0x03FFu;
+            f32 = sign | ((exp + (127u - 15u)) << 23) | (mant << 13);
+        }
+    } else if (exp == 31) {
+        f32 = sign | 0x7F800000u | (mant << 13);
+    } else {
+        f32 = sign | ((exp + (127u - 15u)) << 23) | (mant << 13);
+    }
+    return __uint_as_float(f32);
+}
+
+// Zero-spill Wave32/warp on-device Engram gather for --pdxe-vram.
+// Grid: dim3(16, m), Block: 32 (one 32-lane warp per (head, token)).
+__global__ void v2_pdxe_vram_gather_k(V2PdxeVramParams p, const int32_t *ids, const int32_t *ple_tok_hist,
+                                      U16 *ple_out, int m) {
+    const int hi = static_cast<int>(blockIdx.x);
+    const int i = static_cast<int>(blockIdx.y);
+    const int lane = static_cast<int>(threadIdx.x);
+    if (i >= m || hi >= 16 || lane >= 32)
+        return;
+
+    const int32_t tok0 = ids[i];
+    const int32_t raw_p1 = (i - 1 >= 0) ? ids[i - 1] : ple_tok_hist[0];
+    const int32_t raw_p2 = (i - 2 >= 0) ? ids[i - 2] : (i == 1 ? ple_tok_hist[0] : ple_tok_hist[1]);
+    const bool cut1 = (raw_p1 < 0) || (raw_p1 == p.eos_token_id);
+    const int32_t ctx1 = cut1 ? p.eos_token_id : raw_p1;
+    const bool cut2 = cut1 || (raw_p2 < 0) || (raw_p2 == p.eos_token_id);
+    const int32_t ctx2 = cut2 ? p.eos_token_id : raw_p2;
+
+    uint64_t mixed = static_cast<uint64_t>(static_cast<int64_t>(tok0)) * p.mults[0];
+    mixed ^= static_cast<uint64_t>(static_cast<int64_t>(ctx1)) * p.mults[1];
+    if (hi >= p.heads_per)
+        mixed ^= static_cast<uint64_t>(static_cast<int64_t>(ctx2)) * p.mults[2];
+    const uint64_t row = (mixed % p.head_vocabs[hi]) + p.head_offsets[hi];
+
+    const uint8_t *src = p.rows + size_t(row) * size_t(p.row_bytes);
+    const uint16_t *scales_h = reinterpret_cast<const uint16_t *>(src);
+    const uint32_t *words = reinterpret_cast<const uint32_t *>(src + 8);
+    U16 *dst = ple_out + size_t(i) * 2048u + size_t(hi) * 128u;
+
+    if (p.mode == 2) {
+        #pragma unroll
+        for (int g = 0; g < 4; ++g) {
+            const float sc = v2_fp16_to_fp32(scales_h[g]);
+            const uint32_t *w = words + g * 4;
+            const uint32_t u = (w[lane >> 3] >> ((lane & 7) * 4)) & 0xFu;
+            const int q = static_cast<int>(u) - 8;
+            dst[g * 32 + lane] = v2_bits_bf(static_cast<float>(q) * sc);
+        }
+    } else {
+        const int bit = 6 * lane;
+        const int wi = bit >> 5;
+        const int sh = bit & 31;
+        #pragma unroll
+        for (int g = 0; g < 4; ++g) {
+            const float sc = v2_fp16_to_fp32(scales_h[g]);
+            const uint32_t *w = words + g * 6;
+            uint32_t u = w[wi] >> sh;
+            if (sh > 26)
+                u |= (w[wi + 1] << (32 - sh));
+            const int q = static_cast<int>(u & 0x3Fu) - 32;
+            dst[g * 32 + lane] = v2_bits_bf(static_cast<float>(q) * sc);
+        }
+    }
+}
+
 __global__ void v2_ple_commit_k(float *conv_hist, const float *normed_in, int base_pos, const pdx::Cursor *cur,
-                                int fixed_count, int hc_dim) {
+                                int fixed_count, int hc_dim, int32_t *ple_tok_hist = nullptr,
+                                const int32_t *ids = nullptr) {
     int count = fixed_count ? fixed_count : cur->count;
     int pos = cur ? cur->pos : base_pos;
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx == 0 && ple_tok_hist != nullptr && ids != nullptr && count > 0) {
+        int32_t p1 = ple_tok_hist[0];
+        ple_tok_hist[1] = (count >= 2) ? ids[count - 2] : p1;
+        ple_tok_hist[0] = ids[count - 1];
+    }
     if (idx >= count * hc_dim)
         return;
     int t = idx / hc_dim;

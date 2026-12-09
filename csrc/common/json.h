@@ -116,7 +116,18 @@ class Json {
             char c = take();
             if (c == '"')
                 return {start, size_t(dst - start)};
-            demand((unsigned char)c >= 32, "control byte in string");
+            unsigned char uc = static_cast<unsigned char>(c);
+            demand(uc >= 32, "control byte in string");
+            if (uc >= 128) {
+                size_t idx = 0;
+                View rem(at - 1, size_t(limit - (at - 1)));
+                (void)codepoint(rem, idx);
+                for (size_t k = 0; k < idx; ++k)
+                    dst[k] = rem[k];
+                dst += idx;
+                at = (at - 1) + idx;
+                continue;
+            }
             if (c != '\\') {
                 *dst++ = c;
                 continue;

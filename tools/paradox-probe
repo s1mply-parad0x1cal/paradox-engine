@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paradox-probe v0.2.1: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
+"""paradox-probe v0.2.2: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-PROBE_VERSION = "0.2.1"
+PROBE_VERSION = "0.2.2"
 KIT_DIR = Path(__file__).resolve().parent
 
 COMPUTE_CAP_TO_ARCH = {
@@ -1217,15 +1217,79 @@ def model_capacity_bytes(entry: dict[str, Any]) -> int:
     return int(entry["byte_size"])
 
 
-def verify_pdxe_sidecar(sidecar: dict[str, Any], models_dir: Path, explicit_pdxe: Path | None = None) -> tuple[bool, Path, str]:
-    pdxe_path = explicit_pdxe if explicit_pdxe is not None else (models_dir / sidecar["pdxe_filename"])
+def resolve_sidecar_spec(
+    entry: dict[str, Any], models_dir: Path, explicit_pdxe: Path | None = None
+) -> tuple[dict[str, Any], Path]:
+    sidecar = entry["engram_sidecar"]
+    alt_list = entry.get("engram_alternate_sidecars", [])
+    if explicit_pdxe is not None:
+        for cand in [sidecar, *alt_list]:
+            if explicit_pdxe.name == cand.get("pdxe_filename") or (
+                explicit_pdxe.is_file() and explicit_pdxe.stat().st_size == int(cand.get("byte_size", -1))
+            ):
+                return cand, explicit_pdxe
+        return sidecar, explicit_pdxe
+    primary = models_dir / sidecar["pdxe_filename"]
+    if primary.is_file():
+        return sidecar, primary
+    for cand in alt_list:
+        alt_p = models_dir / cand["pdxe_filename"]
+        if alt_p.is_file():
+            return cand, alt_p
+    return sidecar, primary
+
+
+def effective_pdxe_budgets(
+    entry: dict[str, Any],
+    models_dir: Path,
+    explicit_pdxe: Path | None,
+    pdxe_mode: str,
+    vram_total_bytes: int,
+    reserve_bytes: int,
+    host_mem_avail: int,
+) -> tuple[int, int, str]:
+    base_arena = model_capacity_bytes(entry)
+    sidecar = entry.get("engram_sidecar")
+    if not (isinstance(sidecar, dict) and sidecar.get("pdxe_filename")):
+        return base_arena, 0, "none"
+    spec, pdxe_path = resolve_sidecar_spec(entry, models_dir, explicit_pdxe)
+    sc_bytes = pdxe_path.stat().st_size if pdxe_path.is_file() else int(spec.get("byte_size", 0))
+    data_bytes = max(0, sc_bytes - 4096)
+    vram_slab = (data_bytes + 4095) & ~4095
+    if sc_bytes >= (14 << 30):
+        full_host_ram = int(entry.get("min_host_mem_available_bytes", 19864223744))
+    elif sc_bytes >= (1 << 30):
+        full_host_ram = int(spec.get("min_host_mem_available_bytes", sc_bytes + (1792 << 20)))
+    else:
+        full_host_ram = sc_bytes + (512 << 20)
+
+    eff_mode = pdxe_mode
+    if eff_mode == "auto":
+        if vram_total_bytes >= base_arena + vram_slab + reserve_bytes:
+            eff_mode = "vram"
+        elif host_mem_avail >= full_host_ram:
+            eff_mode = "host"
+        else:
+            eff_mode = "demand-paged"
+
+    if eff_mode == "vram":
+        return base_arena + vram_slab, 0, "vram"
+    if eff_mode in ("demand-paged", "demand_paged"):
+        return base_arena, 512 << 20, "demand-paged"
+    return base_arena, full_host_ram, "host"
+
+
+def verify_pdxe_sidecar(
+    entry: dict[str, Any], models_dir: Path, explicit_pdxe: Path | None = None
+) -> tuple[bool, Path, str]:
+    spec, pdxe_path = resolve_sidecar_spec(entry, models_dir, explicit_pdxe)
     if not pdxe_path.is_file():
         return False, pdxe_path, f"missing sidecar {pdxe_path.name}"
     sz = pdxe_path.stat().st_size
-    if sz != int(sidecar["byte_size"]):
-        return False, pdxe_path, f"pdxe byte_size mismatch: got {sz}, expected {sidecar['byte_size']}"
     if sz < 4096:
         return False, pdxe_path, f"pdxe too small: {sz}"
+    if "byte_size" in spec and sz != int(spec["byte_size"]):
+        return False, pdxe_path, f"pdxe byte_size mismatch: got {sz}, expected {spec['byte_size']}"
 
     h_file = hashlib.sha256()
     h_data = hashlib.sha256()
@@ -1237,22 +1301,22 @@ def verify_pdxe_sidecar(sidecar: dict[str, Any], models_dir: Path, explicit_pdxe
         magic, ver, mode, num_rows, head_dim, group_size, row_bytes, _rsv, data_off, data_bytes, hdr_dsha, hdr_uuid = struct.unpack(
             "<8sIIQIIIIQQ32s16s", hdr[:104]
         )
+        valid_mode = (mode == 1 and row_bytes == 104) or (mode == 2 and row_bytes == 72)
         if (
             magic != b"PDXENG2\x00"
             or ver != 2
-            or mode != 1
+            or not valid_mode
             or head_dim != 128
             or group_size != 32
-            or row_bytes != 104
             or data_off != 4096
             or data_off + data_bytes != sz
             or num_rows * row_bytes != data_bytes
         ):
             return False, pdxe_path, "invalid .pdxe header metadata"
-        exp_uuid = sidecar.get("model_uuid", "")
+        exp_uuid = spec.get("model_uuid", entry.get("engram_sidecar", {}).get("model_uuid", ""))
         if exp_uuid and hdr_uuid.hex() != exp_uuid:
             return False, pdxe_path, f".pdxe model_uuid mismatch: got {hdr_uuid.hex()}, expected {exp_uuid}"
-        exp_dsha = sidecar.get("data_sha256", "")
+        exp_dsha = spec.get("data_sha256", "")
         if exp_dsha and hdr_dsha.hex() != exp_dsha:
             return False, pdxe_path, f".pdxe header data_sha256 mismatch: got {hdr_dsha.hex()}, expected {exp_dsha}"
         while True:
@@ -1264,8 +1328,10 @@ def verify_pdxe_sidecar(sidecar: dict[str, Any], models_dir: Path, explicit_pdxe
 
     file_dig = h_file.hexdigest()
     data_dig = h_data.hexdigest()
-    if file_dig != sidecar["sha256"]:
-        return False, pdxe_path, f".pdxe file sha256 mismatch: got {file_dig}, expected {sidecar['sha256']}"
+    if "sha256" in spec and file_dig != spec["sha256"]:
+        return False, pdxe_path, f".pdxe file sha256 mismatch: got {file_dig}, expected {spec['sha256']}"
+    if data_dig != hdr_dsha.hex():
+        return False, pdxe_path, f".pdxe payload data_sha256 mismatch: got {data_dig}, header {hdr_dsha.hex()}"
     if exp_dsha and data_dig != exp_dsha:
         return False, pdxe_path, f".pdxe payload data_sha256 mismatch: got {data_dig}, expected {exp_dsha}"
     return True, pdxe_path, file_dig
@@ -1294,7 +1360,7 @@ def verify_model_artifact(
         return False, pdx_path, None, f"sha256 mismatch: got {digest}, expected {entry['sha256']}"
     sidecar = entry.get("engram_sidecar")
     if isinstance(sidecar, dict) and sidecar.get("pdxe_filename"):
-        ok_s, pdxe_path, msg_s = verify_pdxe_sidecar(sidecar, models_dir, explicit_pdxe=explicit_pdxe)
+        ok_s, pdxe_path, msg_s = verify_pdxe_sidecar(entry, models_dir, explicit_pdxe=explicit_pdxe)
         if not ok_s:
             return False, pdx_path, pdxe_path, msg_s
         return True, pdx_path, pdxe_path, digest
@@ -1317,6 +1383,7 @@ def run_stage3_operators(
     explicit_pdxe: Path | None = None,
     model_filter: set[str] | None = None,
     simulate_avail_mib: int | None = None,
+    pdxe_mode: str = "host",
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     prof_path = profiles_dir / f"{dev.arch}.json"
@@ -1336,7 +1403,9 @@ def run_stage3_operators(
             model_results[mid] = {"status": "FAIL", "error": "unsupported_pdx_version (expected pdx_format_version == 2)"}
             overall_ok = False
             continue
-        req_bytes = model_capacity_bytes(entry)
+        req_bytes, min_ram, eff_pdxe_mode = effective_pdxe_budgets(
+            entry, models_dir, explicit_pdxe, pdxe_mode, dev.vram_total_bytes, reserve_bytes, host_mem_avail
+        )
         if req_bytes + reserve_bytes > dev.vram_total_bytes:
             model_results[mid] = {
                 "status": "unsupported_capacity",
@@ -1346,7 +1415,6 @@ def run_stage3_operators(
             }
             continue
 
-        min_ram = int(entry.get("min_host_mem_available_bytes", 0))
         if min_ram > 0 and host_mem_avail < min_ram:
             model_results[mid] = {
                 "status": "unsupported_host_ram",
@@ -1397,7 +1465,7 @@ def run_stage3_operators(
                 entry["sha256"],
             ]
             if pdxe_path is not None:
-                cmd.extend(["--pdxe", str(pdxe_path)])
+                cmd.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
             if simulate_avail_mib is not None:
                 cmd.extend(["--simulate-mem-available-mib", str(simulate_avail_mib)])
             cmd.extend([str(pdx_path), "rollback", str(panel), str(pos)])
@@ -1524,6 +1592,7 @@ def run_stage4_qualify(
     explicit_pdxe: Path | None = None,
     model_filter: set[str] | None = None,
     simulate_avail_mib: int | None = None,
+    pdxe_mode: str = "host",
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     prof_path = profiles_dir / f"{dev.arch}.json"
@@ -1543,7 +1612,9 @@ def run_stage4_qualify(
             model_results[mid] = {"status": "FAIL", "error": "unsupported_pdx_version (expected pdx_format_version == 2)"}
             overall_ok = False
             continue
-        req_bytes = model_capacity_bytes(entry)
+        req_bytes, min_ram, eff_pdxe_mode = effective_pdxe_budgets(
+            entry, models_dir, explicit_pdxe, pdxe_mode, dev.vram_total_bytes, reserve_bytes, host_mem_avail
+        )
         if req_bytes + reserve_bytes > dev.vram_total_bytes:
             model_results[mid] = {
                 "status": "unsupported_capacity",
@@ -1553,7 +1624,6 @@ def run_stage4_qualify(
             }
             continue
 
-        min_ram = int(entry.get("min_host_mem_available_bytes", 0))
         if min_ram > 0 and host_mem_avail < min_ram:
             model_results[mid] = {
                 "status": "unsupported_host_ram",
@@ -1594,7 +1664,7 @@ def run_stage4_qualify(
             entry["sha256"],
         ]
         if pdxe_path is not None:
-            cmd.extend(["--pdxe", str(pdxe_path)])
+            cmd.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
         if simulate_avail_mib is not None:
             cmd.extend(["--simulate-mem-available-mib", str(simulate_avail_mib)])
         cmd.extend([str(pdx_path), "bench", str(panel), "4096"])
@@ -1924,6 +1994,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bin-dir", default=None, help="Directory holding <backend>-<arch>/{paradox-run,paradox-primitives}")
     parser.add_argument("--models-dir", default=None, help="Directory holding .pdx/.pdxe weights for qualify suite")
     parser.add_argument("--pdxe", default=None, help="Optional explicit path override to .pdxe sidecar")
+    parser.add_argument(
+        "--pdxe-mode",
+        default="host",
+        choices=["host", "demand-paged", "vram", "auto"],
+        help=".pdxe sidecar residency mode (host, demand-paged, vram, or auto)",
+    )
+    parser.add_argument("--pdxe-vram", action="store_true", help="Shorthand for --pdxe-mode vram")
+    parser.add_argument("--pdxe-demand-paged", action="store_true", help="Shorthand for --pdxe-mode demand-paged")
     parser.add_argument("--manifest", default=None, help="Path to manifests/models.json")
     parser.add_argument("--profiles-dir", default=None, help="Path to profiles/ directory")
     parser.add_argument("--panel-9b", default=None, help="Path to 9B golden prompt panel binary")
@@ -1935,11 +2013,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--simulate-mem-available-mib", type=int, default=None, help="Test hook: simulate /proc/meminfo MemAvailable in MiB")
     parser.add_argument("--version", action="version", version=f"paradox-probe {PROBE_VERSION}")
     args = parser.parse_args(argv)
+    if args.pdxe_vram:
+        args.pdxe_mode = "vram"
+    elif args.pdxe_demand_paged:
+        args.pdxe_mode = "demand-paged"
 
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if (KIT_DIR.parent / "build/v0.5.2").exists():
+    if (KIT_DIR.parent / "build/v0.5.3").exists():
+        bin_fallback = KIT_DIR.parent / "build/v0.5.3"
+    elif (KIT_DIR.parent / "build/v0.5.2").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.5.2"
     elif (KIT_DIR.parent / "build/v0.5.1").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.5.1"
@@ -2036,6 +2120,7 @@ def main(argv: list[str] | None = None) -> int:
                 eff_reserve, run_dir, args.timeout_sec, sim_t,
                 explicit_pdxe=explicit_pdxe, model_filter=model_filter,
                 simulate_avail_mib=args.simulate_mem_available_mib,
+                pdxe_mode=args.pdxe_mode,
             )
         elif stage_name == "stage4_qualify":
             rec = run_stage4_qualify(
@@ -2043,6 +2128,7 @@ def main(argv: list[str] | None = None) -> int:
                 eff_reserve, run_dir, args.timeout_sec, sim_t,
                 explicit_pdxe=explicit_pdxe, model_filter=model_filter,
                 simulate_avail_mib=args.simulate_mem_available_mib,
+                pdxe_mode=args.pdxe_mode,
             )
         elif stage_name == "stage5_profile":
             rec = run_stage5_profile(dev, bin_dir, run_dir, args.timeout_sec, args.simulate_missing_tool, sim_t)

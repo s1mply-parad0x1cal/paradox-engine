@@ -162,14 +162,14 @@ class StaticArena {
     explicit StaticArena(size_t bytes) : size(bytes) { PDX_CHECK(malloc_device(reinterpret_cast<void **>(&base), size)); }
 
     void load(const pdx::MappedPdxImage &image, bool zero_tail) {
-        if (image.header.arena_bytes != size)
+        if (size < image.header.arena_bytes)
             throw std::runtime_error("PDX arena size mismatch");
         if (zero_tail) {
             constexpr size_t chunk = 4 * 1024 * 1024;
             for (size_t offset = 0; offset < image.size; offset += chunk) {
                 PDX_CHECK(memcpy_h2d(base + offset, image.data + offset, std::min(chunk, image.size - offset)));
             }
-            PDX_CHECK(memset_device(base + image.size, 0, size - image.size));
+            PDX_CHECK(memset_device(base + image.size, 0, image.header.arena_bytes - image.size));
             PDX_CHECK(device_sync());
         } else {
             PDX_CHECK(memcpy_h2d(base, image.data, image.size));

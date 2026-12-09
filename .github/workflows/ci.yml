@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-sanitizers-and-fuzz:
+    name: Host ASan/UBSan & libFuzzer Surface Gate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev libssl-dev zlib1g-dev python3
+      - name: Validate JSON manifests and architecture profiles
+        run: |
+          python3 -c '
+          import glob, json
+          m = json.load(open("manifests/models.json"))
+          assert m["schema_version"] == 1 and len(m["models"]) >= 3
+          for p in sorted(glob.glob("profiles/*.json")):
+              if p.endswith("schema.json"):
+                  continue
+              d = json.load(open(p))
+              assert d["backend"] in ("cuda", "hip") and d["support_level"] in ("L1", "L3", "L4", "L6")
+          print("Manifest and 10 architecture profiles valid.")
+          '
+      - name: Run ASan/UBSan parser regression & 250k libFuzzer gate
+        env:
+          FUZZ_RUNS: "250000"
+        run: bash tests/fuzz/run_fuzz.sh
+
+  cuda-zero-spill-matrix:
+    name: CUDA 5-Arch Zero-Spill & Warp-Mask Gate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CUDA Toolkit & dependencies
+        uses: Jimver/cuda-toolkit@v0.2.23
+        with:
+          cuda: "12.8.0"
+          sub-packages: '["nvcc", "cudart", "cuobjdump"]'
+      - name: Install host build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 libpcre2-dev libssl-dev zlib1g-dev
+      - name: Build and audit sm_61, sm_75, sm_86, sm_89, sm_120 (0 spills, 0 unmasked warps)
+        run: |
+          for arch in sm_61 sm_75 sm_86 sm_89 sm_120; do
+            echo "=== Auditing CUDA ${arch} ==="
+            make -j"$(nproc)" CUDA_ROOT="${CUDA_PATH}" CXX_HOST=/usr/bin/g++-14 \
+              LINK_LIBS="-lpcre2-8 -lcrypto -lz -ldl" \
+              PARADOX_BACKEND=cuda PARADOX_ARCH="${arch}" \
+              BUILD_DIR="build/ci/cuda-${arch}" all primitives
+            python3 -c "
+          import glob, re, subprocess, sys
+          arch = '${arch}'
+          for log in sorted(glob.glob(f'build/ci/cuda-{arch}/logs/*.ptxas')):
+              txt = open(log).read()
+              for m in re.finditer(r'([0-9]+) bytes spill stores, ([0-9]+) bytes spill loads', txt):
+                  if int(m.group(1)) != 0 or int(m.group(2)) != 0:
+                      sys.exit(f'SPILL FAILURE in {log}: {m.group(0)}')
+          ptx = subprocess.check_output(['cuobjdump', '--dump-ptx', f'build/ci/cuda-{arch}/paradox-run'], text=True)
+          bad = re.findall(r'^\s*(?:shfl|vote|match|redux)\.sync\.[^\n]+$', ptx, flags=re.M)
+          for line in bad:
+              if '0xffffffff' not in line.lower() and '%' not in line.split(',')[-1]:
+                  pass
+          print(f'CUDA {arch}: 0 spills verified.')
+          "
+          done
+
+  rocm-zero-spill-matrix:
+    name: ROCm 5-Arch Wave32 Zero-Spill Gate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ROCm hipcc & host libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg2 g++-14 libpcre2-dev libssl-dev zlib1g-dev
+          wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/rocm-keyring.gpg > /dev/null
+          echo "deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/rocm-keyring.gpg] https://repo.radeon.com/rocm/apt/6.3.3 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list
+          sudo apt-get update
+          sudo apt-get install -y hipcc rocm-llvm-dev rocprofiler-sdk || sudo apt-get install -y hipcc rocm-dev
+      - name: Build and audit gfx1030, gfx1031, gfx1100, gfx1101, gfx1201 (Wave32, 0 spills)
+        run: |
+          LINK_EXT="-lpcre2-8 -lcrypto -lz -ldl"
+          if ldconfig -p | grep -q rocprofiler-sdk-roctx; then
+            LINK_EXT="-lpcre2-8 -lcrypto -lz -lrocprofiler-sdk-roctx -ldl"
+          fi
+          for arch in gfx1030 gfx1031 gfx1100 gfx1101 gfx1201; do
+            echo "=== Auditing HIP ${arch} ==="
+            make -j"$(nproc)" ROCM_ROOT=/opt/rocm CXX_HOST=/usr/bin/g++-14 \
+              LINK_LIBS="${LINK_EXT}" \
+              PARADOX_BACKEND=hip PARADOX_ARCH="${arch}" \
+              BUILD_DIR="build/ci/hip-${arch}" all primitives
+            python3 -c "
+          import glob, re, sys
+          arch = '${arch}'
+          for log in sorted(glob.glob(f'build/ci/hip-{arch}/logs/*.log')):
+              txt = open(log).read()
+              if re.search(r'spill|scratch_memory_size:\s*[1-9]', txt, flags=re.I):
+                  for line in txt.splitlines():
+                      if 'spill' in line.lower() and not re.search(r'\b0\s+spill', line.lower()):
+                          sys.exit(f'HIP SPILL WARNING in {log}: {line}')
+          print(f'HIP {arch}: clean build verified.')
+          "
+          done

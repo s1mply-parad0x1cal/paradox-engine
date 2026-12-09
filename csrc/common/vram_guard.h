@@ -263,12 +263,50 @@ inline size_t query_host_mem_available_bytes(long long simulate_avail_mib = -1) 
     return 0;
 }
 
-inline size_t required_host_ram_for_sidecar(size_t sidecar_bytes) {
-    if (sidecar_bytes == 0)
+enum class PdxeResidency : int {
+    Host = 0,
+    DemandPaged = 1,
+    Vram = 2,
+    Auto = 3,
+};
+
+inline PdxeResidency parse_pdxe_residency(std::string_view s) {
+    if (s.empty() || s == "host")
+        return PdxeResidency::Host;
+    if (s == "demand-paged" || s == "demand_paged")
+        return PdxeResidency::DemandPaged;
+    if (s == "vram" || s == "device")
+        return PdxeResidency::Vram;
+    if (s == "auto")
+        return PdxeResidency::Auto;
+    throw std::runtime_error("invalid --pdxe-mode (expected host, demand-paged, vram, or auto)");
+}
+
+inline const char *pdxe_residency_name(PdxeResidency r) {
+    switch (r) {
+    case PdxeResidency::Host:
+        return "host";
+    case PdxeResidency::DemandPaged:
+        return "demand_paged";
+    case PdxeResidency::Vram:
+        return "vram";
+    case PdxeResidency::Auto:
+        return "auto";
+    }
+    return "host";
+}
+
+inline size_t required_host_ram_for_sidecar(size_t sidecar_bytes,
+                                            PdxeResidency residency = PdxeResidency::Host) {
+    if (sidecar_bytes == 0 || residency == PdxeResidency::Vram)
         return 0;
-    constexpr size_t kMinProductionSidecarRamBytes = 19864223744ull; // 18.5 GiB
+    if (residency == PdxeResidency::DemandPaged)
+        return 512ull << 20; // Minimal 512 MiB OS headroom for demand-paged NVMe mmap
+    constexpr size_t kMinProductionQ6RamBytes = 19864223744ull; // 18.5 GiB for 15.50 GiB Q6 sidecar
+    if (sidecar_bytes >= (14ull << 30))
+        return kMinProductionQ6RamBytes;
     if (sidecar_bytes >= (1ull << 30))
-        return kMinProductionSidecarRamBytes;
+        return sidecar_bytes + (1792ull << 20); // e.g. 10.73 GiB Q4 + 1.75 GiB = ~12.48 GiB
     return sidecar_bytes + (512ull << 20);
 }
 

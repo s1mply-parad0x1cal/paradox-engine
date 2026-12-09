@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+OUT_DIR="${BUILD_FUZZ_DIR:-${ROOT}/build/v0.5.3/fuzz}"
+CXX_FUZZ="${CXX_FUZZ:-clang++}"
+FUZZ_RUNS="${FUZZ_RUNS:-250000}"
+
+mkdir -p "${OUT_DIR}/corpus"
+
+# Seed corpus with representative HTTP, JSON, Qwen3.5/Qwen4 chat, tool_call, and Unicode inputs
+cat > "${OUT_DIR}/corpus/seed_http.txt" <<'EOF'
+POST /v1/chat/completions HTTP/1.1
+Host: 127.0.0.1:18080
+Content-Type: application/json
+Content-Length: 92
+
+{"model":"test","messages":[{"role":"user","content":"Hello café!"}],"reasoning_effort":"low"}
+EOF
+
+cat > "${OUT_DIR}/corpus/seed_tools.json" <<'EOF'
+{"messages":[{"role":"developer","content":"Be concise."},{"role":"user","content":"Run ls"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","function":{"name":"bash","arguments":"{\"cmd\":\"ls -la\"}"}}]},{"role":"tool","content":"ok"}],"tools":[{"type":"function","function":{"name":"bash","parameters":{"type":"object","properties":{"cmd":{"type":"string"}}}}}],"reasoning_effort":"medium","preserve_thinking":true}
+EOF
+
+cat > "${OUT_DIR}/corpus/seed_tool_xml.txt" <<'EOF'
+<function=bash>
+<parameter=command>
+echo "héllo"
+</parameter>
+<parameter=timeout>
+30
+</parameter>
+</function>
+EOF
+
+printf 'e\xcc\x95\xcc\x96\xcc\x80\xe1\xba\xbf<|im_start|>user\n<tts_text_bos_single>test<|im_end|>' > "${OUT_DIR}/corpus/seed_unicode.bin"
+
+echo "[1/2] Building and running ASan+UBSan deterministic parser/tokenizer regression suite..."
+"${CXX_FUZZ}" -O2 -g -std=c++20 -fsanitize=address,undefined -fno-omit-frame-pointer \
+  -DPDX_REGRESSION_MAIN \
+  -I"${ROOT}/csrc/common" -I"${ROOT}/csrc/server" \
+  "${ROOT}/tests/fuzz/fuzz_server_surface.cpp" \
+  -lpcre2-8 -o "${OUT_DIR}/regression_server_surface"
+
+"${OUT_DIR}/regression_server_surface"
+
+echo "[2/2] Building and running libFuzzer+ASan+UBSan soak (${FUZZ_RUNS} runs)..."
+"${CXX_FUZZ}" -O2 -g -std=c++20 -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+  -DPDX_LIBFUZZER \
+  -I"${ROOT}/csrc/common" -I"${ROOT}/csrc/server" \
+  "${ROOT}/tests/fuzz/fuzz_server_surface.cpp" \
+  -lpcre2-8 -o "${OUT_DIR}/fuzz_server_surface"
+
+"${OUT_DIR}/fuzz_server_surface" "${OUT_DIR}/corpus" \
+  -runs="${FUZZ_RUNS}" -max_len=16384 -timeout=5 -print_final_stats=1

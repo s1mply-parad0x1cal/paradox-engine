@@ -1,0 +1,18 @@
+{
+  "path": "artifacts/Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe",
+  "mode": "PDXE_HOST_Q4",
+  "num_rows": 160003584,
+  "head_dim": 128,
+  "group_size": 32,
+  "row_bytes": 72,
+  "data_offset": 4096,
+  "data_bytes": 11520258048,
+  "file_bytes": 11520262144,
+  "model_uuid": "b08b14139f9f533789d1c07ac7923001",
+  "data_sha256": "8d7aa4d343fb81a2784c7c623d5cb42a466f41d7eee6e5c25262736fa3a98cf5",
+  "file_sha256": "456eed88ce942da1edfdbd68fbc53c9bad5802da42b597eacd0ad51b57a69562",
+  "elapsed_s": 74.03,
+  "peak_rss_anon_bytes": 860160000,
+  "vm_hwm_bytes": 1530003456,
+  "end_rss_anon_bytes": 860160000
+}

@@ -1,7 +1,8 @@
-"""Stream Qwen4-35B-A3B Layer-1 PLE shards into canonical B2_PDXE_Q6 sidecar artifacts/Qwen4-35B-A3B-engram-q6-v0.5.pdxe."""
+"""Stream Qwen4-35B-A3B Layer-1 PLE shards into canonical PDXE_HOST_Q6 or PDXE_HOST_Q4 sidecars."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -18,19 +19,15 @@ from .mem_guard import ROOT, check_anon_cap, install_mem_guard, sample_memory
 
 CACHE = ROOT / ".p0-cache/v0.5"
 BF16_DIR = CACHE / "bf16"
-OUT_PDXE = ROOT / "artifacts/Qwen4-35B-A3B-engram-q6-v0.5.pdxe"
-RECEIPT = ROOT / "docs/v0.5/receipts/p1/pdxe-build.json"
-MEM_LOG = ROOT / "docs/v0.5/receipts/p1/mem-telemetry.jsonl"
 
 MAGIC = b"PDXENG2\x00"
 VERSION = 2
 MODE_PDXE_HOST_Q6 = 1
+MODE_PDXE_HOST_Q4 = 2
 NUM_ROWS = 160_003_584
 HEAD_DIM = 128
 GROUP_SIZE = 32
-ROW_BYTES = 104
 DATA_OFFSET = 4096
-DATA_BYTES = NUM_ROWS * ROW_BYTES
 MODEL_UUID = uuid.uuid5(
     uuid.NAMESPACE_URL,
     "Qwen/Qwen4-35B-A3B:c93e56b88723044caa5fb44d752795e41f7a0cc8",
@@ -57,25 +54,45 @@ def pack_q6_chunk(x_bf16: torch.Tensor) -> np.ndarray:
         if sh > 26:
             words[:, wi + 1] |= vj >> (32 - sh)
 
-    out = torch.empty((n, ROW_BYTES), dtype=torch.uint8, device=x_bf16.device)
+    out = torch.empty((n, 104), dtype=torch.uint8, device=x_bf16.device)
     out[:, :8] = scale.reshape(n, 4).view(torch.uint8)
     out[:, 8:] = words.to(torch.uint32).reshape(n, 24).view(torch.uint8)
     return out.cpu().numpy()
 
 
-def make_header(data_sha256: bytes) -> bytes:
+def pack_q4_chunk(x_bf16: torch.Tensor) -> np.ndarray:
+    """Quantize [N, 128] BF16 on GPU to packed 72-B/row uint8 CPU array (group-32 sym FP16 scale + 4-bit nibbles)."""
+    n, d = x_bf16.shape
+    assert d == HEAD_DIM
+    g = x_bf16.float().reshape(n, 4, GROUP_SIZE)
+    scale = (g.abs().amax(dim=-1, keepdim=True) / 7.0).clamp(min=1e-8).to(torch.float16)
+    sf = scale.float()
+    q = torch.round(g / sf).clamp(-7.0, 7.0).to(torch.int32)
+    u = (q + 8).reshape(n * 4, 4, 8).to(torch.int64)
+
+    words = torch.zeros((n * 4, 4), dtype=torch.int64, device=x_bf16.device)
+    for k in range(8):
+        words |= u[:, :, k] << (4 * k)
+
+    out = torch.empty((n, 72), dtype=torch.uint8, device=x_bf16.device)
+    out[:, :8] = scale.reshape(n, 4).view(torch.uint8)
+    out[:, 8:] = words.to(torch.uint32).reshape(n, 16).view(torch.uint8)
+    return out.cpu().numpy()
+
+
+def make_header(mode_id: int, mode_name: str, row_bytes: int, data_bytes: int, data_sha256: bytes) -> bytes:
     hdr = struct.pack(
         "<8sIIQIIIIQQ32s16s",
         MAGIC,
         VERSION,
-        MODE_PDXE_HOST_Q6,
+        mode_id,
         NUM_ROWS,
         HEAD_DIM,
         GROUP_SIZE,
-        ROW_BYTES,
+        row_bytes,
         0,
         DATA_OFFSET,
-        DATA_BYTES,
+        data_bytes,
         data_sha256,
         MODEL_UUID,
     )
@@ -83,11 +100,11 @@ def make_header(data_sha256: bytes) -> bytes:
     meta = json.dumps(
         {
             "format": "PDXE-v2",
-            "mode": "PDXE_HOST_Q6",
+            "mode": mode_name,
             "num_rows": NUM_ROWS,
             "head_dim": HEAD_DIM,
             "group_size": GROUP_SIZE,
-            "row_bytes": ROW_BYTES,
+            "row_bytes": row_bytes,
             "source_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
         },
         separators=(",", ":"),
@@ -99,22 +116,51 @@ def make_header(data_sha256: bytes) -> bytes:
     return bytes(page)
 
 
-def main() -> int:
-    install_mem_guard("build_pdxe", log_path=MEM_LOG)
-    RECEIPT.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PDXE.parent.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build Qwen4-35B-A3B .pdxe Engram sidecar (Q6 or Q4)")
+    parser.add_argument("--mode", choices=["q6", "q4"], default="q6", help="Quantization mode: q6 (104 B/row) or q4 (72 B/row)")
+    parser.add_argument("--out", default=None, help="Output .pdxe path")
+    parser.add_argument("--receipt", default=None, help="Output build JSON receipt path")
+    parser.add_argument("--mem-log", default=None, help="Memory telemetry JSONL path")
+    args = parser.parse_args(argv)
+
+    if args.mode == "q6":
+        mode_id = MODE_PDXE_HOST_Q6
+        mode_name = "PDXE_HOST_Q6"
+        row_bytes = 104
+        pack_fn = pack_q6_chunk
+        default_out = ROOT / "artifacts/Qwen4-35B-A3B-engram-q6-v0.5.pdxe"
+        default_receipt = ROOT / "docs/v0.5/receipts/p1/pdxe-build.json"
+        default_mem = ROOT / "docs/v0.5/receipts/p1/mem-telemetry.jsonl"
+    else:
+        mode_id = MODE_PDXE_HOST_Q4
+        mode_name = "PDXE_HOST_Q4"
+        row_bytes = 72
+        pack_fn = pack_q4_chunk
+        default_out = ROOT / "artifacts/Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe"
+        default_receipt = ROOT / "docs/v0.5.3/receipts/pdxe-q4-build.json"
+        default_mem = ROOT / "docs/v0.5.3/receipts/pdxe-q4-mem-telemetry.jsonl"
+
+    out_pdxe = Path(args.out).resolve() if args.out else default_out
+    receipt_path = Path(args.receipt).resolve() if args.receipt else default_receipt
+    mem_log = Path(args.mem_log).resolve() if args.mem_log else default_mem
+    data_bytes = NUM_ROWS * row_bytes
+
+    install_mem_guard(f"build_pdxe_{args.mode}", log_path=mem_log)
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    out_pdxe.parent.mkdir(parents=True, exist_ok=True)
 
     idx = json.loads((BF16_DIR / "model.safetensors.index.json").read_text())["weight_map"]
     gpu = torch.device("cuda")
     t0 = time.perf_counter()
 
-    part = OUT_PDXE.with_suffix(".pdxe.partial")
+    part = out_pdxe.with_suffix(".pdxe.partial")
     data_hasher = hashlib.sha256()
     total_rows = 0
     zero_hdr = bytes(DATA_OFFSET)
 
     with part.open("w+b", buffering=0) as out_f:
-        os.posix_fallocate(out_f.fileno(), 0, DATA_OFFSET + DATA_BYTES)
+        os.posix_fallocate(out_f.fileno(), 0, DATA_OFFSET + data_bytes)
         out_f.seek(0)
         out_f.write(zero_hdr)
 
@@ -125,10 +171,9 @@ def main() -> int:
                 t_cpu = sf.get_tensor(key)
             n_rows = int(t_cpu.shape[0])
             assert t_cpu.shape == (n_rows, HEAD_DIM) and t_cpu.dtype == torch.bfloat16
-            # Chunk GPU encode to keep peak VRAM small.
             for r0 in range(0, n_rows, 262_144):
                 r1 = min(n_rows, r0 + 262_144)
-                chunk_u8 = pack_q6_chunk(t_cpu[r0:r1].to(gpu))
+                chunk_u8 = pack_fn(t_cpu[r0:r1].to(gpu))
                 buf = memoryview(chunk_u8)
                 data_hasher.update(buf)
                 out_f.write(buf)
@@ -144,28 +189,27 @@ def main() -> int:
                 if si % 8 == 7:
                     os.posix_fadvise(out_f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
             if si % 16 == 15 or si == 127:
-                mem = check_anon_cap(f"build_pdxe:shard_{si}")
+                mem = check_anon_cap(f"build_pdxe_{args.mode}:shard_{si}")
                 print(
-                    f"[build_pdxe] shard={si+1}/128 rows={total_rows}/{NUM_ROWS} "
+                    f"[build_pdxe:{args.mode}] shard={si+1}/128 rows={total_rows}/{NUM_ROWS} "
                     f"anon={mem['rss_anon_bytes']/(1<<30):.2f}GiB elapsed={time.perf_counter()-t0:.1f}s",
                     flush=True,
                 )
 
         assert total_rows == NUM_ROWS
         data_sha = data_hasher.digest()
-        hdr_bytes = make_header(data_sha)
+        hdr_bytes = make_header(mode_id, mode_name, row_bytes, data_bytes, data_sha)
         out_f.seek(0)
         out_f.write(hdr_bytes)
         os.fsync(out_f.fileno())
         if hasattr(os, "posix_fadvise"):
             os.posix_fadvise(out_f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
 
-    part.replace(OUT_PDXE)
-    assert OUT_PDXE.stat().st_size == DATA_OFFSET + DATA_BYTES
+    part.replace(out_pdxe)
+    assert out_pdxe.stat().st_size == DATA_OFFSET + data_bytes
 
-    # Compute full file_sha256 without inflating page cache persistently.
     fh = hashlib.sha256()
-    with OUT_PDXE.open("rb") as f:
+    with out_pdxe.open("rb") as f:
         n_read = 0
         while True:
             blk = f.read(8 << 20)
@@ -180,16 +224,17 @@ def main() -> int:
     file_sha_hex = fh.hexdigest()
 
     mem = sample_memory()
+    rel_out = str(out_pdxe.relative_to(ROOT)) if out_pdxe.is_relative_to(ROOT) else out_pdxe.name
     receipt = {
-        "path": str(OUT_PDXE.relative_to(ROOT)),
-        "mode": "PDXE_HOST_Q6",
+        "path": rel_out,
+        "mode": mode_name,
         "num_rows": NUM_ROWS,
         "head_dim": HEAD_DIM,
         "group_size": GROUP_SIZE,
-        "row_bytes": ROW_BYTES,
+        "row_bytes": row_bytes,
         "data_offset": DATA_OFFSET,
-        "data_bytes": DATA_BYTES,
-        "file_bytes": DATA_OFFSET + DATA_BYTES,
+        "data_bytes": data_bytes,
+        "file_bytes": DATA_OFFSET + data_bytes,
         "model_uuid": uuid.UUID(bytes=MODEL_UUID).hex,
         "data_sha256": data_sha.hex(),
         "file_sha256": file_sha_hex,
@@ -198,8 +243,8 @@ def main() -> int:
         "vm_hwm_bytes": mem["vm_hwm_bytes"],
         "end_rss_anon_bytes": mem["rss_anon_bytes"],
     }
-    RECEIPT.write_text(json.dumps(receipt, indent=2) + "\n")
-    print(json.dumps(receipt, indent=2), flush=True)
+    receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt, indent=2))
     return 0
 
 

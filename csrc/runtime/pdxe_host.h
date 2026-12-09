@@ -1,9 +1,11 @@
 #pragma once
 #include "../backends/backend.h"
 #include "../common/pdx_image.h"
+#include "../common/vram_guard.h"
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <fcntl.h>
 #include <filesystem>
@@ -20,7 +22,7 @@ namespace pdx::runtime {
 struct alignas(8) PdxeHeader {
     char magic[8];
     uint32_t version;
-    uint32_t mode;
+    uint32_t mode; // 1 = PDXE_HOST_Q6 (104 B/row), 2 = PDXE_HOST_Q4 (72 B/row)
     uint64_t num_rows;
     uint32_t head_dim;
     uint32_t group_size;
@@ -32,6 +34,15 @@ struct alignas(8) PdxeHeader {
     uint8_t model_uuid[16];
 };
 static_assert(sizeof(PdxeHeader) == 104, "PdxeHeader must be 104 bytes");
+
+struct PdxeProbeInfo {
+    bool present = false;
+    std::string resolved_path;
+    size_t file_size = 0;
+    size_t data_bytes = 0;
+    size_t vram_slab_bytes = 0;
+    PdxeHeader hdr{};
+};
 
 namespace pdxe_detail {
 
@@ -96,7 +107,58 @@ inline std::string resolve_pdxe_path(const char *pdx_path, const char *cli_pdxe,
     return beside.string();
 }
 
+inline void validate_pdxe_header(const PdxeHeader &hdr, size_t file_size, const EngramSidecarDesc &desc) {
+    const bool valid_q6 = (hdr.mode == 1 && hdr.row_bytes == 104);
+    const bool valid_q4 = (hdr.mode == 2 && hdr.row_bytes == 72);
+    if (std::memcmp(hdr.magic, "PDXENG2\0", 8) != 0 || hdr.version != 2 || (!valid_q6 && !valid_q4) ||
+        hdr.head_dim != 128 || hdr.group_size != 32 || hdr.data_offset != 4096 ||
+        hdr.data_offset + hdr.data_bytes != file_size || hdr.num_rows * hdr.row_bytes != hdr.data_bytes) {
+        throw std::runtime_error("invalid .pdxe header metadata");
+    }
+    if (desc.num_rows && hdr.num_rows != desc.num_rows)
+        throw std::runtime_error(".pdxe num_rows does not match PDX2 engram_sidecar.num_rows");
+    if (!desc.model_uuid.empty() && to_hex(hdr.model_uuid, 16) != desc.model_uuid)
+        throw std::runtime_error(".pdxe model_uuid mismatch against PDX2 image");
+
+    // When loading the primary mode embedded in the PDX2 directory (e.g. PDXE_HOST_Q6 == mode 1),
+    // enforce exact byte size and data_sha256 match against the PDX2 directory metadata.
+    const bool matches_primary_mode =
+        (hdr.mode == 1 && (desc.residency_mode.empty() || desc.residency_mode == "PDXE_HOST_Q6")) ||
+        (hdr.mode == 2 && desc.residency_mode == "PDXE_HOST_Q4");
+    if (matches_primary_mode) {
+        if (desc.file_bytes && file_size != desc.file_bytes)
+            throw std::runtime_error(".pdxe file size does not match PDX2 engram_sidecar.file_bytes");
+        if (!desc.data_sha256.empty() && to_hex(hdr.data_sha256, 32) != desc.data_sha256)
+            throw std::runtime_error(".pdxe header data_sha256 mismatch against PDX2 image");
+    }
+}
+
 } // namespace pdxe_detail
+
+inline PdxeProbeInfo inspect_pdxe_sidecar(const char *pdx_path, const char *cli_pdxe, const EngramSidecarDesc &desc) {
+    PdxeProbeInfo info{};
+    if (!desc.present)
+        return info;
+    info.present = true;
+    info.resolved_path = pdxe_detail::resolve_pdxe_path(pdx_path, cli_pdxe, desc);
+    int fd = ::open(info.resolved_path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0)
+        throw std::runtime_error("failed to open .pdxe sidecar: " + info.resolved_path);
+    struct stat st{};
+    if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size < 4096) {
+        ::close(fd);
+        throw std::runtime_error("invalid .pdxe sidecar file size or type");
+    }
+    info.file_size = static_cast<size_t>(st.st_size);
+    ssize_t rd = ::pread(fd, &info.hdr, sizeof(info.hdr), 0);
+    ::close(fd);
+    if (rd != static_cast<ssize_t>(sizeof(info.hdr)))
+        throw std::runtime_error("truncated .pdxe sidecar header");
+    pdxe_detail::validate_pdxe_header(info.hdr, info.file_size, desc);
+    info.data_bytes = static_cast<size_t>(info.hdr.data_bytes);
+    info.vram_slab_bytes = (info.data_bytes + 4095ull) & ~4095ull;
+    return info;
+}
 
 class PdxeHostEngine {
   public:
@@ -105,6 +167,9 @@ class PdxeHostEngine {
     size_t file_size = 0;
     PdxeHeader hdr{};
     bool active = false;
+    bool vram_active = false;
+    uint8_t *vram_rows = nullptr;
+    pdx::PdxeResidency residency = pdx::PdxeResidency::Host;
 
     uint8_t *pinned_base = nullptr;
     uint16_t *pinned_ple = nullptr; // [512, 2048] BF16 (2 MiB)
@@ -134,7 +199,84 @@ class PdxeHostEngine {
     PdxeHostEngine(const PdxeHostEngine &) = delete;
     PdxeHostEngine &operator=(const PdxeHostEngine &) = delete;
 
-    void init(const char *pdx_path, const char *cli_pdxe, const EngramSidecarDesc &desc, bool verify_data_sha) {
+    void configure_hash_table(const EngramSidecarDesc &desc) {
+        eos_token_id = desc.eos_token_id;
+        ngram_size = desc.ngram_size;
+        heads_per = desc.heads_per;
+        if (hdr.num_rows != 160003584ULL) {
+            for (int k = 0; k < 3; ++k)
+                if (desc.multipliers[k] != 0)
+                    mults[k] = desc.multipliers[k];
+            uint64_t per_head = hdr.num_rows / 16ULL;
+            for (int h = 0; h < 16; ++h) {
+                head_offsets[h] = uint64_t(h) * per_head;
+                head_vocabs[h] = per_head;
+            }
+        }
+    }
+
+    const char *quant_mode_name() const {
+        return hdr.mode == 2 ? "PDXE_HOST_Q4" : "PDXE_HOST_Q6";
+    }
+
+    void init_vram(const PdxeProbeInfo &probe, const EngramSidecarDesc &desc, uint8_t *device_slab_dst,
+                   size_t device_slab_cap) {
+        if (!desc.present)
+            return;
+        if (device_slab_dst == nullptr || device_slab_cap < probe.data_bytes)
+            throw std::runtime_error("insufficient device arena slab capacity for --pdxe-vram");
+        int fd = ::open(probe.resolved_path.c_str(), O_RDONLY | O_CLOEXEC);
+        if (fd < 0)
+            throw std::runtime_error("failed to open .pdxe sidecar for VRAM upload: " + probe.resolved_path);
+
+        hdr = probe.hdr;
+        file_size = probe.file_size;
+        pdxe_detail::validate_pdxe_header(hdr, file_size, desc);
+        configure_hash_table(desc);
+
+        constexpr size_t kChunk = 16ull << 20;
+        std::vector<uint8_t> staging(std::min(kChunk, probe.data_bytes));
+        SHA256_CTX sha_ctx{};
+        SHA256_Init(&sha_ctx);
+
+        size_t uploaded = 0;
+        while (uploaded < probe.data_bytes) {
+            size_t want = std::min(staging.size(), probe.data_bytes - uploaded);
+            ssize_t got = ::pread(fd, staging.data(), want, static_cast<off_t>(hdr.data_offset + uploaded));
+            if (got <= 0) {
+                ::close(fd);
+                throw std::runtime_error("short read while uploading .pdxe sidecar to VRAM");
+            }
+            size_t n = static_cast<size_t>(got);
+            SHA256_Update(&sha_ctx, staging.data(), n);
+            PDX_CHECK(pdx::backend::memcpy_h2d(device_slab_dst + uploaded, staging.data(), n));
+            uploaded += n;
+#if defined(_POSIX_ADVISORY_INFO) && (_POSIX_ADVISORY_INFO > 0)
+            if ((uploaded & ((256ull << 20) - 1ull)) == 0)
+                (void)::posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+#endif
+        }
+#if defined(_POSIX_ADVISORY_INFO) && (_POSIX_ADVISORY_INFO > 0)
+        (void)::posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+#endif
+        ::close(fd);
+
+        uint8_t digest[SHA256_DIGEST_LENGTH];
+        SHA256_Final(digest, &sha_ctx);
+        if (std::memcmp(digest, hdr.data_sha256, SHA256_DIGEST_LENGTH) != 0)
+            throw std::runtime_error(".pdxe full data SHA-256 verification failed during VRAM upload");
+
+        vram_rows = device_slab_dst;
+        vram_active = true;
+        active = false;
+        residency = pdx::PdxeResidency::Vram;
+        std::fprintf(stderr,
+                     "{\"pdxe_residency\":\"vram\",\"pdxe_quant\":\"%s\",\"pdxe_vram_bytes\":%zu}\n",
+                     quant_mode_name(), probe.vram_slab_bytes);
+    }
+
+    void init(const char *pdx_path, const char *cli_pdxe, const EngramSidecarDesc &desc, bool verify_data_sha,
+              pdx::PdxeResidency mode_req = pdx::PdxeResidency::Host) {
         if (!desc.present)
             return;
         std::string resolved = pdxe_detail::resolve_pdxe_path(pdx_path, cli_pdxe, desc);
@@ -155,53 +297,24 @@ class PdxeHostEngine {
         ::madvise(const_cast<uint8_t *>(base), file_size, MADV_RANDOM);
 
         std::memcpy(&hdr, base, sizeof(hdr));
-        if (std::memcmp(hdr.magic, "PDXENG2\0", 8) != 0 || hdr.version != 2 || hdr.mode != 1 ||
-            hdr.head_dim != 128 || hdr.group_size != 32 || hdr.row_bytes != 104 ||
-            hdr.data_offset != 4096 || hdr.data_offset + hdr.data_bytes != file_size ||
-            hdr.num_rows * hdr.row_bytes != hdr.data_bytes) {
+        try {
+            pdxe_detail::validate_pdxe_header(hdr, file_size, desc);
+        } catch (...) {
             cleanup();
-            throw std::runtime_error("invalid .pdxe header metadata");
-        }
-        if (desc.file_bytes && file_size != desc.file_bytes) {
-            cleanup();
-            throw std::runtime_error(".pdxe file size does not match PDX2 engram_sidecar.file_bytes");
-        }
-        if (desc.num_rows && hdr.num_rows != desc.num_rows) {
-            cleanup();
-            throw std::runtime_error(".pdxe num_rows does not match PDX2 engram_sidecar.num_rows");
-        }
-        if (!desc.model_uuid.empty() && pdxe_detail::to_hex(hdr.model_uuid, 16) != desc.model_uuid) {
-            cleanup();
-            throw std::runtime_error(".pdxe model_uuid mismatch against PDX2 image");
-        }
-        if (!desc.data_sha256.empty() && pdxe_detail::to_hex(hdr.data_sha256, 32) != desc.data_sha256) {
-            cleanup();
-            throw std::runtime_error(".pdxe header data_sha256 mismatch against PDX2 image");
+            throw;
         }
         rows = base + hdr.data_offset;
-        if (verify_data_sha && !desc.data_sha256.empty()) {
+        const std::string expected_data_sha = pdxe_detail::to_hex(hdr.data_sha256, 32);
+        if (verify_data_sha) {
             uint8_t digest[SHA256_DIGEST_LENGTH];
             SHA256(rows, static_cast<size_t>(hdr.data_bytes), digest);
-            if (pdxe_detail::to_hex(digest, SHA256_DIGEST_LENGTH) != desc.data_sha256) {
+            if (pdxe_detail::to_hex(digest, SHA256_DIGEST_LENGTH) != expected_data_sha) {
                 cleanup();
                 throw std::runtime_error(".pdxe full data SHA-256 verification failed");
             }
         }
 
-        eos_token_id = desc.eos_token_id;
-        ngram_size = desc.ngram_size;
-        heads_per = desc.heads_per;
-        if (hdr.num_rows != 160003584ULL) {
-            // Synthetic fixture sidecar partitioning
-            for (int k = 0; k < 3; ++k)
-                if (desc.multipliers[k] != 0)
-                    mults[k] = desc.multipliers[k];
-            uint64_t per_head = hdr.num_rows / 16ULL;
-            for (int h = 0; h < 16; ++h) {
-                head_offsets[h] = uint64_t(h) * per_head;
-                head_vocabs[h] = per_head;
-            }
-        }
+        configure_hash_table(desc);
 
         pinned_ple_bytes = desc.pinned_staging_bytes ? desc.pinned_staging_bytes : (2 * 1024 * 1024);
         PDX_CHECK(pdx::backend::host_malloc(reinterpret_cast<void **>(&pinned_base), pinned_ple_bytes + 4096));
@@ -213,13 +326,23 @@ class PdxeHostEngine {
         PDX_CHECK(pdx::backend::event_create_disable_timing(&ids_ready_ev));
         PDX_CHECK(pdx::backend::event_create_disable_timing(&ple_ready_ev));
         PDX_CHECK(pdx::backend::event_create_disable_timing(&ple_consumed_ev));
+        residency = mode_req;
         active = true;
+        vram_active = false;
+        if (residency == pdx::PdxeResidency::DemandPaged) {
+            std::fprintf(stderr,
+                         "{\"pdxe_residency\":\"demand_paged\",\"pdxe_quant\":\"%s\",\"pdxe_file_bytes\":%zu,"
+                         "\"warning\":\"host MemAvailable admission guard relaxed; cold NVMe page faults may increase latency\"}\n",
+                         quant_mode_name(), file_size);
+        }
     }
 
     ~PdxeHostEngine() { cleanup(); }
 
     void cleanup() {
         active = false;
+        vram_active = false;
+        vram_rows = nullptr;
         if (ple_consumed_ev) {
             (void)pdx::backend::event_destroy(ple_consumed_ev);
             ple_consumed_ev = nullptr;
@@ -250,6 +373,23 @@ class PdxeHostEngine {
     }
 
     inline void decode_row_bf16(uint64_t row_idx, uint16_t *dst) const {
+        if (hdr.mode == 2) {
+            const uint8_t *src = rows + size_t(row_idx) * 72u;
+            uint16_t scales_h[4];
+            uint32_t words[16];
+            std::memcpy(scales_h, src, 8);
+            std::memcpy(words, src + 8, 64);
+            for (int g = 0; g < 4; ++g) {
+                const float sc = pdxe_detail::fp16_to_fp32(scales_h[g]);
+                const uint32_t *w = words + g * 4;
+                for (int j = 0; j < 32; ++j) {
+                    const uint32_t u = (w[j >> 3] >> ((j & 7) * 4)) & 0xFu;
+                    const int q = static_cast<int>(u) - 8;
+                    dst[g * 32 + j] = pdxe_detail::fp32_to_bf16_rne(static_cast<float>(q) * sc);
+                }
+            }
+            return;
+        }
         const uint8_t *src = rows + size_t(row_idx) * 104u;
         uint16_t scales_h[4];
         uint32_t words[24];

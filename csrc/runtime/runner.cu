@@ -4,8 +4,10 @@
 #include "pdxe_host.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <climits>
+#include <condition_variable>
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
@@ -14,6 +16,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -353,7 +356,8 @@ struct Runtime {
     Runtime(const char *fname, const char *profile_path = nullptr, size_t vram_reserve_mib = 0,
             std::string_view expected_sha = {}, const char *inventory_out = nullptr,
             int requested_device = -1, const char *cli_pdxe = nullptr,
-            bool verify_pdxe_sha = false, long long simulate_avail_mib = -1) {
+            bool verify_pdxe_sha = false, long long simulate_avail_mib = -1,
+            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host) {
         MappedPdxImage image(fname, expected_sha);
         is_moe_qsa = image.meta.is_moe_qsa;
         chat_template_family = image.meta.chat_template_family;
@@ -383,7 +387,30 @@ struct Runtime {
         tensors = std::move(image.meta.tensors);
         attention_layer = std::move(image.meta.attention_layers);
 
-        const size_t min_host_ram = pdx::required_host_ram_for_sidecar(image.meta.engram.file_bytes);
+        PdxeProbeInfo pdxe_probe = inspect_pdxe_sidecar(fname, cli_pdxe, image.meta.engram);
+        pdx::PdxeResidency eff_pdxe_mode = pdxe_mode_req;
+        if (pdxe_probe.present && pdxe_mode_req == pdx::PdxeResidency::Auto) {
+            DeviceInventory pre_inv = pdx::backend::query_device_inventory(requested_device);
+            size_t eff_res_bytes = pdx::effective_vram_reserve_mib(vram_reserve_mib, pre_inv.is_wsl2_dxg) * (1ull << 20);
+            size_t vram_needed = arena_bytes + pdxe_probe.vram_slab_bytes + eff_res_bytes;
+            size_t host_avail = pdx::query_host_mem_available_bytes(simulate_avail_mib);
+            size_t full_host_ram = pdx::required_host_ram_for_sidecar(pdxe_probe.file_size, pdx::PdxeResidency::Host);
+            if (pre_inv.free_vram_bytes >= vram_needed)
+                eff_pdxe_mode = pdx::PdxeResidency::Vram;
+            else if (host_avail >= full_host_ram)
+                eff_pdxe_mode = pdx::PdxeResidency::Host;
+            else
+                eff_pdxe_mode = pdx::PdxeResidency::DemandPaged;
+        }
+
+        size_t pdxe_vram_off = 0;
+        if (pdxe_probe.present && eff_pdxe_mode == pdx::PdxeResidency::Vram) {
+            pdxe_vram_off = arena_bytes;
+            arena_bytes += pdxe_probe.vram_slab_bytes;
+        }
+
+        const size_t min_host_ram =
+            pdxe_probe.present ? pdx::required_host_ram_for_sidecar(pdxe_probe.file_size, eff_pdxe_mode) : 0;
         profile = validate_preflight(profile_path, inventory_out, inventory, false,
                                      requested_device, min_host_ram, simulate_avail_mib);
         if (inventory.device_count > 1) {
@@ -399,6 +426,11 @@ struct Runtime {
         vram_tel.free_bytes = inventory.free_vram_bytes;
         vram_tel.source = inventory.telemetry_source;
         const size_t eff_reserve = pdx::effective_vram_reserve_mib(vram_reserve_mib, inventory.is_wsl2_dxg);
+        if (pdxe_probe.present && eff_pdxe_mode == pdx::PdxeResidency::Vram && vram_tel.free_bytes < arena_bytes) {
+            throw PreflightFailure("insufficient free VRAM for --pdxe-vram arena: free=" +
+                                   std::to_string(vram_tel.free_bytes >> 20) + " MiB, required=" +
+                                   std::to_string(arena_bytes >> 20) + " MiB");
+        }
         enforce_vram_reserve(arena_bytes, eff_reserve, vram_tel);
 
         ops = pdx::backend::resolve_dispatch(profile);
@@ -418,10 +450,11 @@ struct Runtime {
         storage->load(image, use_replay || is_moe_qsa);
 
         if (is_moe_qsa) {
-            init_v2(image, fname, cli_pdxe, verify_pdxe_sha);
+            init_v2(image, fname, cli_pdxe, verify_pdxe_sha, eff_pdxe_mode, pdxe_probe, pdxe_vram_off);
             reset();
             std::cerr << "{\"arena_malloc_calls\":1,\"arena_bytes\":" << arena_bytes
-                      << ",\"image_bytes\":" << image_bytes << "}\n";
+                      << ",\"image_bytes\":" << image_bytes
+                      << ",\"pdxe_residency\":\"" << pdx::pdxe_residency_name(eff_pdxe_mode) << "\"}\n";
             return;
         }
         size_t used = use_replay ? 0 : (4 << 20);
@@ -1726,6 +1759,200 @@ void stochastic_bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     }
 }
 
+void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
+    require(ctx_len >= 64 && ctx_len <= r.RING && (ctx_len % 64 == 0), "perplexity ctx_len must be a multiple of 64 within model context");
+    require(stride > 0 && stride <= ctx_len, "invalid perplexity stride");
+    require(int(tokens.size()) >= ctx_len, "token corpus shorter than ctx_len");
+
+    const int batch = r.use_replay ? Runtime::score_rows : 9;
+    std::vector<float> fallback_buf;
+    if (!r.use_replay)
+        fallback_buf.resize(size_t(batch) * vocab);
+    auto &buf = r.use_replay ? r.score_buffer : fallback_buf;
+
+    const int first_target = (stride == ctx_len) ? (ctx_len / 2) : (ctx_len - stride);
+    const int limit = r.coexist.enabled ? r.coexist.prefill_chunk : 512;
+
+    struct SliceOut {
+        double max_l;
+        double sum_exp;
+        int argmax;
+    };
+    constexpr int kSlices = 4;
+    const int num_workers = std::clamp<int>(std::thread::hardware_concurrency(), 1, 24);
+    const int helper_count = std::max(0, num_workers - 1);
+    std::vector<SliceOut> slice_out(size_t(batch) * kSlices);
+
+    std::mutex mtx;
+    std::condition_variable cv_work, cv_done;
+    uint64_t epoch = 0;
+    int cur_tasks = 0;
+    std::atomic<int> next_task{0};
+    int finished_workers = 0;
+    bool stop_pool = false;
+    const float *cur_logits = nullptr;
+
+    auto eval_slice = [&](int task_id) {
+        const int b = task_id / kSlices;
+        const int s = task_id % kSlices;
+        const int v0 = (vocab * s) / kSlices;
+        const int v1 = (vocab * (s + 1)) / kSlices;
+        const float *row_l = cur_logits + size_t(b) * vocab;
+        float max_f = row_l[v0];
+        int arg = v0;
+        for (int v = v0 + 1; v < v1; ++v) {
+            if (row_l[v] > max_f) {
+                max_f = row_l[v];
+                arg = v;
+            }
+        }
+        const double max_d = static_cast<double>(max_f);
+        double sum = 0.0;
+        for (int v = v0; v < v1; ++v)
+            sum += std::exp(static_cast<double>(row_l[v]) - max_d);
+        slice_out[task_id] = {max_d, sum, arg};
+    };
+
+    std::vector<std::thread> workers;
+    workers.reserve(helper_count);
+    struct PoolJoiner {
+        std::mutex &mtx;
+        std::condition_variable &cv;
+        bool &stop;
+        std::vector<std::thread> &workers;
+        ~PoolJoiner() {
+            {
+                std::lock_guard<std::mutex> lk(mtx);
+                stop = true;
+            }
+            cv.notify_all();
+            for (auto &th : workers)
+                if (th.joinable())
+                    th.join();
+        }
+    } joiner{mtx, cv_work, stop_pool, workers};
+
+    for (int w = 0; w < helper_count; ++w) {
+        workers.emplace_back([&, my_epoch = uint64_t(0)]() mutable {
+            while (true) {
+                {
+                    std::unique_lock<std::mutex> lk(mtx);
+                    cv_work.wait(lk, [&] { return stop_pool || epoch != my_epoch; });
+                    if (stop_pool)
+                        return;
+                    my_epoch = epoch;
+                }
+                while (true) {
+                    int t = next_task.fetch_add(1, std::memory_order_relaxed);
+                    if (t >= cur_tasks)
+                        break;
+                    eval_slice(t);
+                }
+                {
+                    std::lock_guard<std::mutex> lk(mtx);
+                    if (++finished_workers == helper_count)
+                        cv_done.notify_one();
+                }
+            }
+        });
+    }
+
+    double nll_sum = 0.0;
+    uint64_t scored = 0;
+    uint64_t top1_hits = 0;
+    double llama_nll_sum = 0.0;
+    uint64_t llama_scored = 0;
+    int num_chunks = 0;
+    const auto t0 = Clock::now();
+
+    for (int w0 = 0; w0 + ctx_len <= int(tokens.size()); w0 += stride) {
+        r.reset();
+        for (int p = 0; p < ctx_len;) {
+            int m = chunk(ctx_len - p, limit);
+            r.pref(tokens.data() + w0 + p, m, p, false);
+            int win_lo = std::max(p, first_target - 1);
+            int win_hi = std::min(p + m, ctx_len - 1);
+            for (int q = win_lo; q < win_hi;) {
+                int n = std::min(batch, win_hi - q);
+                r.logits(r.target_h() + size_t(q - p) * r.H, n, false, true, nullptr);
+                size_t bytes = size_t(n) * vocab * 4;
+                CU(pdx::backend::memcpy_d2h_async(buf.data(), r.logit_buffer(), bytes, r.stream));
+                CU(pdx::backend::stream_sync(r.stream));
+
+                cur_logits = buf.data();
+                cur_tasks = n * kSlices;
+                next_task.store(0, std::memory_order_relaxed);
+                if (helper_count > 0) {
+                    {
+                        std::lock_guard<std::mutex> lk(mtx);
+                        finished_workers = 0;
+                        ++epoch;
+                    }
+                    cv_work.notify_all();
+                }
+                while (true) {
+                    int t = next_task.fetch_add(1, std::memory_order_relaxed);
+                    if (t >= cur_tasks)
+                        break;
+                    eval_slice(t);
+                }
+                if (helper_count > 0) {
+                    std::unique_lock<std::mutex> lk(mtx);
+                    cv_done.wait(lk, [&] { return finished_workers == helper_count; });
+                }
+
+                for (int b = 0; b < n; ++b) {
+                    const int pred_pos = q + b;
+                    const int target_id = tokens[w0 + pred_pos + 1];
+                    const float *row_l = buf.data() + size_t(b) * vocab;
+                    double max_l = slice_out[b * kSlices].max_l;
+                    int argmax_id = slice_out[b * kSlices].argmax;
+                    for (int s = 1; s < kSlices; ++s) {
+                        const auto &so = slice_out[b * kSlices + s];
+                        if (so.max_l > max_l) {
+                            max_l = so.max_l;
+                            argmax_id = so.argmax;
+                        }
+                    }
+                    double sum_exp = 0.0;
+                    for (int s = 0; s < kSlices; ++s) {
+                        const auto &so = slice_out[b * kSlices + s];
+                        sum_exp += so.sum_exp * std::exp(so.max_l - max_l);
+                    }
+                    const double nll = (max_l + std::log(sum_exp)) - static_cast<double>(row_l[target_id]);
+                    nll_sum += nll;
+                    ++scored;
+                    if (argmax_id == target_id)
+                        ++top1_hits;
+                    if (pred_pos >= first_target) {
+                        llama_nll_sum += nll;
+                        ++llama_scored;
+                    }
+                }
+                q += n;
+            }
+            p += m;
+        }
+        ++num_chunks;
+    }
+    const double elapsed = std::chrono::duration<double>(Clock::now() - t0).count();
+    const double mean_nll = scored ? (nll_sum / static_cast<double>(scored)) : 0.0;
+    const double ppl = scored ? std::exp(mean_nll) : 0.0;
+    const double llama_mean_nll = llama_scored ? (llama_nll_sum / static_cast<double>(llama_scored)) : 0.0;
+    const double llama_ppl = llama_scored ? std::exp(llama_mean_nll) : 0.0;
+    const double top1_acc = scored ? (static_cast<double>(top1_hits) / static_cast<double>(scored)) : 0.0;
+    std::cout << "{\"model_id\":\"" << r.model_id << "\",\"ctx_len\":" << ctx_len
+              << ",\"stride\":" << stride << ",\"num_chunks\":" << num_chunks
+              << ",\"scored_tokens\":" << scored << ",\"mean_nll_nats\":" << mean_nll
+              << ",\"ppl\":" << ppl
+              << ",\"llama_cpp_scored_tokens\":" << llama_scored
+              << ",\"llama_cpp_mean_nll_nats\":" << llama_mean_nll
+              << ",\"llama_cpp_ppl\":" << llama_ppl
+              << ",\"top1_acc\":" << top1_acc
+              << ",\"elapsed_s\":" << elapsed << "}\n"
+              << std::flush;
+}
+
 } // namespace pdx::runtime
 
 #ifdef PDX_SERVER
@@ -1757,6 +1984,7 @@ int main(int argc, char **argv) try {
     const char *expect_sha = "";
     const char *inventory_out = nullptr;
     const char *cli_pdxe = nullptr;
+    pdx::PdxeResidency cli_pdxe_mode = pdx::PdxeResidency::Host;
     size_t vram_reserve_mib = 0;
     int requested_device = -1;
     long long simulate_avail_mib = -1;
@@ -1803,6 +2031,13 @@ int main(int argc, char **argv) try {
         } else if (a == "--pdxe") {
             require(i + 1 < argc, "--pdxe requires path");
             cli_pdxe = argv[++i];
+        } else if (a == "--pdxe-vram") {
+            cli_pdxe_mode = pdx::PdxeResidency::Vram;
+        } else if (a == "--pdxe-demand-paged") {
+            cli_pdxe_mode = pdx::PdxeResidency::DemandPaged;
+        } else if (a == "--pdxe-mode") {
+            require(i + 1 < argc, "--pdxe-mode requires host|demand-paged|vram|auto");
+            cli_pdxe_mode = pdx::parse_pdxe_residency(argv[++i]);
         } else if (a == "--verify-pdxe-sha") {
             verify_pdxe_sha = true;
         } else if (a == "--simulate-mem-available-mib") {
@@ -1884,7 +2119,7 @@ int main(int argc, char **argv) try {
             "usage: paradox-run [--profile P.json] [--vram-reserve-mib N] [--device auto|N] [--pdxe FILE] IMAGE init | score PANEL LOGITS [FROM UNTIL] | generate TOKENS.i32 LENGTH K full|hot [eager]");
     string mode = pargv[2];
     Runtime r(pargv[1], profile_path, vram_reserve_mib, expect_sha, inventory_out,
-              requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib);
+              requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode);
     r.coexist.enabled = cli_coexist;
     r.coexist.prefill_chunk = cli_prefill_chunk ? cli_prefill_chunk : 512;
     r.coexist.yield_budget_ms = cli_yield_budget_ms;
@@ -1900,7 +2135,7 @@ int main(int argc, char **argv) try {
     }
 #endif
     if (r.use_replay)
-        r.initialize_dispatch(mode == "score");
+        r.initialize_dispatch(mode == "score" || mode == "perplexity");
     try {
         if (cli_coexist && mode != "init")
             r.warmup_coexist();
@@ -1966,6 +2201,18 @@ int main(int argc, char **argv) try {
             require(cnt >= 1 && cnt <= int(rows.size()) && (dm == "hot" || dm == "full"), "invalid panel-generate");
             for (int row = 0; row < cnt; ++row)
                 generate(r, rows[row].ids, len, k, dm == "hot", true, false);
+        } else if (mode == "perplexity") {
+            require(pargc >= 4 && pargc <= 6, "perplexity TOKENS.i32 [CTX_LEN] [STRIDE]");
+            size_t n = std::filesystem::file_size(pargv[3]);
+            require(n && n % 4 == 0, "invalid token file");
+            Tokens tokens(n / 4);
+            std::ifstream in(pargv[3], std::ios::binary);
+            require(bool(in.read(reinterpret_cast<char *>(tokens.data()), n)), "read corpus tokens");
+            for (int t : tokens)
+                require(t >= 0 && t < vocab, "invalid corpus token");
+            int ctx_len = (pargc >= 5) ? std::stoi(pargv[4]) : 512;
+            int stride = (pargc == 6) ? std::stoi(pargv[5]) : ctx_len;
+            perplexity(r, tokens, ctx_len, stride);
         } else if (mode == "generate" || mode == "suite") {
             require((mode == "suite" && pargc == 5) || (mode == "generate" && (pargc == 7 || pargc == 8)),
                     "generate TOKENS.i32 LENGTH K full|hot [eager]");

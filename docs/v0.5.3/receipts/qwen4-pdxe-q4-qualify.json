@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "pdxe_q4_filename": "Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe",
+  "pdxe_q4_bytes": 11520262144,
+  "pdxe_q4_sha256": "456eed88ce942da1edfdbd68fbc53c9bad5802da42b597eacd0ad51b57a69562",
+  "admission_checks": {
+    "q6_host_13000mib_rejected": true,
+    "q4_host_13000mib_admitted": true,
+    "q6_demand_paged_4096mib_admitted": true,
+    "q4_demand_paged_4096mib_admitted": true,
+    "q4_vram_16gib_clean_rejection": true,
+    "auto_selects_host_or_demand_paged": true
+  },
+  "greedy_k0_vs_hot_k6_tokens_verified": 512,
+  "greedy_divergences": 0,
+  "rollbacks_verified": 27
+}

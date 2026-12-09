@@ -17,6 +17,7 @@ struct Engine {
 };
 struct Options {
     const char *image = nullptr, *tokenizer = nullptr, *profile = nullptr, *pdxe = nullptr;
+    const char *pdxe_mode = "host";
     const char *render_chat_override = nullptr;
     int port = 0, context = 32768, device = -1;
     size_t vram_reserve_mib = 0;

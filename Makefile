@@ -10,6 +10,12 @@ CXX_HOST ?= /usr/bin/g++-14
 NVCC ?= $(CUDA_ROOT)/bin/nvcc
 HIPCC ?= $(ROCM_ROOT)/bin/hipcc
 
+ifeq ($(MAKECMDGOALS),fuzz)
+.PHONY: fuzz
+fuzz:
+	bash tests/fuzz/run_fuzz.sh
+else
+
 ifeq ($(strip $(PARADOX_BACKEND)),)
 $(error PARADOX_BACKEND is required (set to cuda or hip))
 endif
@@ -41,7 +47,7 @@ ifeq ($(filter $(PARADOX_VERIFY_VARIANT),register lds),)
   $(error Unsupported PARADOX_VERIFY_VARIANT='$(PARADOX_VERIFY_VARIANT)'. Expected register or lds)
 endif
 
-BUILD_DIR ?= build/v0.5.2/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
+BUILD_DIR ?= build/v0.5.3/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
 OBJ_DIR := $(BUILD_DIR)/obj
 LOG_DIR := $(BUILD_DIR)/logs
 TARGET := $(BUILD_DIR)/paradox-run
@@ -81,7 +87,7 @@ primitives: $(PRIMITIVES_TARGET)
 $(OBJ_DIR) $(LOG_DIR):
 	@mkdir -p $@
 
-$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h | $(OBJ_DIR)
+$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/telemetry.o: csrc/server/telemetry.cpp csrc/server/telemetry.h | $(OBJ_DIR)
@@ -139,3 +145,4 @@ endif
 
 clean:
 	rm -rf $(BUILD_DIR)
+endif

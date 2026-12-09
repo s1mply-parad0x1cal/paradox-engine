@@ -1,8 +1,9 @@
 # Paradox Inference `v0.5.1` — Consolidated Gate Results (`V5.1-P1..P3`)
 
-**Status:** `Gate V5.1-P1`, `Gate V5.1-P2`, and `Gate V5.1-P3` **PASS** (paused at `Gate V5.1-P3` on branch `codex/v0.5.1-pdx-v2-unify-power` awaiting `v0.5.1` tag sign-off and manual `Private -> Public` visibility decision).
+> [!NOTE]
+> **Historical Pre-Publication Gate Snapshot (`v0.5.1`):** This document records the pre-release `Gate V5.1-P3` qualification checkpoint captured *before* splitting the private development repository from the clean squashed public repository (`s1mply-parad0x1cal/paradox-engine`) and flipping the public GitHub and Hugging Face `.pdx v2` repositories to `PUBLIC`. For the live public-repository hygiene and binary scrub audit (`0` historical or tracked leaks), see [`docs/public-audit.json`](../public-audit.json); for full compression-fidelity and downstream quality benchmarks, see [`docs/quality-evaluation.md`](../quality-evaluation.md).
 
-All GitHub (`s1mply-parad0x1cal/paradox-engine`) and Hugging Face (`Qwen3.5-9B-IDP-PDX`, `Qwen3.5-27B-IDP-PDX`, `Qwen4-35B-A3B-IDP-PDX`) repositories remain **PRIVATE**.
+**Status:** `Gate V5.1-P1`, `Gate V5.1-P2`, and `Gate V5.1-P3` **PASS** (recorded at `Gate V5.1-P3` prior to public repository export).
 
 ---
 
@@ -54,4 +55,4 @@ All GitHub (`s1mply-parad0x1cal/paradox-engine`) and Hugging Face (`Qwen3.5-9B-I
 - **Clean-Room Rehearsal (`paradox-probe v0.2.1`):**
   - `SHA256SUMS` strict verification passed (`4` files), `cuda_s3` (`sm_61`) and `hip_s3` (`gfx1030`) smoke runs passed (`probe_version: 0.2.1`), legacy `.pdx v1` input cleanly rejected, `10` probe ZIP bundles scanned (`0` privacy leaks), and `/tmp` staging delta kept at `136,646` non-symlink bytes (`< 50 MiB`).
 
-See [`docs/v0.5.1/p1-results.md`](p1-results.md), [`docs/v0.5.1/p2-results.md`](p2-results.md), [`docs/v0.5.1/public-readiness-audit.json`](public-readiness-audit.json), and [`docs/v0.5.1/receipts/p3/gate.json`](receipts/p3/gate.json) for full verification receipts.
+See [`docs/v0.5.1/p1-results.md`](p1-results.md), [`docs/v0.5.1/p2-results.md`](p2-results.md), [`docs/public-audit.json`](../public-audit.json), and [`docs/v0.5.1/receipts/p3/gate.json`](receipts/p3/gate.json) for full verification receipts.

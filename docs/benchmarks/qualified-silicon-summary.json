@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "description": "Consolidated L6 on-silicon throughput, VRAM residency, and speculative verification receipts referenced by manifests/models.json.",
+  "qualified_devices": [
+    {
+      "arch": "sm_61",
+      "backend": "CUDA",
+      "device_name": "NVIDIA GeForce GTX 1070 FE (8 GiB)",
+      "support_level": "L6",
+      "loaded_idle_power_watts": 4.894,
+      "loaded_idle_pstate": "P8"
+    },
+    {
+      "arch": "gfx1030",
+      "backend": "HIP",
+      "device_name": "AMD Radeon RX 6900 XT (16 GiB)",
+      "support_level": "L6",
+      "wavefront_size": 32,
+      "zero_gtt_spill_enforced": true
+    }
+  ],
+  "benchmarks": {
+    "Qwen3.5-9B-idp-v2-v0.5.1": [
+      {
+        "arch": "sm_61",
+        "ctx": 4096,
+        "arena_bytes": 5169451008,
+        "peak_vram_mib": 5066.0,
+        "pp512_tok_s": 637.33,
+        "pp2048_tok_s": 645.83,
+        "greedy_k0_tok_s": 30.97,
+        "hot_k6_tok_s": 88.95,
+        "mean_accepted_drafts": 5.045,
+        "hot_k6_joules_per_tok": 1.5285
+      },
+      {
+        "arch": "sm_61",
+        "ctx": 16384,
+        "arena_bytes": 5169451008,
+        "peak_vram_mib": 5066.0,
+        "pp512_tok_s": 530.26,
+        "pp2048_tok_s": 535.86,
+        "greedy_k0_tok_s": 29.81,
+        "hot_k6_tok_s": 59.29,
+        "mean_accepted_drafts": 3.3
+      },
+      {
+        "arch": "sm_61",
+        "ctx": 32768,
+        "arena_bytes": 5169451008,
+        "peak_vram_mib": 5066.0,
+        "pp512_tok_s": 435.57,
+        "pp2048_tok_s": 439.03,
+        "greedy_k0_tok_s": 28.66,
+        "hot_k6_tok_s": 71.79,
+        "stochastic_t06_hot_k6_tok_s": 72.11,
+        "mean_accepted_drafts": 4.818
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 4096,
+        "arena_bytes": 5169451008,
+        "peak_vram_mib": 5081.71,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 1975.67,
+        "pp2048_tok_s": 2002.23,
+        "greedy_k0_tok_s": 77.11,
+        "hot_k8_tok_s": 265.43,
+        "mean_accepted_drafts": 5.737
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 16384,
+        "arena_bytes": 5169451008,
+        "peak_vram_mib": 5081.71,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 1659.8,
+        "pp2048_tok_s": 1679.16,
+        "greedy_k0_tok_s": 74.47,
+        "hot_k6_tok_s": 178.21,
+        "mean_accepted_drafts": 3.4
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 32768,
+        "arena_bytes": 5169451008,
+        "peak_vram_mib": 5081.71,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 1358.19,
+        "pp2048_tok_s": 1370.98,
+        "greedy_k0_tok_s": 71.09,
+        "hot_k6_tok_s": 223.0,
+        "stochastic_t06_hot_k6_tok_s": 215.14,
+        "mean_accepted_drafts": 4.818
+      }
+    ],
+    "Qwen3.5-27B-idp-v2-v0.5.1": [
+      {
+        "arch": "gfx1030",
+        "ctx": 4096,
+        "arena_bytes": 13705961472,
+        "peak_vram_mib": 13234.09,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 577.55,
+        "pp2048_tok_s": 585.94,
+        "greedy_k0_tok_s": 26.44,
+        "hot_k6_tok_s": 93.19,
+        "mean_accepted_drafts": 4.78
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 32768,
+        "arena_bytes": 13705961472,
+        "peak_vram_mib": 13234.83,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 388.21,
+        "pp2048_tok_s": 391.54,
+        "greedy_k0_tok_s": 25.19,
+        "hot_k6_tok_s": 70.52,
+        "mean_accepted_drafts": 4.2
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 65536,
+        "arena_bytes": 13705961472,
+        "peak_vram_mib": 13234.09,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 280.44,
+        "pp2048_tok_s": 282.26,
+        "greedy_k0_tok_s": 23.24,
+        "hot_k6_tok_s": 63.33,
+        "stochastic_t06_hot_k6_tok_s": 58.12,
+        "mean_accepted_drafts": 4.78
+      }
+    ],
+    "Qwen4-35B-A3B-idp-v2-v0.5": [
+      {
+        "arch": "gfx1030",
+        "ctx": 4096,
+        "arena_bytes": 13675626496,
+        "peak_vram_mib": 13217.14,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 543.84,
+        "pp2048_tok_s": 545.64,
+        "greedy_k0_tok_s": 84.32,
+        "hot_k6_tok_s": 127.06,
+        "hot_k6_joules_per_tok": 1.5371
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 32768,
+        "arena_bytes": 13675626496,
+        "peak_vram_mib": 13217.23,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 534.87,
+        "pp2048_tok_s": 536.71,
+        "greedy_k0_tok_s": 82.07,
+        "hot_k6_tok_s": 123.58,
+        "hot_k6_joules_per_tok": 1.5958
+      },
+      {
+        "arch": "gfx1030",
+        "ctx": 65536,
+        "arena_bytes": 13675626496,
+        "peak_vram_mib": 13217.22,
+        "zero_gtt_spill": true,
+        "pp512_tok_s": 523.53,
+        "pp2048_tok_s": 525.74,
+        "greedy_k0_tok_s": 79.54,
+        "hot_k6_tok_s": 148.89,
+        "hot_k6_joules_per_tok": 1.3398,
+        "mean_accepted_drafts": 4.508
+      }
+    ]
+  }
+}

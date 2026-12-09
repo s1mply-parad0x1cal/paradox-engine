@@ -6,7 +6,7 @@
       "base_model": "Qwen/Qwen3.5-9B",
       "license": "apache-2.0",
       "hf_repo": "s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX",
-      "hf_revision": "0d208c91fd51a05ac06dc4c4c645ec336639ca80",
+      "hf_revision": "7d5059b02ea597195687676ec2ea9cc7ecbb7400",
       "pdx_filename": "Qwen3.5-9B-idp-v2-v0.5.1.pdx",
       "byte_size": 3702685696,
       "sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
@@ -16,6 +16,18 @@
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
       "compatible_engine_range": ">=0.5.1,<0.6.0",
+      "sealed_panel_bf16_quality": {
+        "mean_bpw": 3.12,
+        "panel_positions": 16384,
+        "vocab_size": 248320,
+        "mean_kl_vs_bf16_nats": 0.01850108,
+        "sm61_mean_kl_vs_bf16_nats": 0.01847314,
+        "top1_agreement": 0.97131348,
+        "top1_flips": 470,
+        "high_confidence_positions_p_gt_0_90": 13182,
+        "high_confidence_flips": 4,
+        "quality_report_path": "docs/quality-evaluation.md"
+      },
       "engine_capabilities": {
         "lossless_stochastic_mtp_min_version": "0.4.1",
         "desktop_coexist_min_version": "0.4.1",
@@ -34,7 +46,7 @@
           "arena_bytes": 5169451008,
           "measured_peak_vram_mib": 5066.0,
           "zero_gtt_spill": null,
-          "receipt_path": "docs/v0.2/receipts/p3/sm/bench-4096.json"
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         },
         {
           "arch": "sm_61",
@@ -44,7 +56,7 @@
           "arena_bytes": 5169451008,
           "measured_peak_vram_mib": 5066.0,
           "zero_gtt_spill": null,
-          "receipt_path": "docs/v0.2/receipts/p3/sm/bench-16384.json"
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         },
         {
           "arch": "sm_61",
@@ -54,7 +66,7 @@
           "arena_bytes": 5169451008,
           "measured_peak_vram_mib": 5066.0,
           "zero_gtt_spill": null,
-          "receipt_path": "docs/v0.2/receipts/p3/sm/bench-32768.json"
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         },
         {
           "arch": "gfx1030",
@@ -64,7 +76,7 @@
           "arena_bytes": 5169451008,
           "measured_peak_vram_mib": 5081.71484375,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.2/receipts/p3/hip/bench-4096.json"
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         },
         {
           "arch": "gfx1030",
@@ -74,7 +86,7 @@
           "arena_bytes": 5169451008,
           "measured_peak_vram_mib": 5081.71484375,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.2/receipts/p3/hip/bench-16384.json"
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         },
         {
           "arch": "gfx1030",
@@ -84,7 +96,7 @@
           "arena_bytes": 5169451008,
           "measured_peak_vram_mib": 5081.7109375,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.2/receipts/p3/hip/bench-32768.json"
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         }
       ]
     },
@@ -93,7 +105,7 @@
       "base_model": "Qwen/Qwen3.5-27B",
       "license": "apache-2.0",
       "hf_repo": "s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX",
-      "hf_revision": "d01fb38263af603e90b649e99532de48f3550521",
+      "hf_revision": "db4529ef0c3b2edaed62c5ceea9a9166bb10bc9c",
       "pdx_filename": "Qwen3.5-27B-idp-v2-v0.5.1.pdx",
       "byte_size": 10765615104,
       "sha256": "f90c94ca25e07c62b734837fa7988c28959db4858f423d2744274283c1502e0a",
@@ -103,6 +115,17 @@
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
       "compatible_engine_range": ">=0.5.1,<0.6.0",
+      "sealed_panel_bf16_quality": {
+        "mean_bpw": 3.11,
+        "panel_positions": 16384,
+        "vocab_size": 248320,
+        "mean_kl_vs_bf16_nats": 0.01173009,
+        "top1_agreement": 0.9743042,
+        "top1_flips": 421,
+        "high_confidence_positions_p_gt_0_90": 12552,
+        "high_confidence_flips": 0,
+        "quality_report_path": "docs/quality-evaluation.md"
+      },
       "engine_capabilities": {
         "lossless_stochastic_mtp_min_version": "0.4.1",
         "desktop_coexist_min_version": "0.4.1",
@@ -121,7 +144,7 @@
           "arena_bytes": 13705961472,
           "measured_peak_vram_mib": 13234.09375,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.3/receipts/p2/stock-bench-4096.json",
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
           "voltage_offset_mv": 0,
           "pp512_tok_s": 577.5521714608009,
           "pp2048_tok_s": 585.9380587940777,
@@ -136,7 +159,7 @@
           "arena_bytes": 13705961472,
           "measured_peak_vram_mib": 13234.83203125,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.3/receipts/p2/stock-bench-32768.json",
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
           "voltage_offset_mv": 0,
           "pp512_tok_s": 388.2140636610406,
           "pp2048_tok_s": 391.5405821871977,
@@ -151,7 +174,7 @@
           "arena_bytes": 13705961472,
           "measured_peak_vram_mib": 13234.09375,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.3/receipts/p2/stock-bench-65536.json",
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
           "voltage_offset_mv": 0,
           "pp512_tok_s": 280.44037903269975,
           "pp2048_tok_s": 282.26356636157027,
@@ -159,14 +182,14 @@
           "hot_k6_tok_s": 63.33278906717729
         }
       ],
-      "cold_load_receipt_path": "docs/v0.3/receipts/p2/cold-load.json"
+      "cold_load_receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
     },
     {
       "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
       "base_model": "Qwen/Qwen4-35B-A3B",
       "license": "apache-2.0",
       "hf_repo": "s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX",
-      "hf_revision": "33c2773bd136976171b7583238f4aa1abaed5357",
+      "hf_revision": "b9fd43d3709fe1297aeafcead72d035817dd2f2c",
       "pdx_filename": "Qwen4-35B-A3B-idp-v2-v0.5.pdx",
       "byte_size": 12418711552,
       "sha256": "c8d9b704f7998dad8cfce4835912b637b32658a17242b3652620369360fcfb61",
@@ -175,8 +198,26 @@
       "chat_template_family": "qwen4",
       "tokenizer_normalizer": "NONE",
       "engram_mode": "PDXE_HOST_Q6",
+      "supported_pdxe_residency_modes": [
+        "host",
+        "demand-paged",
+        "vram",
+        "auto"
+      ],
       "compatible_engine_range": ">=0.5.0,<0.6.0",
       "min_host_mem_available_bytes": 19864223744,
+      "sealed_panel_bf16_quality": {
+        "mean_bpw": 2.77,
+        "panel_positions": 16384,
+        "vocab_size": 248320,
+        "mean_kl_vs_bf16_nats": 0.05954332,
+        "median_kl_vs_bf16_nats": 0.00050246,
+        "top1_agreement": 0.95147705,
+        "top1_flips": 795,
+        "high_confidence_positions_p_gt_0_90": 12330,
+        "high_confidence_flips": 47,
+        "quality_report_path": "docs/quality-evaluation.md"
+      },
       "engram_sidecar": {
         "pdxe_filename": "Qwen4-35B-A3B-engram-q6-v0.5.pdxe",
         "byte_size": 16640376832,
@@ -186,12 +227,30 @@
         "quant_scheme": "Q6_SYM_ROW128",
         "rows": 160003584,
         "dim": 128,
-        "pinned_staging_bytes": 2097152
+        "pinned_staging_bytes": 2097152,
+        "min_host_mem_available_bytes": 19864223744,
+        "vram_mode_total_arena_bytes": 30315999232
       },
+      "engram_alternate_sidecars": [
+        {
+          "pdxe_filename": "Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe",
+          "byte_size": 11520262144,
+          "sha256": "456eed88ce942da1edfdbd68fbc53c9bad5802da42b597eacd0ad51b57a69562",
+          "data_sha256": "8d7aa4d343fb81a2784c7c623d5cb42a466f41d7eee6e5c25262736fa3a98cf5",
+          "model_uuid": "b08b14139f9f533789d1c07ac7923001",
+          "quant_scheme": "Q4_SYM_ROW72",
+          "rows": 160003584,
+          "dim": 128,
+          "pinned_staging_bytes": 2097152,
+          "min_host_mem_available_bytes": 13399982080,
+          "vram_mode_total_arena_bytes": 25195884544
+        }
+      ],
       "engine_capabilities": {
         "lossless_stochastic_mtp_min_version": "0.5.0",
         "desktop_coexist_min_version": "0.5.0",
         "energy_telemetry_probe_min_version": "0.2.0",
+        "pdxe_vram_and_q4_min_version": "0.5.3",
         "max_speculative_k": 8,
         "default_speculative_k": 6,
         "supports_temperature_gt_zero_mtp": true,
@@ -213,7 +272,7 @@
           "arena_bytes": 13675626496,
           "measured_peak_vram_mib": 13217.140625,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.5/receipts/p2/bench-64k.json",
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
           "pp512_tok_s": 543.84,
           "pp2048_tok_s": 545.64,
           "greedy_tok_s": 84.32,
@@ -228,7 +287,7 @@
           "arena_bytes": 13675626496,
           "measured_peak_vram_mib": 13217.23046875,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.5/receipts/p2/bench-64k.json",
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
           "pp512_tok_s": 534.87,
           "pp2048_tok_s": 536.71,
           "greedy_tok_s": 82.07,
@@ -243,7 +302,7 @@
           "arena_bytes": 13675626496,
           "measured_peak_vram_mib": 13217.22265625,
           "zero_gtt_spill": true,
-          "receipt_path": "docs/v0.5/receipts/p2/bench-64k.json",
+          "receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
           "pp512_tok_s": 523.53,
           "pp2048_tok_s": 525.74,
           "greedy_tok_s": 79.54,

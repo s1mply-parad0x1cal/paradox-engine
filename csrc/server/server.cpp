@@ -1,4 +1,5 @@
 #include "server.h"
+#include "http_parse.h"
 #include "telemetry.h"
 #include "tokenizer.h"
 #include <arpa/inet.h>
@@ -35,6 +36,14 @@ Options options(int argc, char **argv) {
             o.coexist = true;
             continue;
         }
+        if (key == "--pdxe-vram") {
+            o.pdxe_mode = "vram";
+            continue;
+        }
+        if (key == "--pdxe-demand-paged") {
+            o.pdxe_mode = "demand-paged";
+            continue;
+        }
         demand(i + 1 < argc, "missing serve option");
         View value = argv[++i];
         if (key == "--host")
@@ -51,6 +60,12 @@ Options options(int argc, char **argv) {
             o.profile = argv[i];
         else if (key == "--pdxe")
             o.pdxe = argv[i];
+        else if (key == "--pdxe-mode") {
+            demand(value == "host" || value == "demand-paged" || value == "demand_paged" || value == "vram" ||
+                       value == "device" || value == "auto",
+                   "pdxe-mode must be host, demand-paged, vram, or auto");
+            o.pdxe_mode = argv[i];
+        }
         else if (key == "--device") {
             if (value == "auto")
                 o.device = -1;
@@ -147,58 +162,19 @@ static bool reply(int fd, const char *status, View body) {
         status, body.size());
     return send_all(fd, {header, size_t(n)}) && send_all(fd, body);
 }
-struct Request {
-    View line;
-    char *body;
-    size_t bytes;
-};
 static Request read_request(int fd, std::vector<char> &buf) {
     auto deadline = Time::now() + 5s;
     size_t used = 0, body = 0, length = 0, start = 0;
     View line;
+    Request out{};
     while (!quitting && Time::now() < deadline) {
         if (!ready(fd, POLLIN, 25))
             continue;
         auto n = recv(fd, buf.data() + used, buf.size() - used, 0);
         demand(n > 0, "incomplete request");
-        used += n;
-        View data(buf.data(), used);
-        if (!body) {
-            auto stop = data.find("\r\n\r\n", start);
-            start = used > 3 ? used - 3 : 0;
-            if (stop == View::npos) {
-                demand(used < 16384, "headers too large");
-                continue;
-            }
-            demand(stop <= 16384, "headers too large");
-            body = stop + 4;
-            auto first = data.find("\r\n");
-            line = data.substr(0, first);
-            size_t at = first + 2;
-            bool seen = false;
-            while (at < stop) {
-                auto end = data.find("\r\n", at);
-                auto h = data.substr(at, end - at);
-                auto colon = h.find(':');
-                demand(colon != View::npos, "invalid header");
-                auto k = h.substr(0, colon);
-                auto eq = [&](View key) {
-                    return k.size() == key.size() && !strncasecmp(k.data(), key.data(), k.size());
-                };
-                demand(!eq("Transfer-Encoding"), "unsupported transfer encoding");
-                if (eq("Content-Length")) {
-                    demand(!seen, "duplicate length");
-                    seen = true;
-                    int amount = integer(trim(h.substr(colon + 1)));
-                    demand(amount >= 0 && size_t(amount) <= buf.size() - body, "invalid content length");
-                    length = amount;
-                }
-                at = end + 2;
-            }
-        }
-        if (used >= body + length)
-            return {line, buf.data() + body, length};
-        demand(used < buf.size(), "request too large");
+        used += size_t(n);
+        if (try_parse_http_request(buf.data(), used, buf.size(), start, body, length, line, out))
+            return out;
     }
     throw std::runtime_error("request timeout");
 }
@@ -207,186 +183,8 @@ static void warm(std::string &s, size_t n) {
 }
 } // namespace pdx::server
 #include "chat_template.h"
+#include "tool_parse.h"
 namespace pdx::server {
-inline void compact_json(const Json &j, int i, std::string &s) {
-    const auto &node = j[i];
-    if (node.type == '[' || node.type == '{') {
-        s += node.type;
-        for (int n = i + 1; n < node.end; n = j[n].end) {
-            if (n != i + 1)
-                s += ',';
-            if (node.type == '{') {
-                quote(s, j[n].key);
-                s += ':';
-            }
-            compact_json(j, n, s);
-        }
-        s += node.type == '{' ? '}' : ']';
-    } else if (node.type == '"') {
-        quote(s, node.text);
-    } else {
-        s += node.text;
-    }
-}
-
-struct ToolParamRule {
-    std::string func;
-    std::string param;
-    std::string type;
-};
-
-struct ParsedToolCall {
-    std::string id;
-    std::string name;
-    std::string arguments;
-};
-
-inline View lookup_param_type(const std::vector<ToolParamRule> &rules, View func, View param) {
-    for (const auto &r : rules) {
-        if (r.func == func && r.param == param)
-            return r.type;
-    }
-    return {};
-}
-
-inline void coerce_param_value(View raw_val, View expected_type, std::string &out) {
-    if (expected_type == "string") {
-        quote(out, raw_val);
-        return;
-    }
-    View tv = trim(raw_val);
-    if (!tv.empty()) {
-        std::string cand(tv);
-        if (cand == "True")
-            cand = "true";
-        else if (cand == "False")
-            cand = "false";
-        else if (cand == "None")
-            cand = "null";
-        try {
-            std::string parse_buf = cand;
-            Json sub(2048);
-            sub.parse(parse_buf.data(), parse_buf.size());
-            char rt = sub[0].type;
-            bool ok = false;
-            if (expected_type == "boolean")
-                ok = (rt == 't' || rt == 'f' || rt == 'n');
-            else if (expected_type == "integer" || expected_type == "number")
-                ok = (rt == '-' || (rt >= '0' && rt <= '9') || rt == 'n');
-            else if (expected_type == "object")
-                ok = (rt == '{' || rt == 'n');
-            else if (expected_type == "array")
-                ok = (rt == '[' || rt == 'n');
-            else
-                ok = (rt == '{' || rt == '[' || rt == 't' || rt == 'f' || rt == 'n' || rt == '-' ||
-                      (rt >= '0' && rt <= '9') || rt == '"');
-            if (ok) {
-                compact_json(sub, 0, out);
-                return;
-            }
-        } catch (...) {
-        }
-    }
-    quote(out, raw_val);
-}
-
-inline bool parse_tool_call_block(View raw_inner, const std::vector<ToolParamRule> &rules, uint64_t turn,
-                                  int call_idx, ParsedToolCall &out) {
-    View inner = trim(raw_inner);
-    auto fn_pos = inner.find("<function=");
-    if (fn_pos != View::npos) {
-        size_t name_start = fn_pos + 10;
-        auto name_end = inner.find('>', name_start);
-        if (name_end == View::npos)
-            return false;
-        View fname = trim(inner.substr(name_start, name_end - name_start));
-        if (fname.empty())
-            return false;
-        auto fn_close = inner.rfind("</function>");
-        View body = inner.substr(name_end + 1,
-                                 (fn_close != View::npos && fn_close > name_end) ? (fn_close - (name_end + 1))
-                                                                                  : View::npos);
-        std::string args_json = "{";
-        bool first = true;
-        size_t cur = 0;
-        while (cur < body.size()) {
-            auto p_open = body.find("<parameter=", cur);
-            if (p_open == View::npos)
-                break;
-            size_t pk_start = p_open + 11;
-            auto pk_end = body.find('>', pk_start);
-            if (pk_end == View::npos)
-                break;
-            View pname = trim(body.substr(pk_start, pk_end - pk_start));
-            size_t val_start = pk_end + 1;
-            auto p_close = body.find("</parameter>", val_start);
-            size_t val_end = (p_close != View::npos) ? p_close : body.size();
-            View pval = body.substr(val_start, val_end - val_start);
-            if (pval.starts_with("\r\n"))
-                pval.remove_prefix(2);
-            else if (pval.starts_with('\n'))
-                pval.remove_prefix(1);
-            if (pval.ends_with("\r\n"))
-                pval.remove_suffix(2);
-            else if (pval.ends_with('\n'))
-                pval.remove_suffix(1);
-            if (!pname.empty()) {
-                if (!first)
-                    args_json += ',';
-                first = false;
-                quote(args_json, pname);
-                args_json += ':';
-                coerce_param_value(pval, lookup_param_type(rules, fname, pname), args_json);
-            }
-            cur = (p_close != View::npos) ? (p_close + 12) : body.size();
-        }
-        args_json += '}';
-        out.id = "call_" + std::to_string(turn) + "_" + std::to_string(call_idx);
-        out.name = std::string(fname);
-        out.arguments = std::move(args_json);
-        return true;
-    }
-    if (!inner.empty() && inner.front() == '{') {
-        try {
-            std::string buf(inner);
-            Json tj(4096);
-            tj.parse(buf.data(), buf.size());
-            if (tj[0].type != '{')
-                return false;
-            int fn = tj.field(0, "function");
-            int src = (fn >= 0 && tj[fn].type == '{') ? fn : 0;
-            int nm = tj.field(src, "name");
-            if (nm < 0 || tj[nm].type != '"')
-                return false;
-            View fname = trim(tj[nm].text);
-            if (fname.empty())
-                return false;
-            std::string args_json = "{}";
-            int af = tj.field(src, "arguments");
-            if (af >= 0 && tj[af].type == '{') {
-                args_json.clear();
-                compact_json(tj, af, args_json);
-            } else if (af >= 0 && tj[af].type == '"') {
-                std::string abuf(trim(tj[af].text));
-                if (!abuf.empty()) {
-                    Json aj(2048);
-                    aj.parse(abuf.data(), abuf.size());
-                    if (aj[0].type == '{') {
-                        args_json.clear();
-                        compact_json(aj, 0, args_json);
-                    }
-                }
-            }
-            out.id = "call_" + std::to_string(turn) + "_" + std::to_string(call_idx);
-            out.name = std::string(fname);
-            out.arguments = std::move(args_json);
-            return true;
-        } catch (...) {
-            return false;
-        }
-    }
-    return false;
-}
 
 struct Handler {
     Engine &engine;

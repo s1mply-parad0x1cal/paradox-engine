@@ -1,0 +1,42 @@
+{
+  "cuda-sm_61": {
+    "Q6": {
+      "parity_host_eq_demand_eq_vram_eq_auto": true,
+      "exact_nll_diff_vram_vs_host": 0.0,
+      "vram_rollbacks_passed": 9,
+      "host_arena_bytes": 1641627648,
+      "vram_arena_bytes": 1643331584,
+      "host_k6_h2d_bytes": 917504,
+      "vram_k6_h2d_bytes": 0
+    },
+    "Q4": {
+      "parity_host_eq_demand_eq_vram_eq_auto": true,
+      "exact_nll_diff_vram_vs_host": 0.0,
+      "vram_rollbacks_passed": 9,
+      "host_arena_bytes": 1641627648,
+      "vram_arena_bytes": 1642807296,
+      "host_k6_h2d_bytes": 917504,
+      "vram_k6_h2d_bytes": 0
+    }
+  },
+  "hip-gfx1030": {
+    "Q6": {
+      "parity_host_eq_demand_eq_vram_eq_auto": true,
+      "exact_nll_diff_vram_vs_host": 0.0,
+      "vram_rollbacks_passed": 9,
+      "host_arena_bytes": 1641627648,
+      "vram_arena_bytes": 1643331584,
+      "host_k6_h2d_bytes": 917504,
+      "vram_k6_h2d_bytes": 0
+    },
+    "Q4": {
+      "parity_host_eq_demand_eq_vram_eq_auto": true,
+      "exact_nll_diff_vram_vs_host": 0.0,
+      "vram_rollbacks_passed": 9,
+      "host_arena_bytes": 1641627648,
+      "vram_arena_bytes": 1642807296,
+      "host_k6_h2d_bytes": 917504,
+      "vram_k6_h2d_bytes": 0
+    }
+  }
+}

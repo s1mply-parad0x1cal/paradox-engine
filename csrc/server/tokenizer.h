@@ -102,10 +102,45 @@ class Tokenizer {
             return;
         }
         cps.push_back(c);
-        unsigned cl = cc(c);
-        if (cl)
-            for (size_t i = cps.size() - 1; i && cc(cps[i - 1]) > cl; --i)
-                std::swap(cps[i - 1], cps[i]);
+    }
+    void sort_combining_run(size_t run_start, size_t run_end) {
+        const size_t len = run_end - run_start;
+        if (len <= 1)
+            return;
+        if (len <= 32) {
+            for (size_t i = run_start + 1; i < run_end; ++i) {
+                unsigned val = cps[i];
+                unsigned cl = cc(val);
+                size_t j = i;
+                while (j > run_start && cc(cps[j - 1]) > cl) {
+                    cps[j] = cps[j - 1];
+                    --j;
+                }
+                cps[j] = val;
+            }
+            return;
+        }
+        const size_t scratch_cap = (links.capacity() * sizeof(Link)) / sizeof(unsigned);
+        if (len <= scratch_cap && links.data() != nullptr) {
+            size_t counts[256]{};
+            for (size_t i = run_start; i < run_end; ++i)
+                ++counts[cc(cps[i]) & 0xFFu];
+            size_t offsets[256]{};
+            size_t acc = 0;
+            for (int k = 0; k < 256; ++k) {
+                offsets[k] = acc;
+                acc += counts[k];
+            }
+            auto *tmp = reinterpret_cast<unsigned *>(links.data());
+            for (size_t i = run_start; i < run_end; ++i) {
+                unsigned val = cps[i];
+                tmp[offsets[cc(val) & 0xFFu]++] = val;
+            }
+            std::copy_n(tmp, len, cps.data() + run_start);
+        } else {
+            std::stable_sort(cps.begin() + run_start, cps.begin() + run_end,
+                             [](unsigned a, unsigned b) { return cc(a) < cc(b); });
+        }
     }
     static unsigned composition(unsigned a, unsigned b) {
         if (a >= 0x1100 && a <= 0x1112 && b >= 0x1161 && b <= 0x1175)
@@ -121,6 +156,17 @@ class Tokenizer {
         cps.clear();
         for (size_t i = 0; i < v.size();)
             append_cp(codepoint(v, i));
+        for (size_t i = 0; i < cps.size();) {
+            if (cc(cps[i]) == 0) {
+                ++i;
+                continue;
+            }
+            size_t j = i + 1;
+            while (j < cps.size() && cc(cps[j]) != 0)
+                ++j;
+            sort_combining_run(i, j);
+            i = j;
+        }
         unsigned previous = 0;
         size_t starter = 0, n = 0;
         for (unsigned c : cps) {
@@ -144,6 +190,14 @@ class Tokenizer {
         return normalized;
     }
     void ordinary(View raw, std::vector<int> &out) {
+        if (!use_nfc) {
+            for (size_t i = 0; i < raw.size();) {
+                if (static_cast<unsigned char>(raw[i]) < 128)
+                    ++i;
+                else
+                    (void)codepoint(raw, i);
+            }
+        }
         View v = use_nfc ? nfc(raw) : raw;
         size_t pos = 0;
         while (pos < v.size()) {
