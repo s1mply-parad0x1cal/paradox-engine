@@ -1939,7 +1939,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if (KIT_DIR.parent / "build/v0.5.1").exists():
+    if (KIT_DIR.parent / "build/v0.5.2").exists():
+        bin_fallback = KIT_DIR.parent / "build/v0.5.2"
+    elif (KIT_DIR.parent / "build/v0.5.1").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.5.1"
     elif (KIT_DIR.parent / "build/v0.5").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.5"

@@ -50,7 +50,7 @@ inline uint32_t codepoint(View v, size_t &i) {
            "invalid UTF-8");
     return c;
 }
-constexpr int max_input_bytes = 1 << 20;
+constexpr int max_input_bytes = 4 << 20;
 inline bool whitespace(uint32_t c) {
     return (c >= 9 && c <= 13) || (c >= 28 && c <= 32) || c == 0x85 || c == 0xa0 || c == 0x1680 ||
            (c >= 0x2000 && c <= 0x200a) || c == 0x2028 || c == 0x2029 || c == 0x202f || c == 0x205f ||

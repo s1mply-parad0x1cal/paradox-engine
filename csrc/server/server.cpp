@@ -208,11 +208,191 @@ static void warm(std::string &s, size_t n) {
 } // namespace pdx::server
 #include "chat_template.h"
 namespace pdx::server {
+inline void compact_json(const Json &j, int i, std::string &s) {
+    const auto &node = j[i];
+    if (node.type == '[' || node.type == '{') {
+        s += node.type;
+        for (int n = i + 1; n < node.end; n = j[n].end) {
+            if (n != i + 1)
+                s += ',';
+            if (node.type == '{') {
+                quote(s, j[n].key);
+                s += ':';
+            }
+            compact_json(j, n, s);
+        }
+        s += node.type == '{' ? '}' : ']';
+    } else if (node.type == '"') {
+        quote(s, node.text);
+    } else {
+        s += node.text;
+    }
+}
+
+struct ToolParamRule {
+    std::string func;
+    std::string param;
+    std::string type;
+};
+
+struct ParsedToolCall {
+    std::string id;
+    std::string name;
+    std::string arguments;
+};
+
+inline View lookup_param_type(const std::vector<ToolParamRule> &rules, View func, View param) {
+    for (const auto &r : rules) {
+        if (r.func == func && r.param == param)
+            return r.type;
+    }
+    return {};
+}
+
+inline void coerce_param_value(View raw_val, View expected_type, std::string &out) {
+    if (expected_type == "string") {
+        quote(out, raw_val);
+        return;
+    }
+    View tv = trim(raw_val);
+    if (!tv.empty()) {
+        std::string cand(tv);
+        if (cand == "True")
+            cand = "true";
+        else if (cand == "False")
+            cand = "false";
+        else if (cand == "None")
+            cand = "null";
+        try {
+            std::string parse_buf = cand;
+            Json sub(2048);
+            sub.parse(parse_buf.data(), parse_buf.size());
+            char rt = sub[0].type;
+            bool ok = false;
+            if (expected_type == "boolean")
+                ok = (rt == 't' || rt == 'f' || rt == 'n');
+            else if (expected_type == "integer" || expected_type == "number")
+                ok = (rt == '-' || (rt >= '0' && rt <= '9') || rt == 'n');
+            else if (expected_type == "object")
+                ok = (rt == '{' || rt == 'n');
+            else if (expected_type == "array")
+                ok = (rt == '[' || rt == 'n');
+            else
+                ok = (rt == '{' || rt == '[' || rt == 't' || rt == 'f' || rt == 'n' || rt == '-' ||
+                      (rt >= '0' && rt <= '9') || rt == '"');
+            if (ok) {
+                compact_json(sub, 0, out);
+                return;
+            }
+        } catch (...) {
+        }
+    }
+    quote(out, raw_val);
+}
+
+inline bool parse_tool_call_block(View raw_inner, const std::vector<ToolParamRule> &rules, uint64_t turn,
+                                  int call_idx, ParsedToolCall &out) {
+    View inner = trim(raw_inner);
+    auto fn_pos = inner.find("<function=");
+    if (fn_pos != View::npos) {
+        size_t name_start = fn_pos + 10;
+        auto name_end = inner.find('>', name_start);
+        if (name_end == View::npos)
+            return false;
+        View fname = trim(inner.substr(name_start, name_end - name_start));
+        if (fname.empty())
+            return false;
+        auto fn_close = inner.rfind("</function>");
+        View body = inner.substr(name_end + 1,
+                                 (fn_close != View::npos && fn_close > name_end) ? (fn_close - (name_end + 1))
+                                                                                  : View::npos);
+        std::string args_json = "{";
+        bool first = true;
+        size_t cur = 0;
+        while (cur < body.size()) {
+            auto p_open = body.find("<parameter=", cur);
+            if (p_open == View::npos)
+                break;
+            size_t pk_start = p_open + 11;
+            auto pk_end = body.find('>', pk_start);
+            if (pk_end == View::npos)
+                break;
+            View pname = trim(body.substr(pk_start, pk_end - pk_start));
+            size_t val_start = pk_end + 1;
+            auto p_close = body.find("</parameter>", val_start);
+            size_t val_end = (p_close != View::npos) ? p_close : body.size();
+            View pval = body.substr(val_start, val_end - val_start);
+            if (pval.starts_with("\r\n"))
+                pval.remove_prefix(2);
+            else if (pval.starts_with('\n'))
+                pval.remove_prefix(1);
+            if (pval.ends_with("\r\n"))
+                pval.remove_suffix(2);
+            else if (pval.ends_with('\n'))
+                pval.remove_suffix(1);
+            if (!pname.empty()) {
+                if (!first)
+                    args_json += ',';
+                first = false;
+                quote(args_json, pname);
+                args_json += ':';
+                coerce_param_value(pval, lookup_param_type(rules, fname, pname), args_json);
+            }
+            cur = (p_close != View::npos) ? (p_close + 12) : body.size();
+        }
+        args_json += '}';
+        out.id = "call_" + std::to_string(turn) + "_" + std::to_string(call_idx);
+        out.name = std::string(fname);
+        out.arguments = std::move(args_json);
+        return true;
+    }
+    if (!inner.empty() && inner.front() == '{') {
+        try {
+            std::string buf(inner);
+            Json tj(4096);
+            tj.parse(buf.data(), buf.size());
+            if (tj[0].type != '{')
+                return false;
+            int fn = tj.field(0, "function");
+            int src = (fn >= 0 && tj[fn].type == '{') ? fn : 0;
+            int nm = tj.field(src, "name");
+            if (nm < 0 || tj[nm].type != '"')
+                return false;
+            View fname = trim(tj[nm].text);
+            if (fname.empty())
+                return false;
+            std::string args_json = "{}";
+            int af = tj.field(src, "arguments");
+            if (af >= 0 && tj[af].type == '{') {
+                args_json.clear();
+                compact_json(tj, af, args_json);
+            } else if (af >= 0 && tj[af].type == '"') {
+                std::string abuf(trim(tj[af].text));
+                if (!abuf.empty()) {
+                    Json aj(2048);
+                    aj.parse(abuf.data(), abuf.size());
+                    if (aj[0].type == '{') {
+                        args_json.clear();
+                        compact_json(aj, 0, args_json);
+                    }
+                }
+            }
+            out.id = "call_" + std::to_string(turn) + "_" + std::to_string(call_idx);
+            out.name = std::string(fname);
+            out.arguments = std::move(args_json);
+            return true;
+        } catch (...) {
+            return false;
+        }
+    }
+    return false;
+}
+
 struct Handler {
     Engine &engine;
     Tokenizer tokenizer;
     int context;
-    Json json{32768};
+    Json json{131072};
     std::vector<char> wire = std::vector<char>(max_input_bytes + 16384);
     std::string prompt, content, reasoning, pending, packet, response;
     std::vector<int> tokens;
@@ -292,6 +472,37 @@ struct Handler {
         packet += "}]}";
         return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
     }
+    bool tool_call_event(int fd, int idx, const ParsedToolCall &tc) {
+        envelope(packet, true);
+        packet += "\"delta\":{\"tool_calls\":[{\"index\":";
+        packet += std::to_string(idx);
+        packet += ",\"id\":";
+        quote(packet, tc.id);
+        packet += ",\"type\":\"function\",\"function\":{\"name\":";
+        quote(packet, tc.name);
+        packet += ",\"arguments\":";
+        quote(packet, tc.arguments);
+        packet += "}}]},\"finish_reason\":null}]}";
+        return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
+    }
+    bool usage_event(int fd, size_t prompt_toks, int generated, int cached) {
+        packet = "{\"id\":\"chatcmpl-";
+        packet += std::to_string(turn);
+        packet += "\",\"created\":";
+        packet += std::to_string(std::time(nullptr));
+        packet += ",\"model\":";
+        quote(packet, engine.model_id());
+        packet += ",\"object\":\"chat.completion.chunk\",\"choices\":[],\"usage\":{\"prompt_tokens\":";
+        packet += std::to_string(prompt_toks);
+        packet += ",\"completion_tokens\":";
+        packet += std::to_string(generated);
+        packet += ",\"total_tokens\":";
+        packet += std::to_string(prompt_toks + size_t(generated));
+        packet += ",\"prompt_tokens_details\":{\"cached_tokens\":";
+        packet += std::to_string(cached);
+        packet += "}}}";
+        return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
+    }
     uint64_t turn = 0;
     void chat(int fd, Request req, bool &started) {
         json.parse(req.body, req.bytes);
@@ -314,25 +525,87 @@ struct Handler {
         int k = json.number(field("speculative_k"), 6);
         demand(k == 0 || k == 6, "speculative_k must be 0 or 6");
         bool stream = json.boolean(field("stream"), false);
-        int maximum = json.number(field("max_tokens"), 128);
-        demand(maximum > 0 && maximum <= context, "invalid max_tokens");
+        int so = field("stream_options");
+        bool include_usage = (so >= 0 && json[so].type == '{')
+                                 ? json.boolean(json.field(so, "include_usage"), false)
+                                 : false;
+        int max_field = field("max_tokens");
+        if (max_field < 0 || json[max_field].type == 'n')
+            max_field = field("max_completion_tokens");
+        int maximum = (max_field >= 0 && json[max_field].type != 'n') ? json.number(max_field, 16384) : 16384;
+        demand(maximum > 0, "invalid max_tokens");
+
+        int tools_idx = field("tools");
+        int tc_choice = field("tool_choice");
+        bool choice_none = (tc_choice >= 0 && json[tc_choice].type == '"' && json[tc_choice].text == "none");
+        bool has_tools = !choice_none && tools_idx >= 0 && json[tools_idx].type == '[' &&
+                         json[tools_idx].end > tools_idx + 1;
+        std::vector<ToolParamRule> tool_rules;
+        if (has_tools) {
+            for (int t = tools_idx + 1; t < json[tools_idx].end; t = json[t].end) {
+                if (json[t].type != '{')
+                    continue;
+                int fn = json.field(t, "function");
+                int src = (fn >= 0 && json[fn].type == '{') ? fn : t;
+                int nm = json.field(src, "name");
+                if (nm < 0 || json[nm].type != '"')
+                    continue;
+                View fname = json[nm].text;
+                int params = json.field(src, "parameters");
+                int props = json.field(params, "properties");
+                if (props >= 0 && json[props].type == '{') {
+                    for (int p = props + 1; p < json[props].end; p = json[p].end) {
+                        int tf = json.field(p, "type");
+                        std::string ptype;
+                        if (tf >= 0 && json[tf].type == '"') {
+                            ptype = std::string(json[tf].text);
+                        } else if (tf >= 0 && json[tf].type == '[') {
+                            for (int u = tf + 1; u < json[tf].end; u = json[u].end) {
+                                if (json[u].type == '"' && json[u].text != "null") {
+                                    ptype = std::string(json[u].text);
+                                    break;
+                                }
+                            }
+                        }
+                        tool_rules.push_back({std::string(fname), std::string(json[p].key), std::move(ptype)});
+                    }
+                }
+            }
+        }
+
         bool thinking = true;
         read_stops();
         if (chat_family == "qwen4") {
-            render_chat_qwen4(json, field("messages"), thinking, prompt, response);
+            render_chat_qwen4(json, field("messages"), thinking, prompt, response, true);
         } else if (chat_family == "qwen35") {
             int et = field("enable_thinking");
             int ctk = field("chat_template_kwargs");
             int ctk_et = json.field(ctk, "enable_thinking");
-            bool dflt = (ctk_et >= 0 && json[ctk_et].type != 'n') ? json.boolean(ctk_et, true) : true;
-            thinking = (et >= 0 && json[et].type != 'n') ? json.boolean(et, dflt) : dflt;
-            render_chat(json, field("messages"), thinking, prompt, response);
+            bool has_et = (et >= 0 && json[et].type != 'n') || (ctk_et >= 0 && json[ctk_et].type != 'n');
+            if (has_et) {
+                bool dflt = (ctk_et >= 0 && json[ctk_et].type != 'n') ? json.boolean(ctk_et, true) : true;
+                thinking = (et >= 0 && json[et].type != 'n') ? json.boolean(et, dflt) : dflt;
+            } else {
+                int re_idx = field("reasoning_effort");
+                if (re_idx < 0 && ctk >= 0 && json[ctk].type == '{')
+                    re_idx = json.field(ctk, "reasoning_effort");
+                if (re_idx >= 0 && json[re_idx].type != 'n') {
+                    demand(json[re_idx].type == '"', "Unexpected reasoning_effort. Expected string or null.");
+                    View re = json[re_idx].text;
+                    demand(re == "xhigh" || re == "high" || re == "medium" || re == "low" || re == "minimal" ||
+                               re == "off" || re == "none",
+                           "Unexpected reasoning effort.");
+                    thinking = !(re == "off" || re == "none");
+                }
+            }
+            render_chat(json, field("messages"), thinking, prompt, response, true);
         } else {
             demand(false, "unsupported chat_template_family");
         }
         tokens.clear();
         tokenizer.encode(prompt, tokens);
-        demand(tokens.size() + maximum <= size_t(context), "context limit exceeded");
+        demand(tokens.size() < size_t(context), "context limit exceeded");
+        maximum = std::min<int>(maximum, context - int(tokens.size()));
         auto last = std::find(tokens.rbegin(), tokens.rend(), 248045);
         demand(last != tokens.rend(), "missing chat boundary");
         int boundary = int(last.base() - tokens.begin());
@@ -347,9 +620,47 @@ struct Handler {
         content.clear();
         reasoning.clear();
         pending.clear();
+        std::string tool_capture;
+        std::vector<ParsedToolCall> parsed_tool_calls;
+        bool in_tool_capture = false;
         int generated = 0, steps = 0;
         bool stopped = false, disconnected = false;
+
+        auto drain_tool_capture = [&](bool final_drain) {
+            constexpr View open_tag = "<tool_call>";
+            constexpr View close_tag = "</tool_call>";
+            for (;;) {
+                auto open_pos = tool_capture.find(open_tag);
+                if (open_pos == std::string::npos)
+                    break;
+                auto close_pos = tool_capture.find(close_tag, open_pos + open_tag.size());
+                if (close_pos == std::string::npos)
+                    break;
+                View inner(tool_capture.data() + open_pos + open_tag.size(),
+                           close_pos - (open_pos + open_tag.size()));
+                ParsedToolCall tc;
+                if (parse_tool_call_block(inner, tool_rules, turn, int(parsed_tool_calls.size()), tc)) {
+                    int idx = int(parsed_tool_calls.size());
+                    parsed_tool_calls.push_back(std::move(tc));
+                    if (stream && !tool_call_event(fd, idx, parsed_tool_calls.back())) {
+                        disconnected = true;
+                        return;
+                    }
+                }
+                tool_capture.erase(0, close_pos + close_tag.size());
+            }
+            if (final_drain && !tool_capture.empty()) {
+                if (parsed_tool_calls.empty()) {
+                    content += tool_capture;
+                    if (stream && !event(fd, "content", tool_capture))
+                        disconnected = true;
+                }
+                tool_capture.clear();
+            }
+        };
+
         auto flush = [&](bool final) {
+            constexpr View tc_open = "<tool_call>";
             size_t n = pending.size(), keep = 0;
             for (int i = 0; i < ns; ++i) {
                 auto at = pending.find(stops[i]);
@@ -361,6 +672,14 @@ struct Handler {
                     for (size_t len = 1; len < stops[i].size() && len <= pending.size(); ++len)
                         if (View(pending).ends_with(stops[i].substr(0, len)))
                             keep = std::max(keep, len);
+            }
+            if (!final && !stopped && has_tools && !thinking && !in_tool_capture) {
+                for (size_t len = 1; len < tc_open.size() && len <= pending.size(); ++len)
+                    if (View(pending).ends_with(tc_open.substr(0, len)))
+                        keep = std::max(keep, len);
+                if (content.empty() && parsed_tool_calls.empty() && pending.size() <= 4 &&
+                    View(pending).find_first_not_of("\r\n") == View::npos)
+                    keep = std::max(keep, pending.size());
             }
             if (!stopped)
                 n = std::min(n, pending.size() - keep);
@@ -387,6 +706,36 @@ struct Handler {
                 valid += 3;
             }
             View piece(pending.data(), valid);
+            if (has_tools && !thinking) {
+                if (!in_tool_capture) {
+                    auto at = piece.find(tc_open);
+                    if (at != View::npos) {
+                        View prefix = piece.substr(0, at);
+                        if (!(content.empty() && prefix.find_first_not_of("\r\n") == View::npos) &&
+                            !prefix.empty()) {
+                            demand(content.size() + prefix.size() <= 4 * max_input_bytes, "response too large");
+                            content += prefix;
+                            if (stream && !event(fd, "content", prefix))
+                                disconnected = true;
+                        }
+                        in_tool_capture = true;
+                        tool_capture.append(piece.data() + at, piece.size() - at);
+                        pending.erase(0, valid);
+                        if (stopped)
+                            pending.clear();
+                        drain_tool_capture(final || stopped);
+                        return;
+                    }
+                } else {
+                    demand(tool_capture.size() + valid <= 4 * max_input_bytes, "response too large");
+                    tool_capture.append(piece.data(), valid);
+                    pending.erase(0, valid);
+                    if (stopped)
+                        pending.clear();
+                    drain_tool_capture(final || stopped);
+                    return;
+                }
+            }
             auto &dest = thinking ? reasoning : content;
             demand(dest.size() + valid <= 4 * max_input_bytes, "response too large");
             dest += piece;
@@ -425,17 +774,39 @@ struct Handler {
         }
         if (!stopped && !disconnected)
             flush(true);
-        const char *finish = stopped ? "stop" : "length";
+        if (in_tool_capture && !disconnected)
+            drain_tool_capture(true);
+        const char *finish = !parsed_tool_calls.empty() ? "tool_calls" : (stopped ? "stop" : "length");
         if (!disconnected && !quitting) {
             if (stream) {
-                if (!event(fd, {}, {}, finish) || !send_all(fd, "data: [DONE]\n\n"))
+                if (!event(fd, {}, {}, finish) ||
+                    (include_usage && !usage_event(fd, tokens.size(), generated, cached)) ||
+                    !send_all(fd, "data: [DONE]\n\n"))
                     disconnected = true;
             } else {
                 envelope(response, false);
                 response += "\"message\":{\"role\":\"assistant\",\"content\":";
-                quote(response, content);
+                if (!parsed_tool_calls.empty() && content.empty())
+                    response += "null";
+                else
+                    quote(response, content);
                 response += ",\"reasoning_content\":";
                 quote(response, reasoning);
+                if (!parsed_tool_calls.empty()) {
+                    response += ",\"tool_calls\":[";
+                    for (size_t idx = 0; idx < parsed_tool_calls.size(); ++idx) {
+                        if (idx)
+                            response += ',';
+                        response += "{\"id\":";
+                        quote(response, parsed_tool_calls[idx].id);
+                        response += ",\"type\":\"function\",\"function\":{\"name\":";
+                        quote(response, parsed_tool_calls[idx].name);
+                        response += ",\"arguments\":";
+                        quote(response, parsed_tool_calls[idx].arguments);
+                        response += "}}";
+                    }
+                    response += ']';
+                }
                 response += "},\"finish_reason\":";
                 quote(response, finish);
                 char tail[256];
@@ -450,11 +821,12 @@ struct Handler {
         auto after = traffic();
         fprintf(stderr,
                 "{\"request\":%llu,\"prompt_tokens\":%zu,\"cached_tokens\":%d,\"prefilled_tokens\":%zu,"
-                "\"completion_tokens\":%d,\"steps\":%d,\"disconnect\":%s,\"timed_h2d\":%llu,\"timed_d2h\":%"
-                "llu,\"malloc_calls\":%llu}\n",
+                "\"completion_tokens\":%d,\"steps\":%d,\"tool_calls\":%zu,\"disconnect\":%s,\"timed_h2d\":%llu,"
+                "\"timed_d2h\":%llu,\"malloc_calls\":%llu}\n",
                 (unsigned long long)turn, tokens.size(), cached, tokens.size() - cached, generated, steps,
-                disconnected ? "true" : "false", (unsigned long long)(after.h2d - before.h2d),
-                (unsigned long long)(after.d2h - before.d2h), (unsigned long long)after.allocations);
+                parsed_tool_calls.size(), disconnected ? "true" : "false",
+                (unsigned long long)(after.h2d - before.h2d), (unsigned long long)(after.d2h - before.d2h),
+                (unsigned long long)after.allocations);
     }
     void handle(int fd) {
         active_client = fd;

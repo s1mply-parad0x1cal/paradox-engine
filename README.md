@@ -1,4 +1,4 @@
-# Paradox Engine (`paradox-inference v0.5.1`)
+# Paradox Engine (`paradox-inference v0.5.2`)
 
 Single-allocation static-arena GPU inference engine targeting NVIDIA CUDA (`sm_61..sm_120`) and AMD HIP Wave32 (`gfx1030..gfx1201`) across hybrid linear/full-attention dense models (`Qwen3.5-9B`, `Qwen3.5-27B`) and MoE + Sparse Attention + Host-Engram models (`Qwen4-35B-A3B`) using the unified `.pdx v2` container format.
 
@@ -22,7 +22,7 @@ All 10 target architectures share a unified `.pdx v2` kernel tile union compiled
 - **Unified `.pdx v2` Format ([`docs/v0.5/pdx-v2-spec.md`](docs/v0.5/pdx-v2-spec.md)):** Self-describing 4,096-byte page-aligned weight & state slabs (`SPINE`, `BANDED_HEAD`, `TRELLIS_TRUNK`, optional `EXPERT_BANK`, `HYBRID_STATE`, `SCRATCHPAD`), generic layer opcode descriptors (`STD_RESIDUAL_1S`, `HYPER_RESIDUAL_4x2048_R256`, `GDN_2_1`, `GDN_3_1`, `GQA_4_1`, `GQA_6_1`, `QSA_8_1_IDX4`, `FFN_DENSE_SWIGLU`, `MOE_256_8_1`, `ENGRAM_8B_8T`, `MTP_DENSE_1L`, `MTP_GRAFT_1L`), and family/normalizer metadata (`qwen35` / `qwen4`). Legacy `.pdx v1` containers are retired in `v0.5.1`.
 - **Single GPU Arena & Zero Runtime Allocations:** Allocates one contiguous device buffer (`cudaMalloc` / `hipMalloc`, `alloc=1, free=1`), zero post-init GPU allocations, zero GTT spill (`0 B` `drm-memory-gtt` growth on AMD HIP), and zero host repacking across CUDA & HIP.
 - **B2_PDXE_Q6 Host Engram Sidecar (`Qwen4-35B-A3B`):** Streams exact Layer-1 Engram lookups (`160M x 128`) from CPU `mmap` via a single `2 MiB` pinned DMA buffer overlapped across Layer 0 (`0 B` GTT spill, enabling full `64K` `Qwen4-35B-A3B` residency inside a 16 GiB GPU; requires `>= 18.5 GiB` `MemAvailable`).
-- **Lossless Stochastic `Hot K=6` Speculative Decoding & `--coexist` Pacing:** On-device rejection sampling across `temperature >= 0`, sub-`10 ms` client-disconnect abort recovery, multi-turn prefix checkpointing (`> 99%` reuse), and Qwen4 `reasoning_effort` (`off|low|high|xhigh`) + `preserve_thinking` OpenAI-compatible serving.
+- **Lossless Stochastic `Hot K=6` Speculative Decoding & OpenAI Agentic Serving:** On-device rejection sampling across `temperature >= 0`, `--coexist` desktop pacing, sub-`10 ms` client-disconnect abort recovery, multi-turn prefix checkpointing (`> 99%` reuse), OpenAI-compatible `reasoning_effort` (`off|none|minimal|low|medium|high|xhigh`) + `preserve_thinking`, JSON-string `tool_calls` history ingestion, and structured `tool_calls` SSE/JSON output.
 - **CUDA Loaded-Idle Residency & Power Tuning ([`docs/power-tuning.md`](docs/power-tuning.md)):** Empirical attribution and cold-wake qualification showing Pascal (`GTX 1070 FE`, `sm_61`, `580.196.07`) drops natively `P2 -> P8` (`4.894 W`) in `~23–50 s` with zero engine flags required, plus `590+` Ada/Blackwell guidance.
 
 ---
@@ -41,7 +41,7 @@ All figures below are measured on `L6` silicon at each model's maximum qualified
 
 ## Prebuilt Release Binaries & Paradox Probe Packages
 
-Download prebuilt multi-target binaries (`paradox-engine-v0.5.1-linux-x86_64-{cuda,rocm}.tar.gz`) and standalone hardware qualification kits (`paradox-probe-v0.2.1-v0.5.1-linux-x86_64-{cuda,rocm}.tar.gz`) with `SHA256SUMS` from the [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) page:
+Download prebuilt multi-target binaries (`paradox-engine-v0.5.2-linux-x86_64-{cuda,rocm}.tar.gz`) and standalone hardware qualification kits (`paradox-probe-v0.2.1-v0.5.2-linux-x86_64-{cuda,rocm}.tar.gz`) with `SHA256SUMS` from the [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) page:
 
 ```sh
 # 1. Verify release tarball checksums
@@ -74,7 +74,7 @@ Verify downloaded `.pdx v2` artifacts from this repository checkout, check hardw
 ./tools/paradox-probe --version
 ./tools/paradox-probe --device auto --models-dir ./models --stages stage0_inventory,stage3_operators,stage4_qualify
 
-./build/v0.5.1/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.5.2/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./artifacts/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./artifacts/Qwen4-35B-A3B-engram-q6-v0.5.pdxe \

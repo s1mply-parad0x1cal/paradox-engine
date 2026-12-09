@@ -48,10 +48,13 @@ inline void template_json(const Json &j, int i, std::string &s) {
         s += node.text;
 }
 inline void render_chat(const Json &j, int messages, bool thinking, std::string &prompt,
-                        std::string &buffer) {
+                        std::string &buffer, bool openai_wire = false) {
     demand(messages >= 0 && j[messages].type == '[' && j[messages].end > messages + 1,
            "messages must be a nonempty array");
-    auto role = [&](int i) { return j.str(j.field(i, "role")); };
+    auto role = [&](int i) -> View {
+        View r = j.str(j.field(i, "role"));
+        return (openai_wire && r == "developer") ? View("system") : r;
+    };
     auto content = [&](int i) -> View {
         int c = j.field(i, "content");
         if (c < 0 || j[c].type == 'n')
@@ -95,8 +98,9 @@ inline void render_chat(const Json &j, int messages, bool thinking, std::string 
     for (int i = messages + 1; i < j[messages].end; i = j[i].end) {
         View type = role(i), text = content(i);
         if (type == "system") {
-            demand(i == messages + 1, "system message must come first");
-            if (definitions)
+            if (!openai_wire)
+                demand(i == messages + 1, "system message must come first");
+            if (definitions && i == messages + 1)
                 continue;
         }
         if (type == "tool") {
@@ -149,23 +153,38 @@ inline void render_chat(const Json &j, int messages, bool thinking, std::string 
                     prompt += j.str(j.field(f, "name"));
                     prompt += ">\n";
                     int args = j.field(f, "arguments");
-                    if (args >= 0) {
-                        demand(j[args].type == '{', "function arguments must be an object");
-                        for (int k = args + 1; k < j[args].end; k = j[k].end) {
+                    auto emit_q35_args = [&](const Json &aj, int obj) {
+                        for (int k = obj + 1; k < aj[obj].end; k = aj[k].end) {
                             prompt += "<parameter=";
-                            prompt += j[k].key;
+                            prompt += aj[k].key;
                             prompt += ">\n";
-                            if (j[k].type == '"')
-                                prompt += j[k].text;
-                            else if (j[k].type == 't')
+                            if (aj[k].type == '"')
+                                prompt += aj[k].text;
+                            else if (aj[k].type == 't')
                                 prompt += "True";
-                            else if (j[k].type == 'f')
+                            else if (aj[k].type == 'f')
                                 prompt += "False";
-                            else if (j[k].type == 'n')
+                            else if (aj[k].type == 'n')
                                 prompt += "None";
                             else
-                                template_json(j, k, prompt);
+                                template_json(aj, k, prompt);
                             prompt += "\n</parameter>\n";
+                        }
+                    };
+                    if (args >= 0 && !(openai_wire && j[args].type == 'n')) {
+                        if (j[args].type == '{') {
+                            emit_q35_args(j, args);
+                        } else if (openai_wire && j[args].type == '"') {
+                            View raw = trim(j[args].text);
+                            if (!raw.empty()) {
+                                std::string copy(raw);
+                                Json sub(4096);
+                                sub.parse(copy.data(), copy.size());
+                                demand(sub[0].type == '{', "function arguments must be an object");
+                                emit_q35_args(sub, 0);
+                            }
+                        } else {
+                            demand(false, "function arguments must be an object");
                         }
                     }
                     prompt += "</function>\n</tool_call>";
@@ -182,7 +201,7 @@ inline void render_chat(const Json &j, int messages, bool thinking, std::string 
 }
 
 inline void render_chat_qwen4(const Json &j, int messages, bool &thinking, std::string &prompt,
-                              std::string &buffer) {
+                              std::string &buffer, bool openai_wire = false) {
     demand(messages >= 0 && j[messages].type == '[' && j[messages].end > messages + 1,
            "messages must be a nonempty array");
 
@@ -205,6 +224,14 @@ inline void render_chat_qwen4(const Json &j, int messages, bool &thinking, std::
     if (re_idx >= 0 && j[re_idx].type != 'n') {
         demand(j[re_idx].type == '"', "Unexpected reasoning_effort. Expected string or null.");
         re = j[re_idx].text;
+        if (openai_wire) {
+            if (re == "medium")
+                re = "high";
+            else if (re == "minimal")
+                re = "low";
+            else if (re == "none")
+                re = "off";
+        }
         demand(re == "xhigh" || re == "high" || re == "low" || re == "off",
                "Unexpected reasoning effort. Supported efforts are xhigh, high, low and off.");
         has_re = true;
@@ -483,17 +510,29 @@ inline void render_chat_qwen4(const Json &j, int messages, bool &thinking, std::
                     prompt += fname;
                     prompt += ">\n";
                     int args = j.field(src, "arguments");
+                    auto emit_q4_args = [&](const Json &aj, int obj) {
+                        for (int k = obj + 1; k < aj[obj].end; k = aj[k].end) {
+                            prompt += "<parameter=";
+                            prompt += aj[k].key;
+                            prompt += ">\n";
+                            if (aj[k].type == '"')
+                                prompt += aj[k].text;
+                            else
+                                template_json(aj, k, prompt);
+                            prompt += "\n</parameter>\n";
+                        }
+                    };
                     if (args >= 0 && j[args].type != 'n') {
                         if (j[args].type == '{') {
-                            for (int k = args + 1; k < j[args].end; k = j[k].end) {
-                                prompt += "<parameter=";
-                                prompt += j[k].key;
-                                prompt += ">\n";
-                                if (j[k].type == '"')
-                                    prompt += j[k].text;
-                                else
-                                    template_json(j, k, prompt);
-                                prompt += "\n</parameter>\n";
+                            emit_q4_args(j, args);
+                        } else if (openai_wire && j[args].type == '"') {
+                            View raw = trim(j[args].text);
+                            if (!raw.empty()) {
+                                std::string copy(raw);
+                                Json sub(4096);
+                                sub.parse(copy.data(), copy.size());
+                                demand(sub[0].type == '{', "Unexpected argument types. Expected dict.");
+                                emit_q4_args(sub, 0);
                             }
                         } else {
                             demand(j[args].type == '"' && trim(j[args].text).empty(),
