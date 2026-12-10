@@ -1,6 +1,7 @@
 #pragma once
 #include "../backends/backend.h"
 #include "../common/pdx_image.h"
+#include "../common/sha256.h"
 #include "../common/vram_guard.h"
 
 #include <array>
@@ -9,7 +10,6 @@
 #include <cstring>
 #include <fcntl.h>
 #include <filesystem>
-#include <openssl/sha.h>
 #include <stdexcept>
 #include <string>
 #include <sys/mman.h>
@@ -236,8 +236,7 @@ class PdxeHostEngine {
 
         constexpr size_t kChunk = 16ull << 20;
         std::vector<uint8_t> staging(std::min(kChunk, probe.data_bytes));
-        SHA256_CTX sha_ctx{};
-        SHA256_Init(&sha_ctx);
+        Sha256 sha;
 
         size_t uploaded = 0;
         while (uploaded < probe.data_bytes) {
@@ -248,7 +247,7 @@ class PdxeHostEngine {
                 throw std::runtime_error("short read while uploading .pdxe sidecar to VRAM");
             }
             size_t n = static_cast<size_t>(got);
-            SHA256_Update(&sha_ctx, staging.data(), n);
+            sha.update(staging.data(), n);
             PDX_CHECK(pdx::backend::memcpy_h2d(device_slab_dst + uploaded, staging.data(), n));
             uploaded += n;
 #if defined(_POSIX_ADVISORY_INFO) && (_POSIX_ADVISORY_INFO > 0)
@@ -261,9 +260,8 @@ class PdxeHostEngine {
 #endif
         ::close(fd);
 
-        uint8_t digest[SHA256_DIGEST_LENGTH];
-        SHA256_Final(digest, &sha_ctx);
-        if (std::memcmp(digest, hdr.data_sha256, SHA256_DIGEST_LENGTH) != 0)
+        const auto digest = sha.finalize();
+        if (std::memcmp(digest.data(), hdr.data_sha256, digest.size()) != 0)
             throw std::runtime_error(".pdxe full data SHA-256 verification failed during VRAM upload");
 
         vram_rows = device_slab_dst;
@@ -304,11 +302,9 @@ class PdxeHostEngine {
             throw;
         }
         rows = base + hdr.data_offset;
-        const std::string expected_data_sha = pdxe_detail::to_hex(hdr.data_sha256, 32);
         if (verify_data_sha) {
-            uint8_t digest[SHA256_DIGEST_LENGTH];
-            SHA256(rows, static_cast<size_t>(hdr.data_bytes), digest);
-            if (pdxe_detail::to_hex(digest, SHA256_DIGEST_LENGTH) != expected_data_sha) {
+            const auto digest = Sha256::hash(rows, static_cast<size_t>(hdr.data_bytes));
+            if (std::memcmp(digest.data(), hdr.data_sha256, digest.size()) != 0) {
                 cleanup();
                 throw std::runtime_error(".pdxe full data SHA-256 verification failed");
             }

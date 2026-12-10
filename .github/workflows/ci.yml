@@ -18,7 +18,7 @@ jobs:
       - name: Install host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev libssl-dev zlib1g-dev python3
+          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev zlib1g-dev python3
       - name: Validate JSON manifests and architecture profiles
         run: |
           python3 -c '
@@ -54,7 +54,7 @@ jobs:
           sudo dpkg -i cuda-keyring_1.1-1_all.deb
           rm -f cuda-keyring_1.1-1_all.deb
           sudo apt-get update
-          sudo apt-get install -y g++-14 libpcre2-dev libssl-dev zlib1g-dev python3 \
+          sudo apt-get install -y g++-14 libpcre2-dev zlib1g-dev python3 \
             cuda-nvcc-12-9 cuda-cudart-dev-12-9 cuda-cccl-12-9 cuda-profiler-api-12-9 cuda-cuobjdump-12-9
       - name: Build and audit sm_61, sm_75, sm_86, sm_89, sm_120 (0 spills, 0 unmasked warps)
         run: |
@@ -108,13 +108,13 @@ jobs:
       - name: Install AMD ROCm 7.2.4 hipcc & host libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y wget gnupg2 g++-14 libpcre2-dev libssl-dev zlib1g-dev python3 python3-yaml
+          sudo apt-get install -y wget gnupg2 g++-14 libpcre2-dev zlib1g-dev python3 python3-yaml
           sudo mkdir -p --mode=0755 /etc/apt/keyrings
           wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
           echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/7.2.4 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list
           printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/rocm-pin-600
           sudo apt-get update
-          sudo apt-get install -y hip-dev hipcc hipcub-dev rocprim-dev rocm-device-libs rocprofiler-sdk-roctx
+          sudo apt-get install -y hip-dev hipcc hipcub-dev rocprim-dev rocm-device-libs
       - name: Build and audit gfx1030, gfx1031, gfx1100, gfx1101, gfx1201 (Wave32, 0 spills)
         run: |
           if [ -x /opt/rocm/bin/hipcc ]; then

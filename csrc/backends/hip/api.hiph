@@ -1,11 +1,5 @@
 #pragma once
 #include <hip/hip_runtime.h>
-#if __has_include(<rocprofiler-sdk-roctx/roctx.h>) && !defined(PDX_NO_ROCTX)
-#include <rocprofiler-sdk-roctx/roctx.h>
-#define PDX_HAS_ROCTX 1
-#else
-#define PDX_HAS_ROCTX 0
-#endif
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -18,6 +12,7 @@
 #include "../../common/pdx_descriptors.h"
 #include "../../common/pdx_image.h"
 #include "../../common/profile.h"
+#include "../../common/roctx_lazy.h"
 #include "../../common/vram_guard.h"
 #include "../../hip/idp_trellis_gfx1030.hiph"
 #include "../../hip/gdn_gfx1030.hiph"
@@ -91,24 +86,18 @@ inline Error graph_destroy(Graph g) { return hipGraphDestroy(g); }
 inline Error graph_exec_destroy(GraphExec exec) { return hipGraphExecDestroy(exec); }
 
 inline void profiler_init_roi() {
-#if PDX_HAS_ROCTX
     if (std::getenv("P4_ROI"))
-        roctxProfilerPause(0);
-#endif
+        roctx::profiler_pause(0);
 }
 inline void profiler_start() {
-#if PDX_HAS_ROCTX
     if (std::getenv("P4_ROI"))
-        roctxProfilerResume(0);
-    roctxRangePushA("p4-timed");
-#endif
+        roctx::profiler_resume(0);
+    roctx::range_push("p4-timed");
 }
 inline void profiler_stop() {
-#if PDX_HAS_ROCTX
-    roctxRangePop();
+    roctx::range_pop();
     if (std::getenv("P4_ROI"))
-        roctxProfilerPause(0);
-#endif
+        roctx::profiler_pause(0);
 }
 
 inline size_t prefill_workspace_bytes(int maxpos, int m, pdx::AttnShape s) {

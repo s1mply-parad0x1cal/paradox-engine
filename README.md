@@ -119,4 +119,31 @@ Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `parado
   --tokenizer ./models/tokenizer.json
 ```
 
-See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for Apache-2.0 licensing and upstream Qwen model attributions.
+## Attribution, Upstream Research & Credits
+
+### Base Models & Ecosystem Tooling
+
+* **Qwen Team (Alibaba Cloud):** Upstream Apache-2.0 base checkpoints, tokenizers, and Jinja chat templates for [`Qwen/Qwen3.5-9B`](https://huggingface.co/Qwen/Qwen3.5-9B), [`Qwen/Qwen3.5-27B`](https://huggingface.co/Qwen/Qwen3.5-27B), and [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (including native `1L` multi-token prediction heads, `Qwen Sparse Attention`, and `Layer-2` bigram/trigram `Engram` tables).
+* **`llama.cpp` ([`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp)):** Reference GGUF implementation used as our pinned hardware baseline for `64K` memory residency, throughput, energy telemetry, and sealed-panel `KL` rate-distortion comparisons.
+* **`llama-swap` ([`mostlygeek/llama-swap`](https://github.com/mostlygeek/llama-swap)):** Process-level local model router used for multi-model hot-swapping and deterministic static-arena eviction in live deployments.
+* **GPU & Telemetry Toolchains:** NVIDIA CUDA (`nvcc`, `NVML`, `cuobjdump`/`nvdisasm` across `sm_61`–`sm_120`) and AMD ROCm / HIP (`hipcc` Wave32, `llvm-objdump`, Linux `amdgpu` / `KFD` `sysfs` & `hwmon` across `gfx1030`–`gfx1201`).
+
+### Foundational Research
+
+* **Lookup-Free Trellis Quantization & Hadamard Incoherence:** Albert Tseng et al., [*QTIP: Quantization with Trellises and Incoherence Processing*](https://arxiv.org/abs/2406.11235) (`1MAD` bitshift trellis & `FWHT` rotation) and [*QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks*](https://arxiv.org/abs/2402.04396); Elias Frantar et al., [*GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*](https://arxiv.org/abs/2210.17323) (Cholesky Hessian error compensation).
+* **Lossless Speculative Decoding & Rejection Sampling:** Yaniv Leviathan, Matan Kalman & Yossi Matias, [*Fast Inference from Transformers via Speculative Decoding*](https://arxiv.org/abs/2211.17192); Charlie Chen et al., [*Accelerating Large Language Model Decoding with Speculative Sampling*](https://arxiv.org/abs/2302.01318).
+* **Hybrid Recurrence & Multi-Stream Residual Architectures:** Songlin Yang, Jan Kautz & Ali Hatamizadeh, [*Gated Delta Networks: Improving Mamba2 with Delta Rule*](https://arxiv.org/abs/2412.06464); Defa Zhu et al., [*Hyper-Connections*](https://arxiv.org/abs/2409.19606).
+* **Counter-Based Device PRNG:** John K. Salmon, Mark A. Moraes, Ron O. Dror & David E. Shaw, [*Parallel Random Numbers: As Easy as 1, 2, 3*](https://www.thesalmons.org/john/random123/papers/random123sc11.pdf) (`Philox-4x32-10` deterministic on-device stochastic sampling).
+
+### Engineering & AI Collaboration Disclosure
+
+Paradox Engine was developed through a human-directed, hardware-gated engineering workflow combining bare-metal validation with multi-model AI collaboration:
+
+* **Human Direction, Hardware Testbed & Release Gates ([`s1mply-parad0x1cal`](https://github.com/s1mply-parad0x1cal)):** System objectives, static-arena and residency constraints, physical GPU operation (`GTX 1070 FE` & `RX 6900 XT`), and final release sign-off. Every milestone is gated by deterministic hardware receipts rather than trust—including 10-target zero-spill SASS/AMDGPU ISA audits, bit-exact unpack and speculative rollback checks, sealed `16,384`-token `BF16` teacher `KL` panels, and hardware `Joules/token` telemetry.
+* **Gemini (`Carbon` / `Neon` / `Hydrogen`):** Systems architecture and phase orchestration, `.pdx v2` / `.pdxe` residency and roofline trade-off modeling, rate-distortion and speculative rejection-sampling analysis, cross-architecture failure forensics, and gate review.
+* **Codex (`Astra` / `Sol`):** C++20, CUDA, Wave32 HIP, and Python compiler/runtime implementation, kernel tuning, cross-compile matrix and `paradox-probe` harnesses, and automated verification suites.
+* **Self-Hosted Dogfooding & Community Silicon:** Ongoing maintenance passes are increasingly dogfooded locally on `Qwen4-35B-A3B` running directly inside Paradox Engine, alongside external GPU qualification receipts contributed by the community in [Issue #1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1).
+
+## License
+
+Released under the [Apache-2.0 License](LICENSE). See [`NOTICE`](NOTICE) for upstream Qwen model attributions.

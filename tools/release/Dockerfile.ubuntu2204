@@ -1,0 +1,40 @@
+ARG CUDA_IMAGE=nvidia/cuda:12.9.2-devel-ubuntu22.04@sha256:ff8bc916e2028aaada10b3ba014b2bc507c46d848834414a758e2511641bb7c3
+ARG BASE_IMAGE=ubuntu:22.04@sha256:b682e31336cc8e0a73ed91ab32b7a95e32591c5ff09994490a20accf9b3600f9
+FROM ${CUDA_IMAGE} AS bootstrap
+FROM ${BASE_IMAGE}
+ARG RELEASE_BACKEND
+
+# The minimal Ubuntu image needs a CA bundle before apt can use the HTTPS snapshot.
+COPY --from=bootstrap /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+RUN set -eu; \
+    test "$(getconf GNU_LIBC_VERSION)" = "glibc 2.35"; \
+    rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; \
+    for suite in jammy jammy-updates jammy-security; do \
+        printf 'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261201T000000Z %s main universe\n' "$suite"; \
+    done > /etc/apt/sources.list; \
+    apt-get -o Acquire::Retries=2 update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        binutils ca-certificates curl g++ libpcre2-dev make python3 unzip zlib1g-dev; \
+    rm -rf /var/lib/apt/lists/*
+
+# ROCm Core SDK 10.2.0 contains HIP 7.17.0. Keep the core and development
+# trees adjacent so the development wheel's symlinks resolve as published.
+RUN set -eu; \
+    if [ "$RELEASE_BACKEND" = hip ]; then \
+        cd /tmp; \
+        core=rocm_sdk_core-10.2.0-py3-none-linux_x86_64.whl; \
+        devel=rocm_sdk_devel-10.2.0-py3-none-linux_x86_64.whl; \
+        curl -fsSL --retry 2 -O "https://stable.repo.amd.com/rocm/whl-next/rocm-sdk-core/$core"; \
+        curl -fsSL --retry 2 -O "https://stable.repo.amd.com/rocm/whl-next/rocm-sdk-devel/$devel"; \
+        printf '%s  %s\n' \
+            0245a694c7551a317a78666f2fc518c87b40d9fb64e2d76f1f0efa165e579428 "$core" \
+            181a2c0dbf7d99bbdffc6b75540c165931d3246aa0657d09699c9f3a61c304c7 "$devel" | sha256sum --strict -c -; \
+        mkdir -p /opt/rocm-sdk; \
+        unzip -q "$core" '_rocm_sdk_core/*' -d /opt/rocm-sdk; \
+        unzip -q "$devel" 'rocm_sdk_devel/_devel.tar'; \
+        tar -xf rocm_sdk_devel/_devel.tar -C /opt/rocm-sdk; \
+        rm -rf "$core" "$devel" rocm_sdk_devel; \
+    else \
+        test "$RELEASE_BACKEND" = cuda; \
+        /usr/local/cuda/bin/nvcc --version | grep -F 'release 12.9,'; \
+    fi
