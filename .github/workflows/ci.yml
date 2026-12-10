@@ -55,7 +55,7 @@ jobs:
           rm -f cuda-keyring_1.1-1_all.deb
           sudo apt-get update
           sudo apt-get install -y g++-14 libpcre2-dev libssl-dev zlib1g-dev python3 \
-            cuda-nvcc-12-9 cuda-cudart-dev-12-9 cuda-cuobjdump-12-9
+            cuda-nvcc-12-9 cuda-cudart-dev-12-9 cuda-cccl-12-9 cuda-profiler-api-12-9 cuda-cuobjdump-12-9
       - name: Build and audit sm_61, sm_75, sm_86, sm_89, sm_120 (0 spills, 0 unmasked warps)
         run: |
           CUDA_DIR="/usr/local/cuda-12.9"
@@ -114,7 +114,7 @@ jobs:
           echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/7.2.4 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list
           printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/rocm-pin-600
           sudo apt-get update
-          sudo apt-get install -y hip-dev hipcc rocm-device-libs rocprofiler-sdk-roctx
+          sudo apt-get install -y hip-dev hipcc hipcub-dev rocprim-dev rocm-device-libs rocprofiler-sdk-roctx
       - name: Build and audit gfx1030, gfx1031, gfx1100, gfx1101, gfx1201 (Wave32, 0 spills)
         run: |
           if [ -x /opt/rocm/bin/hipcc ]; then
