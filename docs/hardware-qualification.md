@@ -3,9 +3,9 @@
 Paradox Engine compiles a unified zero-spill `.pdx v2` kernel tile union across **10 explicit GPU architectures** (`PARADOX_ARCH=native` is forbidden):
 
 - **NVIDIA CUDA:** `sm_61` (`L6`), `sm_75` (`L1`), `sm_86` (`L1`), `sm_89` (`L1`), `sm_120` (`L1`)
-- **AMD HIP (Wave32):** `gfx1030` (`L6`), `gfx1031` (`L1`), `gfx1100` (`L1`), `gfx1101` (`L1`), `gfx1201` (`L1`)
+- **AMD HIP (Wave32):** `gfx1030` (`L6`), `gfx1201` (`L2`), `gfx1031` (`L1`), `gfx1100` (`L1`), `gfx1101` (`L1`)
 
-All 10 targets pass automated static ISA verification (`0` register/LDS/local-memory spills and `0` unmasked CUDA warp collectives), **but** an architecture is only promoted from `L1` (`Cross-Compiled`) to `L3` (`Bringup & Operator Parity`) or `L6` (`End-to-End Silicon Qualified`) in `profiles/<arch>.json` and `README.md` once on-silicon `paradox-probe` receipts are verified.
+All 10 targets pass automated static ISA verification (`0` register/LDS/local-memory spills and `0` unmasked CUDA warp collectives), **but** an architecture is only promoted from `L1` (`Cross-Compiled`) to `L2` (`Silicon Bringup`), `L3`/`L4` (`Operator & Model Qualification`), or `L6` (`Reference Production Qualification`) in `profiles/<arch>.json` and `README.md` once on-silicon `paradox-probe` receipts are verified.
 
 ---
 
@@ -14,8 +14,10 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
 | Tier | Requirements Verified by `paradox-probe` |
 |---|---|
 | **`L1` (`Cross-Compiled`)** | Compiles cleanly with `0` register/scratch/LDS spills and `0` unmasked CUDA warp collectives. |
-| **`L3` (`Bringup & Operators`)** | Passes `paradox-probe --suite bringup` (`stage0_inventory`, `stage1_primitives`, `stage2_microbench`) on physical hardware with `0` primitive mismatches and `alloc=1, free=1`. |
-| **`L6` (`Physically Qualified`)** | Passes `L3` plus `stage3_operators` and `stage4_qualify` on at least one qualified `.pdx v2` release artifact (`0` greedy `K=0` vs `Hot K=6` divergences, `27/27` forced rollbacks, `0 B` post-init VRAM/GTT growth, and `alloc=1, free=1`). |
+| **`L2` (`Silicon Bringup`)** | Passes `paradox-probe --suite bringup` (`stage0_inventory`, `stage1_primitives`, `stage2_microbench`) on physical hardware with `7/7` primitive tests at `0`-bit/`0`-ULP parity and `0` post-capture graph allocations. |
+| **`L3` (`Operator Rollback`)** | Passes `L2` plus `stage3_operators` (`27/27` bit-exact forced speculative rollbacks and `alloc=1, free=1`). |
+| **`L4` (`Model Qualified`)** | Passes `L3` plus `stage4_qualify` on at least one `.pdx v2` release artifact (`0` greedy `K=0` vs `Hot K=6` divergences, `0 B` timed GTT spill, energy telemetry, and `alloc=1, free=1`). |
+| **`L6` (`Production Reference`)** | Passes `L4` across all supported tier models at full `32K`/`64K` context plus 50-request `--serve --coexist` stress and loaded-idle power qualification. |
 
 ---
 
@@ -28,12 +30,12 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
    cd paradox-probe-*
    ```
 
-2. **Step 1 — Zero-Model Hardware Bringup (`L1 -> L3`, `< 30 seconds`, `0` model downloads):**
+2. **Step 1 — Zero-Model Hardware Bringup (`L1 -> L2`, `< 30 seconds`, `0` model downloads):**
    ```sh
    ./paradox-probe --device auto --suite bringup --out-dir ./probe-runs
    ```
 
-3. **Step 2 — Full `.pdx v2` Silicon Qualification (`L3 -> L6`, requires `Qwen3.5-9B` for `>= 8 GiB` VRAM or `27B` / `35B-A3B` for `>= 16 GiB` VRAM):**
+3. **Step 2 — Full `.pdx v2` Silicon Qualification (`L2 -> L4+`, requires `Qwen3.5-9B` for `>= 8 GiB` VRAM or `27B` / `35B-A3B` for `>= 16 GiB` VRAM):**
    ```sh
    hf download s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX \
      --revision 7d5059b02ea597195687676ec2ea9cc7ecbb7400 \

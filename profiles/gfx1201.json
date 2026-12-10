@@ -15,5 +15,5 @@
     "split_k_batch_goal": 160,
     "split_k_max": 8
   },
-  "support_level": "L1"
+  "support_level": "L2"
 }

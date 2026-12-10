@@ -70,7 +70,7 @@ constexpr ArchTraits traits_for(ArchId id) {
     case ArchId::Gfx1101:
         return {ArchId::Gfx1101, "gfx1101", "hip", 32, 32768, 128, true, 512, 64, 4096, 160, 8, "L1"};
     case ArchId::Gfx1201:
-        return {ArchId::Gfx1201, "gfx1201", "hip", 32, 32768, 128, true, 512, 64, 4096, 160, 8, "L1"};
+        return {ArchId::Gfx1201, "gfx1201", "hip", 32, 32768, 128, true, 512, 64, 4096, 160, 8, "L2"};
     default:
         return {ArchId::Unknown, "unknown", "unknown", 0, 0, 0, false, 0, 0, 0, 0, 0, "L0"};
     }

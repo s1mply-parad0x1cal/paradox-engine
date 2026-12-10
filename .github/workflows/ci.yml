@@ -35,7 +35,7 @@ jobs:
               if p.endswith("schema.json"):
                   continue
               d = json.load(open(p))
-              assert d["backend"] in ("cuda", "hip") and d["support_level"] in ("L1", "L3", "L4", "L6")
+              assert d["backend"] in ("cuda", "hip") and d["support_level"] in ("L1", "L2", "L3", "L4", "L5", "L6")
           print("Manifest links and 10 architecture profiles valid.")
           '
       - name: Run ASan/UBSan parser regression & 250k libFuzzer gate

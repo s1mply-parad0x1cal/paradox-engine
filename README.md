@@ -4,16 +4,17 @@ Single-allocation static-arena GPU inference engine targeting NVIDIA CUDA (`sm_6
 
 ---
 
-## Hardware Support Matrix (`L6` Physically Qualified vs `L1` Cross-Compiled)
+## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-All 10 target architectures share a unified `.pdx v2` kernel tile union compiled with **zero register/LDS/local-memory spills** and **zero unmasked CUDA warp collectives** ([`docs/v0.5.3/receipts/compile-matrix.json`](docs/v0.5.3/receipts/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1` targets to `L3`/`L6` via `paradox-probe v0.2.2`:
+All 10 target architectures share a unified `.pdx v2` kernel tile union compiled with **zero register/LDS/local-memory spills** and **zero unmasked CUDA warp collectives** ([`docs/v0.5.3/receipts/compile-matrix.json`](docs/v0.5.3/receipts/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.2`:
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
 | **Physically Qualified (`L6`)** | `cuda` | `sm_61` (`NVIDIA Pascal`) | End-to-end silicon qualification on **NVIDIA GeForce GTX 1070 FE (`8 GiB`)**: `Qwen3.5-9B` up to `32K` ctx, synthetic 2-layer `.pdx v2` (`Q6`/`Q4`, `host`/`demand-paged`/`vram`/`auto`) parity, bit-exact `Hot K=6` parity/rollback, and native `P8` (`4.894 W`) loaded-idle power telemetry. |
-| **Physically Qualified (`L6`)** | `hip` | `gfx1030` (`AMD RDNA2`, Wave32) | End-to-end silicon qualification on **AMD Radeon RX 6900 XT (`16 GiB`)**: `Qwen3.5-9B` (`32K`), `Qwen3.5-27B` (`64K`), and `Qwen4-35B-A3B` + `PDXE_HOST_Q6` / `PDXE_HOST_Q4` (`64K`), `0 B` GTT spill, `--coexist` stress, and `Joules/tok` telemetry. |
+| **Physically Qualified (`L6`)** | `hip` | `gfx1030` (`AMD RDNA2`, Wave32) | End-to-end silicon qualification on **AMD Radeon RX 6900 XT (`16 GiB`)**: `Qwen3.5-9B` (`32K`), `Qwen3.5-27B` (`64K`), and `Qwen4-35B-A3B` + `PDXE_HOST_Q6` / `PDXE_HOST_Q4` (`64K`), `0 B` GTT spill, `--coexist` stress, and `Joules/tok` telemetry (independently reproduced at `L4` on external `RX 6900 XT` host in [#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)). |
+| **Silicon Bringup Verified (`L2`)** | `hip` | `gfx1201` (`AMD RDNA4` Navi 48, Wave32) | Independent on-silicon `paradox-probe v0.2.2 --suite bringup` verification on **AMD Radeon RX 9070 XT (`16 GiB`)** ([#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)): `7/7` primitive tests PASS (`0`-bit `1MAD`/trellis `8..16`, `Q6`, `FP16`/`BF16`, `GDN` rollback, causal split-KV, HIP Graph capture/replay; `0`-ULP `FWHT-128` `Q8` projections) and `556.7–609.6 GB/s` GDDR6 bandwidth; awaiting `--suite qualify` model run for `L4+`. |
 | **Cross-Compiled (`L1`)** | `cuda` | `sm_75` (Turing), `sm_86` (Ampere), `sm_89` (Ada), `sm_120` (Blackwell) | Cross-compiled zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills, `0` unmasked warp collectives); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
-| **Cross-Compiled (`L1`)** | `hip` | `gfx1031` (Navi 22), `gfx1100` (Navi 31), `gfx1101` (Navi 32), `gfx1201` (Navi 48) | Cross-compiled Wave32 (`-mno-wavefrontsize64`) zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
+| **Cross-Compiled (`L1`)** | `hip` | `gfx1031` (Navi 22), `gfx1100` (Navi 31), `gfx1101` (Navi 32) | Cross-compiled Wave32 (`-mno-wavefrontsize64`) zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
 
 ---
 
@@ -88,7 +89,7 @@ Explicit backend and target architecture selection is required (`PARADOX_ARCH=na
 # NVIDIA CUDA (L6: sm_61 | L1: sm_75, sm_86, sm_89, sm_120)
 make -j8 PARADOX_BACKEND=cuda PARADOX_ARCH=sm_61 all primitives
 
-# AMD HIP Wave32 (L6: gfx1030 | L1: gfx1031, gfx1100, gfx1101, gfx1201)
+# AMD HIP Wave32 (L6: gfx1030 | L2: gfx1201 | L1: gfx1031, gfx1100, gfx1101)
 make -j8 PARADOX_BACKEND=hip PARADOX_ARCH=gfx1030 all primitives
 
 # Host HTTP / JSON / Tokenizer / Tool-Call ASan+UBSan + libFuzzer regression gate
