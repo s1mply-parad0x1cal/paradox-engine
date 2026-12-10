@@ -61,26 +61,43 @@ __global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void gdn_verify(Gdn g,const fl
                                                       float *out,int m) {
     int tid=threadIdx.x,h=blockIdx.x,d=tid%128,half=tid/128;
     const int cw = g.conv_width(), qkvz_w = g.qkvz(), vw = g.value_width(), vg = g.value_group(), vh = g.value_heads;
+    const int state_off = h*16384 + half*4096 + d;
     __shared__ float q[128],k[128],v[128],partial[256];
     float s[32];
     __shared__ float history[3][3][128];
-    #pragma unroll
-    for(int j=0;j<32;j++) s[j]=from_bf(g.state(0)[h*16384+(half*32+j)*128+d]);
-    #pragma unroll
+    {
+        const U16 *st_in0 = g.state(0) + state_off;
+        const U16 *st_in1 = st_in0 + 2048;
+        asm volatile("" : "+v"(st_in0), "+v"(st_in1));
+        #pragma unroll
+        for(int j=0;j<16;j++) s[j]=from_bf(st_in0[j*128]);
+        #pragma unroll
+        for(int j=0;j<16;j++) s[16+j]=from_bf(st_in1[j*128]);
+    }
+    #pragma unroll 1
     for(int p=0;p<3;p++) {
         int c=channel(g,h,p,d);
-        if (!half) for(int j=0;j<3;j++) history[p][j][d]=from_bf(g.hist(0)[j*cw+c]);
+        if (!half) {
+            #pragma unroll 1
+            for(int j=0;j<3;j++) history[p][j][d]=from_bf(g.hist(0)[j*cw+c]);
+        }
     }
+    #pragma unroll 1
     for(int t=0;t<m;t++) {
         if(!half) {
-            #pragma unroll
+            U16 *h_out = g.hist(t+1);
+            asm volatile("" : "+v"(h_out));
+            #pragma unroll 1
             for(int p=0;p<3;p++) {
                 int c=channel(g,h,p,d);float now=bf(qkvz[t*qkvz_w+c]);
                 float prev[3]={history[p][0][d],history[p][1][d],history[p][2][d]};
                 float y=conv_act(g.conv_w+c*4,prev,now);
                 if(p==0) q[d]=y; else if(p==1) k[d]=y; else v[d]=y;
                 history[p][0][d]=prev[1];history[p][1][d]=prev[2];history[p][2][d]=now;
-                if(p==2 || h%vg==0) for(int j=0;j<3;j++) g.hist(t+1)[j*cw+c]=bits_bf(history[p][j][d]);
+                if(p==2 || h%vg==0) {
+                    #pragma unroll 1
+                    for(int j=0;j<3;j++) h_out[j*cw+c]=bits_bf(history[p][j][d]);
+                }
             }
         }
         __syncthreads();
@@ -96,7 +113,11 @@ __global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void gdn_verify(Gdn g,const fl
             if(half%2==step) {
                 kv=step?partial[pair]:0;
                 #pragma unroll
-                for(int j=0;j<32;j++) {s[j]*=decay; kv=fmaf(s[j],__shfl(kw,j,32),kv);}
+                for(int j=0;j<32;j++) {
+                    s[j]*=decay;
+                    kv=fmaf(s[j],__shfl(kw,j,32),kv);
+                    if ((j & 3) == 3) asm volatile("" : "+v"(kv));
+                }
                 partial[pair]=kv;
             }
             __syncthreads();
@@ -107,13 +128,26 @@ __global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void gdn_verify(Gdn g,const fl
         for(int step=0;step<2;++step) {
             if(half%2==step) {
                 y=step?partial[pair]:0;
+                U16 *st_out0 = g.state(t+1) + state_off;
+                U16 *st_out1 = st_out0 + 2048;
+                asm volatile("" : "+v"(st_out0), "+v"(st_out1));
                 #pragma unroll
-                for(int j=0;j<32;j++) {
+                for(int j=0;j<16;j++) {
                     float elem=fmaf(__shfl(kw,j,32),delta,s[j]);
                     y=fmaf(elem,__shfl(qw,j,32),y);
                     U16 value=bits_bf(elem);
-                    g.state(t+1)[h*16384+(half*32+j)*128+d]=value;
+                    st_out0[j*128]=value;
                     s[j]=from_bf(value);
+                    if ((j & 3) == 3) asm volatile("" : "+v"(y));
+                }
+                #pragma unroll
+                for(int j=0;j<16;j++) {
+                    float elem=fmaf(__shfl(kw,16+j,32),delta,s[16+j]);
+                    y=fmaf(elem,__shfl(qw,16+j,32),y);
+                    U16 value=bits_bf(elem);
+                    st_out1[j*128]=value;
+                    s[16+j]=from_bf(value);
+                    if ((j & 3) == 3) asm volatile("" : "+v"(y));
                 }
                 partial[pair]=y;
             }

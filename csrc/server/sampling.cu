@@ -1,7 +1,15 @@
 #ifdef __HIPCC__
 #include <hip/hip_runtime.h>
-#include <hipcub/hipcub.hpp>
-namespace radix = hipcub;
+#include <rocprim/device/device_radix_sort.hpp>
+using PdxHipOnesweepConfig = rocprim::radix_sort_onesweep_config<
+    rocprim::kernel_config<1024, 4>,
+    rocprim::kernel_config<1024, 4>,
+    8,
+    rocprim::block_radix_rank_algorithm::match>;
+using PdxHipRadixSortConfig = rocprim::radix_sort_config<
+    rocprim::default_config,
+    rocprim::default_config,
+    PdxHipOnesweepConfig>;
 #else
 #include <cuda_runtime.h>
 #include <cub/cub.cuh>
@@ -1022,8 +1030,14 @@ size_t sort_bytes(SamplingStream stream) {
     float *kd = nullptr;
     const int *vi = nullptr;
     int *vd = nullptr;
+#ifdef __HIPCC__
+    check_cuda_hip(
+        rocprim::radix_sort_pairs_desc<PdxHipRadixSortConfig>(nullptr, n, ko, kd, vi, vd, vocabulary, 0, 32, stream),
+        "radix workspace query failed");
+#else
     check_cuda_hip(radix::DeviceRadixSort::SortPairsDescending(nullptr, n, ko, kd, vi, vd, vocabulary, 0, 32, stream),
                    "radix workspace query failed");
+#endif
     return (4ull << 20) + n;
 }
 
@@ -1094,9 +1108,15 @@ void finalize_probs(const float *logits, float *probs_out, int rows, int m, cons
             k_full_clear<<<(vocabulary + 255) / 256, 256, 0, stream>>>(keys_in, phys_in);
         k_full_scatter_canonical<<<(rows + 255) / 256, 256, 0, stream>>>(in_r, rows, map, keys_in, phys_in);
         size_t tmp_sz = cub_bytes;
+#ifdef __HIPCC__
+        check_cuda_hip(rocprim::radix_sort_pairs_desc<PdxHipRadixSortConfig>(
+                           cub_tmp, tmp_sz, keys_in, keys_out, phys_in, phys_out, vocabulary, 0, 32, stream),
+                       "device logit sort failed");
+#else
         check_cuda_hip(radix::DeviceRadixSort::SortPairsDescending(cub_tmp, tmp_sz, keys_in, keys_out, phys_in,
                                                                   phys_out, vocabulary, 0, 32, stream),
                        "device logit sort failed");
+#endif
         k_full_exp_blocks<<<kReductionBlocks, 256, 0, stream>>>(keys_out, rows, params, exp_buf, block_sums);
         k_full_find_cutoff<<<1, 256, 0, stream>>>(exp_buf, rows, params, block_sums, out_end, out_ret);
         k_zero_f32<<<int((rows + 255) / 256), 256, 0, stream>>>(out_r, size_t(rows));

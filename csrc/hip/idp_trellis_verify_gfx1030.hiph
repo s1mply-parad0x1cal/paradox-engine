@@ -34,6 +34,8 @@ PDX_DEVICE void verify_groups(const uint32_t (&words)[R], const int *x, int (&do
         dot[t] = dp4a_s8(w1, a.y, dot[t]);
         dot[t] = dp4a_s8(w2, a.z, dot[t]);
         dot[t] = dp4a_s8(w3, a.w, dot[t]);
+        // Anchor dot[t] per quad-group so LLVM < 24 SinkPass cannot sink dp4a across groups.
+        asm volatile("" : "+v"(dot[t]));
     }
     __builtin_amdgcn_sched_barrier(0);
     if constexpr (Q + 4 < 32) verify_groups<Q+4>(words, x, dot);
