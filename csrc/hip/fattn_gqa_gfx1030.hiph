@@ -74,7 +74,7 @@ template<int QueryGroup, int M> constexpr int decode_groups() {
     return M < 8 ? M : 8;
 }
 template <int QueryGroup, int M>
-__global__ __attribute__((amdgpu_waves_per_eu(16))) void split_decode(Kv kv, const Query *queries, const Cursor *cursor, int offset, bool mtp,
+__global__ PDX_HIP_WAVES_16 void split_decode(Kv kv, const Query *queries, const Cursor *cursor, int offset, bool mtp,
                              Partial *parts, AttnShape s) {
     constexpr int NQ = QueryGroup * M;
     __shared__ __align__(16) int qs[NQ][64];
@@ -297,7 +297,7 @@ __global__ void pack_prefill(Kv kv, const Cursor *cursor, int m, PackedKV *tiles
 static_assert(sizeof(Partial) * 64 * 16 * 9 <= 10 * 1024 * 1024);
 static_assert(sizeof(PackedKV) * 4 * 1041 <= 92 * 1024 * 1024);
 template<int QueryGroup, bool Split>
-__global__ __launch_bounds__(512) __attribute__((amdgpu_waves_per_eu(8))) void tiled_prefill(const PackedKV *tiles, Kv kv, const Query *query,
+__global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void tiled_prefill(const PackedKV *tiles, Kv kv, const Query *query,
                                                         const Cursor *cursor, int m, bool mtp,
                                                         const float *raw, float *out, Partial *partial,
                                                         AttnShape s, int q_offset = 0) {

@@ -48,7 +48,7 @@ PDX_DEVICE void outer_product(const PrefillTile<BM> &tile,int tn,int tm,int (&do
 }
 
 template<int BM,int R>
-__global__ void __launch_bounds__(BM*2) __attribute__((amdgpu_waves_per_eu(8))) prefill(Projection p,int m) {
+__global__ void __launch_bounds__(BM*2) PDX_HIP_WAVES_8 prefill(Projection p,int m) {
     __shared__ PrefillTile<BM> tile;
     int tile_id=blockIdx.x, first_row=0, section=0;
     while (section+1<p.sections) {

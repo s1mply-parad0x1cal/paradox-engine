@@ -82,7 +82,7 @@ PDX_DEVICE void verify_product(const uint32_t *stream, const int *x, int4 *share
 }
 
 template<int M, int RATE, bool LDS>
-__global__ void __launch_bounds__(128) __attribute__((amdgpu_waves_per_eu(8)))
+__global__ void __launch_bounds__(128) PDX_HIP_WAVES_8
 verify_project(Projection p, int tiles) {
     static_assert(M >= 2 && M <= 9);
     constexpr int rows_per_wg = LDS ? 64 : 128;

@@ -57,7 +57,7 @@ PDX_DEVICE int channel(const Gdn &g,int h,int part,int d) {
     return part==2?2*g.key_width()+h*128+d:part*g.key_width()+(h/g.value_group())*128+d;
 }
 // One CTA per value head. Two 32-element strips per K half preserve each 64-term FMA chain.
-__global__ __launch_bounds__(512) __attribute__((amdgpu_waves_per_eu(8))) void gdn_verify(Gdn g,const float *qkvz,const float2 *ab,
+__global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void gdn_verify(Gdn g,const float *qkvz,const float2 *ab,
                                                       float *out,int m) {
     int tid=threadIdx.x,h=blockIdx.x,d=tid%128,half=tid/128;
     const int cw = g.conv_width(), qkvz_w = g.qkvz(), vw = g.value_width(), vg = g.value_group(), vh = g.value_heads;

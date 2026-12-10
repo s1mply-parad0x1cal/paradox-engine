@@ -87,7 +87,7 @@ PDX_DEVICE void dot_block(const uint32_t *words,const int *x,int (&dot)[M]) {
 // For BM32 each pair of warps covers the same 32 output rows and two groups
 // of sixteen tokens. The two groups share a single staged 32-token tile.
 template<int M, int R>
-__global__ void __launch_bounds__(64) __attribute__((amdgpu_waves_per_eu(16))) project(Projection p) {
+__global__ void __launch_bounds__(64) PDX_HIP_WAVES_16 project(Projection p) {
     constexpr int BM = M == 512 ? 32 : M;
     constexpr int T = M == 512 ? 16 : M;
     constexpr int copies = BM / T;
