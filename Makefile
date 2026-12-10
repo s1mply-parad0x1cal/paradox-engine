@@ -4,11 +4,12 @@ PARADOX_BACKEND ?=
 PARADOX_ARCH ?=
 PARADOX_VERIFY_VARIANT ?= register
 
-CUDA_ROOT ?= /opt/cuda
+CUDA_ROOT ?= $(if $(wildcard /opt/cuda/bin/nvcc),/opt/cuda,/usr/local/cuda)
 ROCM_ROOT ?= /opt/rocm
-CXX_HOST ?= /usr/bin/g++-14
+CXX_HOST ?= $(if $(wildcard /usr/bin/g++-14),/usr/bin/g++-14,g++)
 NVCC ?= $(CUDA_ROOT)/bin/nvcc
 HIPCC ?= $(ROCM_ROOT)/bin/hipcc
+PCRE2_LIB ?= $(if $(wildcard /usr/lib/libpcre2-8.a),/usr/lib/libpcre2-8.a,$(if $(wildcard /usr/lib/x86_64-linux-gnu/libpcre2-8.a),/usr/lib/x86_64-linux-gnu/libpcre2-8.a,-lpcre2-8))
 
 ifeq ($(MAKECMDGOALS),fuzz)
 .PHONY: fuzz
@@ -69,13 +70,21 @@ ifeq ($(PARADOX_BACKEND),cuda)
   NVCC_FLAGS := -O3 -std=c++20 -arch=$(PARADOX_ARCH) -ccbin=$(CXX_HOST) --fmad=false --ptxas-options=-v -lineinfo $(COMMON_DEFS) $(BACKEND_DEFS) -Icsrc/common -Icsrc/include -Icsrc/runtime -Icsrc/server
   TELEM_INCS := -I$(CUDA_ROOT)/include
   WRAP_FLAGS := $(foreach op,Malloc Free Memcpy MemcpyAsync,-Xlinker --wrap=cuda$(op))
-  LINK_LIBS := /usr/lib/libpcre2-8.a -lcrypto -lz -ldl
+  LINK_LIBS ?= $(PCRE2_LIB) -lcrypto -lz -ldl
 else
   BACKEND_DEFS := -DPDX_AMD -DPARADOX_BACKEND_HIP -D__AMDGCN_WAVEFRONT_SIZE=32
-  HIPCC_FLAGS := --offload-arch=$(PARADOX_ARCH) -mno-wavefrontsize64 -O3 -std=c++20 -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt -fPIC $(COMMON_DEFS) $(BACKEND_DEFS) $(VERIFY_DEFS) -Icsrc/common -Icsrc/include -Icsrc/hip -Icsrc/runtime -Icsrc/server
-  TELEM_INCS := -DPDX_AMD -D__HIP_PLATFORM_AMD__ -I$(ROCM_ROOT)/include
+  HAS_ROCTX := $(wildcard $(ROCM_ROOT)/lib/librocprofiler-sdk-roctx.so*)
+  ifeq ($(strip $(HAS_ROCTX)),)
+    ROCTX_DEFS := -DPDX_NO_ROCTX
+    ROCTX_LIBS :=
+  else
+    ROCTX_DEFS :=
+    ROCTX_LIBS := -L$(ROCM_ROOT)/lib -lrocprofiler-sdk-roctx
+  endif
+  HIPCC_FLAGS := --offload-arch=$(PARADOX_ARCH) -mno-wavefrontsize64 -O3 -std=c++20 -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt -fPIC $(COMMON_DEFS) $(BACKEND_DEFS) $(ROCTX_DEFS) $(VERIFY_DEFS) -Icsrc/common -Icsrc/include -Icsrc/hip -Icsrc/runtime -Icsrc/server
+  TELEM_INCS := -DPDX_AMD -D__HIP_PLATFORM_AMD__ $(ROCTX_DEFS) -I$(ROCM_ROOT)/include
   WRAP_FLAGS := $(foreach op,Malloc Free Memcpy MemcpyAsync,-Xlinker --wrap=hip$(op))
-  LINK_LIBS := /usr/lib/libpcre2-8.a -lcrypto -lz -lrocprofiler-sdk-roctx -ldl
+  LINK_LIBS ?= $(PCRE2_LIB) -lcrypto -lz $(ROCTX_LIBS) -ldl
 endif
 
 .PHONY: all primitives clean

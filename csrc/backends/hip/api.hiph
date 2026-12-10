@@ -1,6 +1,11 @@
 #pragma once
 #include <hip/hip_runtime.h>
+#if __has_include(<rocprofiler-sdk-roctx/roctx.h>) && !defined(PDX_NO_ROCTX)
 #include <rocprofiler-sdk-roctx/roctx.h>
+#define PDX_HAS_ROCTX 1
+#else
+#define PDX_HAS_ROCTX 0
+#endif
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -86,18 +91,24 @@ inline Error graph_destroy(Graph g) { return hipGraphDestroy(g); }
 inline Error graph_exec_destroy(GraphExec exec) { return hipGraphExecDestroy(exec); }
 
 inline void profiler_init_roi() {
+#if PDX_HAS_ROCTX
     if (std::getenv("P4_ROI"))
         roctxProfilerPause(0);
+#endif
 }
 inline void profiler_start() {
+#if PDX_HAS_ROCTX
     if (std::getenv("P4_ROI"))
         roctxProfilerResume(0);
     roctxRangePushA("p4-timed");
+#endif
 }
 inline void profiler_stop() {
+#if PDX_HAS_ROCTX
     roctxRangePop();
     if (std::getenv("P4_ROI"))
         roctxProfilerPause(0);
+#endif
 }
 
 inline size_t prefill_workspace_bytes(int maxpos, int m, pdx::AttnShape s) {

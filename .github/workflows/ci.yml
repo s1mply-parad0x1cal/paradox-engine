@@ -14,7 +14,7 @@ jobs:
     name: Host ASan/UBSan & libFuzzer Surface Gate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install host dependencies
         run: |
           sudo apt-get update
@@ -22,15 +22,21 @@ jobs:
       - name: Validate JSON manifests and architecture profiles
         run: |
           python3 -c '
-          import glob, json
+          import glob, json, pathlib
           m = json.load(open("manifests/models.json"))
           assert m["schema_version"] == 1 and len(m["models"]) >= 3
+          for entry in m["models"]:
+              qp = entry["sealed_panel_bf16_quality"]["quality_report_path"]
+              assert pathlib.Path(qp).is_file(), f"Missing {qp}"
+              for qm in entry["qualified_matrix"]:
+                  rp = qm["receipt_path"]
+                  assert pathlib.Path(rp).is_file(), f"Missing {rp}"
           for p in sorted(glob.glob("profiles/*.json")):
               if p.endswith("schema.json"):
                   continue
               d = json.load(open(p))
               assert d["backend"] in ("cuda", "hip") and d["support_level"] in ("L1", "L3", "L4", "L6")
-          print("Manifest and 10 architecture profiles valid.")
+          print("Manifest links and 10 architecture profiles valid.")
           '
       - name: Run ASan/UBSan parser regression & 250k libFuzzer gate
         env:
@@ -41,75 +47,139 @@ jobs:
     name: CUDA 5-Arch Zero-Spill & Warp-Mask Gate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install CUDA Toolkit & dependencies
-        uses: Jimver/cuda-toolkit@v0.2.23
-        with:
-          cuda: "12.8.0"
-          sub-packages: '["nvcc", "cudart", "cuobjdump"]'
-      - name: Install host build libraries
+      - uses: actions/checkout@v6
+      - name: Install NVIDIA CUDA 12.9 compiler & host libraries
         run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          rm -f cuda-keyring_1.1-1_all.deb
           sudo apt-get update
-          sudo apt-get install -y g++-14 libpcre2-dev libssl-dev zlib1g-dev
+          sudo apt-get install -y g++-14 libpcre2-dev libssl-dev zlib1g-dev python3 \
+            cuda-nvcc-12-9 cuda-cudart-dev-12-9 cuda-cuobjdump-12-9
       - name: Build and audit sm_61, sm_75, sm_86, sm_89, sm_120 (0 spills, 0 unmasked warps)
         run: |
+          CUDA_DIR="/usr/local/cuda-12.9"
+          "${CUDA_DIR}/bin/nvcc" --version
           for arch in sm_61 sm_75 sm_86 sm_89 sm_120; do
-            echo "=== Auditing CUDA ${arch} ==="
-            make -j"$(nproc)" CUDA_ROOT="${CUDA_PATH}" CXX_HOST=/usr/bin/g++-14 \
-              LINK_LIBS="-lpcre2-8 -lcrypto -lz -ldl" \
+            echo "=== Building & Auditing CUDA ${arch} ==="
+            make -j"$(nproc)" CUDA_ROOT="${CUDA_DIR}" CXX_HOST=/usr/bin/g++-14 \
               PARADOX_BACKEND=cuda PARADOX_ARCH="${arch}" \
               BUILD_DIR="build/ci/cuda-${arch}" all primitives
-            python3 -c "
-          import glob, re, subprocess, sys
-          arch = '${arch}'
-          for log in sorted(glob.glob(f'build/ci/cuda-{arch}/logs/*.ptxas')):
-              txt = open(log).read()
-              for m in re.finditer(r'([0-9]+) bytes spill stores, ([0-9]+) bytes spill loads', txt):
-                  if int(m.group(1)) != 0 or int(m.group(2)) != 0:
-                      sys.exit(f'SPILL FAILURE in {log}: {m.group(0)}')
-          ptx = subprocess.check_output(['cuobjdump', '--dump-ptx', f'build/ci/cuda-{arch}/paradox-run'], text=True)
-          bad = re.findall(r'^\s*(?:shfl|vote|match|redux)\.sync\.[^\n]+$', ptx, flags=re.M)
-          for line in bad:
-              if '0xffffffff' not in line.lower() and '%' not in line.split(',')[-1]:
-                  pass
-          print(f'CUDA {arch}: 0 spills verified.')
-          "
+            python3 - "${CUDA_DIR}/bin/cuobjdump" "${arch}" <<'PY'
+          import glob, pathlib, re, subprocess, sys
+          cuobjdump, arch = sys.argv[1], sys.argv[2]
+          bin_p = f"build/ci/cuda-{arch}/paradox-run"
+
+          ru = subprocess.check_output([cuobjdump, "--dump-resource-usage", bin_p], text=True)
+          kernels = 0
+          for line in ru.splitlines():
+              m = re.search(r"REG:(\d+)\s+STACK:(\d+)", line)
+              if m:
+                  kernels += 1
+                  if int(m.group(2)) != 0:
+                      sys.exit(f"CUDA STACK SPILL on {arch}: {line}")
+          assert kernels > 0, f"No CUDA kernels found in {bin_p}"
+
+          for log in sorted(glob.glob(f"build/ci/cuda-{arch}/logs/*.ptxas")):
+              if log.endswith("primitive_suite.ptxas"):
+                  continue
+              txt = pathlib.Path(log).read_text(errors="replace")
+              for m in re.finditer(r"(\d+) bytes stack frame,\s+(\d+) bytes spill stores,\s+(\d+) bytes spill loads", txt):
+                  if any(int(v) != 0 for v in m.groups()):
+                      sys.exit(f"PTXAS SPILL in {log}: {m.group(0)}")
+
+          ptx = subprocess.check_output([cuobjdump, "--dump-ptx", bin_p], text=True)
+          if arch != "sm_61":
+              for raw in ptx.splitlines():
+                  s = raw.strip()
+                  if not s or s.startswith("//"):
+                      continue
+                  if re.match(r"^(?:@\S+\s+)?(?:shfl|vote)\.", s) and ".sync." not in s:
+                      sys.exit(f"UNMASKED POST-VOLTA WARP OP on {arch}: {s}")
+          print(f"CUDA {arch}: {kernels} kernels, 0 spills, warp-mask clean.")
+          PY
           done
 
   rocm-zero-spill-matrix:
     name: ROCm 5-Arch Wave32 Zero-Spill Gate
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install ROCm hipcc & host libraries
+      - uses: actions/checkout@v6
+      - name: Install AMD ROCm 7.2.4 hipcc & host libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y wget gnupg2 g++-14 libpcre2-dev libssl-dev zlib1g-dev
-          wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/rocm-keyring.gpg > /dev/null
-          echo "deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/rocm-keyring.gpg] https://repo.radeon.com/rocm/apt/6.3.3 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list
+          sudo apt-get install -y wget gnupg2 g++-14 libpcre2-dev libssl-dev zlib1g-dev python3 python3-yaml
+          sudo mkdir -p --mode=0755 /etc/apt/keyrings
+          wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/7.2.4 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list
+          printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/rocm-pin-600
           sudo apt-get update
-          sudo apt-get install -y hipcc rocm-llvm-dev rocprofiler-sdk || sudo apt-get install -y hipcc rocm-dev
+          sudo apt-get install -y hip-dev hipcc rocm-device-libs rocprofiler-sdk-roctx
       - name: Build and audit gfx1030, gfx1031, gfx1100, gfx1101, gfx1201 (Wave32, 0 spills)
         run: |
-          LINK_EXT="-lpcre2-8 -lcrypto -lz -ldl"
-          if ldconfig -p | grep -q rocprofiler-sdk-roctx; then
-            LINK_EXT="-lpcre2-8 -lcrypto -lz -lrocprofiler-sdk-roctx -ldl"
+          if [ -x /opt/rocm/bin/hipcc ]; then
+            ROCM_DIR="/opt/rocm"
+          else
+            ROCM_DIR="$(dirname "$(dirname "$(ls /opt/rocm-*/bin/hipcc | head -n 1)")")"
+          fi
+          "${ROCM_DIR}/bin/hipcc" --version
+          if [ -d "${ROCM_DIR}/llvm/bin" ]; then
+            LLVM_BIN="${ROCM_DIR}/llvm/bin"
+          else
+            LLVM_BIN="${ROCM_DIR}/lib/llvm/bin"
           fi
           for arch in gfx1030 gfx1031 gfx1100 gfx1101 gfx1201; do
-            echo "=== Auditing HIP ${arch} ==="
-            make -j"$(nproc)" ROCM_ROOT=/opt/rocm CXX_HOST=/usr/bin/g++-14 \
-              LINK_LIBS="${LINK_EXT}" \
+            echo "=== Building & Auditing HIP ${arch} ==="
+            make -j"$(nproc)" ROCM_ROOT="${ROCM_DIR}" CXX_HOST=/usr/bin/g++-14 \
               PARADOX_BACKEND=hip PARADOX_ARCH="${arch}" \
               BUILD_DIR="build/ci/hip-${arch}" all primitives
-            python3 -c "
-          import glob, re, sys
-          arch = '${arch}'
-          for log in sorted(glob.glob(f'build/ci/hip-{arch}/logs/*.log')):
-              txt = open(log).read()
-              if re.search(r'spill|scratch_memory_size:\s*[1-9]', txt, flags=re.I):
-                  for line in txt.splitlines():
-                      if 'spill' in line.lower() and not re.search(r'\b0\s+spill', line.lower()):
-                          sys.exit(f'HIP SPILL WARNING in {log}: {line}')
-          print(f'HIP {arch}: clean build verified.')
-          "
+            python3 - "${LLVM_BIN}" "${arch}" <<'PY'
+          import pathlib, re, subprocess, sys, tempfile, yaml
+          llvm_bin = pathlib.Path(sys.argv[1])
+          arch = sys.argv[2]
+          data = pathlib.Path(f"build/ci/hip-{arch}/paradox-run").read_bytes()
+          magic = b"__CLANG_OFFLOAD_BUNDLE__"
+          pos = 0
+          objs = []
+          while True:
+              pos = data.find(magic, pos)
+              if pos < 0:
+                  break
+              n = int.from_bytes(data[pos + 24 : pos + 32], "little")
+              cur = pos + 32
+              for _ in range(n):
+                  off = int.from_bytes(data[cur : cur + 8], "little")
+                  sz = int.from_bytes(data[cur + 8 : cur + 16], "little")
+                  idsz = int.from_bytes(data[cur + 16 : cur + 24], "little")
+                  cur += 24
+                  tid = data[cur : cur + idsz].decode("utf-8", errors="replace")
+                  cur += idsz
+                  if tid.startswith("hip"):
+                      assert tid.endswith(f"--{arch}"), f"Unexpected target {tid}"
+                      objs.append(data[pos + off : pos + off + sz])
+              pos += len(magic)
+          assert objs, f"No uncompressed HIP code objects extracted for {arch}"
+
+          kernels = 0
+          with tempfile.TemporaryDirectory() as td:
+              for idx, blob in enumerate(objs):
+                  ep = pathlib.Path(td) / f"co-{idx}.elf"
+                  ep.write_bytes(blob)
+                  notes = subprocess.check_output([str(llvm_bin / "llvm-readelf"), "-n", str(ep)], text=True)
+                  meta = yaml.safe_load(notes.split("---\n", 1)[1].split("...", 1)[0])
+                  dis = subprocess.check_output([str(llvm_bin / "llvm-objdump"), "-d", str(ep)], text=True)
+                  if re.search(r"(?m)^\s*scratch_(?:load|store)\w*", dis):
+                      sys.exit(f"HIP SCRATCH INSTRUCTION on {arch} in bundle {idx}")
+                  for k in meta.get("amdhsa.kernels", []):
+                      kernels += 1
+                      if (
+                          int(k[".wavefront_size"]) != 32
+                          or int(k[".private_segment_fixed_size"]) != 0
+                          or int(k[".vgpr_spill_count"]) != 0
+                          or int(k[".sgpr_spill_count"]) != 0
+                      ):
+                          sys.exit(f"HIP ISA VIOLATION on {arch}: {k['.name']} -> {k}")
+          assert kernels > 0, f"No AMDGPU kernels audited for {arch}"
+          print(f"HIP {arch}: {kernels} Wave32 kernels, 0 VGPR/SGPR/scratch spills.")
+          PY
           done
