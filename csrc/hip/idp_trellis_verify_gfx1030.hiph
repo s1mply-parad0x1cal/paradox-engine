@@ -114,6 +114,7 @@ verify_project(Projection p, int tiles) {
             if (threadIdx.x < M*K_TILE && threadIdx.x%K_TILE < span)
                 dx[threadIdx.x] = p.dx[(threadIdx.x/K_TILE)*p.blocks+base+threadIdx.x%K_TILE];
             __syncthreads();
+            #pragma unroll 1
             for (int b = 0; b < span; ++b) {
                 int kb = base + b;
                 int nw = kb*(s.rows/32) + row/32;

@@ -24,7 +24,11 @@ PDX_DEVICE uint32_t window_left(uint32_t low,uint32_t high,unsigned shift) {
 PDX_DEVICE int4 lds128(const int *p) {
     using I4 = int __attribute__((ext_vector_type(4)));
     using Local = I4 __attribute__((address_space(3)));
+#if defined(__clang_major__) && __clang_major__ < 24
+    I4 v = *(const volatile Local *)p;
+#else
     I4 v = *(const Local *)p;
+#endif
     return make_int4(v[0],v[1],v[2],v[3]);
 }
 }
