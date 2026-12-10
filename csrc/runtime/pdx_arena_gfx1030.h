@@ -1,6 +1,6 @@
 #pragma once
+#include "../common/sha256.h"
 #include <hip/hip_runtime.h>
-#include <openssl/sha.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -25,7 +25,7 @@ struct DiskHeader {
     char magic[8];
     uint32_t version, directory_bytes;
     uint64_t file_bytes, arena_bytes;
-    std::array<uint8_t, SHA256_DIGEST_LENGTH> directory_sha;
+    Sha256::Digest directory_sha;
 };
 static_assert(sizeof(DiskHeader) == 64);
 
@@ -47,22 +47,14 @@ struct MappedImage {
         size = st.st_size;
         data = static_cast<const uint8_t *>(mapping);
         std::memcpy(&header, data, sizeof(header));
-        uint8_t digest[SHA256_DIGEST_LENGTH];
         if (std::memcmp(header.magic, "PDXIDP1\0", 8) || header.version != 1 ||
             header.file_bytes != size || header.arena_bytes < size || header.arena_bytes > arena_ceiling ||
             !header.directory_bytes || header.directory_bytes > size - 4096 ||
-            std::memcmp(SHA256(data + 4096, header.directory_bytes, digest),
-                        header.directory_sha.data(), sizeof(digest))) {
+            Sha256::hash(data + 4096, header.directory_bytes) != header.directory_sha) {
             munmap(mapping, size);
             throw std::runtime_error("PDX header or directory digest mismatch");
         }
-        SHA256(data, size, digest);
-        constexpr char digits[] = "0123456789abcdef";
-        std::array<char, 64> hex;
-        for (size_t i = 0; i < sizeof(digest); ++i) {
-            hex[2*i] = digits[digest[i] >> 4];
-            hex[2*i+1] = digits[digest[i] & 15];
-        }
+        const auto hex = Sha256::hex(Sha256::hash(data, size));
         if (std::string_view(hex.data(), hex.size()) != pinned_sha) {
             munmap(mapping, size);
             throw std::runtime_error("PDX image SHA-256 mismatch");

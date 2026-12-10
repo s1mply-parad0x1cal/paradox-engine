@@ -67,24 +67,23 @@ PRIMITIVES_OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_
 
 ifeq ($(PARADOX_BACKEND),cuda)
   BACKEND_DEFS := -DPARADOX_BACKEND_CUDA
-  NVCC_FLAGS := -O3 -std=c++20 -arch=$(PARADOX_ARCH) -ccbin=$(CXX_HOST) --fmad=false --ptxas-options=-v -lineinfo $(COMMON_DEFS) $(BACKEND_DEFS) -Icsrc/common -Icsrc/include -Icsrc/runtime -Icsrc/server
+  NVCC_FLAGS = -O3 -std=c++20 -arch=$(PARADOX_ARCH) -ccbin=$(CXX_HOST) --fmad=false --ptxas-options=-v -lineinfo $(NVCC_REPRO_FLAGS) $(COMMON_DEFS) $(BACKEND_DEFS) -Icsrc/common -Icsrc/include -Icsrc/runtime -Icsrc/server
+  ifeq ($(PARADOX_REPRODUCIBLE),1)
+    NVCC_REPRO_FLAGS = --objdir-as-tempdir --frandom-seed=$(PARADOX_ARCH)-$(notdir $@)
+    CUDA_BATCH_OUTPUT = $(OBJ_DIR)/batch-$*/$(@F)
+  else
+    CUDA_BATCH_OUTPUT = $@
+  endif
   TELEM_INCS := -I$(CUDA_ROOT)/include
   WRAP_FLAGS := $(foreach op,Malloc Free Memcpy MemcpyAsync,-Xlinker --wrap=cuda$(op))
-  LINK_LIBS ?= $(PCRE2_LIB) -lcrypto -lz -ldl
+  LINK_LIBS ?= $(PCRE2_LIB) -lz -ldl
 else
   BACKEND_DEFS := -DPDX_AMD -DPARADOX_BACKEND_HIP -D__AMDGCN_WAVEFRONT_SIZE=32
-  HAS_ROCTX := $(wildcard $(ROCM_ROOT)/lib/librocprofiler-sdk-roctx.so*)
-  ifeq ($(strip $(HAS_ROCTX)),)
-    ROCTX_DEFS := -DPDX_NO_ROCTX
-    ROCTX_LIBS :=
-  else
-    ROCTX_DEFS :=
-    ROCTX_LIBS := -L$(ROCM_ROOT)/lib -lrocprofiler-sdk-roctx
-  endif
-  HIPCC_FLAGS := --offload-arch=$(PARADOX_ARCH) -mno-wavefrontsize64 -O3 -std=c++20 -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt -fPIC $(COMMON_DEFS) $(BACKEND_DEFS) $(ROCTX_DEFS) $(VERIFY_DEFS) -Icsrc/common -Icsrc/include -Icsrc/hip -Icsrc/runtime -Icsrc/server
-  TELEM_INCS := -DPDX_AMD -D__HIP_PLATFORM_AMD__ $(ROCTX_DEFS) -I$(ROCM_ROOT)/include
+  HIPCC_FLAGS := --offload-arch=$(PARADOX_ARCH) -mno-wavefrontsize64 -O3 -std=c++20 -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt -fPIC $(COMMON_DEFS) $(BACKEND_DEFS) $(VERIFY_DEFS) -Icsrc/common -Icsrc/include -Icsrc/hip -Icsrc/runtime -Icsrc/server
+  HIP_RELEASE_LINK_FLAGS := $(if $(filter 1,$(PARADOX_REPRODUCIBLE)),-fno-rtlib-add-rpath)
+  TELEM_INCS := -DPDX_AMD -D__HIP_PLATFORM_AMD__ -I$(ROCM_ROOT)/include
   WRAP_FLAGS := $(foreach op,Malloc Free Memcpy MemcpyAsync,-Xlinker --wrap=hip$(op))
-  LINK_LIBS ?= $(PCRE2_LIB) -lcrypto -lz $(ROCTX_LIBS) -ldl
+  LINK_LIBS ?= $(PCRE2_LIB) -lz -ldl
 endif
 
 .PHONY: all primitives clean
@@ -96,6 +95,11 @@ primitives: $(PRIMITIVES_TARGET)
 $(OBJ_DIR) $(LOG_DIR):
 	@mkdir -p $@
 
+$(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h
+ifeq ($(PARADOX_BACKEND),hip)
+$(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
+endif
+
 $(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
@@ -104,7 +108,9 @@ $(OBJ_DIR)/telemetry.o: csrc/server/telemetry.cpp csrc/server/telemetry.h | $(OB
 
 ifeq ($(PARADOX_BACKEND),cuda)
 $(OBJ_DIR)/batch-%.o: csrc/cuda/batch_sm61.cu csrc/cuda/idp_trellis_sm61.cuh csrc/cuda/fwht_q8_sm61.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -DBATCH=$* -c $< -o $@ 2>$(LOG_DIR)/batch-$*.ptxas || (cat $(LOG_DIR)/batch-$*.ptxas >&2; exit 1)
+	$(if $(NVCC_REPRO_FLAGS),@mkdir -p $(dir $(CUDA_BATCH_OUTPUT)))
+	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -DBATCH=$* -c $< -o $(CUDA_BATCH_OUTPUT) 2>$(LOG_DIR)/batch-$*.ptxas || (cat $(LOG_DIR)/batch-$*.ptxas >&2; exit 1)
+	$(if $(NVCC_REPRO_FLAGS),@mv $(CUDA_BATCH_OUTPUT) $@)
 
 $(OBJ_DIR)/prefill.o: csrc/cuda/prefill_sm61.cu csrc/cuda/idp_trellis_prefill_sm61.cuh csrc/cuda/idp_trellis_sm61.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
 	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/prefill.ptxas || (cat $(LOG_DIR)/prefill.ptxas >&2; exit 1)
@@ -143,13 +149,13 @@ $(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backend
 	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/runner.log 2>&1 || (cat $(LOG_DIR)/runner.log >&2; exit 1)
 
 $(TARGET): $(OBJS)
-	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
+	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(HIP_RELEASE_LINK_FLAGS) $(OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 
 $(OBJ_DIR)/primitive_suite.o: tests/primitives/primitive_suite.cu csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/profile.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/server/sampling.h | $(OBJ_DIR) $(LOG_DIR)
 	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/primitive_suite.log 2>&1 || (cat $(LOG_DIR)/primitive_suite.log >&2; exit 1)
 
 $(PRIMITIVES_TARGET): $(PRIMITIVES_OBJS)
-	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(PRIMITIVES_OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
+	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(HIP_RELEASE_LINK_FLAGS) $(PRIMITIVES_OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 endif
 
 clean:

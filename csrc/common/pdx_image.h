@@ -1,11 +1,11 @@
 #pragma once
 #include "json.h"
 #include "pdx_descriptors.h"
+#include "sha256.h"
 #include <array>
 #include <cstdint>
 #include <cstring>
 #include <fcntl.h>
-#include <openssl/sha.h>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -21,7 +21,7 @@ struct DiskHeader {
     char magic[8];
     uint32_t version, directory_bytes;
     uint64_t file_bytes, arena_bytes;
-    std::array<uint8_t, SHA256_DIGEST_LENGTH> directory_sha;
+    Sha256::Digest directory_sha;
 };
 static_assert(sizeof(DiskHeader) == 64);
 
@@ -147,9 +147,7 @@ class MappedPdxImage {
         close(fd);
         if (n != ssize_t(comp.size()))
             throw std::runtime_error("failed to read PDX directory");
-        uint8_t digest[SHA256_DIGEST_LENGTH];
-        SHA256(comp.data(), comp.size(), digest);
-        if (std::memcmp(digest, hdr.directory_sha.data(), SHA256_DIGEST_LENGTH) != 0)
+        if (Sha256::hash(comp.data(), comp.size()) != hdr.directory_sha)
             throw std::runtime_error("PDX directory SHA-256 mismatch");
         std::vector<char> json_buf;
         uLongf cap = 512 * 1024;
@@ -181,16 +179,6 @@ class MappedPdxImage {
     }
 
   private:
-    static std::string to_hex(const uint8_t *digest, size_t n) {
-        static constexpr char kHex[] = "0123456789abcdef";
-        std::string out(n * 2, '0');
-        for (size_t i = 0; i < n; ++i) {
-            out[2 * i] = kHex[digest[i] >> 4];
-            out[2 * i + 1] = kHex[digest[i] & 0x0Fu];
-        }
-        return out;
-    }
-
     void parse_and_validate(std::string_view expected_sha) {
         std::memcpy(&header, data, sizeof(header));
         if (std::memcmp(header.magic, "PDXIDP1\0", 8) != 0)
@@ -202,16 +190,13 @@ class MappedPdxImage {
         if (4096ull + header.directory_bytes > size)
             throw std::runtime_error("PDX directory exceeds image size");
 
-        uint8_t dir_digest[SHA256_DIGEST_LENGTH];
-        SHA256(data + 4096, header.directory_bytes, dir_digest);
-        if (std::memcmp(dir_digest, header.directory_sha.data(), SHA256_DIGEST_LENGTH) != 0)
+        if (Sha256::hash(data + 4096, header.directory_bytes) != header.directory_sha)
             throw std::runtime_error("PDX directory SHA-256 mismatch");
 
         const bool skip_sha = (std::getenv("PDX_SKIP_FILE_SHA256") != nullptr && expected_sha.empty());
         if (!skip_sha) {
-            uint8_t file_digest[SHA256_DIGEST_LENGTH];
-            SHA256(data, size, file_digest);
-            meta.sha256 = to_hex(file_digest, SHA256_DIGEST_LENGTH);
+            const auto hex = Sha256::hex(Sha256::hash(data, size));
+            meta.sha256.assign(hex.data(), hex.size());
             if (!expected_sha.empty() && meta.sha256 != expected_sha)
                 throw std::runtime_error("PDX image SHA-256 mismatch");
         }

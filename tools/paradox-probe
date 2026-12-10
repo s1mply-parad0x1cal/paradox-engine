@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paradox-probe v0.2.2: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
+"""paradox-probe v0.2.3: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import argparse
 import ctypes
 import bisect
 import datetime as dt
+import errno
 import getpass
 import hashlib
 import json
@@ -25,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-PROBE_VERSION = "0.2.2"
+PROBE_VERSION = "0.2.3"
 KIT_DIR = Path(__file__).resolve().parent
 
 COMPUTE_CAP_TO_ARCH = {
@@ -55,6 +56,13 @@ RE_UUID_BARE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a
 RE_HOME_USER = re.compile(r"/home/[A-Za-z0-9._-]+")
 RE_EXIT_TRAFFIC = re.compile(r"PDX_EXIT_TRAFFIC\s+(\d+)\s+(\d+)\s+(\d+)")
 RE_PCI_BDF = re.compile(r"^(?:0000)?([0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F])$")
+
+
+RE_LOADER_ERROR = re.compile(
+    r"^.*(?:error while loading shared libraries|cannot open shared object file|undefined symbol:"
+    r"""|version\s+[`'"](?:GLIBC|GLIBCXX|CXXABI)_).*$""",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 def utc_now_iso() -> str:
@@ -147,7 +155,7 @@ class Redactor:
         payload = f"{self._salt}|{pci_bdf}|{vendor}:{device_id}|{raw_id}".encode("utf-8", errors="replace")
         return hashlib.sha256(payload).hexdigest()[:12]
 
-    def scrub_str(self, text: str) -> str:
+    def scrub_str(self, text: str, *, path_tokens: bool = False) -> str:
         if not text:
             return text
         out = RE_GPU_UUID.sub("<redacted-gpu-uuid>", text)
@@ -155,8 +163,9 @@ class Redactor:
         out = RE_HOME_USER.sub("/home/<redacted-user>", out)
         for secret, repl in self._exact_literals:
             out = re.sub(re.escape(secret), repl, out, flags=re.IGNORECASE)
+        word_chars = "A-Za-z0-9" if path_tokens else "A-Za-z0-9_-"
         for secret, repl in self._word_literals:
-            out = re.sub(r"(?<![A-Za-z0-9_-])" + re.escape(secret) + r"(?![A-Za-z0-9_-])", repl, out)
+            out = re.sub(rf"(?<![{word_chars}])" + re.escape(secret) + rf"(?![{word_chars}])", repl, out)
         return out
 
     def scrub_obj(self, obj: Any) -> Any:
@@ -621,6 +630,14 @@ def write_redacted_json(path: Path, data: Any, redactor: Redactor) -> None:
     os.replace(tmp, path)
 
 
+class StageEnvironmentError(Exception):
+    def __init__(self, returncode: int, stderr: str, candidates_checked: list[str]) -> None:
+        super().__init__(stderr)
+        self.returncode = returncode
+        self.stderr = stderr
+        self.candidates_checked = candidates_checked
+
+
 def run_child_timed(
     cmd: list[str],
     cwd: Path,
@@ -628,21 +645,29 @@ def run_child_timed(
     timeout_sec: float,
     poll_amd_drm: bool = False,
     simulate_timeout: bool = False,
+    *,
+    candidates_checked: list[str],
 ) -> dict[str, Any]:
     actual_cmd = ["/bin/sleep", "30"] if simulate_timeout else cmd
     actual_timeout = 0.5 if simulate_timeout else timeout_sec
     drm_samples: list[tuple[int, int, int]] = []
     stop_evt = threading.Event()
     t0 = time.monotonic()
-    proc = subprocess.Popen(
-        actual_cmd,
-        cwd=str(cwd),
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        start_new_session=True,
-    )
+    try:
+        proc = subprocess.Popen(
+            actual_cmd,
+            cwd=str(cwd),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+    except OSError as exc:
+        if exc.errno in (errno.ENOENT, errno.EACCES):
+            code = 127 if exc.errno == errno.ENOENT else 126
+            raise StageEnvironmentError(code, str(exc), candidates_checked) from exc
+        raise
     poller: threading.Thread | None = None
     if poll_amd_drm and not simulate_timeout:
         poller = threading.Thread(target=poll_proc_drm, args=(proc.pid, stop_evt, drm_samples), daemon=True)
@@ -669,6 +694,11 @@ def run_child_timed(
         if poller is not None:
             poller.join(timeout=2)
     elapsed = time.monotonic() - t0
+    if not timed_out:
+        loader_error = RE_LOADER_ERROR.search(stderr or "") or RE_LOADER_ERROR.search(stdout or "")
+        if proc.returncode in (126, 127) or loader_error:
+            detail = loader_error[0] if loader_error else (stderr or stdout or "stage executable could not run")
+            raise StageEnvironmentError(proc.returncode, detail, candidates_checked)
     return {
         "returncode": -1 if timed_out else proc.returncode,
         "timed_out": timed_out,
@@ -707,17 +737,33 @@ def resolve_kit_path(explicit: str | None, preferred: Path, fallback: Path | Non
     return preferred
 
 
-def binary_path(bin_dir: Path, backend: str, arch: str, model_tag: str, name: str) -> Path:
-    p0 = bin_dir / f"{backend}-{arch}" / name
-    if p0.exists():
-        return p0
-    p1 = bin_dir / f"{backend}-{arch}-{model_tag}" / name
-    if p1.exists():
-        return p1
-    p2 = bin_dir / name
-    if p2.exists():
-        return p2
-    return p0
+def binary_path(
+    bin_dir: Path, backend: str, arch: str, model_tag: str, name: str
+) -> tuple[Path | None, list[str]]:
+    bin_dir = Path(os.path.normpath(bin_dir))
+    target = f"{backend}-{arch}"
+    if bin_dir.name == target:
+        candidates = [bin_dir / name, bin_dir.parent / name]
+    else:
+        candidates = [bin_dir / target / name, bin_dir / name, bin_dir / f"{target}-{model_tag}" / name]
+    checked = []
+    for candidate in dict.fromkeys(candidates):
+        checked.append(str(candidate))
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate, checked
+    return None, checked
+
+
+def stage_executable(
+    bin_dir: Path, dev: DeviceInfo, model_tag: str, name: str, simulate_timeout: bool
+) -> tuple[Path, list[str]]:
+    executable, checked = binary_path(bin_dir, dev.backend, dev.arch, model_tag, name)
+    if executable is not None:
+        return executable, checked
+    if simulate_timeout:
+        return Path(checked[0]), checked
+    code = 126 if any(os.path.isfile(path) for path in checked) else 127
+    raise StageEnvironmentError(code, f"No executable {name} found", checked)
 
 
 class EnergyMonitor:
@@ -1106,14 +1152,7 @@ def run_stage1_primitives(
     timeout_sec: float,
     simulate_timeout: bool,
 ) -> dict[str, Any]:
-    exe = binary_path(bin_dir, dev.backend, dev.arch, "9b", "paradox-primitives")
-    if not exe.exists() and not simulate_timeout:
-        return {
-            "schema_version": 1,
-            "stage": "stage1_primitives",
-            "status": "FAIL",
-            "error": f"missing binary {exe}",
-        }
+    exe, checked = stage_executable(bin_dir, dev, "9b", "paradox-primitives", simulate_timeout)
     tmp_json = run_dir / "_tmp_primitives.json"
     if tmp_json.exists():
         tmp_json.unlink()
@@ -1123,6 +1162,7 @@ def run_stage1_primitives(
         env=device_env(dev),
         timeout_sec=timeout_sec,
         simulate_timeout=simulate_timeout,
+        candidates_checked=checked,
     )
     if res["timed_out"]:
         return {
@@ -1158,14 +1198,7 @@ def run_stage2_microbench(
     timeout_sec: float,
     simulate_timeout: bool,
 ) -> dict[str, Any]:
-    exe = binary_path(bin_dir, dev.backend, dev.arch, "9b", "paradox-primitives")
-    if not exe.exists() and not simulate_timeout:
-        return {
-            "schema_version": 1,
-            "stage": "stage2_microbench",
-            "status": "FAIL",
-            "error": f"missing binary {exe}",
-        }
+    exe, checked = stage_executable(bin_dir, dev, "9b", "paradox-primitives", simulate_timeout)
     tmp_json = run_dir / "_tmp_microbench.json"
     if tmp_json.exists():
         tmp_json.unlink()
@@ -1175,6 +1208,7 @@ def run_stage2_microbench(
         env=device_env(dev),
         timeout_sec=timeout_sec,
         simulate_timeout=simulate_timeout,
+        candidates_checked=checked,
     )
     if res["timed_out"]:
         return {
@@ -1423,11 +1457,7 @@ def run_stage3_operators(
             }
             continue
 
-        exe = binary_path(bin_dir, dev.backend, dev.arch, tag, "paradox-run")
-        if not exe.exists() and not simulate_timeout:
-            model_results[mid] = {"status": "FAIL", "error": f"missing binary {exe}"}
-            overall_ok = False
-            continue
+        exe, checked = stage_executable(bin_dir, dev, tag, "paradox-run", simulate_timeout)
 
         ok_art, pdx_path, pdxe_path, art_msg = verify_model_artifact(entry, models_dir, explicit_pdxe=explicit_pdxe)
         if not ok_art and not simulate_timeout:
@@ -1475,6 +1505,7 @@ def run_stage3_operators(
                 env=device_env(dev),
                 timeout_sec=timeout_sec,
                 simulate_timeout=simulate_timeout,
+                candidates_checked=checked,
             )
             if res["timed_out"]:
                 timed_out = True
@@ -1632,11 +1663,7 @@ def run_stage4_qualify(
             }
             continue
 
-        exe = binary_path(bin_dir, dev.backend, dev.arch, tag, "paradox-run")
-        if not exe.exists() and not simulate_timeout:
-            model_results[mid] = {"status": "FAIL", "error": f"missing binary {exe}"}
-            overall_ok = False
-            continue
+        exe, checked = stage_executable(bin_dir, dev, tag, "paradox-run", simulate_timeout)
 
         ok_art, pdx_path, pdxe_path, art_msg = verify_model_artifact(entry, models_dir, explicit_pdxe=explicit_pdxe)
         if not ok_art and not simulate_timeout:
@@ -1677,6 +1704,7 @@ def run_stage4_qualify(
                 timeout_sec=timeout_sec,
                 poll_amd_drm=(dev.backend == "hip"),
                 simulate_timeout=simulate_timeout,
+                candidates_checked=checked,
             )
             m_end = time.monotonic()
             whole_energy = emon.integrate_mono(m_start, m_end)
@@ -1805,16 +1833,12 @@ def run_stage5_profile(
     simulate_missing: str | None,
     simulate_timeout: bool,
 ) -> dict[str, Any]:
-    exe = binary_path(bin_dir, dev.backend, dev.arch, "9b", "paradox-primitives")
-    if not exe.exists() and not simulate_timeout:
-        return {
-            "schema_version": 1,
-            "stage": "stage5_profile",
-            "status": "FAIL",
-            "error": f"missing binary {exe}",
-        }
+    exe, checked = stage_executable(bin_dir, dev, "9b", "paradox-primitives", simulate_timeout)
     if simulate_timeout:
-        res = run_child_timed([str(exe)], cwd=run_dir, env=device_env(dev), timeout_sec=timeout_sec, simulate_timeout=True)
+        res = run_child_timed(
+            [str(exe)], cwd=run_dir, env=device_env(dev), timeout_sec=timeout_sec,
+            simulate_timeout=True, candidates_checked=checked,
+        )
         return {
             "schema_version": 1,
             "stage": "stage5_profile",
@@ -1836,7 +1860,10 @@ def run_stage5_profile(
             else:
                 path = resolve_tool("ncu", simulate_missing=simulate_missing)
                 assert path
-                r = run_child_timed([path, "--launch-count", "1", str(exe)], cwd=run_dir, env=env, timeout_sec=min(60.0, timeout_sec))
+                r = run_child_timed(
+                    [path, "--launch-count", "1", str(exe)], cwd=run_dir, env=env,
+                    timeout_sec=min(60.0, timeout_sec), candidates_checked=checked,
+                )
                 if r["timed_out"]:
                     adapters["ncu"] = {"status": "TIMEOUT", "elapsed_sec": r["elapsed_sec"]}
                 else:
@@ -1856,9 +1883,14 @@ def run_stage5_profile(
             path = resolve_tool("nsys", simulate_missing=simulate_missing)
             assert path
             out_rep = run_dir / "_tmp_nsys"
-            r = run_child_timed([path, "profile", "--force-overwrite=true", "-o", str(out_rep), str(exe)], cwd=run_dir, env=env, timeout_sec=min(60.0, timeout_sec))
-            for f in run_dir.glob("_tmp_nsys*"):
-                f.unlink(missing_ok=True)
+            try:
+                r = run_child_timed(
+                    [path, "profile", "--force-overwrite=true", "-o", str(out_rep), str(exe)], cwd=run_dir,
+                    env=env, timeout_sec=min(60.0, timeout_sec), candidates_checked=checked,
+                )
+            finally:
+                for f in run_dir.glob("_tmp_nsys*"):
+                    f.unlink(missing_ok=True)
             if r["timed_out"]:
                 adapters["nsys"] = {"status": "TIMEOUT", "elapsed_sec": r["elapsed_sec"]}
             else:
@@ -1880,6 +1912,7 @@ def run_stage5_profile(
                     cwd=run_dir,
                     env=env,
                     timeout_sec=min(60.0, timeout_sec),
+                    candidates_checked=checked,
                 )
                 combined = r["stdout"] + "\n" + r["stderr"]
                 if r["timed_out"]:
@@ -1913,6 +1946,7 @@ def run_stage5_profile(
                     cwd=run_dir,
                     env=env,
                     timeout_sec=min(90.0, timeout_sec),
+                    candidates_checked=checked,
                 )
                 combined = r["stdout"] + "\n" + r["stderr"]
                 if r["timed_out"]:
@@ -1991,7 +2025,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--vram-reserve-mib", type=int, default=None, help="Host/display VRAM reserve in MiB (defaults >= 512 on WSL2 /dev/dxg)")
     parser.add_argument("--resume", default=None, help="Existing receipt/run ID inside --out-dir to resume")
     parser.add_argument("--out-dir", default="./paradox-probe-runs", help="Output directory for receipts and ZIP archives")
-    parser.add_argument("--bin-dir", default=None, help="Directory holding <backend>-<arch>/{paradox-run,paradox-primitives}")
+    parser.add_argument("--bin-dir", default=None, help="Binary root or <backend>-<arch> directory holding paradox-run and paradox-primitives")
     parser.add_argument("--models-dir", default=None, help="Directory holding .pdx/.pdxe weights for qualify suite")
     parser.add_argument("--pdxe", default=None, help="Optional explicit path override to .pdxe sidecar")
     parser.add_argument(
@@ -2104,36 +2138,49 @@ def main(argv: list[str] | None = None) -> int:
         write_redacted_json(run_dir / "manifest.json", run_manifest, redactor)
 
         sim_t = args.simulate_timeout_stage == stage_name
-        if stage_name == "stage0_inventory":
-            rec = run_stage0_inventory(
-                dev, profiles_dir, eff_reserve, args.simulate_missing_tool,
-                discovered_gpu_count=len(devices), selected_selector=args.device,
-                simulate_avail_mib=args.simulate_mem_available_mib,
-            )
-        elif stage_name == "stage1_primitives":
-            rec = run_stage1_primitives(dev, bin_dir, run_dir, args.timeout_sec, sim_t)
-        elif stage_name == "stage2_microbench":
-            rec = run_stage2_microbench(dev, bin_dir, run_dir, args.timeout_sec, sim_t)
-        elif stage_name == "stage3_operators":
-            rec = run_stage3_operators(
-                dev, bin_dir, models_dir, manifest_path, profiles_dir, panel_9b, panel_27b, panel_qwen4,
-                eff_reserve, run_dir, args.timeout_sec, sim_t,
-                explicit_pdxe=explicit_pdxe, model_filter=model_filter,
-                simulate_avail_mib=args.simulate_mem_available_mib,
-                pdxe_mode=args.pdxe_mode,
-            )
-        elif stage_name == "stage4_qualify":
-            rec = run_stage4_qualify(
-                dev, bin_dir, models_dir, manifest_path, profiles_dir, panel_9b, panel_27b, panel_qwen4,
-                eff_reserve, run_dir, args.timeout_sec, sim_t,
-                explicit_pdxe=explicit_pdxe, model_filter=model_filter,
-                simulate_avail_mib=args.simulate_mem_available_mib,
-                pdxe_mode=args.pdxe_mode,
-            )
-        elif stage_name == "stage5_profile":
-            rec = run_stage5_profile(dev, bin_dir, run_dir, args.timeout_sec, args.simulate_missing_tool, sim_t)
-        else:
-            raise RuntimeError(f"Unhandled stage {stage_name}")
+        try:
+            if stage_name == "stage0_inventory":
+                rec = run_stage0_inventory(
+                    dev, profiles_dir, eff_reserve, args.simulate_missing_tool,
+                    discovered_gpu_count=len(devices), selected_selector=args.device,
+                    simulate_avail_mib=args.simulate_mem_available_mib,
+                )
+            elif stage_name == "stage1_primitives":
+                rec = run_stage1_primitives(dev, bin_dir, run_dir, args.timeout_sec, sim_t)
+            elif stage_name == "stage2_microbench":
+                rec = run_stage2_microbench(dev, bin_dir, run_dir, args.timeout_sec, sim_t)
+            elif stage_name == "stage3_operators":
+                rec = run_stage3_operators(
+                    dev, bin_dir, models_dir, manifest_path, profiles_dir, panel_9b, panel_27b, panel_qwen4,
+                    eff_reserve, run_dir, args.timeout_sec, sim_t,
+                    explicit_pdxe=explicit_pdxe, model_filter=model_filter,
+                    simulate_avail_mib=args.simulate_mem_available_mib,
+                    pdxe_mode=args.pdxe_mode,
+                )
+            elif stage_name == "stage4_qualify":
+                rec = run_stage4_qualify(
+                    dev, bin_dir, models_dir, manifest_path, profiles_dir, panel_9b, panel_27b, panel_qwen4,
+                    eff_reserve, run_dir, args.timeout_sec, sim_t,
+                    explicit_pdxe=explicit_pdxe, model_filter=model_filter,
+                    simulate_avail_mib=args.simulate_mem_available_mib,
+                    pdxe_mode=args.pdxe_mode,
+                )
+            elif stage_name == "stage5_profile":
+                rec = run_stage5_profile(dev, bin_dir, run_dir, args.timeout_sec, args.simulate_missing_tool, sim_t)
+            else:
+                raise RuntimeError(f"Unhandled stage {stage_name}")
+        except StageEnvironmentError as exc:
+            rec = {
+                "schema_version": 1,
+                "stage": stage_name,
+                "status": "ENV_ERROR",
+                "error_kind": "env_error",
+                "returncode": exc.returncode,
+                "stderr": redactor.scrub_str(exc.stderr, path_tokens=True)[-2000:],
+                "candidates_checked": [
+                    redactor.scrub_str(path, path_tokens=True) for path in exc.candidates_checked
+                ],
+            }
 
         write_redacted_json(run_dir / f"{stage_name}.json", rec, redactor)
         prior_stages[stage_name] = {
@@ -2142,7 +2189,7 @@ def main(argv: list[str] | None = None) -> int:
             **({"resumed": True} if args.resume else {}),
         }
 
-        if rec["status"] in {"TIMEOUT", "FAIL"}:
+        if rec["status"] in {"TIMEOUT", "FAIL", "ENV_ERROR"}:
             halted = True
         else:
             health = check_device_health(dev, simulate_missing=args.simulate_missing_tool)
@@ -2155,7 +2202,9 @@ def main(argv: list[str] | None = None) -> int:
         write_redacted_json(run_dir / "manifest.json", run_manifest, redactor)
 
     statuses = [v["status"] for v in prior_stages.values()]
-    if "TIMEOUT" in statuses:
+    if "ENV_ERROR" in statuses:
+        overall = "ENV_ERROR"
+    elif "TIMEOUT" in statuses:
         overall = "TIMEOUT"
     elif any(s == "FAIL" for s in statuses) or halted:
         overall = "FAIL"
