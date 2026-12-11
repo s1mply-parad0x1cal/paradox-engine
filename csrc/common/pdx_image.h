@@ -248,6 +248,7 @@ class MappedPdxImage {
         meta.shape.decoder_layers = json.number<int>(json.field(desc, "num_hidden_layers"), 40);
         meta.shape.context = json.number<int>(json.field(desc, "context"), 65536);
         meta.shape.vocab_size = json.number<int>(json.field(desc, "vocab_size"), 248320);
+        meta.shape.tie_word_embeddings = json.boolean(json.field(desc, "tie_word_embeddings"), false);
         meta.shape.value_heads = json.number<int>(json.field(desc, "linear_num_value_heads"), 32);
         meta.shape.key_heads = json.number<int>(json.field(desc, "linear_num_key_heads"), 16);
         meta.shape.query_heads = json.number<int>(json.field(desc, "num_attention_heads"), 16);
@@ -298,7 +299,7 @@ class MappedPdxImage {
                     } else if (opc == "HYPER_RESIDUAL_4x2048_R256") {
                         meta.shape.hc_streams = json.number<int>(json.field(params, "hc"), 4);
                         meta.shape.hc_rank = json.number<int>(json.field(params, "lowrank"), 256);
-                    } else if (opc == "GDN_2_1" || opc == "GDN_3_1") {
+                    } else if (opc == "GDN_1_1" || opc == "GDN_2_1" || opc == "GDN_3_1") {
                         meta.shape.key_heads = json.number<int>(json.field(params, "nk"), meta.shape.key_heads);
                         meta.shape.value_heads = json.number<int>(json.field(params, "nv"), meta.shape.value_heads);
                     } else if (opc == "GQA_4_1" || opc == "GQA_6_1") {

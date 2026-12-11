@@ -1,0 +1,39 @@
+{
+  "devices": {
+    "sm_61": {
+      "mc_status": "PASS",
+      "mc_max_tvd": 0.008544,
+      "mc_tvd_le_0_012": true,
+      "top_k_1_divergences_of_1024": 0,
+      "stochastic_temp_runs": {
+        "T0.6": {
+          "tok_s": 134.56,
+          "gtt_delta_bytes": 0
+        },
+        "T1.0": {
+          "tok_s": 132.41,
+          "gtt_delta_bytes": 0
+        }
+      },
+      "pass": true
+    },
+    "gfx1030": {
+      "mc_status": "PASS",
+      "mc_max_tvd": 0.008544,
+      "mc_tvd_le_0_012": true,
+      "top_k_1_divergences_of_1024": 0,
+      "stochastic_temp_runs": {
+        "T0.6": {
+          "tok_s": 369.34,
+          "gtt_delta_bytes": 16838656
+        },
+        "T1.0": {
+          "tok_s": 359.53,
+          "gtt_delta_bytes": 16805888
+        }
+      },
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

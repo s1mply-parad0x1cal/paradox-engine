@@ -1,0 +1,22 @@
+{
+  "rounds": 6,
+  "gtx1070_qwen2b_64k": {
+    "http_200_count": 6,
+    "mean_latency_ms": 924.53,
+    "vram_bytes": 1939865600,
+    "vram_delta_bytes": 0,
+    "sigterm_arena_released": true,
+    "sigterm_ms": 63.51
+  },
+  "rx6900xt_qwen4_35b_64k_pdxe": {
+    "http_200_count": 6,
+    "mean_latency_ms": 733.57,
+    "vram_bytes": 13868122112,
+    "vram_delta_bytes": 0,
+    "gtt_delta_bytes": 0,
+    "sigterm_arena_released": true,
+    "sigterm_ms": 63.51
+  },
+  "zero_crosstalk": true,
+  "pass": true
+}

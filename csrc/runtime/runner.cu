@@ -519,7 +519,9 @@ struct Runtime {
             CU(pdx::backend::memcpy_h2d(replay_layers(), replay.data(), G * sizeof(ReplayLayer)));
         }
         embed = group({main + "embed_tokens.weight"});
-        head = group({"lm_head.weight"});
+        head = (S.tie_word_embeddings || matrices.find("lm_head.weight") == matrices.end())
+                   ? embed
+                   : group({"lm_head.weight"});
         fusion = group({"mtp.fc.weight"});
         emap = tensor<int>("@map/" + main + "embed_tokens.weight");
         omap = tensor<int>("@map/lm_head.weight");
@@ -639,15 +641,27 @@ struct Runtime {
         size_t off = layer * (n + gates) * 4;
         return {scratch<float>(2, off, n * 4), scratch<float2>(2, off + n * 4, gates * 4)};
     }
+    size_t kv_row_bytes() const { return size_t(S.kv_heads) * 272; }
     Kv cache(int layer, bool large) const {
+        const size_t rb = kv_row_bytes();
         if (use_replay) {
-            auto k = hybrid<KvRow>(0) + size_t(layer) * RING * 2;
-            auto tk = large ? scratch<KvRow>(7, 232 * MiB, 1024 * sizeof(KvRow)) : hybrid<KvRow>(3) + layer * 18;
-            return {k, k + RING, tk, tk + (large ? 512 : 9)};
+            uint8_t *k_raw = hybrid<uint8_t>(0) + size_t(layer) * size_t(RING) * 2 * rb;
+            uint8_t *tk_raw = large ? scratch<uint8_t>(7, 232 * MiB, 1024 * rb)
+                                    : (hybrid<uint8_t>(3) + size_t(layer) * 18 * rb);
+            return {reinterpret_cast<KvRow *>(k_raw),
+                    reinterpret_cast<KvRow *>(k_raw + size_t(RING) * rb),
+                    reinterpret_cast<KvRow *>(tk_raw),
+                    reinterpret_cast<KvRow *>(tk_raw + size_t(large ? 512 : 9) * rb),
+                    S.kv_heads};
         }
-        auto k = hybrid<KvRow>(0) + size_t(layer) * 65536;
-        auto tk = large ? scratch<KvRow>(6, 92 << 20) : scratch<KvRow>(9, 2 << 20) + layer * 18;
-        return {k, k + 32768, tk, tk + (large ? 512 : 9)};
+        uint8_t *k_raw = hybrid<uint8_t>(0) + size_t(layer) * size_t(RING) * 2 * rb;
+        uint8_t *tk_raw = large ? scratch<uint8_t>(6, 92 << 20)
+                                : (scratch<uint8_t>(9, 2 << 20) + size_t(layer) * 18 * rb);
+        return {reinterpret_cast<KvRow *>(k_raw),
+                reinterpret_cast<KvRow *>(k_raw + size_t(RING) * rb),
+                reinterpret_cast<KvRow *>(tk_raw),
+                reinterpret_cast<KvRow *>(tk_raw + size_t(large ? 512 : 9) * rb),
+                S.kv_heads};
     }
     bool half_columns = false;
     void recurrent(const Layer &l, const float *raw, const float *norm_in, float *out, int m) {
@@ -668,9 +682,13 @@ struct Runtime {
             const size_t vectors = size_t(m) * value_width;
             const size_t chunks = size_t((m + 63) / 64) * S.value_heads;
             const size_t tile = S.value_heads * 64 * 128;
+            float *state_buf = (coexist_carry_in || coexist_carry_out)
+                                   ? (scratch<float>(7, 200 * MiB, size_t(G) * state_size * 4) +
+                                      size_t(l.gdn.layer) * state_size)
+                                   : plane(state_size);
             WY w{plane(vectors), plane(vectors), plane(vectors), plane(chunks * 64 * 64), plane(chunks * 64 * 64),
-                 plane(chunks * 64), plane(state_size), plane(tile), plane(tile), plane(tile)};
-            ops.gdn_prefill(l.gdn, w, raw, ab, out, m, false, false, stream);
+                 plane(chunks * 64), state_buf, plane(tile), plane(tile), plane(tile)};
+            ops.gdn_prefill(l.gdn, w, raw, ab, out, m, coexist_carry_in, coexist_carry_out, stream);
             return;
         }
         auto ab = scratch<float2>(1, 38 << 20);
@@ -1056,10 +1074,13 @@ struct Runtime {
         if (config.penalties())
             sampling::count(hist(), ids(), m, nullptr, stream);
 #endif
-        coexist_carry_in = !use_replay && coexist.enabled && (m >= 64) && (fp32_state_pos == pos) && (pos % 512 != 0);
-        coexist_carry_out = !use_replay && coexist.enabled && (m >= 64) && ((pos + m) % 512 != 0);
+        const bool replay_fp32_ok = use_replay && (H <= 2048) && (size_t(G) * state_size * 4 <= 28 * MiB);
+        coexist_carry_in = (replay_fp32_ok && (m >= 64) && (fp32_state_pos == pos)) ||
+                           (!use_replay && coexist.enabled && (m >= 64) && (fp32_state_pos == pos) && (pos % 512 != 0));
+        coexist_carry_out = (replay_fp32_ok && (m >= 64)) ||
+                            (!use_replay && coexist.enabled && (m >= 64) && ((pos + m) % 512 != 0));
         target(m, pos, m >= 64);
-        if (!use_replay) {
+        if (!use_replay || replay_fp32_ok) {
             fp32_state_pos = coexist_carry_out ? (pos + m) : -1;
             coexist_carry_in = false;
             coexist_carry_out = false;
@@ -1345,6 +1366,8 @@ struct Prefix {
             copy_v2(save);
             return;
         }
+        if (!save)
+            r.fp32_state_pos = -1;
         if (r.use_replay) {
             size_t at = 0;
             auto transfer = [&](void *ptr, void *saved, size_t n) {
@@ -1363,13 +1386,14 @@ struct Prefix {
             };
             keep(r.cursor(), 4096);
             keep(r.last(), r.H * 4);
+            const size_t rb = r.kv_row_bytes();
             for (int l = 0; l < r.L - r.G + 1; l++) {
                 Kv kv = r.cache(l, false);
                 for (int j = 0; j < 9; ++j) {
-                    keep(kv.k + j, sizeof(KvRow));
-                    keep(kv.v + j, sizeof(KvRow));
-                    keep(kv.k + (position + j) % r.RING, sizeof(KvRow));
-                    keep(kv.v + (position + j) % r.RING, sizeof(KvRow));
+                    keep(kv.raw_ptr(kv.k, size_t(j)), rb);
+                    keep(kv.raw_ptr(kv.v, size_t(j)), rb);
+                    keep(kv.raw_ptr(kv.k, size_t((position + j) % r.RING)), rb);
+                    keep(kv.raw_ptr(kv.v, size_t((position + j) % r.RING)), rb);
                 }
             }
         } else {
@@ -1553,7 +1577,8 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos) {
     auto device_copy = [&](void *to, const void *from, size_t bytes) {
         CU(pdx::backend::memcpy_d2d_async(to, from, bytes, r.stream));
     };
-    size_t reference_bytes = size_t(r.G) * (r.state_size + r.conv_size) * 2 + r.H * 4 + (r.L - r.G) * 18 * sizeof(KvRow);
+    const size_t rb = r.kv_row_bytes();
+    size_t reference_bytes = size_t(r.G) * (r.state_size + r.conv_size) * 2 + r.H * 4 + (r.L - r.G) * 18 * rb;
     unsigned *stats = nullptr;
     uint8_t *expected_replay = nullptr;
     if (r.use_replay) {
@@ -1577,8 +1602,8 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos) {
             for (int j = 0; j < 9; j++) {
                 auto kv = r.cache(l, false);
                 int at = (pos + j) % r.RING;
-                device_copy(ring + (l * 18 + 2 * j) * sizeof(KvRow), kv.k + at, sizeof(KvRow));
-                device_copy(ring + (l * 18 + 2 * j + 1) * sizeof(KvRow), kv.v + at, sizeof(KvRow));
+                device_copy(ring + (l * 18 + 2 * j) * rb, kv.raw_ptr(kv.k, size_t(at)), rb);
+                device_copy(ring + (l * 18 + 2 * j + 1) * rb, kv.raw_ptr(kv.v, size_t(at)), rb);
             }
         snapshot.copy(false);
         int proposed[9];
@@ -1603,8 +1628,8 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos) {
             for (int j = 0; j < 9; j++) {
                 auto kv = r.cache(l, false);
                 int at = (pos + j) % r.RING;
-                compare(ring + (l * 18 + 2 * j) * sizeof(KvRow), kv.k + at, sizeof(KvRow), 3);
-                compare(ring + (l * 18 + 2 * j + 1) * sizeof(KvRow), kv.v + at, sizeof(KvRow), 3);
+                compare(ring + (l * 18 + 2 * j) * rb, kv.raw_ptr(kv.k, size_t(at)), rb, 3);
+                compare(ring + (l * 18 + 2 * j + 1) * rb, kv.raw_ptr(kv.v, size_t(at)), rb, 3);
             }
         unsigned changed[4];
         Verdict vote{};

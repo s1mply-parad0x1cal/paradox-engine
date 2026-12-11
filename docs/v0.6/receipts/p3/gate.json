@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "gate": "V6-P3",
+  "elapsed_s": 130.69,
+  "verdict": "GATE_V6_P3_PASS",
+  "checks": {
+    "stress_50_64k_coexist_both_gpus": true,
+    "dual_gpu_1070_6900xt_coexistence": true,
+    "cleanroom_probe_v024_and_4gb_tier": true,
+    "elf_portability_and_zero_pii_audit": true,
+    "llama_swap_postflight_healthy_idle": true
+  }
+}

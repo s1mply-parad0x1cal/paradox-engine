@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "llama_swap_service": "active",
+  "engine_install": "paradox-engine-v0.6.0",
+  "step1_qwen4_35b_load": {
+    "http_status": 200,
+    "latency_ms": 48544.39
+  },
+  "step2_qwen2b_compaction_on_gtx1070": {
+    "http_status": 200,
+    "latency_ms": 6600.34,
+    "gtx1070_vram_mib": 1850,
+    "qwen4_35b_evicted": false,
+    "both_workers_simultaneously_resident": true
+  },
+  "step3_qwen4_35b_resident_followup": {
+    "http_status": 200,
+    "latency_ms": 264.58,
+    "zero_reload_confirmed": true
+  },
+  "step4_clean_unload": {
+    "http_status": 200,
+    "remaining_workers": 0,
+    "post_unload_cuda_vram_mib": 0,
+    "post_unload_amd_processes": 0
+  },
+  "status": "PASS"
+}

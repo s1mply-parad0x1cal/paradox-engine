@@ -4,11 +4,7 @@ namespace pdx::runtime {
 // Split log2(e) into its rounded high word and residual. Range reduction
 // keeps the native Wave32 exponential in [1,2) before exact binary scaling.
 PDX_DEVICE float gdn_exp(float x) {
-    if (!(x>=-86.f && x<=86.f)) return expf(x);
-    constexpr float high=0x1.715476p+0f, low=0x1.4ae0c0p-26f;
-    float n=floorf(x*high);
-    float fraction=fmaf(x,low,fmaf(x,high,-n));
-    return __builtin_amdgcn_exp2f(fraction)*__uint_as_float(unsigned(int(n)+127)<<23);
+    return pdx::portable_exp_exact(x);
 }
 struct Gdn {
     U16 *states, *conv, *extra_s, *extra_c;
@@ -44,7 +40,7 @@ __global__ void gdn_gates(Gdn g,const float *norm,float2 *ab) {
     a=block_sum<128>(a);b=block_sum<128>(b);
     if(threadIdx.x==0) {
         float u=bf(a)+from_bf(g.bias[h]);
-        ab[t*g.value_heads+h]=make_float2(-gdn_exp(g.alog[h])*(fmaxf(0,u)+log1pf(gdn_exp(-fabsf(u)))),bf(sigmoid(bf(b))));
+        ab[t*g.value_heads+h]=make_float2(-gdn_exp(g.alog[h])*(fmaxf(0,u)+float(log1p(double(gdn_exp(-fabsf(u)))))),bf(sigmoid(bf(b))));
     }
 }
 PDX_DEVICE float conv_act(const U16 *w,const float (&hist)[3],float now) {
@@ -101,8 +97,8 @@ __global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void gdn_verify(Gdn g,const fl
             }
         }
         __syncthreads();
-        float iq=model_rsqrt(block_sum<512>(half?0:q[d]*q[d])+1e-6f);
-        float ik=model_rsqrt(block_sum<512>(half?0:k[d]*k[d])+1e-6f);
+        float iq=pdx::portable_rsqrt(block_sum<512>(half?0:q[d]*q[d])+1e-6f);
+        float ik=pdx::portable_rsqrt(block_sum<512>(half?0:k[d]*k[d])+1e-6f);
         if(!half) {q[d]=q[d]*iq*kInvSqrt128;k[d]*=ik;}
         __syncthreads();
         float2 gates=ab[t*vh+h];float decay=gdn_exp(gates.x),kv=0;
@@ -154,7 +150,7 @@ __global__ __launch_bounds__(512) PDX_HIP_WAVES_8 void gdn_verify(Gdn g,const fl
             __syncthreads();
         }
         y=bf(partial[d]+partial[128+d]);
-        float inv=model_rsqrt(block_sum<512>(half?0:y*y)/128+1e-6f);
+        float inv=pdx::portable_rsqrt(block_sum<512>(half?0:y*y)/128+1e-6f);
         if(!half) out[t*vw+h*128+d]=bf(bf(y*inv)*g.gain[d]*silu(bf(qkvz[t*qkvz_w+cw+h*128+d])));
         __syncthreads();
     }
@@ -181,8 +177,8 @@ __global__ void chunk_conv(Gdn g,const float *qkvz,float *q,float *k,float *v,in
         val[p]=conv_act(g.conv_w+c*4,prev,bf(qkvz[t*qkvz_w+c]));
         if(t>=m-3 && (p==2 || h%vg==0)) g.hist(1)[(t-m+3)*cw+c]=bits_bf(qkvz[t*qkvz_w+c]);
     }
-    q[idx]=(val[0]*model_rsqrt(block_sum<128>(val[0]*val[0])+1e-6f))*kInvSqrt128;
-    k[idx]=val[1]*model_rsqrt(block_sum<128>(val[1]*val[1])+1e-6f);
+    q[idx]=(val[0]*pdx::portable_rsqrt(block_sum<128>(val[0]*val[0])+1e-6f))*kInvSqrt128;
+    k[idx]=val[1]*pdx::portable_rsqrt(block_sum<128>(val[1]*val[1])+1e-6f);
     v[idx]=val[2];
 }
 constexpr int C=64;
@@ -286,7 +282,7 @@ __global__ void wy_output(Gdn g,WY w,const float *qkvz,float *out,int start) {
     int h=blockIdx.x,i=blockIdx.y,d=threadIdx.x,t=start+i,chunk=start/C*vh+h;
     float y=w.incoming[(h*C+i)*128+d];
     for(int j=0;j<=i;j++) y=fmaf(w.causal[(chunk*C+i)*C+j],w.delta[(h*C+j)*128+d],y);
-    y=bf(y);float inv=model_rsqrt(block_sum<128>(y*y)/128+1e-6f);
+    y=bf(y);float inv=pdx::portable_rsqrt(block_sum<128>(y*y)/128+1e-6f);
     out[t*vw+h*128+d]=bf(bf(y*inv)*g.gain[d]*silu(bf(qkvz[t*qkvz_w+cw+h*128+d])));
 }
 __global__ void wy_state(Gdn g,WY w,int start,int len,bool last,bool from_fp32=false,bool keep_fp32=false) {

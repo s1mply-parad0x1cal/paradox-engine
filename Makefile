@@ -48,7 +48,7 @@ ifeq ($(filter $(PARADOX_VERIFY_VARIANT),register lds),)
   $(error Unsupported PARADOX_VERIFY_VARIANT='$(PARADOX_VERIFY_VARIANT)'. Expected register or lds)
 endif
 
-BUILD_DIR ?= build/v0.5.3/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
+BUILD_DIR ?= build/v0.6/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
 OBJ_DIR := $(BUILD_DIR)/obj
 LOG_DIR := $(BUILD_DIR)/logs
 TARGET := $(BUILD_DIR)/paradox-run

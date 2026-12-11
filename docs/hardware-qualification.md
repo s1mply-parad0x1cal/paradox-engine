@@ -35,10 +35,11 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
    ./paradox-probe --device auto --suite bringup --out-dir ./probe-runs
    ```
 
-3. **Step 2 — Full `.pdx v2` Silicon Qualification (`L2 -> L4+`, requires `Qwen3.5-9B` for `>= 8 GiB` VRAM or `27B` / `35B-A3B` for `>= 16 GiB` VRAM):**
+3. **Step 2 — Full `.pdx v2` Silicon Qualification (`L2 -> L4+`, `Qwen3.5-2B` for `>= 4 GiB` VRAM, `Qwen3.5-9B` for `>= 8 GiB` VRAM, or `27B` / `35B-A3B` for `>= 16 GiB` VRAM):**
    ```sh
-   hf download s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX \
-     --revision 7d5059b02ea597195687676ec2ea9cc7ecbb7400 \
+   # 4 GB+ GPU tier (1.72 GiB static 64K arena, 1.01 GB download):
+   hf download s1mply-parad0x1cal/Qwen3.5-2B-IDP-PDX \
+     --revision 43eb388f41e627e528e0ad8c5da73987a7e34e12 \
      --local-dir ./models
    (cd ./models && sha256sum --strict -c SHA256SUMS)
 
@@ -46,6 +47,8 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
      --stages stage0_inventory,stage1_primitives,stage2_microbench,stage3_operators,stage4_qualify \
      --out-dir ./probe-runs
    ```
+
+   For `8 GiB+` / `16 GiB+` tiers, also download `s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX` (`rev 7d5059b02ea597195687676ec2ea9cc7ecbb7400`), `s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX` (`rev db4529ef0c3b2edaed62c5ceea9a9166bb10bc9c`), or `s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX` (`rev b9fd43d3709fe1297aeafcead72d035817dd2f2c`). `paradox-probe v0.2.4` automatically qualifies every model that fits the target GPU's VRAM and marks larger models `unsupported_capacity`.
 
 ---
 

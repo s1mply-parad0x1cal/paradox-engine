@@ -1,0 +1,59 @@
+{
+  "devices": {
+    "sm_61": {
+      "device": "GTX 1070 FE (sm_61)",
+      "requests_passed": 50,
+      "requests_total": 50,
+      "all_reasoning_effort_aliases_passed": true,
+      "aliases_verified": {
+        "none": true,
+        "off": true,
+        "minimal": true,
+        "low": true,
+        "medium": true,
+        "high": true,
+        "xhigh": true,
+        "max": true
+      },
+      "enable_thinking_conflicts_rejected_400": true,
+      "prefix_reuse_max_pct": 99.223,
+      "prefix_reuse_mean_pct": 6.201,
+      "disconnect_abort_ms": 5.348,
+      "steady_state_rss_anon_delta_bytes": 0,
+      "steady_state_vram_delta_bytes": 0,
+      "steady_state_gtt_delta_bytes": 0,
+      "sigterm_arena_released": true,
+      "sigterm_rc": 0,
+      "sigterm_ms": 63.49,
+      "pass": true
+    },
+    "gfx1030": {
+      "device": "RX 6900 XT (gfx1030)",
+      "requests_passed": 50,
+      "requests_total": 50,
+      "all_reasoning_effort_aliases_passed": true,
+      "aliases_verified": {
+        "none": true,
+        "off": true,
+        "minimal": true,
+        "low": true,
+        "medium": true,
+        "high": true,
+        "xhigh": true,
+        "max": true
+      },
+      "enable_thinking_conflicts_rejected_400": true,
+      "prefix_reuse_max_pct": 99.223,
+      "prefix_reuse_mean_pct": 6.201,
+      "disconnect_abort_ms": 1.921,
+      "steady_state_rss_anon_delta_bytes": 0,
+      "steady_state_vram_delta_bytes": 0,
+      "steady_state_gtt_delta_bytes": 0,
+      "sigterm_arena_released": true,
+      "sigterm_rc": 0,
+      "sigterm_ms": 31.41,
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

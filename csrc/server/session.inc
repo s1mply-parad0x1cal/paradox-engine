@@ -42,6 +42,7 @@ class ServingEngine final : public server::Engine {
     std::string_view model_id() const override { return r.model_id; }
     int max_context() const override { return r.RING; }
     std::string_view chat_template_family() const override { return r.chat_template_family; }
+    int default_speculative_k() const override { return (!r.is_moe_qsa && r.H <= 2048) ? 4 : 6; }
 
     explicit ServingEngine(const server::Options &opts)
         : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr, opts.device, opts.pdxe, false, -1,
@@ -230,7 +231,7 @@ class ServingEngine final : public server::Engine {
             r.coexist.max_slice_ms = std::max(r.coexist.max_slice_ms, ms);
         }
         r.coexist.last_sync = Clock::now();
-        require(v.count >= 1 && v.count <= 7, "invalid serve verdict");
+        require(v.count >= 1 && v.count <= 9, "invalid serve verdict");
         std::copy_n(v.ids, v.count, ids);
         return v.count;
     }

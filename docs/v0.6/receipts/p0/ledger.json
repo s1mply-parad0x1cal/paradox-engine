@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+  "source_model": "Qwen/Qwen3.5-2B",
+  "source_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "tie_word_embeddings": true,
+  "native_mtp": true,
+  "arena_caps": {
+    "ctx_64k_cap_bytes": 2415919104,
+    "ctx_64k_cap_gib": 2.25,
+    "ctx_32k_cap_bytes": 1986422374,
+    "ctx_32k_cap_gib": 1.85
+  },
+  "layout_64k": {
+    "summary": {
+      "context": 65536,
+      "file_bytes": 1011056640,
+      "file_mib": 964.22,
+      "arena_bytes": 1842987008,
+      "arena_mib": 1757.61,
+      "arena_gib": 1.7164,
+      "kv_row_bytes": 544,
+      "trunk_mtp_params": 1432354816,
+      "trunk_mtp_mean_bpw": 4.125,
+      "tied_head_params": 508559360,
+      "tied_head_mean_bpw": 4.1719,
+      "overall_mean_bpw": 4.1373,
+      "byte_range_overlaps": 0,
+      "entries_count": 440
+    },
+    "slabs": [
+      {
+        "slab": "SPINE",
+        "offset": 524288,
+        "bytes": 4780032
+      },
+      {
+        "slab": "TRELLIS_TRUNK",
+        "offset": 5304320,
+        "bytes": 738557952
+      },
+      {
+        "slab": "BANDED_HEAD",
+        "offset": 743862272,
+        "bytes": 267194368
+      },
+      {
+        "slab": "ENGRAM",
+        "offset": 1011056640,
+        "bytes": 0
+      },
+      {
+        "slab": "HYBRID_STATE",
+        "offset": 1011056640,
+        "bytes": 510341120
+      },
+      {
+        "slab": "SCRATCHPAD",
+        "offset": 1521397760,
+        "bytes": 321589248
+      }
+    ],
+    "hybrid_state_slices": [
+      {
+        "offset": 1011056640,
+        "bytes": 499122176
+      },
+      {
+        "offset": 1510178816,
+        "bytes": 9437184
+      },
+      {
+        "offset": 1519616000,
+        "bytes": 663552
+      },
+      {
+        "offset": 1520279552,
+        "bytes": 69632
+      },
+      {
+        "offset": 1520349184,
+        "bytes": 1048576
+      }
+    ],
+    "scratchpad_slices": [
+      {
+        "offset": 1521397760,
+        "bytes": 10100736
+      },
+      {
+        "offset": 1531498496,
+        "bytes": 995328
+      },
+      {
+        "offset": 1532493824,
+        "bytes": 4005888
+      },
+      {
+        "offset": 1536499712,
+        "bytes": 1253376
+      },
+      {
+        "offset": 1537753088,
+        "bytes": 12582912
+      },
+      {
+        "offset": 1550336000,
+        "bytes": 3244032
+      },
+      {
+        "offset": 1553580032,
+        "bytes": 41943040
+      },
+      {
+        "offset": 1595523072,
+        "bytes": 247463936
+      }
+    ],
+    "within_64k_cap": true,
+    "headroom_below_64k_cap_mib": 546.39
+  },
+  "layout_32k_projection": {
+    "summary": {
+      "context": 32768,
+      "file_bytes": 1011056640,
+      "file_mib": 964.22,
+      "arena_bytes": 1593425920,
+      "arena_mib": 1519.61,
+      "arena_gib": 1.484,
+      "kv_row_bytes": 544,
+      "trunk_mtp_params": 1432354816,
+      "trunk_mtp_mean_bpw": 4.125,
+      "tied_head_params": 508559360,
+      "tied_head_mean_bpw": 4.1719,
+      "overall_mean_bpw": 4.1373,
+      "byte_range_overlaps": 0,
+      "entries_count": 440
+    },
+    "slabs": [
+      {
+        "slab": "SPINE",
+        "offset": 524288,
+        "bytes": 4780032
+      },
+      {
+        "slab": "TRELLIS_TRUNK",
+        "offset": 5304320,
+        "bytes": 738557952
+      },
+      {
+        "slab": "BANDED_HEAD",
+        "offset": 743862272,
+        "bytes": 267194368
+      },
+      {
+        "slab": "ENGRAM",
+        "offset": 1011056640,
+        "bytes": 0
+      },
+      {
+        "slab": "HYBRID_STATE",
+        "offset": 1011056640,
+        "bytes": 260780032
+      },
+      {
+        "slab": "SCRATCHPAD",
+        "offset": 1271836672,
+        "bytes": 321589248
+      }
+    ],
+    "within_32k_cap": true,
+    "headroom_below_32k_cap_mib": 374.79
+  },
+  "rate_policy": {
+    "tied_banded_head_hot_32k": {
+      "rows": 32768,
+      "rate": 24,
+      "bpw": 6.125
+    },
+    "tied_banded_head_cold_215k": {
+      "rows": 215552,
+      "rate": 15,
+      "bpw": 3.875
+    },
+    "trunk_and_mtp_layers": {
+      "rate": 16,
+      "bpw": 4.125
+    },
+    "spine": "Exact BF16/F32 norms, GDN conv1d/in_proj_a/in_proj_b/dt_bias/A_log + @transform diagonals"
+  },
+  "zero_byte_range_overlaps": true,
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-10T21:39:22.852272+00:00",
+    "stage": "v6_p0_allocate",
+    "pid": 3410885,
+    "vm_hwm_bytes": 677150720,
+    "vm_rss_bytes": 677150720,
+    "rss_anon_bytes": 395649024,
+    "peak_observed_rss_anon_bytes": 395649024,
+    "rss_file_pagecache_bytes": 281501696,
+    "rss_shmem_bytes": 0,
+    "ru_maxrss_bytes": 675536896,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

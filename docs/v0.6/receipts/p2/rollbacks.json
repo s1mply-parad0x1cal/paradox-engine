@@ -1,0 +1,43 @@
+{
+  "devices": {
+    "sm_61": {
+      "passed": 27,
+      "total": 27,
+      "by_pos": {
+        "511": {
+          "passed": 9,
+          "total": 9
+        },
+        "4095": {
+          "passed": 9,
+          "total": 9
+        },
+        "65532": {
+          "passed": 9,
+          "total": 9
+        }
+      },
+      "pass": true
+    },
+    "gfx1030": {
+      "passed": 27,
+      "total": 27,
+      "by_pos": {
+        "511": {
+          "passed": 9,
+          "total": 9
+        },
+        "4095": {
+          "passed": 9,
+          "total": 9
+        },
+        "65532": {
+          "passed": 9,
+          "total": 9
+        }
+      },
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

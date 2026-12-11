@@ -35,7 +35,7 @@ __global__ void gdn_gates(Gdn g,const float *norm,float2 *ab) {
     a=block_sum<128>(a);b=block_sum<128>(b);
     if(threadIdx.x==0) {
         float u=bf(a)+from_bf(g.bias[h]);
-        ab[t*g.value_heads+h]=make_float2(-expf(g.alog[h])*(fmaxf(0,u)+log1pf(expf(-fabsf(u)))),bf(sigmoid(bf(b))));
+        ab[t*g.value_heads+h]=make_float2(-pdx::portable_exp_exact(g.alog[h])*(fmaxf(0,u)+float(log1p(double(pdx::portable_exp_exact(-fabsf(u)))))),bf(sigmoid(bf(b))));
     }
 }
 PDX_DEVICE float conv_act(const U16 *w,const float (&hist)[3],float now) {
@@ -72,11 +72,11 @@ __global__ __launch_bounds__(256,1) void gdn_verify(Gdn g,const float *qkvz,cons
             }
         }
         __syncthreads();
-        float iq=rsqrtf(block_sum<256>(half?0:q[d]*q[d])+1e-6f);
-        float ik=rsqrtf(block_sum<256>(half?0:k[d]*k[d])+1e-6f);
+        float iq=pdx::portable_rsqrt(block_sum<256>(half?0:q[d]*q[d])+1e-6f);
+        float ik=pdx::portable_rsqrt(block_sum<256>(half?0:k[d]*k[d])+1e-6f);
         if(!half) {q[d]=q[d]*iq*kInvSqrt128;k[d]*=ik;}
         __syncthreads();
-        float2 gates=ab[t*vh+h];float decay=expf(gates.x),kv=0;
+        float2 gates=ab[t*vh+h];float decay=pdx::portable_exp_exact(gates.x),kv=0;
         #pragma unroll
         for(int j=0;j<64;j++) {
             s[j]*=decay;kv=fmaf(s[j],k[half*64+j],kv);
@@ -94,7 +94,7 @@ __global__ __launch_bounds__(256,1) void gdn_verify(Gdn g,const float *qkvz,cons
         }
         partial[tid]=y;__syncthreads();
         y=bf(partial[d]+partial[d+128]);
-        float inv=rsqrtf(block_sum<256>(half?0:y*y)/128+1e-6f);
+        float inv=pdx::portable_rsqrt(block_sum<256>(half?0:y*y)/128+1e-6f);
         if(!half) out[t*vw+h*128+d]=bf(bf(y*inv)*g.gain[d]*silu(bf(qkvz[t*qkvz_w+cw+h*128+d])));
         __syncthreads();
     }
@@ -121,8 +121,8 @@ __global__ void chunk_conv(Gdn g,const float *qkvz,float *q,float *k,float *v,in
         val[p]=conv_act(g.conv_w+c*4,prev,bf(qkvz[t*qkvz_w+c]));
         if(t>=m-3 && (p==2 || h%vg==0)) g.hist(1)[(t-m+3)*cw+c]=bits_bf(qkvz[t*qkvz_w+c]);
     }
-    q[idx]=(val[0]*rsqrtf(block_sum<128>(val[0]*val[0])+1e-6f))*kInvSqrt128;
-    k[idx]=val[1]*rsqrtf(block_sum<128>(val[1]*val[1])+1e-6f);
+    q[idx]=(val[0]*pdx::portable_rsqrt(block_sum<128>(val[0]*val[0])+1e-6f))*kInvSqrt128;
+    k[idx]=val[1]*pdx::portable_rsqrt(block_sum<128>(val[1]*val[1])+1e-6f);
     v[idx]=val[2];
 }
 constexpr int C=64;
@@ -158,7 +158,7 @@ __global__ void wy_products(WY w,const float2 *ab,int m,int vh) {
     i+=row;j+=col;
     for(int z=0;z<2;z++) {
         int at=(chunk*C+i)*C+j+z;bool valid=j+z<=i && t0+i<m;
-        float decay=valid?expf(w.prefix[chunk*C+i]-w.prefix[chunk*C+j+z]):0.f;
+        float decay=valid?pdx::portable_exp_exact(w.prefix[chunk*C+i]-w.prefix[chunk*C+j+z]):0.f;
         float beta=valid?ab[(t0+i)*vh+h].y:0.f;
         w.inverse[at]=(z?k1:k0)*(decay*beta);w.causal[at]=(z?q1:q0)*decay;
     }
@@ -210,7 +210,7 @@ __global__ void wy_rhs(Gdn g,WY w,const float2 *ab,int start,int len,bool from_f
     int i=token0+row;
     if(i>=len)return;
     int at=((start+i)*vh+h)*128+v0+d,dst=(h*C+i)*128+v0+d;
-    float decay=expf(w.prefix[chunk*C+i]),beta=ab[(start+i)*vh+h].y;
+    float decay=pdx::portable_exp_exact(w.prefix[chunk*C+i]),beta=ab[(start+i)*vh+h].y;
     for(int z=0;z<4;z++) {
         w.rhs[dst+z]=beta*(w.v[at+z]-decay*kdot[z]);
         w.incoming[dst+z]=decay*qdot[z];
@@ -226,20 +226,20 @@ __global__ void wy_output(Gdn g,WY w,const float *qkvz,float *out,int start) {
     int h=blockIdx.x,i=blockIdx.y,d=threadIdx.x,t=start+i,chunk=start/C*vh+h;
     float y=w.incoming[(h*C+i)*128+d];
     for(int j=0;j<=i;j++) y=fmaf(w.causal[(chunk*C+i)*C+j],w.delta[(h*C+j)*128+d],y);
-    y=bf(y);float inv=rsqrtf(block_sum<128>(y*y)/128+1e-6f);
+    y=bf(y);float inv=pdx::portable_rsqrt(block_sum<128>(y*y)/128+1e-6f);
     out[t*vw+h*128+d]=bf(bf(y*inv)*g.gain[d]*silu(bf(qkvz[t*qkvz_w+cw+h*128+d])));
 }
 __global__ void wy_state(Gdn g,WY w,int start,int len,bool last,bool from_fp32=false,bool keep_fp32=false) {
     const int vh=g.value_heads;
     int h=blockIdx.x,k0=blockIdx.y*16,v0=blockIdx.z*32,tid=threadIdx.x;
     int k=tid/8,v=4*(tid%8),chunk=start/C*vh+h,idx=(h*128+k0+k)*128+v0+v;
-    float loglast=w.prefix[chunk*C+len-1],decay=expf(loglast),state[4];
+    float loglast=w.prefix[chunk*C+len-1],decay=pdx::portable_exp_exact(loglast),state[4];
     for(int z=0;z<4;z++)state[z]=decay*((start||from_fp32)?w.state[idx+z]:from_bf(g.state(0)[idx+z]));
     __shared__ float keys[16][17],delta[16][32];
     for(int t0=0;t0<len;t0+=16) {
         for(int j=tid;j<16*16;j+=128) {
             int t=t0+j/16;
-            keys[j%16][j/16]=t<len?expf(loglast-w.prefix[chunk*C+t])*w.k[((start+t)*vh+h)*128+k0+j%16]:0;
+            keys[j%16][j/16]=t<len?pdx::portable_exp_exact(loglast-w.prefix[chunk*C+t])*w.k[((start+t)*vh+h)*128+k0+j%16]:0;
         }
         for(int j=tid;j<16*32;j+=128) {
             int t=t0+j/32;
@@ -296,12 +296,12 @@ __global__ __launch_bounds__(Columns*4, 1) void replay_gdn(Gdn g,const float *ra
             }
         }
         __syncthreads();
-        float iq=rsqrtf(block_sum<threads>(tid<128?q[tid]*q[tid]:0.f)+1e-6f);
-        float ik=rsqrtf(block_sum<threads>(tid<128?k[tid]*k[tid]:0.f)+1e-6f);
+        float iq=pdx::portable_rsqrt(block_sum<threads>(tid<128?q[tid]*q[tid]:0.f)+1e-6f);
+        float ik=pdx::portable_rsqrt(block_sum<threads>(tid<128?k[tid]*k[tid]:0.f)+1e-6f);
         if(tid<128) { q[tid]=(q[tid]*iq)*kInvSqrt128;k[tid]*=ik; }
         __syncthreads();
         float2 gates=ab[t*vh+h];
-        float decay=expf(gates.x);
+        float decay=pdx::portable_exp_exact(gates.x);
         float kw=k[strip*32+(tid%32)],qw=q[strip*32+(tid%32)];
         for(int step=0;step<2;++step) {
             if(strip%2==step) {
@@ -332,7 +332,7 @@ __global__ __launch_bounds__(Columns*4, 1) void replay_gdn(Gdn g,const float *ra
         if constexpr (!Commit) {
             float y=bf(partial[0][col-col0]+partial[1][col-col0]);
             if constexpr (Columns==128) {
-                float inv=rsqrtf(block_sum<threads>(strip==0?y*y:0.f)/128+1e-6f);
+                float inv=pdx::portable_rsqrt(block_sum<threads>(strip==0?y*y:0.f)/128+1e-6f);
                 if(strip==0)
                     out[t*vw+h*128+col]=bf(bf(y*inv)*g.gain[col]*silu(bf(raw[t*stride+cw+h*128+col])));
             } else if(strip==0) out[t*vw+h*128+col]=y;
@@ -351,7 +351,7 @@ __global__ void normalize_gdn_columns(Gdn g,const float *raw,float *out) {
     int h=blockIdx.x,t=blockIdx.y,d=threadIdx.x;
     const int vw=g.value_width(),qkvz_w=g.qkvz(),cw=g.conv_width();
     float *elem=out+t*vw+h*128+d;
-    float y=*elem,inv=rsqrtf(block_sum<128>(y*y)/128+1e-6f);
+    float y=*elem,inv=pdx::portable_rsqrt(block_sum<128>(y*y)/128+1e-6f);
     *elem=bf(bf(y*inv)*g.gain[d]*silu(bf(raw[t*qkvz_w+cw+h*128+d])));
 }
 }

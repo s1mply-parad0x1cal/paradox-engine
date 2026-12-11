@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "repo_id": "s1mply-parad0x1cal/Qwen3.5-2B-IDP-PDX",
+  "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+  "private": true,
+  "commit_count": 1,
+  "hf_revision": "43eb388f41e627e528e0ad8c5da73987a7e34e12",
+  "pdx_filename": "Qwen3.5-2B-idp-v2-v0.6.pdx",
+  "byte_size": 1011056640,
+  "sha256": "e740c60dd133be6cca5716d8947779268e04d8c98d91fbd9eacaba80d619f8e6",
+  "files_in_repo": [
+    "LICENSE",
+    "NOTICE",
+    "Qwen3.5-2B-idp-v2-v0.6.pdx",
+    "README.md",
+    "SHA256SUMS",
+    "chat_template.jinja",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ],
+  "existing_manifest_models_byte_identical": true,
+  "status": "PASS"
+}

@@ -5,7 +5,31 @@ namespace pdx::runtime {
 // from the FP16 scale plane inside each ring row for aligned DP4A loads.
 struct KvRow {int code[4][64];U16 scale[4][8];};
 static_assert(sizeof(KvRow)==1088);
-struct Kv {KvRow *k,*v,*tk,*tv;};
+struct Kv {
+    KvRow *k,*v,*tk,*tv;
+    int kv_heads = 4;
+    PDX_HD size_t row_bytes() const { return size_t(kv_heads) * 272; }
+    PDX_HD const uint8_t *row_ptr(const KvRow *ring, const KvRow *tail, int pos, int absolute, int context) const {
+        const uint8_t *base = reinterpret_cast<const uint8_t *>(absolute < pos ? ring : tail);
+        const size_t idx = size_t(absolute < pos ? (absolute & (context - 1)) : (absolute - pos));
+        return base + idx * row_bytes();
+    }
+    PDX_HD uint8_t *raw_ptr(KvRow *base, size_t idx) const {
+        return reinterpret_cast<uint8_t *>(base) + idx * row_bytes();
+    }
+    PDX_HD const int *code_ptr(const uint8_t *row, int h) const {
+        return reinterpret_cast<const int *>(row) + h * 64;
+    }
+    PDX_HD int *code_ptr(uint8_t *row, int h) const {
+        return reinterpret_cast<int *>(row) + h * 64;
+    }
+    PDX_HD const U16 *scale_ptr(const uint8_t *row, int h) const {
+        return reinterpret_cast<const U16 *>(row + size_t(kv_heads) * 256) + h * 8;
+    }
+    PDX_HD U16 *scale_ptr(uint8_t *row, int h) const {
+        return reinterpret_cast<U16 *>(row + size_t(kv_heads) * 256) + h * 8;
+    }
+};
 struct Query {int code[64];float scale[8];};
 __global__ void prepare_heads(const float *raw,const U16 *qn,const U16 *kn,
                               const Cursor *cur,int offset,Kv kv,Query *query,AttnShape s) {
@@ -16,11 +40,12 @@ __global__ void prepare_heads(const float *raw,const U16 *qn,const U16 *kn,
     float x=bf(row[h<nq?h*512+d:(h<nq+nkv?2*qw+(h-nq)*256+d:2*qw+kvw+(h-nq-nkv)*256+d)]);
     if(h<nq+nkv) {
         const U16 *gain=h<nq?qn:kn;
-        x=bf(x*rsqrtf(block_sum<256>(x*x)/256+1e-6f)*(1.f+from_bf(gain[d])));
+        x=bf(x*pdx::portable_rsqrt(block_sum<256>(x*x)/256+1e-6f)*(1.f+from_bf(gain[d])));
         val[d]=x;__syncthreads();
         if(d<64) {
-            float freq=powf(1.e7f,-float(d%32)/32);
-            float sn,cs;sincosf((cur->pos+offset+t)*freq,&sn,&cs);
+            double freq=pow(1.e7,-double(d%32)/32.0);
+            double ang=double(cur->pos+offset+t)*freq;
+            float sn=float(sin(ang)), cs=float(cos(ang));
             x=bf(bf(x*bf(cs))+bf((d<32?-1.f:1.f)*val[d^32]*bf(sn)));
         }
     }
@@ -33,11 +58,21 @@ __global__ void prepare_heads(const float *raw,const U16 *qn,const U16 *kn,
     if(d%4==0) {
         int packed=pack_i8x4(int(val[d]),int(val[d+1]),int(val[d+2]),int(val[d+3]));
         if(h<nq) query[t*nq+h].code[d/4]=packed;
-        else (h<nq+nkv?kv.tk:kv.tv)[t+offset].code[h%4][d/4]=packed;
+        else {
+            const bool is_k = (h < nq + nkv);
+            const int kh = is_k ? (h - nq) : (h - nq - nkv);
+            uint8_t *row_dst = kv.raw_ptr(is_k ? kv.tk : kv.tv, size_t(t + offset));
+            kv.code_ptr(row_dst, kh)[d/4] = packed;
+        }
     }
     if(d%32==0) {
         if(h<nq) query[t*nq+h].scale[d/32]=scale;
-        else (h<nq+nkv?kv.tk:kv.tv)[t+offset].scale[h%4][d/32]=__half_as_ushort(__float2half_rn(scale));
+        else {
+            const bool is_k = (h < nq + nkv);
+            const int kh = is_k ? (h - nq) : (h - nq - nkv);
+            uint8_t *row_dst = kv.raw_ptr(is_k ? kv.tk : kv.tv, size_t(t + offset));
+            kv.scale_ptr(row_dst, kh)[d/32] = __half_as_ushort(__float2half_rn(scale));
+        }
     }
 }
 // Preserve the graph cursor bound used by the frozen host/verifier.
@@ -134,10 +169,10 @@ __global__ void split_decode(Kv kv, const Query *queries, const Cursor *cursor, 
                 int4 k0{}, k1{};
                 float scale = 0;
                 if (absolute < end) {
-                    const auto *kr = key_row(kv.k, kv.tk, pos, absolute, ctx);
-                    k0 = read_int4(&kr->code[h][g * 8]);
-                    k1 = read_int4(&kr->code[h][g * 8 + 4]);
-                    scale = __half2float(__ushort_as_half(kr->scale[h][g])) * 0.0625f;
+                    const uint8_t *kr = kv.row_ptr(kv.k, kv.tk, pos, absolute, ctx);
+                    k0 = read_int4(kv.code_ptr(kr, h) + g * 8);
+                    k1 = read_int4(kv.code_ptr(kr, h) + g * 8 + 4);
+                    scale = __half2float(__ushort_as_half(kv.scale_ptr(kr, h)[g])) * 0.0625f;
                 }
 #pragma unroll
                 for (int m = 0; m < M; ++m) {
@@ -169,10 +204,10 @@ __global__ void split_decode(Kv kv, const Query *queries, const Cursor *cursor, 
                 int4 v{};
                 float ds = 0;
                 if (absolute < end) {
-                    const auto *vr = key_row(kv.v, kv.tv, pos, absolute, ctx);
-                    v = read_int4(&vr->code[h][4 * vec]);
+                    const uint8_t *vr = kv.row_ptr(kv.v, kv.tv, pos, absolute, ctx);
+                    v = read_int4(kv.code_ptr(vr, h) + 4 * vec);
                     if (vec < 8)
-                        ds = __half2float(__ushort_as_half(vr->scale[h][vec]));
+                        ds = __half2float(__ushort_as_half(kv.scale_ptr(vr, h)[vec]));
                 }
                 reinterpret_cast<int4 *>(values[r])[vec] = v;
                 if (vec < 8)
@@ -182,8 +217,8 @@ __global__ void split_decode(Kv kv, const Query *queries, const Cursor *cursor, 
 #pragma unroll
             for (int m = 0; m < M; m++) {
                 float score = prob[m * QueryGroup + warp][lane], mx = fmaxf(high[m], max_warp(score));
-                float old = high[m] == mx ? 1.f : __expf(high[m] - mx);
-                float p = score == -CUDART_INF_F ? 0 : __expf(score - mx);
+                float old = high[m] == mx ? 1.f : pdx::portable_exp(high[m] - mx);
+                float p = score == -CUDART_INF_F ? 0 : pdx::portable_exp(score - mx);
                 sum[m] = fmaf(old, sum[m], warp_sum(p));
                 high[m] = mx;
                 prob[m * QueryGroup + warp][lane] = p;
@@ -258,20 +293,20 @@ __global__ void pack_prefill(Kv kv, const Cursor *cursor, int m, PackedKV *tiles
     int tid = threadIdx.x, h = blockIdx.x, row = tid % 32, g = tid / 32, pos = cursor->pos;
     int base = (max(0, pos - (context - 1)) / 32 + blockIdx.y) * 32, end = pos + m;
     auto &tile = tiles[blockIdx.y * 4 + h];
-    const KvRow *vr = key_row(kv.v, kv.tv, pos, base + row, context);
-    const KvRow *kr = key_row(kv.k, kv.tk, pos, base + row, context);
-    float vs = base + row < end ? __half2float(__ushort_as_half(vr->scale[h][g])) : 0;
+    const uint8_t *vr = kv.row_ptr(kv.v, kv.tv, pos, base + row, context);
+    const uint8_t *kr = kv.row_ptr(kv.k, kv.tk, pos, base + row, context);
+    float vs = base + row < end ? __half2float(__ushort_as_half(kv.scale_ptr(vr, h)[g])) : 0;
     float peak = max_warp(vs);
-    ratios[g][row] = peak ? __fdividef(vs, peak) : 0;
+    ratios[g][row] = peak ? (vs / peak) : 0;
     if (!row)
         tile.dv[g] = peak;
-    tile.dk[g][row] = base + row < end ? __half2float(__ushort_as_half(kr->scale[h][g])) : 0;
+    tile.dk[g][row] = base + row < end ? __half2float(__ushort_as_half(kv.scale_ptr(kr, h)[g])) : 0;
     __syncthreads();
 #pragma unroll
     for (int j = tid; j < 512; j += 256) {
         int r = j / 16, vec = j % 16, a = base + r;
-        const auto *src = key_row(kv.v, kv.tv, pos, a, context);
-        int4 v = a < end ? read_int4(&src->code[h][vec * 4]) : int4{};
+        const uint8_t *src = kv.row_ptr(kv.v, kv.tv, pos, a, context);
+        int4 v = a < end ? read_int4(kv.code_ptr(src, h) + vec * 4) : int4{};
         float scale = ratios[vec / 2][r];
         int w[4] = {v.x, v.y, v.z, v.w};
 #pragma unroll
@@ -291,8 +326,8 @@ __global__ void pack_prefill(Kv kv, const Cursor *cursor, int m, PackedKV *tiles
 #pragma unroll
     for (int j = tid; j < 512; j += 256) {
         int r = j / 16, vec = j % 16, a = base + r;
-        const auto *src = key_row(kv.k, kv.tk, pos, a, context);
-        int4 v = a < end ? read_int4(&src->code[h][vec * 4]) : int4{};
+        const uint8_t *src = kv.row_ptr(kv.k, kv.tk, pos, a, context);
+        int4 v = a < end ? read_int4(kv.code_ptr(src, h) + vec * 4) : int4{};
         int col = r ^ (vec % 4 * 4);
         codes[vec * 4][col] = v.x;
         codes[vec * 4 + 1][col] = v.y;
@@ -388,9 +423,9 @@ __global__ __launch_bounds__(512, 1) void tiled_prefill(const PackedKV *tiles, K
                           ? subtotal
                           : -CUDART_INF_F;
             float peak = max_warp(x), prev = __shfl_sync(~0u, high, i), oldsum = __shfl_sync(~0u, den, i);
-            float next = fmaxf(prev, peak), old = prev == next ? 1 : __expf(prev - next);
-            float weight = peak == -CUDART_INF_F ? 0 : __expf(peak - next);
-            float prob = x == -CUDART_INF_F ? 0 : __expf(x - peak);
+            float next = fmaxf(prev, peak), old = prev == next ? 1 : pdx::portable_exp(prev - next);
+            float weight = peak == -CUDART_INF_F ? 0 : pdx::portable_exp(peak - next);
+            float prob = x == -CUDART_INF_F ? 0 : pdx::portable_exp(x - peak);
             float total = fmaf(old, oldsum, warp_sum(prob) * weight);
             if (lane == i) {
                 den = total;
@@ -442,9 +477,9 @@ __global__ __launch_bounds__(512, 1) void tiled_prefill(const PackedKV *tiles, K
             // Only visible values contribute, even to quantization scales.
             // The tile-wide V scale can include a future or expired key here.
             for (int k = 0; k < 32 && at + k < end; k++) {
-                const auto *v = key_row(kv.v, kv.tv, pos, at + k, ctx);
-                int word = __ldg(&v->code[h][col / 4]);
-                float ds = __half2float(__ushort_as_half(__ldg(&v->scale[h][col / 32])));
+                const uint8_t *v = kv.row_ptr(kv.v, kv.tv, pos, at + k, ctx);
+                int word = __ldg(kv.code_ptr(v, h) + col / 4);
+                float ds = __half2float(__ushort_as_half(__ldg(kv.scale_ptr(v, h) + col / 32)));
 #pragma unroll
                 for (int i = 0; i < 8; i++) {
                     unsigned packed = tile.p[k / 4][query0 + i];
@@ -487,7 +522,7 @@ __global__ void gqa_output(const Partial *parts, int segments, const float *raw,
     }
     __syncthreads();
     if (d < 64) {
-        float w = d < segments ? __expf(p[d].mx - fmaxf(mx[0], mx[1])) : 0;
+        float w = d < segments ? pdx::portable_exp(p[d].mx - fmaxf(mx[0], mx[1])) : 0;
         weights[d] = w;
         float s = warp_sum(d < segments ? w * p[d].sum : 0);
         if (!(d % 32))
@@ -511,15 +546,15 @@ inline void launch_attention_qg(Kv kv, const Query *q, const Cursor *cur, int of
                                 cudaStream_t stream) {
     if (m >= 64) {
         auto packed = reinterpret_cast<PackedKV *>(parts);
-        pack_prefill<<<dim3(4, prefill_tiles(maxpos, m, s.context)), 256, 0, stream>>>(kv, cur, m, packed, s.context);
+        pack_prefill<<<dim3(s.kv_heads, prefill_tiles(maxpos, m, s.context)), 256, 0, stream>>>(kv, cur, m, packed, s.context);
         constexpr int pq = (QueryGroup == 6 ? 8 : 16);
-        tiled_prefill<QueryGroup><<<dim3(4, (m + pq - 1) / pq), 512, 0, stream>>>(packed, kv, q, cur, m, mtp, raw, out, s);
+        tiled_prefill<QueryGroup><<<dim3(s.kv_heads, (m + pq - 1) / pq), 512, 0, stream>>>(packed, kv, q, cur, m, mtp, raw, out, s);
         return;
     }
     int segments = attention_splits(maxpos + offset + m);
 #define DECODE(n)                                                                                            \
     case n:                                                                                                  \
-        split_decode<QueryGroup, n><<<dim3(4, segments), 32 * QueryGroup, 0, stream>>>(kv, q, cur, offset, mtp, parts, s); \
+        split_decode<QueryGroup, n><<<dim3(s.kv_heads, segments), 32 * QueryGroup, 0, stream>>>(kv, q, cur, offset, mtp, parts, s); \
         break
     switch (m) {
         DECODE(1);
@@ -547,9 +582,14 @@ __global__ void commit_kv(Kv kv,const Cursor *cur,int fixed,int src_offset,int c
     int t=blockIdx.x,i=threadIdx.x,n=fixed?fixed:cur->count;
     if(t>=n)return;
     int dest=(cur->pos+t+src_offset)%context;
-    for(int j=i;j<int(sizeof(KvRow)/4);j+=128) {
-        reinterpret_cast<int*>(kv.k+dest)[j]=reinterpret_cast<int*>(kv.tk+t+src_offset)[j];
-        reinterpret_cast<int*>(kv.v+dest)[j]=reinterpret_cast<int*>(kv.tv+t+src_offset)[j];
+    const int words = int(kv.row_bytes() / 4);
+    int *dk = reinterpret_cast<int *>(kv.raw_ptr(kv.k, size_t(dest)));
+    int *dv = reinterpret_cast<int *>(kv.raw_ptr(kv.v, size_t(dest)));
+    const int *sk = reinterpret_cast<const int *>(kv.raw_ptr(kv.tk, size_t(t + src_offset)));
+    const int *sv = reinterpret_cast<const int *>(kv.raw_ptr(kv.tv, size_t(t + src_offset)));
+    for(int j=i;j<words;j+=128) {
+        dk[j]=sk[j];
+        dv[j]=sv[j];
     }
 }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paradox-probe v0.2.3: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
+"""paradox-probe v0.2.4: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-PROBE_VERSION = "0.2.3"
+PROBE_VERSION = "0.2.4"
 KIT_DIR = Path(__file__).resolve().parent
 
 COMPUTE_CAP_TO_ARCH = {
@@ -1241,7 +1241,11 @@ def model_tag_from_id(model_id: str) -> str:
     low = model_id.lower()
     if "qwen4" in low or "35b" in low:
         return "qwen4"
-    return "27b" if "27b" in low else "9b"
+    if "27b" in low:
+        return "27b"
+    if "2b" in low:
+        return "2b"
+    return "9b"
 
 
 def model_capacity_bytes(entry: dict[str, Any]) -> int:
@@ -1468,7 +1472,7 @@ def run_stage3_operators(
         is_qwen4 = (entry.get("chat_template_family") == "qwen4" or tag == "qwen4")
         if is_qwen4:
             panel = panel_qwen4
-        elif tag == "27b" and panel_27b.exists():
+        elif tag in ("27b", "2b") and panel_27b.exists():
             panel = panel_27b
         else:
             panel = panel_9b
@@ -1674,7 +1678,7 @@ def run_stage4_qualify(
         is_qwen4 = (entry.get("chat_template_family") == "qwen4" or tag == "qwen4")
         if is_qwen4:
             panel = panel_qwen4
-        elif tag == "27b" and panel_27b.exists():
+        elif tag in ("27b", "2b") and panel_27b.exists():
             panel = panel_27b
         else:
             panel = panel_9b
@@ -2045,6 +2049,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--simulate-missing-tool", default=None, help="Test hook: treat named tool as missing")
     parser.add_argument("--simulate-timeout-stage", default=None, help="Test hook: force timeout on named stage")
     parser.add_argument("--simulate-mem-available-mib", type=int, default=None, help="Test hook: simulate /proc/meminfo MemAvailable in MiB")
+    parser.add_argument("--simulate-vram-mib", type=int, default=None, help="Test hook: simulate GPU total VRAM in MiB for admission checks")
     parser.add_argument("--version", action="version", version=f"paradox-probe {PROBE_VERSION}")
     args = parser.parse_args(argv)
     if args.pdxe_vram:
@@ -2055,7 +2060,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if (KIT_DIR.parent / "build/v0.5.3").exists():
+    if (KIT_DIR.parent / "build/v0.6").exists():
+        bin_fallback = KIT_DIR.parent / "build/v0.6"
+    elif (KIT_DIR.parent / "build/v0.5.3").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.5.3"
     elif (KIT_DIR.parent / "build/v0.5.2").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.5.2"
@@ -2080,6 +2087,8 @@ def main(argv: list[str] | None = None) -> int:
     redactor = Redactor()
     devices = discover_devices(redactor, simulate_missing=args.simulate_missing_tool)
     dev = select_device(devices, args.device)
+    if args.simulate_vram_mib is not None:
+        dev.vram_total_bytes = int(args.simulate_vram_mib) * 1024 * 1024
     eff_reserve = max(512, args.vram_reserve_mib or 0) if dev.is_wsl2_dxg else int(args.vram_reserve_mib or 0)
     stages_list = [s.strip() for s in args.stages.split(",") if s.strip()] if args.stages else suite_stages(args.suite)
 

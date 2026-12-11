@@ -1,0 +1,12 @@
+{
+  "device": "RX 6900 XT (gfx1030)",
+  "depth": 65536,
+  "post_init_samples": 394,
+  "vram_min_bytes": 1996214272,
+  "vram_max_bytes": 1996214272,
+  "vram_delta_bytes": 0,
+  "gtt_min_bytes": 18935808,
+  "gtt_max_bytes": 18935808,
+  "gtt_delta_bytes": 0,
+  "pass": true
+}

@@ -12,7 +12,7 @@ PDX_DEVICE U16 bits_bf(float x) {
 }
 PDX_DEVICE float from_bf(U16 x) {return __uint_as_float(unsigned(x)<<16);}
 PDX_DEVICE float bf(float x) {return from_bf(bits_bf(x));}
-PDX_DEVICE float sigmoid(float x) {return 1.f/(1.f+expf(-x));}
+PDX_DEVICE float sigmoid(float x) {return 1.f/(1.f+pdx::portable_exp_exact(-x));}
 PDX_DEVICE float silu(float x) {return x*sigmoid(x);}
 PDX_DEVICE float warp_sum(float x) {
     for(int d=16;d;d/=2) x+=__shfl_xor_sync(~0u,x,d);
@@ -49,7 +49,7 @@ __global__ void residual_norm(float *res,const float *add,const U16 *gain,
         if(add) {v=bf(v+bf(add[t*hidden+j]));res[t*hidden+j]=v;}
         row[j]=v;sq=fmaf(v,v,sq);
     }
-    float inv=rsqrtf(block_sum<256>(sq)/float(hidden)+1.e-6f);
+    float inv=pdx::portable_rsqrt(block_sum<256>(sq)/float(hidden)+1.e-6f);
     for(int quad=threadIdx.x;quad<hidden/4;quad+=256) {
         float v[4];
         #pragma unroll
@@ -81,6 +81,13 @@ PDX_DEVICE int embed_code(const uint32_t *p,int rate,int end) {
     if(shift!=32) z=__funnelshift_l(z,p[(word?word-1:rate-1)*32],shift);
     return rate==24 ? int(z<<26)>>26 : decode_1mad_i8(z&65535);
 }
+PDX_DEVICE int embed_bit_width(int rate, int i) {
+    if (rate == 24) return 6;
+    if (i == 0) return (rate >= 13) ? 4 : ((rate >= 9) ? 3 : 2);
+    if (i == 1) return (rate >= 15) ? 4 : ((rate >= 11) ? 3 : 2);
+    if (i == 2) return (rate >= 14) ? 4 : ((rate >= 10) ? 3 : 2);
+    return (rate == 16) ? 4 : ((rate >= 12) ? 3 : 2);
+}
 __global__ void embedding(const int *ids,const int *map,Section hot,Section tail,
                           const float *diag,float *out,int m,int hidden) {
     int qpt=hidden/4,blocks=hidden/128;
@@ -92,11 +99,10 @@ __global__ void embedding(const int *ids,const int *map,Section hot,Section tail
     int tile=kb*(s.rows/32)+r/32;
     const uint32_t *p=s.words+tile*s.rate*32+r%32;
     float scale=__half2float(__ushort_as_half(s.scales[tile*32+r%32]));
-    // The frozen embedding bands use Q6 (6,6,6,6) and R10 (3,2,3,2).
     int end=lane*s.rate;float v[4];
     #pragma unroll
     for(int i=0;i<4;i++) {
-        end+=s.rate==24?6:(i%2?2:3);
+        end+=embed_bit_width(s.rate,i);
         v[i]=embed_code(p,s.rate,end)*scale;
     }
     float a=v[0]+v[1],b=v[0]-v[1],c=v[2]+v[3],d=v[2]-v[3];

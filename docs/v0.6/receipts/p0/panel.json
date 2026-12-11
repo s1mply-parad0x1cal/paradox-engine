@@ -1,0 +1,47 @@
+{
+  "panel_relpath": ".p0-cache/v0.6/panel_64x256.bin",
+  "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+  "panel_positions": 16384,
+  "calibration_relpath": ".p0-cache/v0.6/cal_80.json",
+  "calibration_rows_sha256": "3a94d21355f6662b3d75e71d0352ed2ee342c5396bbe71096d2d02c407f06292",
+  "calibration_chats": 80,
+  "calibration_split": {
+    "train": 64,
+    "validation": 16
+  },
+  "calibration_categories": {
+    "coding": 32,
+    "tool": 20,
+    "math": 15,
+    "compaction": 12,
+    "technical": 1
+  },
+  "calibration_compaction_traces": {
+    "total": 12,
+    "train": 10,
+    "validation": 2
+  },
+  "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+  "overlap": {
+    "source_ids": 0,
+    "rendered_chats": 0,
+    "normalized_user_prompts": 0,
+    "normalized_assistant_turns_64_chars": 0,
+    "token_prefixes": 0
+  },
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-10T18:29:35.119214+00:00",
+    "stage": "v6_p0_panel_and_cal",
+    "pid": 3384161,
+    "vm_hwm_bytes": 267177984,
+    "vm_rss_bytes": 246140928,
+    "rss_anon_bytes": 192045056,
+    "peak_observed_rss_anon_bytes": 192045056,
+    "rss_file_pagecache_bytes": 54095872,
+    "rss_shmem_bytes": 0,
+    "ru_maxrss_bytes": 267177984,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

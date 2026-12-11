@@ -13,6 +13,7 @@ struct Engine {
     virtual std::string_view model_id() const = 0;
     virtual int max_context() const = 0;
     virtual std::string_view chat_template_family() const { return "qwen35"; }
+    virtual int default_speculative_k() const { return 6; }
     virtual ~Engine() = default;
 };
 struct Options {
@@ -20,6 +21,7 @@ struct Options {
     const char *pdxe_mode = "host";
     const char *render_chat_override = nullptr;
     int port = 0, context = 32768, device = -1;
+    int default_spec_k = -1;
     size_t vram_reserve_mib = 0;
     bool coexist = false;
     int prefill_chunk = 0;

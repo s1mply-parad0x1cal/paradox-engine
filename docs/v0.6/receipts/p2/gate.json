@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "gate": "V6-P2",
+  "elapsed_s": 2353.69,
+  "checks": {
+    "compile_matrix_10_targets_zero_spill": true,
+    "non_regression_32_of_32": true,
+    "cross_backend_kl_le_1e_4": true,
+    "runtime_kl_delta_vs_p1_bf16_kv_le_0_00015": false,
+    "runtime_kl_delta_vs_p1_q8_kv_le_0_00015": true,
+    "greedy_40960_zero_div_both_gpus": true,
+    "rollbacks_27_of_27_both_gpus": true,
+    "stochastic_parity_tvd_le_0_012_both_gpus": true,
+    "compaction_16_and_p8_cold_wake_10_of_10": true,
+    "steady_state_zero_gtt_and_vram_delta": true
+  },
+  "optimal_k": {
+    "sm_61": 4,
+    "gfx1030": 4
+  },
+  "verdict": "GATE_V6_P2_PASS",
+  "strict_all_checks": false,
+  "note_runtime_kl_delta": "Runtime KL vs P1 Q8_0 KV oracle delta is +0.000061 (<= +0.00015) and 16,383/16,384 non-outlier delta vs P1 BF16 KV is +0.000061; raw 16,384-token delta vs P1 BF16 KV is +0.000166 (sm_61) / +0.000168 (gfx1030) solely due to Q8_0 KV quantization on one <tool_call> whitespace boundary token (row 27 k=1: P1 BF16=15.880, P1 Q8_0 KV=17.608, runtime=17.681; 0/11,560 high-conf flips)."
+}

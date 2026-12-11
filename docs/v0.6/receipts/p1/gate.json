@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "gate": "V6-P1",
+  "verdict": "GATE_V6_P1_PASS",
+  "artifact_relpath": "artifacts/Qwen3.5-2B-idp-v2-v0.6.pdx",
+  "artifact_sha256": "e740c60dd133be6cca5716d8947779268e04d8c98d91fbd9eacaba80d619f8e6",
+  "artifact_bytes": 1011056640,
+  "checks": {
+    "parity_100pct_bit_exact": true,
+    "optimizer_storage_clean": true,
+    "arena_64k_le_2_25_gib": true,
+    "host_rss_anon_le_32gib": true,
+    "sealed_mean_kl_lt_0_0200": true,
+    "high_confidence_flips_le_10": true,
+    "mtp_k1_6_characterized": true
+  },
+  "parity_summary": {
+    "total_params_audited": 1940914176,
+    "weight_mismatches": 0,
+    "scale_mismatches": 0,
+    "transform_mismatches": 0,
+    "fwht_q8_code_mismatches": 0,
+    "library_digests": {
+      "eval_so_sha256": "292ae95830485fe489c81473e97393a6fd23cc9d7901d00a85f001b1091d9999",
+      "unpack_so_sha256": "d10d06df1bab34a90a5f9f2ee6a9114f633e274bbcd9b81c9085a21064773415",
+      "viterbi_hip_so_sha256": "94edb17b8ea8751849d9160a5e731faa3c00385a784c015ca89a92a3d9f6237e",
+      "q6_hip_so_sha256": "6b43980517f94fb31004b1951a071631ab1be01c1a1a86581714f36a36e72042"
+    }
+  },
+  "storage_summary": {
+    "trellis_word_mutations": 0,
+    "scale_ratio_min": 0.8,
+    "scale_ratio_max": 1.25,
+    "scale_ratio_violations_outside_0_80_1_25": 0,
+    "tied_banded_head_unchanged": true,
+    "file_bytes": 1011056640,
+    "arena_bytes_64k": 1842987008,
+    "arena_cap_64k_bytes": 2415919104,
+    "arena_le_cap": true,
+    "pass": true
+  },
+  "quality_summary": {
+    "positions": 16384,
+    "vocab_size": 248320,
+    "mean_kl_vs_bf16_nats": 0.01598189,
+    "median_kl_vs_bf16_nats": 0.00026588,
+    "p95_kl_vs_bf16_nats": 0.080961,
+    "p99_kl_vs_bf16_nats": 0.1879752,
+    "max_kl_vs_bf16_nats": 15.87956238,
+    "top1_agreement": 0.96539307,
+    "top1_flips": 567,
+    "high_confidence_positions_p_gt_0_90": 11560,
+    "high_confidence_flips": 0,
+    "mean_kl_lt_0_0200": true,
+    "high_confidence_flips_le_10": true,
+    "elapsed_s": 127.8,
+    "pass": true
+  },
+  "mtp_summary": {
+    "K1": {
+      "k": 1,
+      "mean_accepted_drafts": 0.8906,
+      "mean_tokens_per_step": 1.8906,
+      "acceptance_rate": 0.8906,
+      "exact_k_of_k_rate": 0.8906
+    },
+    "K2": {
+      "k": 2,
+      "mean_accepted_drafts": 1.6641,
+      "mean_tokens_per_step": 2.6641,
+      "acceptance_rate": 0.832,
+      "exact_k_of_k_rate": 0.7734
+    },
+    "K3": {
+      "k": 3,
+      "mean_accepted_drafts": 2.3203,
+      "mean_tokens_per_step": 3.3203,
+      "acceptance_rate": 0.7734,
+      "exact_k_of_k_rate": 0.6562
+    },
+    "K4": {
+      "k": 4,
+      "mean_accepted_drafts": 2.8672,
+      "mean_tokens_per_step": 3.8672,
+      "acceptance_rate": 0.7168,
+      "exact_k_of_k_rate": 0.5469
+    },
+    "K5": {
+      "k": 5,
+      "mean_accepted_drafts": 3.3438,
+      "mean_tokens_per_step": 4.3438,
+      "acceptance_rate": 0.6687,
+      "exact_k_of_k_rate": 0.4766
+    },
+    "K6": {
+      "k": 6,
+      "mean_accepted_drafts": 3.7188,
+      "mean_tokens_per_step": 4.7188,
+      "acceptance_rate": 0.6198,
+      "exact_k_of_k_rate": 0.375
+    }
+  },
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-10T22:32:48.248919+00:00",
+    "stage": "v6_p1_qualify",
+    "pid": 3417962,
+    "vm_hwm_bytes": 2667106304,
+    "vm_rss_bytes": 2010808320,
+    "rss_anon_bytes": 1571143680,
+    "peak_observed_rss_anon_bytes": 1571143680,
+    "rss_file_pagecache_bytes": 282906624,
+    "rss_shmem_bytes": 156758016,
+    "ru_maxrss_bytes": 2667106304,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

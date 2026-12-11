@@ -1,0 +1,27 @@
+{
+  "probe_version": "0.2.4",
+  "sm61_qualify": {
+    "status": "PASS",
+    "achieved_support_level": "L4",
+    "stage3_2b": "PASS",
+    "stage4_2b": "PASS"
+  },
+  "gfx1030_qualify": {
+    "status": "PASS",
+    "achieved_support_level": "L4",
+    "stage3_2b": "PASS",
+    "stage4_2b": "PASS"
+  },
+  "simulate_4gb_tier_admission": {
+    "simulated_vram_mib": 4096,
+    "vram_reserve_mib": 512,
+    "model_statuses": {
+      "Qwen3.5-9B-idp-v2-v0.5.1": "unsupported_capacity",
+      "Qwen3.5-27B-idp-v2-v0.5.1": "unsupported_capacity",
+      "Qwen4-35B-A3B-idp-v2-v0.5": "unsupported_capacity",
+      "Qwen3.5-2B-idp-v2-v0.6": "PASS"
+    },
+    "pass": true
+  },
+  "pass": true
+}

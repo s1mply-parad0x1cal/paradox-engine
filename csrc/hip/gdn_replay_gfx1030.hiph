@@ -50,8 +50,8 @@ __global__ __launch_bounds__(512) void replay_gdn(Gdn g,const float *raw,const f
             }
         }
         __syncthreads();
-        float iq=model_rsqrt(block_sum<threads>(tid<128?q[tid]*q[tid]:0.f)+1e-6f);
-        float ik=model_rsqrt(block_sum<threads>(tid<128?k[tid]*k[tid]:0.f)+1e-6f);
+        float iq=pdx::portable_rsqrt(block_sum<threads>(tid<128?q[tid]*q[tid]:0.f)+1e-6f);
+        float ik=pdx::portable_rsqrt(block_sum<threads>(tid<128?k[tid]*k[tid]:0.f)+1e-6f);
         if(tid<128) { q[tid]=(q[tid]*iq)*kInvSqrt128;k[tid]*=ik; }
         __syncthreads();
         float2 gates=ab[t*vh+h];
@@ -86,7 +86,7 @@ __global__ __launch_bounds__(512) void replay_gdn(Gdn g,const float *raw,const f
         if constexpr (!Commit) {
             float y=bf(partial[0][col-col0]+partial[1][col-col0]);
             if constexpr (Columns==128) {
-                float inv=model_rsqrt(block_sum<threads>(strip==0?y*y:0.f)/128+1e-6f);
+                float inv=pdx::portable_rsqrt(block_sum<threads>(strip==0?y*y:0.f)/128+1e-6f);
                 if(strip==0)
                     out[t*vw+h*128+col]=bf(bf(y*inv)*g.gain[col]*silu(bf(raw[t*stride+cw+h*128+col])));
             } else if(strip==0) out[t*vw+h*128+col]=y;
@@ -108,7 +108,7 @@ __global__ void normalize_gdn_columns(Gdn g,const float *raw,float *out) {
     int h=blockIdx.x,t=blockIdx.y,d=threadIdx.x;
     const int vw=g.value_width(), qkvz_w=g.qkvz(), cw=g.conv_width();
     float *elem=out+t*vw+h*128+d;
-    float y=*elem,inv=model_rsqrt(block_sum<128>(y*y)/128+1e-6f);
+    float y=*elem,inv=pdx::portable_rsqrt(block_sum<128>(y*y)/128+1e-6f);
     *elem=bf(bf(y*inv)*g.gain[d]*silu(bf(raw[t*qkvz_w+cw+h*128+d])));
 }
 }

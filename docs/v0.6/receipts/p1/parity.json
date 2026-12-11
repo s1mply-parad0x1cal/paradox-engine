@@ -1,0 +1,20 @@
+{
+  "quant_entries_audited": 160,
+  "total_params_audited": 1940914176,
+  "total_tiles_audited": 473856,
+  "weight_mismatches": 0,
+  "scale_mismatches": 0,
+  "transform_entries_audited": 102,
+  "transform_mismatches": 0,
+  "fwht_q8_vectors_audited": 4096,
+  "fwht_q8_code_mismatches": 0,
+  "fwht_q8_scale_max_abs_diff": 0.0,
+  "library_digests": {
+    "eval_so_sha256": "292ae95830485fe489c81473e97393a6fd23cc9d7901d00a85f001b1091d9999",
+    "unpack_so_sha256": "d10d06df1bab34a90a5f9f2ee6a9114f633e274bbcd9b81c9085a21064773415",
+    "viterbi_hip_so_sha256": "94edb17b8ea8751849d9160a5e731faa3c00385a784c015ca89a92a3d9f6237e",
+    "q6_hip_so_sha256": "6b43980517f94fb31004b1951a071631ab1be01c1a1a86581714f36a36e72042"
+  },
+  "elapsed_s": 9.72,
+  "pass": true
+}

@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "upstream_repo": "Qwen/Qwen3.5-2B",
+  "upstream_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "license": "apache-2.0",
+  "gguf_baseline_repo": "unsloth/Qwen3.5-2B-GGUF",
+  "gguf_baseline_revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+  "staging_relpath": ".p0-cache/v0.6/bf16",
+  "hf_hub_duplicate_cache_present": false,
+  "storage_free_gib": {
+    "pre_fetch": 503.19,
+    "post_fetch": 500.6
+  },
+  "elapsed_s": 46.43,
+  "files": [
+    {
+      "file": "LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "status": "downloaded"
+    },
+    {
+      "file": "config.json",
+      "bytes": 2908,
+      "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4",
+      "status": "downloaded"
+    },
+    {
+      "file": "chat_template.jinja",
+      "bytes": 7755,
+      "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "status": "downloaded"
+    },
+    {
+      "file": "merges.txt",
+      "bytes": 3353259,
+      "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+      "status": "downloaded"
+    },
+    {
+      "file": "model.safetensors.index.json",
+      "bytes": 64460,
+      "sha256": "aca8afed9da75b0f050b408d270766fd77627f1af401e240f61c3b47d0db02f9",
+      "status": "downloaded"
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 12807982,
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "status": "downloaded"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "bytes": 16709,
+      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+      "status": "downloaded"
+    },
+    {
+      "file": "vocab.json",
+      "bytes": 6722759,
+      "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+      "status": "downloaded"
+    },
+    {
+      "file": "model.safetensors-00001-of-00001.safetensors",
+      "bytes": 4548221488,
+      "sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1",
+      "status": "downloaded"
+    }
+  ],
+  "structural_surfaces": {
+    "a_tied_word_embeddings": {
+      "tie_word_embeddings": true,
+      "separate_lm_head_present": false,
+      "vocab_size": 248320,
+      "hidden_size": 2048,
+      "embed_params": 508559360,
+      "embed_share_of_text_pct": 27.02,
+      "pdx_v2_aliasing_plan": "Single shared BANDED_HEAD slab (Hot-32K Q6 + Cold-215K trellis) with shared @transform/head and inverse row maps (@map/embed_tokens + @map/lm_head); zero duplicate embedding/LM-head VRAM."
+    },
+    "b_block_topology_and_tiles": {
+      "num_hidden_layers": 24,
+      "gdn_layers": 18,
+      "gqa_layers": 6,
+      "layer_schedule": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "hidden_size": 2048,
+      "intermediate_size": 6144,
+      "hidden_mod_128": 0,
+      "intermediate_mod_128": 0,
+      "fwht_128_exact_alignment": true,
+      "head_dim": 256,
+      "num_attention_heads": 8,
+      "num_key_value_heads": 2,
+      "q_per_kv": 4,
+      "rotary_dim": 64,
+      "attn_output_gate": true,
+      "gdn_nk": 16,
+      "gdn_nv": 16,
+      "gdn_v_to_qk_ratio": "1:1",
+      "gdn_opcode": "GDN_1_1",
+      "gqa_opcode": "GQA_4_1",
+      "conv_kernel": 4,
+      "rms_norm_eps": 1e-06,
+      "runtime_updates_required": [
+        "GDN_1_1 opcode descriptor parse (nv=16, nk=16; existing GDN CUDA/HIP kernels already parameterized by value_group=nv/nk=1)",
+        "Fix prepare_heads V-head index (h - nq - nkv instead of h % 4) for nkv=2 on both CUDA & HIP",
+        "Compact 2-head KvRow2 (544 B/row vs 1088 B/row) in GQA KV ring for nkv=2 (saves 499.1 MiB at 64K)",
+        "Generalize embedding() cold-band rate decoder for arbitrary rate in 10..16 alongside Q6 (rate=24)",
+        "Support tie_word_embeddings=true BANDED_HEAD aliasing in pdx_image.h and runner.cu"
+      ]
+    },
+    "c_native_mtp": {
+      "mtp_num_hidden_layers": 1,
+      "mtp_use_dedicated_embeddings": false,
+      "native_mtp_weights_present": true,
+      "mtp_tensor_count": 15,
+      "mtp_params": 60828160,
+      "decision": "NATIVE_MTP_DENSE_1L_COMPILE_AND_ALIGN",
+      "pause_required": false
+    },
+    "d_tokenizer_and_chat_template": {
+      "chat_template_family": "qwen35",
+      "tokenizer_normalizer": "NFC",
+      "tokenizer_json_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "matches_qwen35_9b_27b_tokenizer_bit_exact": true,
+      "chat_template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "chat_template_matches_qwen35_9b_stripped": false,
+      "eos_token_id": 248044
+    }
+  },
+  "safetensors_audit": {
+    "header_bytes": 76648,
+    "total_tensors": 632,
+    "dtype_counts": {
+      "F32": 36,
+      "BF16": 596
+    },
+    "text_backbone_params": 1881825088,
+    "embed_tokens_params": 508559360,
+    "embed_share_of_text_pct": 27.02,
+    "mtp_params": 60828160,
+    "text_plus_mtp_params": 1942653248,
+    "vision_params_excluded": 331416576,
+    "separate_lm_head_keys": [],
+    "mtp_tensor_count": 15,
+    "mtp_tensors": {
+      "mtp.fc.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          4096
+        ]
+      },
+      "mtp.layers.0.input_layernorm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "mtp.layers.0.mlp.down_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          6144
+        ]
+      },
+      "mtp.layers.0.mlp.gate_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "mtp.layers.0.mlp.up_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "mtp.layers.0.post_attention_layernorm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "mtp.layers.0.self_attn.k_norm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          256
+        ]
+      },
+      "mtp.layers.0.self_attn.k_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          512,
+          2048
+        ]
+      },
+      "mtp.layers.0.self_attn.o_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          2048
+        ]
+      },
+      "mtp.layers.0.self_attn.q_norm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          256
+        ]
+      },
+      "mtp.layers.0.self_attn.q_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          4096,
+          2048
+        ]
+      },
+      "mtp.layers.0.self_attn.v_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          512,
+          2048
+        ]
+      },
+      "mtp.norm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "mtp.pre_fc_norm_embedding.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "mtp.pre_fc_norm_hidden.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      }
+    },
+    "sample_layer0_gdn_tensors": {
+      "model.language_model.layers.0.linear_attn.A_log": {
+        "dtype": "F32",
+        "shape": [
+          16
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          128
+        ]
+      },
+      "model.language_model.layers.0.input_layernorm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.conv1d.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          1,
+          4
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.dt_bias": {
+        "dtype": "BF16",
+        "shape": [
+          16
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.in_proj_a.weight": {
+        "dtype": "BF16",
+        "shape": [
+          16,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.in_proj_b.weight": {
+        "dtype": "BF16",
+        "shape": [
+          16,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.in_proj_qkv.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.in_proj_z.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.out_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.mlp.down_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          6144
+        ]
+      },
+      "model.language_model.layers.0.mlp.gate_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.mlp.up_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.post_attention_layernorm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      }
+    },
+    "sample_layer3_gqa_tensors": {
+      "model.language_model.layers.3.input_layernorm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "model.language_model.layers.3.mlp.down_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          6144
+        ]
+      },
+      "model.language_model.layers.3.mlp.gate_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.mlp.up_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          6144,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.post_attention_layernorm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048
+        ]
+      },
+      "model.language_model.layers.3.self_attn.k_norm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          256
+        ]
+      },
+      "model.language_model.layers.3.self_attn.k_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          512,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.self_attn.o_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.self_attn.q_norm.weight": {
+        "dtype": "BF16",
+        "shape": [
+          256
+        ]
+      },
+      "model.language_model.layers.3.self_attn.q_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          4096,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.self_attn.v_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          512,
+          2048
+        ]
+      }
+    }
+  },
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-10T18:16:41.981818+00:00",
+    "stage": "v6_p0_storage_and_fetch",
+    "pid": 3378657,
+    "vm_hwm_bytes": 116715520,
+    "vm_rss_bytes": 116715520,
+    "rss_anon_bytes": 100208640,
+    "peak_observed_rss_anon_bytes": 100208640,
+    "rss_file_pagecache_bytes": 16506880,
+    "rss_shmem_bytes": 0,
+    "ru_maxrss_bytes": 115208192,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

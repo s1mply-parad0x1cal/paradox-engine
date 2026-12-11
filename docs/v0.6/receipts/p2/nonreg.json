@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "model": "Qwen3.5-9B",
+      "backend": "cuda",
+      "arch": "sm_61",
+      "prompts": 32,
+      "tokens_per_prompt": 64,
+      "matched_prompts": 32,
+      "divergences": 0,
+      "alloc_calls_k0": 1,
+      "alloc_calls_k6": 1,
+      "pass": true
+    },
+    {
+      "model": "Qwen3.5-9B",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "prompts": 32,
+      "tokens_per_prompt": 64,
+      "matched_prompts": 32,
+      "divergences": 0,
+      "alloc_calls_k0": 1,
+      "alloc_calls_k6": 1,
+      "pass": true
+    },
+    {
+      "model": "Qwen3.5-27B",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "prompts": 32,
+      "tokens_per_prompt": 64,
+      "matched_prompts": 32,
+      "divergences": 0,
+      "alloc_calls_k0": 1,
+      "alloc_calls_k6": 1,
+      "pass": true
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "prompts": 32,
+      "tokens_per_prompt": 64,
+      "matched_prompts": 32,
+      "divergences": 0,
+      "alloc_calls_k0": 1,
+      "alloc_calls_k6": 1,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

@@ -1,0 +1,371 @@
+{
+  "compaction": {
+    "sm_61": {
+      "device": "GTX 1070 FE (sm_61)",
+      "cases": 16,
+      "e2e_prefill_tok_s": {
+        "pp512": {
+          "prompt_tokens": 537,
+          "e2e_tok_s": 1636.55
+        },
+        "pp2048": {
+          "prompt_tokens": 2074,
+          "e2e_tok_s": 1921.58
+        },
+        "pp8192": {
+          "prompt_tokens": 8218,
+          "e2e_tok_s": 1824.72
+        }
+      },
+      "prompt_tokens_min": 4136,
+      "prompt_tokens_max": 7908,
+      "median_latency_ms": 4177.27,
+      "p95_latency_ms": 5313.39,
+      "mean_joules_per_compaction": 517.58,
+      "t0_2_mean_latency_ms": 4150.2,
+      "t0_6_mean_latency_ms": 4207.97,
+      "records": [
+        {
+          "case": 0,
+          "temperature": 0.2,
+          "prompt_tokens": 4136,
+          "completion_tokens": 173,
+          "latency_ms": 3211.19,
+          "joules": 396.96,
+          "avg_power_w": 122.4
+        },
+        {
+          "case": 1,
+          "temperature": 0.2,
+          "prompt_tokens": 5483,
+          "completion_tokens": 172,
+          "latency_ms": 3990.01,
+          "joules": 497.08,
+          "avg_power_w": 124.12
+        },
+        {
+          "case": 2,
+          "temperature": 0.2,
+          "prompt_tokens": 6579,
+          "completion_tokens": 149,
+          "latency_ms": 4377.83,
+          "joules": 532.64,
+          "avg_power_w": 120.61
+        },
+        {
+          "case": 3,
+          "temperature": 0.2,
+          "prompt_tokens": 7827,
+          "completion_tokens": 159,
+          "latency_ms": 5149.58,
+          "joules": 627.1,
+          "avg_power_w": 120.8
+        },
+        {
+          "case": 4,
+          "temperature": 0.2,
+          "prompt_tokens": 4136,
+          "completion_tokens": 174,
+          "latency_ms": 3098.27,
+          "joules": 374.15,
+          "avg_power_w": 119.78
+        },
+        {
+          "case": 5,
+          "temperature": 0.2,
+          "prompt_tokens": 5427,
+          "completion_tokens": 172,
+          "latency_ms": 3833.07,
+          "joules": 466.84,
+          "avg_power_w": 120.38
+        },
+        {
+          "case": 6,
+          "temperature": 0.2,
+          "prompt_tokens": 6511,
+          "completion_tokens": 169,
+          "latency_ms": 4424.26,
+          "joules": 547.94,
+          "avg_power_w": 122.44
+        },
+        {
+          "case": 7,
+          "temperature": 0.2,
+          "prompt_tokens": 7695,
+          "completion_tokens": 171,
+          "latency_ms": 5117.36,
+          "joules": 638.14,
+          "avg_power_w": 123.5
+        },
+        {
+          "case": 8,
+          "temperature": 0.6,
+          "prompt_tokens": 4136,
+          "completion_tokens": 146,
+          "latency_ms": 2975.52,
+          "joules": 371.97,
+          "avg_power_w": 122.8
+        },
+        {
+          "case": 9,
+          "temperature": 0.6,
+          "prompt_tokens": 5483,
+          "completion_tokens": 155,
+          "latency_ms": 3828.05,
+          "joules": 480.36,
+          "avg_power_w": 124.28
+        },
+        {
+          "case": 10,
+          "temperature": 0.6,
+          "prompt_tokens": 6647,
+          "completion_tokens": 146,
+          "latency_ms": 4364.52,
+          "joules": 551.7,
+          "avg_power_w": 125.81
+        },
+        {
+          "case": 11,
+          "temperature": 0.6,
+          "prompt_tokens": 7908,
+          "completion_tokens": 222,
+          "latency_ms": 5804.82,
+          "joules": 716.34,
+          "avg_power_w": 122.47
+        },
+        {
+          "case": 12,
+          "temperature": 0.6,
+          "prompt_tokens": 4179,
+          "completion_tokens": 180,
+          "latency_ms": 3188.89,
+          "joules": 390.21,
+          "avg_power_w": 121.61
+        },
+        {
+          "case": 13,
+          "temperature": 0.6,
+          "prompt_tokens": 5483,
+          "completion_tokens": 149,
+          "latency_ms": 3824.66,
+          "joules": 477.59,
+          "avg_power_w": 123.89
+        },
+        {
+          "case": 14,
+          "temperature": 0.6,
+          "prompt_tokens": 6579,
+          "completion_tokens": 171,
+          "latency_ms": 4607.26,
+          "joules": 573.27,
+          "avg_power_w": 123.87
+        },
+        {
+          "case": 15,
+          "temperature": 0.6,
+          "prompt_tokens": 7773,
+          "completion_tokens": 162,
+          "latency_ms": 5070.02,
+          "joules": 639.0,
+          "avg_power_w": 124.92
+        }
+      ]
+    },
+    "gfx1030": {
+      "device": "RX 6900 XT (gfx1030)",
+      "cases": 16,
+      "e2e_prefill_tok_s": {
+        "pp512": {
+          "prompt_tokens": 538,
+          "e2e_tok_s": 4454.35
+        },
+        "pp2048": {
+          "prompt_tokens": 2075,
+          "e2e_tok_s": 5383.16
+        },
+        "pp8192": {
+          "prompt_tokens": 8219,
+          "e2e_tok_s": 5371.58
+        }
+      },
+      "prompt_tokens_min": 4136,
+      "prompt_tokens_max": 7908,
+      "median_latency_ms": 1508.2,
+      "p95_latency_ms": 1825.55,
+      "mean_joules_per_compaction": 323.36,
+      "t0_2_mean_latency_ms": 1460.05,
+      "t0_6_mean_latency_ms": 1529.35,
+      "records": [
+        {
+          "case": 0,
+          "temperature": 0.2,
+          "prompt_tokens": 4136,
+          "completion_tokens": 154,
+          "latency_ms": 1090.11,
+          "joules": 240.1,
+          "avg_power_w": 215.16
+        },
+        {
+          "case": 1,
+          "temperature": 0.2,
+          "prompt_tokens": 5483,
+          "completion_tokens": 172,
+          "latency_ms": 1435.74,
+          "joules": 303.4,
+          "avg_power_w": 209.97
+        },
+        {
+          "case": 2,
+          "temperature": 0.2,
+          "prompt_tokens": 6579,
+          "completion_tokens": 149,
+          "latency_ms": 1523.11,
+          "joules": 334.26,
+          "avg_power_w": 216.19
+        },
+        {
+          "case": 3,
+          "temperature": 0.2,
+          "prompt_tokens": 7827,
+          "completion_tokens": 159,
+          "latency_ms": 1791.59,
+          "joules": 391.99,
+          "avg_power_w": 217.68
+        },
+        {
+          "case": 4,
+          "temperature": 0.2,
+          "prompt_tokens": 4136,
+          "completion_tokens": 174,
+          "latency_ms": 1124.6,
+          "joules": 237.99,
+          "avg_power_w": 208.62
+        },
+        {
+          "case": 5,
+          "temperature": 0.2,
+          "prompt_tokens": 5427,
+          "completion_tokens": 172,
+          "latency_ms": 1371.79,
+          "joules": 294.77,
+          "avg_power_w": 211.31
+        },
+        {
+          "case": 6,
+          "temperature": 0.2,
+          "prompt_tokens": 6511,
+          "completion_tokens": 169,
+          "latency_ms": 1573.06,
+          "joules": 340.51,
+          "avg_power_w": 213.03
+        },
+        {
+          "case": 7,
+          "temperature": 0.2,
+          "prompt_tokens": 7695,
+          "completion_tokens": 155,
+          "latency_ms": 1770.39,
+          "joules": 386.23,
+          "avg_power_w": 217.56
+        },
+        {
+          "case": 8,
+          "temperature": 0.6,
+          "prompt_tokens": 4136,
+          "completion_tokens": 172,
+          "latency_ms": 1205.93,
+          "joules": 252.53,
+          "avg_power_w": 207.46
+        },
+        {
+          "case": 9,
+          "temperature": 0.6,
+          "prompt_tokens": 5483,
+          "completion_tokens": 170,
+          "latency_ms": 1418.08,
+          "joules": 301.24,
+          "avg_power_w": 212.18
+        },
+        {
+          "case": 10,
+          "temperature": 0.6,
+          "prompt_tokens": 6647,
+          "completion_tokens": 175,
+          "latency_ms": 1669.05,
+          "joules": 361.51,
+          "avg_power_w": 215.99
+        },
+        {
+          "case": 11,
+          "temperature": 0.6,
+          "prompt_tokens": 7908,
+          "completion_tokens": 208,
+          "latency_ms": 1927.43,
+          "joules": 425.83,
+          "avg_power_w": 218.15
+        },
+        {
+          "case": 12,
+          "temperature": 0.6,
+          "prompt_tokens": 4179,
+          "completion_tokens": 180,
+          "latency_ms": 1158.79,
+          "joules": 241.91,
+          "avg_power_w": 207.28
+        },
+        {
+          "case": 13,
+          "temperature": 0.6,
+          "prompt_tokens": 5483,
+          "completion_tokens": 181,
+          "latency_ms": 1493.29,
+          "joules": 317.12,
+          "avg_power_w": 211.73
+        },
+        {
+          "case": 14,
+          "temperature": 0.6,
+          "prompt_tokens": 6579,
+          "completion_tokens": 171,
+          "latency_ms": 1602.9,
+          "joules": 353.37,
+          "avg_power_w": 217.85
+        },
+        {
+          "case": 15,
+          "temperature": 0.6,
+          "prompt_tokens": 7773,
+          "completion_tokens": 162,
+          "latency_ms": 1759.36,
+          "joules": 390.98,
+          "avg_power_w": 220.26
+        }
+      ]
+    }
+  },
+  "gtx1070_p8_cold_wake": {
+    "device": "GTX 1070 FE (sm_61)",
+    "resident_64k_vram_mib": 1858.0,
+    "wakes_total": 10,
+    "wakes_bit_exact": 10,
+    "idle_pstates": [
+      "P8",
+      "P8",
+      "P8",
+      "P8",
+      "P8",
+      "P8",
+      "P8",
+      "P8",
+      "P8",
+      "P8"
+    ],
+    "idle_power_min_w": 5.69,
+    "idle_power_median_w": 5.86,
+    "idle_power_max_w": 5.93,
+    "median_settle_s": 48.51,
+    "p8_le_6w_all": true,
+    "pass": true
+  },
+  "pass": true
+}

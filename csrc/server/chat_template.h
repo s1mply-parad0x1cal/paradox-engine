@@ -225,7 +225,9 @@ inline void render_chat_qwen4(const Json &j, int messages, bool &thinking, std::
         demand(j[re_idx].type == '"', "Unexpected reasoning_effort. Expected string or null.");
         re = j[re_idx].text;
         if (openai_wire) {
-            if (re == "medium")
+            if (re == "max")
+                re = "xhigh";
+            else if (re == "medium")
                 re = "high";
             else if (re == "minimal")
                 re = "low";

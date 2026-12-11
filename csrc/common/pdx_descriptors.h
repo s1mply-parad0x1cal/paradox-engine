@@ -85,6 +85,7 @@ struct ModelShape {
     int qsa_block_size = 0;
     int qsa_topk_blocks = 0;
     int vocab_size = 248320;
+    bool tie_word_embeddings = false;
 
     PDX_HD constexpr int key_width() const { return key_heads * 128; }
     PDX_HD constexpr int value_width() const { return value_heads * 128; }

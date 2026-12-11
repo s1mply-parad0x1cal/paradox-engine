@@ -1,0 +1,10 @@
+{
+  "docs_v06_files_scanned": 29,
+  "probe_zip_entries_scanned": 17,
+  "pii_leaks": 0,
+  "pii_hits": [],
+  "elf_binaries_audited": 10,
+  "elf_forbidden_dt_needed": 0,
+  "elf_build_host_paths": 0,
+  "pass": true
+}

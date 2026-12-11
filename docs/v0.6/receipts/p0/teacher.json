@@ -1,0 +1,35 @@
+{
+  "upstream_repo": "Qwen/Qwen3.5-2B",
+  "upstream_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+  "sealed_panel": {
+    "positions": 16384,
+    "vocab_size": 248320,
+    "teacher_f32_bytes": 16273899520,
+    "high_confidence_positions_p_gt_0_90": 11560,
+    "mean_entropy_nats": 0.415396,
+    "nan_inf_count": 0,
+    "elapsed_s": 100.16
+  },
+  "calibration_teacher": {
+    "chats": 80,
+    "targets_per_chat": 96,
+    "total_tokens": 56650,
+    "mtp_teacher_saved": true,
+    "elapsed_s": 127.79
+  },
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-10T18:33:28.611782+00:00",
+    "stage": "v6_p0_teacher",
+    "pid": 3384191,
+    "vm_hwm_bytes": 6021419008,
+    "vm_rss_bytes": 2138542080,
+    "rss_anon_bytes": 1836875776,
+    "peak_observed_rss_anon_bytes": 4567773184,
+    "rss_file_pagecache_bytes": 134922240,
+    "rss_shmem_bytes": 166744064,
+    "ru_maxrss_bytes": 6021419008,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

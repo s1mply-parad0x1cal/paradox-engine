@@ -1,0 +1,17 @@
+{
+  "positions": 16384,
+  "vocab_size": 248320,
+  "mean_kl_vs_bf16_nats": 0.01598189,
+  "median_kl_vs_bf16_nats": 0.00026588,
+  "p95_kl_vs_bf16_nats": 0.080961,
+  "p99_kl_vs_bf16_nats": 0.1879752,
+  "max_kl_vs_bf16_nats": 15.87956238,
+  "top1_agreement": 0.96539307,
+  "top1_flips": 567,
+  "high_confidence_positions_p_gt_0_90": 11560,
+  "high_confidence_flips": 0,
+  "mean_kl_lt_0_0200": true,
+  "high_confidence_flips_le_10": true,
+  "elapsed_s": 127.8,
+  "pass": true
+}

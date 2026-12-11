@@ -149,6 +149,33 @@ PDX_DEVICE float accumulate_block_epilogue(int32_t acc_i32, uint16_t scale_fp16_
 }
 
 #if defined(__CUDACC__) || defined(__HIPCC__)
+// 0-ULP cross-backend IEEE-754 rsqrt & exp for bit-identical CUDA/HIP parity.
+PDX_DEVICE float portable_rsqrt(float x) {
+    return 1.0f / sqrtf(x);
+}
+PDX_DEVICE float portable_exp(float x) {
+    if (x < -87.33654475f) return 0.0f;
+    if (x > 88.72283905f) return INFINITY;
+    constexpr float inv_ln2 = 1.4426950408889634f;
+    constexpr float ln2_hi = 0.693145751953125f;
+    constexpr float ln2_lo = 1.428606765330187e-6f;
+    const float kf = rintf(x * inv_ln2);
+    const int k = __float2int_rn(kf);
+    const float r = fmaf(-kf, ln2_lo, fmaf(-kf, ln2_hi, x));
+    float p = 1.3888889e-3f;
+    p = fmaf(p, r, 8.3333338e-3f);
+    p = fmaf(p, r, 4.1666668e-2f);
+    p = fmaf(p, r, 1.6666667e-1f);
+    p = fmaf(p, r, 5.0000000e-1f);
+    p = fmaf(p, r, 1.0f);
+    p = fmaf(p, r, 1.0f);
+    return p * __int_as_float((k + 127) << 23);
+}
+PDX_DEVICE float portable_exp_exact(float x) {
+    if (x < -87.33654475f) return 0.0f;
+    if (x > 88.72283905f) return INFINITY;
+    return float(exp(double(x)));
+}
 PDX_DEVICE float warp_xor_shfl(float v, int lane_mask) {
 #if defined(__CUDACC__)
     return __shfl_xor_sync(0xFFFFFFFFu, v, lane_mask);

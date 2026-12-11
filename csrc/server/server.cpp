@@ -84,6 +84,9 @@ Options options(int argc, char **argv) {
             o.yield_budget_ms = integer(value);
         } else if (key == "--coexist-yield-us") {
             o.coexist_yield_us = integer(value);
+        } else if (key == "--spec-k") {
+            o.default_spec_k = integer(value);
+            demand(o.default_spec_k >= 0 && o.default_spec_k <= 8, "spec-k must be 0..8");
         } else if (key == "--render-chat") {
             demand(value == "auto" || value == "qwen35" || value == "qwen4",
                    "render-chat mode must be auto, qwen35, or qwen4");
@@ -197,9 +200,11 @@ struct Handler {
     std::array<View, 32> stops{};
     std::array<int, 32> stop_ids{};
     int ns = 0, ni = 0;
+    int default_spec_k = 6;
     std::string chat_family;
     Handler(Engine &e, const Options &o)
         : engine(e), tokenizer(o.tokenizer, o.context), context(o.context),
+          default_spec_k(o.default_spec_k >= 0 ? o.default_spec_k : e.default_speculative_k()),
           chat_family((o.render_chat_override && View(o.render_chat_override) != "auto")
                           ? std::string(o.render_chat_override)
                           : std::string(e.chat_template_family())) {
@@ -320,8 +325,8 @@ struct Handler {
                    cfg.temperature >= 0 && cfg.top_k >= 0 && cfg.top_k <= 248320 && cfg.top_p > 0 &&
                    cfg.top_p <= 1,
                "invalid sampling parameter");
-        int k = json.number(field("speculative_k"), 6);
-        demand(k == 0 || k == 6, "speculative_k must be 0 or 6");
+        int k = json.number(field("speculative_k"), default_spec_k);
+        demand(k >= 0 && k <= 8, "speculative_k must be in 0..8");
         bool stream = json.boolean(field("stream"), false);
         int so = field("stream_options");
         bool include_usage = (so >= 0 && json[so].type == '{')
@@ -380,21 +385,30 @@ struct Handler {
             int ctk = field("chat_template_kwargs");
             int ctk_et = json.field(ctk, "enable_thinking");
             bool has_et = (et >= 0 && json[et].type != 'n') || (ctk_et >= 0 && json[ctk_et].type != 'n');
+            int re_idx = field("reasoning_effort");
+            if (re_idx < 0 && ctk >= 0 && json[ctk].type == '{')
+                re_idx = json.field(ctk, "reasoning_effort");
+            bool has_re = (re_idx >= 0 && json[re_idx].type != 'n');
+            bool re_off = false;
+            if (has_re) {
+                demand(json[re_idx].type == '"', "Unexpected reasoning_effort. Expected string or null.");
+                View re = json[re_idx].text;
+                demand(re == "max" || re == "xhigh" || re == "high" || re == "medium" || re == "low" ||
+                           re == "minimal" || re == "off" || re == "none",
+                       "Unexpected reasoning effort.");
+                re_off = (re == "off" || re == "none");
+            }
             if (has_et) {
                 bool dflt = (ctk_et >= 0 && json[ctk_et].type != 'n') ? json.boolean(ctk_et, true) : true;
                 thinking = (et >= 0 && json[et].type != 'n') ? json.boolean(et, dflt) : dflt;
-            } else {
-                int re_idx = field("reasoning_effort");
-                if (re_idx < 0 && ctk >= 0 && json[ctk].type == '{')
-                    re_idx = json.field(ctk, "reasoning_effort");
-                if (re_idx >= 0 && json[re_idx].type != 'n') {
-                    demand(json[re_idx].type == '"', "Unexpected reasoning_effort. Expected string or null.");
-                    View re = json[re_idx].text;
-                    demand(re == "xhigh" || re == "high" || re == "medium" || re == "low" || re == "minimal" ||
-                               re == "off" || re == "none",
-                           "Unexpected reasoning effort.");
-                    thinking = !(re == "off" || re == "none");
+                if (has_re) {
+                    if (thinking)
+                        demand(!re_off, "Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.");
+                    else
+                        demand(re_off, "Conflicting thinking settings: enable_thinking=false with reasoning_effort.");
                 }
+            } else if (has_re) {
+                thinking = !re_off;
             }
             render_chat(json, field("messages"), thinking, prompt, response, true);
         } else {

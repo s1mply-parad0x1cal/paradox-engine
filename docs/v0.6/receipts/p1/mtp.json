@@ -1,0 +1,49 @@
+{
+  "anchors": 128,
+  "by_k": {
+    "K1": {
+      "k": 1,
+      "mean_accepted_drafts": 0.8906,
+      "mean_tokens_per_step": 1.8906,
+      "acceptance_rate": 0.8906,
+      "exact_k_of_k_rate": 0.8906
+    },
+    "K2": {
+      "k": 2,
+      "mean_accepted_drafts": 1.6641,
+      "mean_tokens_per_step": 2.6641,
+      "acceptance_rate": 0.832,
+      "exact_k_of_k_rate": 0.7734
+    },
+    "K3": {
+      "k": 3,
+      "mean_accepted_drafts": 2.3203,
+      "mean_tokens_per_step": 3.3203,
+      "acceptance_rate": 0.7734,
+      "exact_k_of_k_rate": 0.6562
+    },
+    "K4": {
+      "k": 4,
+      "mean_accepted_drafts": 2.8672,
+      "mean_tokens_per_step": 3.8672,
+      "acceptance_rate": 0.7168,
+      "exact_k_of_k_rate": 0.5469
+    },
+    "K5": {
+      "k": 5,
+      "mean_accepted_drafts": 3.3438,
+      "mean_tokens_per_step": 4.3438,
+      "acceptance_rate": 0.6687,
+      "exact_k_of_k_rate": 0.4766
+    },
+    "K6": {
+      "k": 6,
+      "mean_accepted_drafts": 3.7188,
+      "mean_tokens_per_step": 4.7188,
+      "acceptance_rate": 0.6198,
+      "exact_k_of_k_rate": 0.375
+    }
+  },
+  "elapsed_s": 464.49,
+  "pass": true
+}

@@ -1,17 +1,17 @@
-# Paradox Engine (`paradox-inference v0.5.3`)
+# Paradox Engine (`paradox-inference v0.6.0`)
 
-Single-allocation static-arena GPU inference engine targeting NVIDIA CUDA (`sm_61..sm_120`) and AMD HIP Wave32 (`gfx1030..gfx1201`) across hybrid linear/full-attention dense models (`Qwen3.5-9B`, `Qwen3.5-27B`) and MoE + Sparse Attention + Engram models (`Qwen4-35B-A3B`) using the unified `.pdx v2` container format.
+Single-allocation static-arena GPU inference engine targeting NVIDIA CUDA (`sm_61..sm_120`) and AMD HIP Wave32 (`gfx1030..gfx1201`) across hybrid linear/full-attention dense models (`Qwen3.5-2B` `4 GB+` tier, `Qwen3.5-9B` `8 GB` tier, `Qwen3.5-27B` `16 GB` tier) and MoE + Sparse Attention + Engram models (`Qwen4-35B-A3B` `16 GB` tier) using the unified `.pdx v2` container format.
 
 ---
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-All 10 target architectures share a unified `.pdx v2` kernel tile union compiled with **zero register/LDS/local-memory spills** and **zero unmasked CUDA warp collectives** ([`docs/v0.5.3/receipts/compile-matrix.json`](docs/v0.5.3/receipts/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.2`:
+All 10 target architectures share a unified `.pdx v2` kernel tile union compiled with **zero register/LDS/local-memory spills**, **zero unmasked CUDA warp collectives**, and **zero forbidden `DT_NEEDED` libraries** ([`docs/v0.6/receipts/p2/compile-matrix.json`](docs/v0.6/receipts/p2/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.4`:
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
-| **Physically Qualified (`L6`)** | `cuda` | `sm_61` (`NVIDIA Pascal`) | End-to-end silicon qualification on **NVIDIA GeForce GTX 1070 FE (`8 GiB`)**: `Qwen3.5-9B` up to `32K` ctx, synthetic 2-layer `.pdx v2` (`Q6`/`Q4`, `host`/`demand-paged`/`vram`/`auto`) parity, bit-exact `Hot K=6` parity/rollback, and native `P8` (`4.894 W`) loaded-idle power telemetry. |
-| **Physically Qualified (`L6`)** | `hip` | `gfx1030` (`AMD RDNA2`, Wave32) | End-to-end silicon qualification on **AMD Radeon RX 6900 XT (`16 GiB`)**: `Qwen3.5-9B` (`32K`), `Qwen3.5-27B` (`64K`), and `Qwen4-35B-A3B` + `PDXE_HOST_Q6` / `PDXE_HOST_Q4` (`64K`), `0 B` GTT spill, `--coexist` stress, and `Joules/tok` telemetry (independently reproduced at `L4` on external `RX 6900 XT` host in [#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)). |
+| **Physically Qualified (`L6`)** | `cuda` | `sm_61` (`NVIDIA Pascal`) | End-to-end silicon qualification on **NVIDIA GeForce GTX 1070 FE (`8 GiB`)**: **`Qwen3.5-2B` (`64K`, `1.72 GiB` arena, `137.8 tok/s` `Hot K=4`, `10/10` `P8` `5.69–5.93 W` resident cold wakes)**, `Qwen3.5-9B` (`32K`), synthetic 2-layer `.pdx v2` (`Q6`/`Q4`, `host`/`demand-paged`/`vram`/`auto`) parity, and `KL(sm_61 \|\| gfx1030) = 1.68e-06` (`98.52%` bit-exact cross-backend logits). |
+| **Physically Qualified (`L6`)** | `hip` | `gfx1030` (`AMD RDNA2`, Wave32) | End-to-end silicon qualification on **AMD Radeon RX 6900 XT (`16 GiB`)**: **`Qwen3.5-2B` (`64K`, `371.3 tok/s` `Hot K=4`)**, `Qwen3.5-9B` (`32K`), `Qwen3.5-27B` (`64K`), and `Qwen4-35B-A3B` + `PDXE_HOST_Q6` / `PDXE_HOST_Q4` (`64K`), `0 B` GTT spill, `--coexist` stress, dual-GPU `1070 + 6900 XT` coexistence, and `Joules/tok` telemetry (independently reproduced at `L4` on external `RX 6900 XT` host in [#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)). |
 | **Silicon Bringup Verified (`L2`)** | `hip` | `gfx1201` (`AMD RDNA4` Navi 48, Wave32) | Independent on-silicon `paradox-probe v0.2.2 --suite bringup` verification on **AMD Radeon RX 9070 XT (`16 GiB`)** ([#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)): `7/7` primitive tests PASS (`0`-bit `1MAD`/trellis `8..16`, `Q6`, `FP16`/`BF16`, `GDN` rollback, causal split-KV, HIP Graph capture/replay; `0`-ULP `FWHT-128` `Q8` projections) and `556.7–609.6 GB/s` GDDR6 bandwidth; awaiting `--suite qualify` model run for `L4+`. |
 | **Cross-Compiled (`L1`)** | `cuda` | `sm_75` (Turing), `sm_86` (Ampere), `sm_89` (Ada), `sm_120` (Blackwell) | Cross-compiled zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills, `0` unmasked warp collectives); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
 | **Cross-Compiled (`L1`)** | `hip` | `gfx1031` (Navi 22), `gfx1100` (Navi 31), `gfx1101` (Navi 32) | Cross-compiled Wave32 (`-mno-wavefrontsize64`) zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
@@ -20,7 +20,7 @@ All 10 target architectures share a unified `.pdx v2` kernel tile union compiled
 
 ## Key Architecture Highlights
 
-- **Unified `.pdx v2` Format ([`docs/v0.5/pdx-v2-spec.md`](docs/v0.5/pdx-v2-spec.md)):** Self-describing 4,096-byte page-aligned weight & state slabs (`SPINE`, `BANDED_HEAD`, `TRELLIS_TRUNK`, optional `EXPERT_BANK`, `HYBRID_STATE`, `SCRATCHPAD`), generic layer opcode descriptors (`STD_RESIDUAL_1S`, `HYPER_RESIDUAL_4x2048_R256`, `GDN_2_1`, `GDN_3_1`, `GQA_4_1`, `GQA_6_1`, `QSA_8_1_IDX4`, `FFN_DENSE_SWIGLU`, `MOE_256_8_1`, `ENGRAM_8B_8T`, `MTP_DENSE_1L`, `MTP_GRAFT_1L`), and family/normalizer metadata (`qwen35` / `qwen4`).
+- **Unified `.pdx v2` Format ([`docs/v0.5/pdx-v2-spec.md`](docs/v0.5/pdx-v2-spec.md)):** Self-describing 4,096-byte page-aligned weight & state slabs (`SPINE`, single tied or untied `BANDED_HEAD`, `TRELLIS_TRUNK`, optional `EXPERT_BANK`, `HYBRID_STATE`, `SCRATCHPAD`), generic layer opcode descriptors (`STD_RESIDUAL_1S`, `HYPER_RESIDUAL_4x2048_R256`, `GDN_1_1`, `GDN_2_1`, `GDN_3_1`, `GQA_4_1`, `GQA_6_1`, `QSA_8_1_IDX4`, `FFN_DENSE_SWIGLU`, `MOE_256_8_1`, `ENGRAM_8B_8T`, `MTP_DENSE_1L`, `MTP_GRAFT_1L`), compact `544 B` 2-head `KvRow2`, and family/normalizer metadata (`qwen35` / `qwen4`).
 - **Single GPU Arena & Zero Runtime Allocations:** Allocates one contiguous device buffer (`cudaMalloc` / `hipMalloc`, `alloc=1, free=1`), zero post-init GPU allocations, zero GTT spill (`0 B` `drm-memory-gtt` growth on AMD HIP), and zero host repacking across CUDA & HIP.
 - **Flexible `.pdxe` Engram Sidecar Residency (`Qwen4-35B-A3B`, `v0.5.3`):** Supports both `PDXE_HOST_Q6` (`16.64 GB`, `104 B/row`) and compact `PDXE_HOST_Q4` (`11.52 GB`, `72 B/row`, `+0.009` `WikiText-2` PPL) across four runtime modes (`--pdxe-mode <host|demand-paged|vram|auto>`):
   - `host` (default on `16 GiB` GPUs): Pre-populated CPU `mmap` + single `2 MiB` pinned DMA buffer overlapped across Layer 0 (`0 B` GTT spill; requires `>= 18.5 GiB` `MemAvailable` for `Q6` or `>= 12.48 GiB` for `Q4`).
@@ -34,13 +34,14 @@ All 10 target architectures share a unified `.pdx v2` kernel tile union compiled
 
 ## Qualified Model Manifest & Throughput ([`manifests/models.json`](manifests/models.json))
 
-All throughput figures below are measured on `L6` silicon at each model's maximum qualified context (`32,768` for `9B`, `65,536` for `27B` and `35B-A3B`). Ordinary `K=0` decode and verified lossless `Hot K=6` speculative decode are reported separately:
+All throughput figures below are measured on `L6` silicon at each model's maximum qualified context (`32,768` for `9B`, `65,536` for `2B`, `27B`, and `35B-A3B`). Ordinary `K=0` decode and verified lossless `Hot K*` speculative decode (`--spec-k 4` default on `2B`, `--spec-k 6` on `9B/27B/35B`) are reported separately:
 
-| Model ID | Container | Max Context | Single Arena (`16 GiB` Profile) | Ordinary `K=0` Greedy (`tg128`) | Verified `Hot K=6` Speculative (`tg128`) |
-|---|---|---:|---:|---|---|
-| `Qwen3.5-9B-idp-v2-v0.5.1` | `.pdx v2` (`3.70 GB`) | `32,768` | `5.17 GB` | `28.66 tok/s` (`GTX 1070`) · `71.09 tok/s` (`RX 6900 XT`) | `71.79 tok/s` greedy / `72.11 tok/s` `T=0.6` (`GTX 1070`) · `223.00 tok/s` greedy / `215.14 tok/s` `T=0.6` (`RX 6900 XT`) |
-| `Qwen3.5-27B-idp-v2-v0.5.1` | `.pdx v2` (`10.77 GB`) | `65,536` | `13.71 GB` | `23.24 tok/s` (`RX 6900 XT`, `64K`) | `63.33 tok/s` greedy / `58.12 tok/s` `T=0.6` (`RX 6900 XT`, `64K`) |
-| `Qwen4-35B-A3B-idp-v2-v0.5` | `.pdx v2` (`12.42 GB`) + `Q6` (`16.64 GB`) or `Q4` (`11.52 GB`) `.pdxe` | `65,536` | `13.68 GB` (`host`) · `25.20 GB` (`Q4 --pdxe-vram`) | `79.54 tok/s` (`RX 6900 XT`, `64K`) | `148.89 tok/s` greedy @ `1.34 J/tok` (`RX 6900 XT`, `64K`; `171.97 / 241.6 tok/s` thinking / non-thinking `--serve`) |
+| Model ID | VRAM Tier | Container | Max Context | Single Arena | Ordinary `K=0` Greedy (`tg128`) | Verified `Hot K*` Speculative (`tg128`) |
+|---|---|---|---:|---:|---|---|
+| **`Qwen3.5-2B-idp-v2-v0.6`** | **`4 GB+`** | `.pdx v2` (`1.01 GB`, tied head + `1L` MTP) | **`65,536`** | **`1.84 GB` (`1.72 GiB`)** | `67.7 tok/s` (`GTX 1070`, `64K`) · `153.4 tok/s` (`RX 6900 XT`, `64K`) | **`137.8 tok/s`** greedy / **`143.9 tok/s`** `T=0.6` @ `0.88 J/t` (`GTX 1070`, `Hot K=4`) · **`371.3 tok/s`** greedy / **`349.7 tok/s`** `T=0.6` @ `0.58 J/t` (`RX 6900 XT`, `Hot K=4`) |
+| `Qwen3.5-9B-idp-v2-v0.5.1` | `8 GB+` | `.pdx v2` (`3.70 GB`) | `32,768` | `5.17 GB` | `28.66 tok/s` (`GTX 1070`) · `71.09 tok/s` (`RX 6900 XT`) | `71.79 tok/s` greedy / `72.11 tok/s` `T=0.6` (`GTX 1070`) · `223.00 tok/s` greedy / `215.14 tok/s` `T=0.6` (`RX 6900 XT`) |
+| `Qwen3.5-27B-idp-v2-v0.5.1` | `16 GB+` | `.pdx v2` (`10.77 GB`) | `65,536` | `13.71 GB` | `23.24 tok/s` (`RX 6900 XT`, `64K`) | `63.33 tok/s` greedy / `58.12 tok/s` `T=0.6` (`RX 6900 XT`, `64K`) |
+| `Qwen4-35B-A3B-idp-v2-v0.5` | `16 GB+` | `.pdx v2` (`12.42 GB`) + `Q6` (`16.64 GB`) or `Q4` (`11.52 GB`) `.pdxe` | `65,536` | `13.68 GB` (`host`) · `25.20 GB` (`Q4 --pdxe-vram`) | `79.54 tok/s` (`RX 6900 XT`, `64K`) | `148.89 tok/s` greedy @ `1.34 J/tok` (`RX 6900 XT`, `64K`; `171.97 / 241.6 tok/s` thinking / non-thinking `--serve`) |
 
 ---
 
@@ -52,6 +53,7 @@ Full rate-distortion baselines against `BF16` and `llama.cpp` `GGUF` (`UD-IQ3_XX
 
 | Model / Sidecar | Effective `bpw` | Sealed `16,384`-Tok `KL(BF16 \|\| PDX)` | High-Conf Flips (`p > 0.90`) | `WikiText-2` PPL (`ctx=512`) | OpenAI `HumanEval` (`164/164` `pass@1`) | OpenAI `GSM8K` (`test[0:100]` EM) | `ToolUse-24` Accuracy |
 |---|---:|---:|---:|---:|---:|---:|---:|
+| **`Qwen3.5-2B-idp-v2-v0.6` (`1.01 GB`)** | `4.14 bpw` | `0.01615` mean / `0.00026` median | **`0 / 11,560` (`0.000%`)** | — (see [`docs/v0.6/results.md`](docs/v0.6/results.md)) | — | — | — |
 | `Qwen3.5-9B-idp-v2-v0.5.1` (`3.70 GB`) | `3.12 bpw` | `0.01850` nats | `4 / 13,182` (`0.030%`) | `9.48` (`gfx1030` & `sm_61`) | `81.71%` (`134/164`) | `93.00%` (`93/100`) | `100.00%` (`24/24`) |
 | `Qwen3.5-27B-idp-v2-v0.5.1` (`10.77 GB`) | `3.11 bpw` | `0.01173` nats | `0 / 12,552` (`0.000%`) | `7.72` | `94.51%` (`155/164`) | `98.00%` (`98/100`) | `100.00%` (`24/24`) |
 | `Qwen4-35B-A3B` + `PDXE_HOST_Q6` (`12.42 + 16.64 GB`) | `2.77 bpw` | `0.05954` mean / `0.00050` median | `47 / 12,330` (`0.381%`) | `7.79` | `90.24%` (`148/164`) | `100.00%` (`100/100`) | `95.83%` (`23/24`) |
@@ -68,16 +70,17 @@ Full rate-distortion baselines against `BF16` and `llama.cpp` `GGUF` (`UD-IQ3_XX
 
 ## Prebuilt Release Binaries & Paradox Probe Packages
 
-Download prebuilt multi-target binaries (`paradox-engine-v0.5.3-linux-x86_64-{cuda,rocm}.tar.gz`) and standalone hardware qualification kits (`paradox-probe-v0.2.2-v0.5.3-linux-x86_64-{cuda,rocm}.tar.gz`) with `SHA256SUMS` from the [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) page:
+Download prebuilt multi-target binaries (`paradox-engine-v0.6.0-linux-x86_64-{cuda,rocm}.tar.gz`) and standalone hardware qualification kits (`paradox-probe-v0.2.4-v0.6.0-linux-x86_64-{cuda,rocm}.tar.gz`) with `SHA256SUMS` from the [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) page:
 
 ```sh
 # 1. Verify release tarball checksums
 sha256sum --strict -c SHA256SUMS
 
-# 2. Run zero-model primitive + microbenchmark bringup with paradox-probe v0.2.2
+# 2. Run zero-model primitive + microbenchmark bringup with paradox-probe v0.2.4
 ./paradox-probe --device auto --suite bringup
 
 # 3. Run model qualification after placing .pdx v2 / .pdxe artifacts into ./models/
+#    (4 GB+ GPUs automatically qualify Qwen3.5-2B at L4 while skipping larger models cleanly)
 ./paradox-probe --device auto --models-dir ./models --stages stage0_inventory,stage3_operators,stage4_qualify
 ```
 
@@ -98,21 +101,27 @@ make fuzz FUZZ_RUNS=250000
 
 ## Verification & Serving
 
-Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `paradox-probe` (`v0.2.2`), and launch the OpenAI-compatible `--serve --coexist` server:
+Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `paradox-probe` (`v0.2.4`), and launch the OpenAI-compatible `--serve --coexist` server:
 
 ```sh
 ./tools/paradox-probe --version
 ./tools/paradox-probe --device auto --models-dir ./models --stages stage0_inventory,stage3_operators,stage4_qualify
 
+# 4 GB+ GPU (or 24/7 resident GTX 1070 FE compaction tier, 64K ctx, optimal --spec-k 4):
+./build/v0.6/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+  --ctx-size 65536 --spec-k 4 --profile ./profiles/sm_61.json \
+  --model ./models/Qwen3.5-2B-idp-v2-v0.6.pdx \
+  --tokenizer ./models/tokenizer.json
+
 # 16 GiB GPU + >= 18.5 GiB free RAM (default host Q6 .pdxe):
-./build/v0.5.3/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.6/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./models/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./models/Qwen4-35B-A3B-engram-q6-v0.5.pdxe \
   --tokenizer ./models/tokenizer.json
 
 # Low-RAM / WSL2 (Q4 .pdxe + --pdxe-demand-paged) OR >= 24 GiB VRAM GPU (--pdxe-mode auto / --pdxe-vram):
-./build/v0.5.3/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.6/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./models/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./models/Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe --pdxe-mode auto \
@@ -123,7 +132,7 @@ Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `parado
 
 ### Base Models & Ecosystem Tooling
 
-* **Qwen Team (Alibaba Cloud):** Upstream Apache-2.0 base checkpoints, tokenizers, and Jinja chat templates for [`Qwen/Qwen3.5-9B`](https://huggingface.co/Qwen/Qwen3.5-9B), [`Qwen/Qwen3.5-27B`](https://huggingface.co/Qwen/Qwen3.5-27B), and [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (including native `1L` multi-token prediction heads, `Qwen Sparse Attention`, and `Layer-2` bigram/trigram `Engram` tables).
+* **Qwen Team (Alibaba Cloud):** Upstream Apache-2.0 base checkpoints, tokenizers, and Jinja chat templates for [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B), [`Qwen/Qwen3.5-9B`](https://huggingface.co/Qwen/Qwen3.5-9B), [`Qwen/Qwen3.5-27B`](https://huggingface.co/Qwen/Qwen3.5-27B), and [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (including native `1L` multi-token prediction heads, `Qwen Sparse Attention`, and `Layer-2` bigram/trigram `Engram` tables).
 * **`llama.cpp` ([`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp)):** Reference GGUF implementation used as our pinned hardware baseline for `64K` memory residency, throughput, energy telemetry, and sealed-panel `KL` rate-distortion comparisons.
 * **`llama-swap` ([`mostlygeek/llama-swap`](https://github.com/mostlygeek/llama-swap)):** Process-level local model router used for multi-model hot-swapping and deterministic static-arena eviction in live deployments.
 * **GPU & Telemetry Toolchains:** NVIDIA CUDA (`nvcc`, `NVML`, `cuobjdump`/`nvdisasm` across `sm_61`–`sm_120`) and AMD ROCm / HIP (`hipcc` Wave32, `llvm-objdump`, Linux `amdgpu` / `KFD` `sysfs` & `hwmon` across `gfx1030`–`gfx1201`).
