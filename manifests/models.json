@@ -15,7 +15,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.6.0",
+      "compatible_engine_range": ">=0.5.1,<0.7.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.12,
         "panel_positions": 16384,
@@ -114,7 +114,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.6.0",
+      "compatible_engine_range": ">=0.5.1,<0.7.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.11,
         "panel_positions": 16384,
@@ -204,7 +204,7 @@
         "vram",
         "auto"
       ],
-      "compatible_engine_range": ">=0.5.0,<0.6.0",
+      "compatible_engine_range": ">=0.5.0,<0.7.0",
       "min_host_mem_available_bytes": 19864223744,
       "sealed_panel_bf16_quality": {
         "mean_bpw": 2.77,
