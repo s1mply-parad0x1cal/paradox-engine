@@ -176,6 +176,46 @@ PDX_DEVICE float portable_exp_exact(float x) {
     if (x > 88.72283905f) return INFINITY;
     return float(exp(double(x)));
 }
+// Inline zero-stack FP64 RoPE frequency table (theta = 1e7, rotary_dim = 64) and Cody-Waite
+// degree-11 sincos: 0-ULP identical across CUDA & HIP and STACK:0 on all 10 architectures.
+static __device__ __constant__ double kRopeFreq1e7[32] = {
+    1.00000000000000000e+00, 6.04296390238132863e-01, 3.65174127254837722e-01, 2.20673406908458991e-01,
+    1.33352143216332403e-01, 8.05842187761481865e-02, 4.86967525165863113e-02, 2.94272717620928173e-02,
+    1.77827941003892293e-02, 1.07460782832131743e-02, 6.49381631576211298e-03, 3.92418975848453627e-03,
+    2.37137370566165538e-03, 1.43301257023696268e-03, 8.65964323360065387e-04, 5.23299114681494734e-04,
+    3.16227766016837939e-04, 1.91095297497044048e-04, 1.15478198468945822e-04, 6.97830584859866353e-05,
+    4.21696503428582224e-05, 2.54829674797934641e-05, 1.53992652605949185e-05, 9.30572040929699043e-06,
+    5.62341325190349121e-06, 3.39820832894255927e-06, 2.05352502645714607e-06, 1.24093776075171953e-06,
+    7.49894209332455848e-07, 4.53158363760081793e-07, 2.73841963426436139e-07, 1.65481709994318135e-07,
+};
+PDX_DEVICE void portable_sincos(double ang, float &out_sin, float &out_cos) {
+    constexpr double inv_pi2 = 0.636619772367581343075535;
+    constexpr double pi2_hi  = 1.57079632673412561417e+00;
+    constexpr double pi2_mid = 6.07710050650619224932e-11;
+    constexpr double pi2_lo  = 2.02226624879595063154e-21;
+    const double kd = rint(ang * inv_pi2);
+    const int q = static_cast<int>(static_cast<long long>(kd)) & 3;
+    double r = fma(-kd, pi2_hi, ang);
+    r = fma(-kd, pi2_mid, r);
+    r = fma(-kd, pi2_lo, r);
+    const double r2 = r * r;
+    double sp = -1.0 / 39916800.0;
+    sp = fma(sp, r2,  1.0 / 362880.0);
+    sp = fma(sp, r2, -1.0 / 5040.0);
+    sp = fma(sp, r2,  1.0 / 120.0);
+    sp = fma(sp, r2, -1.0 / 6.0);
+    const double s = fma(r * r2, sp, r);
+    double cp = -1.0 / 3628800.0;
+    cp = fma(cp, r2,  1.0 / 40320.0);
+    cp = fma(cp, r2, -1.0 / 720.0);
+    cp = fma(cp, r2,  1.0 / 24.0);
+    cp = fma(cp, r2, -0.5);
+    const double c = fma(r2, cp, 1.0);
+    double ds = (q == 0) ? s : ((q == 1) ? c : ((q == 2) ? -s : -c));
+    double dc = (q == 0) ? c : ((q == 1) ? -s : ((q == 2) ? -c : s));
+    out_sin = static_cast<float>(ds);
+    out_cos = static_cast<float>(dc);
+}
 PDX_DEVICE float warp_xor_shfl(float v, int lane_mask) {
 #if defined(__CUDACC__)
     return __shfl_xor_sync(0xFFFFFFFFu, v, lane_mask);

@@ -43,9 +43,9 @@ __global__ void prepare_heads(const float *raw,const U16 *qn,const U16 *kn,
         x=bf(x*pdx::portable_rsqrt(block_sum<256>(x*x)/256+1e-6f)*(1.f+from_bf(gain[d])));
         val[d]=x;__syncthreads();
         if(d<64) {
-            double freq=pow(1.e7,-double(d%32)/32.0);
-            double ang=double(cur->pos+offset+t)*freq;
-            float sn=float(sin(ang)), cs=float(cos(ang));
+            double ang=double(cur->pos+offset+t)*pdx::kRopeFreq1e7[d%32];
+            float sn, cs;
+            pdx::portable_sincos(ang, sn, cs);
             x=bf(bf(x*bf(cs))+bf((d<32?-1.f:1.f)*val[d^32]*bf(sn)));
         }
     }
