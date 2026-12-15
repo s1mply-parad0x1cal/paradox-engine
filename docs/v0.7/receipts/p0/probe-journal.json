@@ -1,0 +1,9 @@
+{
+  "probe_version": "0.2.5",
+  "event_count": 22,
+  "subtest_events": 7,
+  "microbench_points": 7,
+  "pii_leaks": 0,
+  "air_gapped_zero_sockets": true,
+  "pass": true
+}

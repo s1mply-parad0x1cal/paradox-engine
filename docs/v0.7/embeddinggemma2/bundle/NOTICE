@@ -1,0 +1,5 @@
+EmbeddingGemma 2 text encoder for Paradox Engine
+Derived from google/embeddinggemma-2, revision f9972ac22e696a105c482202646979e33e4b5a1e.
+The upstream model, tokenizer and task configuration are credited to Google under Apache-2.0.
+Paradox Engine modifications include text-only extraction, quantization, calibration and PDX v2 packaging.
+The engine's own NOTICE accompanies the executable kit.

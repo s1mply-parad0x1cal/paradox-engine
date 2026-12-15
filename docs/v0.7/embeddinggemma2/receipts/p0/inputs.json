@@ -1,0 +1,58 @@
+{
+  "calibration_documents_checked": 2560,
+  "cases": 21504,
+  "code_queries": {
+    "sealed": {
+      "go": 170,
+      "java": 175,
+      "javascript": 204,
+      "php": 202,
+      "python": 177,
+      "ruby": 96
+    },
+    "train": {
+      "go": 86,
+      "java": 86,
+      "javascript": 85,
+      "php": 85,
+      "python": 85,
+      "ruby": 85
+    },
+    "validation": {
+      "go": 22,
+      "java": 22,
+      "javascript": 21,
+      "php": 21,
+      "python": 21,
+      "ruby": 21
+    }
+  },
+  "docs_by_tokens": {
+    "sealed": {
+      "2049_4096": 1684,
+      "4097_8192": 1389,
+      "513_2048": 445,
+      "up_to_512": 8770
+    },
+    "train": {
+      "2049_4096": 283,
+      "4097_8192": 229,
+      "513_2048": 79,
+      "up_to_512": 1457
+    },
+    "validation": {
+      "2049_4096": 80,
+      "4097_8192": 49,
+      "513_2048": 15,
+      "up_to_512": 368
+    }
+  },
+  "excluded_public_groups": 43377,
+  "forbidden_public_group_hits": 0,
+  "ids_mask_positions_roles_length_mismatches": 0,
+  "packs": {
+    "train": 64,
+    "validation": 16
+  },
+  "split_sha": "c7fbd9aa6bbbf81bc5baf4a780f3152416d715eac6fb6060a8f3cc01eebc712d"
+}

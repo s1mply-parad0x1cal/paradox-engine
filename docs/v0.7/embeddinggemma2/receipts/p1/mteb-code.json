@@ -1,0 +1,1120 @@
+{
+  "advantage_points": 0.6044778841556409,
+  "backend": "hip",
+  "completed_tasks": 12,
+  "dimensions": 768,
+  "drop_points": 0.34971132466888877,
+  "evaluator_sha": "c46cf50ea8c34b361d961aeda3bf7b3dadae2ba0d7ef2b354451deca115ab744",
+  "inputs_sha": "fa77cfd42c2756090a97d3cebd110dcca2a17340818d5fc60809627ab78a9ef8",
+  "lock_sha": "8ee677f5a5503eb3232619debd0dbc8c0377757cdc0da3d97704b69bf7ff0326",
+  "method": "Pinned task data. All judged queries against all documents per subset. Linear nDCG@10, equal subset and task means. P0 exhaustive FP32 retrieval with FP64 tie band, ascending document ID.",
+  "mteb_version": "2.28.6",
+  "ndcg10": {
+    "Q4_0": 0.7831597037032471,
+    "student": 0.7892044825448035,
+    "teacher": 0.7927015957914924
+  },
+  "overflow": "right truncate to 8192 including BOS and EOS, identical token IDs for all systems",
+  "prompts_sha": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+  "q4_sha": "0cf08ef5e5367eadebfb70c7e56783016a32aae3b0b854e035efe1165481adf4",
+  "roles": [
+    "CodeRetrieval",
+    "Document"
+  ],
+  "scrub_sha": "7dada90d44a7f02fa6acd4c33b9b02516126fe724dda0fe9ba42c7b24136f143",
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "shard_hashes_sha": {
+    "Q4_0": "a3194a0cb3e33fd1505268b14388fae8c00b02dcb3cb5fb5f605d5c5eb593198",
+    "student": "bc5086ef25fd30aac3ab7d492818a90174464eedb10826d3f35c6ae9290c8e39",
+    "teacher": "b56d5cadfd6265555e9e61508188fadfb0e82451876818bce877257d6e73ae3b"
+  },
+  "tasks": {
+    "AppsRetrieval": {
+      "ndcg10": {
+        "Q4_0": 0.8586600820225532,
+        "student": 0.877104143913566,
+        "teacher": 0.8930160147618922
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 8765,
+            "max_raw_tokens": 289017,
+            "tokens": 1897926,
+            "truncated": 6
+          },
+          "index_sha": "51d6dbb25becb4e205245bc2ede4a71928aea5ef632c884b9628e219ec4f8099",
+          "ndcg10": {
+            "Q4_0": 0.8586600820225532,
+            "student": 0.877104143913566,
+            "teacher": 0.8930160147618922
+          },
+          "queries": {
+            "count": 3765,
+            "max_raw_tokens": 1847,
+            "tokens": 1881147,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 10,
+            "student": 5,
+            "teacher": 11
+          }
+        }
+      }
+    },
+    "COIRCodeSearchNetRetrieval": {
+      "ndcg10": {
+        "Q4_0": 0.8652133549042355,
+        "student": 0.8691781447711177,
+        "teacher": 0.8689953478468867
+      },
+      "subsets": {
+        "go": {
+          "documents": {
+            "count": 182440,
+            "max_raw_tokens": 687,
+            "tokens": 5286720,
+            "truncated": 0
+          },
+          "index_sha": "966bd5a31e99c5fec9660939c0b0b82ce32904ecef2f23612698ae5ae8a83849",
+          "ndcg10": {
+            "Q4_0": 0.8927828792486305,
+            "student": 0.8953196545125668,
+            "teacher": 0.8982965268428694
+          },
+          "queries": {
+            "count": 8122,
+            "max_raw_tokens": 1617,
+            "tokens": 1200906,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "java": {
+          "documents": {
+            "count": 180866,
+            "max_raw_tokens": 5661,
+            "tokens": 8616852,
+            "truncated": 0
+          },
+          "index_sha": "9ec60e09a0bb42cf81e78dda33ceb757b866ac0db924f807f75217a3924f245f",
+          "ndcg10": {
+            "Q4_0": 0.8472691092551154,
+            "student": 0.8518173017863121,
+            "teacher": 0.8507028509487587
+          },
+          "queries": {
+            "count": 10955,
+            "max_raw_tokens": 2226,
+            "tokens": 1810288,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "javascript": {
+          "documents": {
+            "count": 64854,
+            "max_raw_tokens": 3206,
+            "tokens": 3281426,
+            "truncated": 0
+          },
+          "index_sha": "28b67b8cea81108de4313b1d203b2a92d969ce6b0c00e55f0a68d97fe89bd791",
+          "ndcg10": {
+            "Q4_0": 0.7814771849743003,
+            "student": 0.7843524093233964,
+            "teacher": 0.7842288822242053
+          },
+          "queries": {
+            "count": 3291,
+            "max_raw_tokens": 66531,
+            "tokens": 629242,
+            "truncated": 1
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "php": {
+          "documents": {
+            "count": 267725,
+            "max_raw_tokens": 13018,
+            "tokens": 12496013,
+            "truncated": 1
+          },
+          "index_sha": "e09119b898446b29f509b314880b644acdd7875206b3ccbb71878184c93bd202",
+          "ndcg10": {
+            "Q4_0": 0.8688901863755571,
+            "student": 0.8728442891897205,
+            "teacher": 0.8732815188953639
+          },
+          "queries": {
+            "count": 14014,
+            "max_raw_tokens": 1461,
+            "tokens": 2286760,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "python": {
+          "documents": {
+            "count": 280310,
+            "max_raw_tokens": 9246,
+            "tokens": 19620905,
+            "truncated": 1
+          },
+          "index_sha": "cf750c5dc8e7b00c5c538a296d993b4fde0262d48981987b8a2d29363978d2d9",
+          "ndcg10": {
+            "Q4_0": 0.997106082744555,
+            "student": 0.9969963970074631,
+            "teacher": 0.9977147650212305
+          },
+          "queries": {
+            "count": 14918,
+            "max_raw_tokens": 3638,
+            "tokens": 3852199,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "ruby": {
+          "documents": {
+            "count": 27570,
+            "max_raw_tokens": 3595,
+            "tokens": 1780099,
+            "truncated": 0
+          },
+          "index_sha": "f8ff18ead314e04c38ffceed6271c6c9824da56411002d86fa92628aedaac748",
+          "ndcg10": {
+            "Q4_0": 0.8037546868272542,
+            "student": 0.8137388168072474,
+            "teacher": 0.8097475431488919
+          },
+          "queries": {
+            "count": 1261,
+            "max_raw_tokens": 1088,
+            "tokens": 179208,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        }
+      }
+    },
+    "CodeEditSearchRetrieval": {
+      "ndcg10": {
+        "Q4_0": 0.7952696323547974,
+        "student": 0.8026564212565694,
+        "teacher": 0.8049804588007571
+      },
+      "subsets": {
+        "c": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 841,
+            "tokens": 190165,
+            "truncated": 0
+          },
+          "index_sha": "d81a335aaea62c63413725d9bd28100ea0fc1affd9006fd17c3eb99d477d8588",
+          "ndcg10": {
+            "Q4_0": 0.7175194022384339,
+            "student": 0.7299868406406346,
+            "teacher": 0.7372587683238454
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 807,
+            "tokens": 44205,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 8,
+            "student": 12,
+            "teacher": 9
+          }
+        },
+        "c++": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 783,
+            "tokens": 210145,
+            "truncated": 0
+          },
+          "index_sha": "ddd53144371aaeb8951a45abec6772e9cac4591f804c31b6fb483677f4c354ac",
+          "ndcg10": {
+            "Q4_0": 0.7512102730591622,
+            "student": 0.7635383756891613,
+            "teacher": 0.7627413178547077
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 741,
+            "tokens": 55738,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 41,
+            "student": 43,
+            "teacher": 43
+          }
+        },
+        "go": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 749,
+            "tokens": 223403,
+            "truncated": 0
+          },
+          "index_sha": "77e013dc07c5b4a4e7f3a67dffd4e6fabb57f409b7f1fdbbc31809bb9dc93399",
+          "ndcg10": {
+            "Q4_0": 0.8192337922006857,
+            "student": 0.830239655121027,
+            "teacher": 0.8309934458058854
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 447,
+            "tokens": 29249,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 3,
+            "student": 2,
+            "teacher": 3
+          }
+        },
+        "java": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 737,
+            "tokens": 203230,
+            "truncated": 0
+          },
+          "index_sha": "6b8003ee0bb37490820bf3a86274027d74852f95cfd596ef00ef99f8fd6b4b29",
+          "ndcg10": {
+            "Q4_0": 0.8086467208422419,
+            "student": 0.8133180580170475,
+            "teacher": 0.8206557573224657
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 273,
+            "tokens": 25422,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "javascript": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 884,
+            "tokens": 204633,
+            "truncated": 0
+          },
+          "index_sha": "02a00de3009551d3614abe634028b76383ee7007d0530aa0cfa7aaf5125b0b8b",
+          "ndcg10": {
+            "Q4_0": 0.8268890620585672,
+            "student": 0.8304128431095869,
+            "teacher": 0.8331280079003212
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 220,
+            "tokens": 22447,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "php": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 735,
+            "tokens": 187441,
+            "truncated": 0
+          },
+          "index_sha": "9e416dd1de71b0d8084adfcdea5d56f1c71b0037e57d86a45f2b16a646e3bf42",
+          "ndcg10": {
+            "Q4_0": 0.8011798670472385,
+            "student": 0.8000402320576666,
+            "teacher": 0.8024339473400578
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 277,
+            "tokens": 24794,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 1,
+            "student": 4,
+            "teacher": 2
+          }
+        },
+        "python": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 858,
+            "tokens": 208372,
+            "truncated": 0
+          },
+          "index_sha": "a70b371a046220c016eea7c735e033a97581c85e0a6fcfde7ce57bce00845c86",
+          "ndcg10": {
+            "Q4_0": 0.8477344124412503,
+            "student": 0.8494123687254903,
+            "teacher": 0.8529310443573518
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 753,
+            "tokens": 28092,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 1
+          }
+        },
+        "ruby": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 794,
+            "tokens": 191809,
+            "truncated": 0
+          },
+          "index_sha": "55d89419a347fcd5ec0a21237159b54293c0942594266c8ce21a1d2fc6489021",
+          "ndcg10": {
+            "Q4_0": 0.8383416564591534,
+            "student": 0.8504062389684793,
+            "teacher": 0.8490790243386588
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 341,
+            "tokens": 26348,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "rust": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 879,
+            "tokens": 227727,
+            "truncated": 0
+          },
+          "index_sha": "1f54db1cb9929fd10976bd746d7d6103118dcdaab89855df38b007d3005b5742",
+          "ndcg10": {
+            "Q4_0": 0.7359682270163427,
+            "student": 0.744062504506631,
+            "teacher": 0.7459616172043577
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 961,
+            "tokens": 26860,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 7,
+            "student": 6,
+            "teacher": 7
+          }
+        },
+        "scala": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 740,
+            "tokens": 188340,
+            "truncated": 0
+          },
+          "index_sha": "f190d953d3b33b0b041f9d07a45647ed85bc9638722525430fd59cc42c5fbabc",
+          "ndcg10": {
+            "Q4_0": 0.8192674520570383,
+            "student": 0.8319558543781672,
+            "teacher": 0.8320963775922942
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 240,
+            "tokens": 27973,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 3,
+            "student": 3,
+            "teacher": 4
+          }
+        },
+        "shell": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 840,
+            "tokens": 194830,
+            "truncated": 0
+          },
+          "index_sha": "06344047eae3c0a92ae37a2d43761fa9bcdfd1d8d43d5e9b77402b6327c4fa77",
+          "ndcg10": {
+            "Q4_0": 0.7614963354831137,
+            "student": 0.7717195015865363,
+            "teacher": 0.7730833768973804
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 344,
+            "tokens": 30598,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 11,
+            "student": 14,
+            "teacher": 12
+          }
+        },
+        "swift": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 739,
+            "tokens": 190349,
+            "truncated": 0
+          },
+          "index_sha": "82093885fca491a97ef04e24b5246cb1d068caa192121bdfd270826b3f802881",
+          "ndcg10": {
+            "Q4_0": 0.7832025672910824,
+            "student": 0.7898559948243219,
+            "teacher": 0.7930838860681176
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 202,
+            "tokens": 22658,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 11,
+            "student": 10,
+            "teacher": 10
+          }
+        },
+        "typescript": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 789,
+            "tokens": 195493,
+            "truncated": 0
+          },
+          "index_sha": "2376b6774c66ba88e205c507ac994eeb7123fbf6e14de46f81aad424f953a2db",
+          "ndcg10": {
+            "Q4_0": 0.8278154524180574,
+            "student": 0.8295850087106525,
+            "teacher": 0.8312993934043976
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 322,
+            "tokens": 24101,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 4,
+            "student": 4,
+            "teacher": 4
+          }
+        }
+      }
+    },
+    "CodeFeedbackMT": {
+      "ndcg10": {
+        "Q4_0": 0.8732573422245461,
+        "student": 0.8745937941704452,
+        "teacher": 0.8824157381907358
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 66383,
+            "max_raw_tokens": 2799,
+            "tokens": 25409952,
+            "truncated": 0
+          },
+          "index_sha": "6d0c452c11cb9501dd67ed379286313da1133f58defccbc672cb7dff59db3bb2",
+          "ndcg10": {
+            "Q4_0": 0.8732573422245461,
+            "student": 0.8745937941704452,
+            "teacher": 0.8824157381907358
+          },
+          "queries": {
+            "count": 13277,
+            "max_raw_tokens": 9398,
+            "tokens": 15157718,
+            "truncated": 9
+          },
+          "ties": {
+            "Q4_0": 2,
+            "student": 0,
+            "teacher": 0
+          }
+        }
+      }
+    },
+    "CodeFeedbackST": {
+      "ndcg10": {
+        "Q4_0": 0.8156472899359014,
+        "student": 0.8189666931391161,
+        "teacher": 0.821205491045524
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 156526,
+            "max_raw_tokens": 5055,
+            "tokens": 63818975,
+            "truncated": 0
+          },
+          "index_sha": "e3ea99ac7f89dd77bf643561111b4947c5419e5a88e64155225ae132120ba72c",
+          "ndcg10": {
+            "Q4_0": 0.8156472899359014,
+            "student": 0.8189666931391161,
+            "teacher": 0.821205491045524
+          },
+          "queries": {
+            "count": 31306,
+            "max_raw_tokens": 3821,
+            "tokens": 5699945,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 3576,
+            "student": 3598,
+            "teacher": 3638
+          }
+        }
+      }
+    },
+    "CodeSearchNetCCRetrieval": {
+      "ndcg10": {
+        "Q4_0": 0.9630297838494905,
+        "student": 0.9644343868868853,
+        "teacher": 0.9662227328168497
+      },
+      "subsets": {
+        "go": {
+          "documents": {
+            "count": 182735,
+            "max_raw_tokens": 35374,
+            "tokens": 12811596,
+            "truncated": 2
+          },
+          "index_sha": "9b835f2fc4ebf1924b9bd710bb3a4fd8d4471dd77d746411e0d2acd703261a0b",
+          "ndcg10": {
+            "Q4_0": 0.9648207698156565,
+            "student": 0.9658436373580559,
+            "teacher": 0.967456450179478
+          },
+          "queries": {
+            "count": 8122,
+            "max_raw_tokens": 1127,
+            "tokens": 705347,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 86,
+            "student": 84,
+            "teacher": 82
+          }
+        },
+        "java": {
+          "documents": {
+            "count": 181061,
+            "max_raw_tokens": 5091,
+            "tokens": 13604337,
+            "truncated": 0
+          },
+          "index_sha": "e4283278f1333587d851f071b1f495430f0e8f0ecf30d2b3b43fd9c722efd8dc",
+          "ndcg10": {
+            "Q4_0": 0.96335963100391,
+            "student": 0.9646051246299491,
+            "teacher": 0.9652493465625904
+          },
+          "queries": {
+            "count": 10955,
+            "max_raw_tokens": 1505,
+            "tokens": 1076933,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 73,
+            "student": 131,
+            "teacher": 133
+          }
+        },
+        "javascript": {
+          "documents": {
+            "count": 65201,
+            "max_raw_tokens": 27014,
+            "tokens": 5504404,
+            "truncated": 2
+          },
+          "index_sha": "e9d913c4b4dd0c94bab5d74ac9ed7cf3863608d94d2c55ba61b5077debb4d7fd",
+          "ndcg10": {
+            "Q4_0": 0.9685380804314487,
+            "student": 0.9696473166123027,
+            "teacher": 0.9706729318631644
+          },
+          "queries": {
+            "count": 3291,
+            "max_raw_tokens": 43420,
+            "tokens": 383371,
+            "truncated": 1
+          },
+          "ties": {
+            "Q4_0": 10,
+            "student": 14,
+            "teacher": 13
+          }
+        },
+        "php": {
+          "documents": {
+            "count": 268237,
+            "max_raw_tokens": 1825,
+            "tokens": 19991549,
+            "truncated": 0
+          },
+          "index_sha": "1126d62ea6d4f065556bfc3ce0c1f95f3f88ed3801e66d450ce11025f0971179",
+          "ndcg10": {
+            "Q4_0": 0.9617913318249128,
+            "student": 0.9636785817468455,
+            "teacher": 0.9647886732861162
+          },
+          "queries": {
+            "count": 14014,
+            "max_raw_tokens": 861,
+            "tokens": 1378919,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 114,
+            "student": 110,
+            "teacher": 109
+          }
+        },
+        "python": {
+          "documents": {
+            "count": 280652,
+            "max_raw_tokens": 3483,
+            "tokens": 30679338,
+            "truncated": 0
+          },
+          "index_sha": "f0f1d3bfa60f72e01bde648d1805e420de2b17efd55ef31f32ad83d157c78f3b",
+          "ndcg10": {
+            "Q4_0": 0.9759380986478609,
+            "student": 0.9772445095630593,
+            "teacher": 0.9787029866411475
+          },
+          "queries": {
+            "count": 14918,
+            "max_raw_tokens": 2188,
+            "tokens": 2285642,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 23,
+            "student": 21,
+            "teacher": 24
+          }
+        },
+        "ruby": {
+          "documents": {
+            "count": 27588,
+            "max_raw_tokens": 1326,
+            "tokens": 1696259,
+            "truncated": 0
+          },
+          "index_sha": "64c722d4b5b1aab2dec69b9b63ea31c44c514f49120f2532b8b38f86d66fb6cf",
+          "ndcg10": {
+            "Q4_0": 0.9437307913731537,
+            "student": 0.9455871514110997,
+            "teacher": 0.9504660083686014
+          },
+          "queries": {
+            "count": 1261,
+            "max_raw_tokens": 600,
+            "tokens": 109787,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 10,
+            "student": 11,
+            "teacher": 10
+          }
+        }
+      }
+    },
+    "CodeSearchNetRetrieval": {
+      "ndcg10": {
+        "Q4_0": 0.9053685860275036,
+        "student": 0.9077396793245635,
+        "teacher": 0.9082081141550092
+      },
+      "subsets": {
+        "go": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 5038,
+            "tokens": 203692,
+            "truncated": 0
+          },
+          "index_sha": "d86ddf817a3a4dee04e3cc811c99045ffd3d66b86140f8898af32810ab987aff",
+          "ndcg10": {
+            "Q4_0": 0.9672868905759309,
+            "student": 0.9681987983180765,
+            "teacher": 0.9682562449558044
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 535,
+            "tokens": 37760,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "java": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 2766,
+            "tokens": 114513,
+            "truncated": 0
+          },
+          "index_sha": "8dd6b89d07f43f0a00d5fea8f013db3fde19e9ce9344140969d5617f537aae6d",
+          "ndcg10": {
+            "Q4_0": 0.9120670429976294,
+            "student": 0.9169891771147557,
+            "teacher": 0.9162806067567214
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 1570,
+            "tokens": 183570,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "javascript": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 66530,
+            "tokens": 303083,
+            "truncated": 4
+          },
+          "index_sha": "b51af772dedc376bd82d85168413ba7ae0d6b528f12d28e41291b7d327689dc4",
+          "ndcg10": {
+            "Q4_0": 0.8234368378898039,
+            "student": 0.8219741914874651,
+            "teacher": 0.82539958365551
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 1927,
+            "tokens": 55701,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "php": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 4052,
+            "tokens": 225931,
+            "truncated": 0
+          },
+          "index_sha": "7713787725e891b789193e3078dd5dba0f4f04514274300954adbe2c49ac3768",
+          "ndcg10": {
+            "Q4_0": 0.8953360099248429,
+            "student": 0.8961365578765507,
+            "teacher": 0.896036502918756
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 344,
+            "tokens": 48158,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "python": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 2383,
+            "tokens": 250331,
+            "truncated": 0
+          },
+          "index_sha": "6937820f92b20843ce8eb65158a9ab88745c13e8ba6ebe0f60c4549ab53c859d",
+          "ndcg10": {
+            "Q4_0": 0.9523833709756121,
+            "student": 0.9552960137646387,
+            "teacher": 0.9557461682273772
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 3169,
+            "tokens": 131506,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        },
+        "ruby": {
+          "documents": {
+            "count": 1000,
+            "max_raw_tokens": 2087,
+            "tokens": 176783,
+            "truncated": 0
+          },
+          "index_sha": "7d496825f637b8ec81eabf1d9d10ffbc67efdbfeda4cfdaee7bd926328efd137",
+          "ndcg10": {
+            "Q4_0": 0.8817013638012019,
+            "student": 0.887843337385894,
+            "teacher": 0.8875295784158869
+          },
+          "queries": {
+            "count": 1000,
+            "max_raw_tokens": 4280,
+            "tokens": 86305,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        }
+      }
+    },
+    "CodeTransOceanContest": {
+      "ndcg10": {
+        "Q4_0": 0.8349005266020469,
+        "student": 0.8365159214064664,
+        "teacher": 0.8340853191192511
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 1008,
+            "max_raw_tokens": 3410,
+            "tokens": 567280,
+            "truncated": 0
+          },
+          "index_sha": "d72c266bb83b131f74cacfbc55bbea1321e7d2d919586e9be64466f870f3b9d7",
+          "ndcg10": {
+            "Q4_0": 0.8349005266020469,
+            "student": 0.8365159214064664,
+            "teacher": 0.8340853191192511
+          },
+          "queries": {
+            "count": 221,
+            "max_raw_tokens": 1750,
+            "tokens": 83297,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        }
+      }
+    },
+    "CodeTransOceanDL": {
+      "ndcg10": {
+        "Q4_0": 0.33518778825956763,
+        "student": 0.34780116796448113,
+        "teacher": 0.34859670488518807
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 816,
+            "max_raw_tokens": 3109,
+            "tokens": 471980,
+            "truncated": 0
+          },
+          "index_sha": "9fcc862966b2c55e0f4e89908957df15ad2d848a9acf2389b77d38ad88df712b",
+          "ndcg10": {
+            "Q4_0": 0.33518778825956763,
+            "student": 0.34780116796448113,
+            "teacher": 0.34859670488518807
+          },
+          "queries": {
+            "count": 180,
+            "max_raw_tokens": 3014,
+            "tokens": 132632,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 156,
+            "student": 160,
+            "teacher": 166
+          }
+        }
+      }
+    },
+    "CosQA": {
+      "ndcg10": {
+        "Q4_0": 0.4093423910122119,
+        "student": 0.4221669232642585,
+        "teacher": 0.43241852314997026
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 20604,
+            "max_raw_tokens": 1948,
+            "tokens": 1831077,
+            "truncated": 0
+          },
+          "index_sha": "bef56cea5426c13ee2aba0ed3617f538302fded63947c776e2a2b7936e680613",
+          "ndcg10": {
+            "Q4_0": 0.4093423910122119,
+            "student": 0.4221669232642585,
+            "teacher": 0.43241852314997026
+          },
+          "queries": {
+            "count": 500,
+            "max_raw_tokens": 28,
+            "tokens": 7976,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 332,
+            "student": 330,
+            "teacher": 330
+          }
+        }
+      }
+    },
+    "StackOverflowQA": {
+      "ndcg10": {
+        "Q4_0": 0.8653911443716432,
+        "student": 0.8707428435571063,
+        "teacher": 0.8733992563173828
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 19931,
+            "max_raw_tokens": 19877,
+            "tokens": 6753532,
+            "truncated": 10
+          },
+          "index_sha": "8af12f87a2609e059dd999c15e26b7a9faeda1afe49c906175d5a246222613a7",
+          "ndcg10": {
+            "Q4_0": 0.8653911443716432,
+            "student": 0.8707428435571063,
+            "teacher": 0.8733992563173828
+          },
+          "queries": {
+            "count": 1994,
+            "max_raw_tokens": 15305,
+            "tokens": 747701,
+            "truncated": 1
+          },
+          "ties": {
+            "Q4_0": 0,
+            "student": 0,
+            "teacher": 0
+          }
+        }
+      }
+    },
+    "SyntheticText2SQL": {
+      "ndcg10": {
+        "Q4_0": 0.8766485228744659,
+        "student": 0.8785536708830666,
+        "teacher": 0.8788754484084621
+      },
+      "subsets": {
+        "default": {
+          "documents": {
+            "count": 105851,
+            "max_raw_tokens": 250,
+            "tokens": 4498561,
+            "truncated": 0
+          },
+          "index_sha": "ec6988a5671d94e1a130c6c7be5b87aea9bbb253519130ff27448b318ede5fbc",
+          "ndcg10": {
+            "Q4_0": 0.8766485228744659,
+            "student": 0.8785536708830666,
+            "teacher": 0.8788754484084621
+          },
+          "queries": {
+            "count": 5851,
+            "max_raw_tokens": 102,
+            "tokens": 155144,
+            "truncated": 0
+          },
+          "ties": {
+            "Q4_0": 3741,
+            "student": 3750,
+            "teacher": 3710
+          }
+        }
+      }
+    }
+  },
+  "teacher_sha": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+  "tokenizer_sha": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+  "unique_inputs": 2529850,
+  "unique_tokens": 270771585
+}

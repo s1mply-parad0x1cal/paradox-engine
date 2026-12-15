@@ -1,16 +1,20 @@
 #include "server.h"
 #include "http_parse.h"
+#include "paradox_tap.h"
 #include "telemetry.h"
 #include "tokenizer.h"
 #include <arpa/inet.h>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <iterator>
+#include <malloc.h>
 #include <memory>
+#include <mutex>
 #include <poll.h>
 #include <sys/socket.h>
 #include <thread>
@@ -27,6 +31,11 @@ static int integer(View v) {
     auto [p, ec] = std::from_chars(v.data(), v.data() + v.size(), n);
     demand(ec == std::errc{} && p == v.end(), "invalid integer");
     return n;
+}
+static uint64_t parse_u64_safe(View v, uint64_t fallback = 0) {
+    uint64_t n = fallback;
+    auto [p, ec] = std::from_chars(v.data(), v.data() + v.size(), n);
+    return (ec == std::errc{} && p == v.end()) ? n : fallback;
 }
 Options options(int argc, char **argv) {
     Options o;
@@ -65,16 +74,14 @@ Options options(int argc, char **argv) {
                        value == "device" || value == "auto",
                    "pdxe-mode must be host, demand-paged, vram, or auto");
             o.pdxe_mode = argv[i];
-        }
-        else if (key == "--device") {
+        } else if (key == "--device") {
             if (value == "auto")
                 o.device = -1;
             else {
                 o.device = integer(value);
                 demand(o.device >= 0, "invalid device index");
             }
-        }
-        else if (key == "--vram-reserve-mib") {
+        } else if (key == "--vram-reserve-mib") {
             int mib = integer(value);
             demand(mib >= 0, "invalid vram reserve");
             o.vram_reserve_mib = size_t(mib);
@@ -111,6 +118,7 @@ struct Fd {
             close(fd);
     }
 };
+static int bound_listen_port = 0;
 int listen_local(int port) {
     struct sigaction action{};
     action.sa_handler = terminate;
@@ -123,11 +131,12 @@ int listen_local(int port) {
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    demand(fd >= 0 && bind(fd, (sockaddr *)&addr, sizeof(addr)) == 0 && listen(fd, 16) == 0,
+    demand(fd >= 0 && bind(fd, (sockaddr *)&addr, sizeof(addr)) == 0 && listen(fd, 32) == 0,
            "localhost bind failed");
     socklen_t n = sizeof(addr);
     demand(getsockname(fd, (sockaddr *)&addr, &n) == 0, "getsockname");
-    fprintf(stderr, "{\"listen\":\"127.0.0.1\",\"port\":%d}\n", ntohs(addr.sin_port));
+    bound_listen_port = ntohs(addr.sin_port);
+    fprintf(stderr, "{\"listen\":\"127.0.0.1\",\"port\":%d}\n", bound_listen_port);
     return fd;
 }
 static int ready(int fd, short flags, int ms) {
@@ -137,12 +146,19 @@ static int ready(int fd, short flags, int ms) {
         return 0;
     return p.revents;
 }
-static int active_client = -1;
+static std::atomic<int> active_client{-1};
+static std::atomic<bool> explicit_abort{false};
+void request_explicit_abort() { explicit_abort.store(true, std::memory_order_release); }
+void clear_explicit_abort() { explicit_abort.store(false, std::memory_order_release); }
 bool interrupted() {
-    return quitting ||
-           (active_client >= 0 && (ready(active_client, POLLRDHUP, 0) & (POLLHUP | POLLERR | POLLRDHUP)));
+    if (quitting || explicit_abort.load(std::memory_order_acquire))
+        return true;
+    int cli = active_client.load(std::memory_order_acquire);
+    return cli >= 0 && (ready(cli, POLLRDHUP, 0) & (POLLHUP | POLLERR | POLLRDHUP));
 }
 static bool send_all(int fd, View msg) {
+    if (fd < 0)
+        return true;
     auto deadline = Time::now() + 5s;
     while (!msg.empty() && !quitting) {
         auto n = send(fd, msg.data(), msg.size(), MSG_NOSIGNAL);
@@ -195,30 +211,44 @@ struct Handler {
     int context;
     Json json{131072};
     std::vector<char> wire = std::vector<char>(max_input_bytes + 16384);
-    std::string prompt, content, reasoning, pending, packet, response;
+    std::string prompt, content, reasoning, pending, packet, response, tap_buf, step_text, draft_text, tool_capture;
     std::vector<int> tokens;
     std::array<View, 32> stops{};
     std::array<int, 32> stop_ids{};
     int ns = 0, ni = 0;
     int default_spec_k = 6;
     std::string chat_family;
-    Handler(Engine &e, const Options &o)
+    ParadoxEventRing &ring;
+    GpuPowerReader &power;
+    ParadoxEventRing::TurnReceipt tr{};
+    uint64_t turn = 0;
+
+    Handler(Engine &e, const Options &o, ParadoxEventRing &r, GpuPowerReader &pw)
         : engine(e), tokenizer(o.tokenizer, o.context), context(o.context),
           default_spec_k(o.default_spec_k >= 0 ? o.default_spec_k : e.default_speculative_k()),
           chat_family((o.render_chat_override && View(o.render_chat_override) != "auto")
                           ? std::string(o.render_chat_override)
-                          : std::string(e.chat_template_family())) {
+                          : std::string(e.chat_template_family())),
+          ring(r), power(pw) {
         warm(prompt, max_input_bytes);
         warm(content, 4 * max_input_bytes);
         warm(reasoning, 4 * max_input_bytes);
         warm(pending, 65536);
         warm(packet, 8 * max_input_bytes);
         warm(response, 32 * max_input_bytes);
+        warm(tap_buf, 4096);
+        warm(step_text, 4096);
+        warm(draft_text, 4096);
+        warm(tool_capture, 4 * max_input_bytes);
         prefault(tokens, context + 1024);
         auto *wp = reinterpret_cast<volatile unsigned char *>(wire.data());
         for (size_t i = 0; i < wire.size(); i += 4096)
             wp[i] = 0;
+        auto *tp = reinterpret_cast<volatile unsigned char *>(&tr);
+        for (size_t i = 0; i < sizeof(tr); i += 4096)
+            tp[i] = 0;
     }
+
     void read_stops() {
         ns = ni = 0;
         auto add = [&](int i) {
@@ -243,6 +273,7 @@ struct Handler {
                 add(i);
         }
     }
+
     void envelope(std::string &s, bool stream) {
         s = "{\"id\":\"chatcmpl-";
         char id[32];
@@ -259,7 +290,10 @@ struct Handler {
             s += ".chunk";
         s += "\",\"choices\":[{\"index\":0,";
     }
+
     bool event(int fd, View key, View value, const char *finish = nullptr) {
+        if (fd < 0)
+            return true;
         envelope(packet, true);
         packet += "\"delta\":{";
         if (!key.empty()) {
@@ -275,7 +309,10 @@ struct Handler {
         packet += "}]}";
         return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
     }
+
     bool tool_call_event(int fd, int idx, const ParsedToolCall &tc) {
+        if (fd < 0)
+            return true;
         envelope(packet, true);
         packet += "\"delta\":{\"tool_calls\":[{\"index\":";
         packet += std::to_string(idx);
@@ -288,7 +325,10 @@ struct Handler {
         packet += "}}]},\"finish_reason\":null}]}";
         return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
     }
+
     bool usage_event(int fd, size_t prompt_toks, int generated, int cached) {
+        if (fd < 0)
+            return true;
         packet = "{\"id\":\"chatcmpl-";
         packet += std::to_string(turn);
         packet += "\",\"created\":";
@@ -306,9 +346,75 @@ struct Handler {
         packet += "}}}";
         return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
     }
-    uint64_t turn = 0;
-    void chat(int fd, Request req, bool &started) {
-        json.parse(req.body, req.bytes);
+
+    static void copy_preview(char *dst, size_t cap, std::string_view src) {
+        size_t n = std::min(cap - 1, src.size());
+        // Avoid truncating mid-UTF-8 multibyte sequence
+        while (n > 0 && (static_cast<unsigned char>(src[n - 1]) & 0xC0) == 0x80)
+            --n;
+        if (n > 0)
+            std::memcpy(dst, src.data(), n);
+        dst[n] = '\0';
+    }
+
+    struct PrefillTapCtx {
+        Handler *self;
+        uint64_t turn_id;
+        Time::time_point last_tp;
+        double *joules_acc;
+    };
+
+    static void on_prefill_chunk(void *vctx, int pos, int chunk_len, int total) {
+        auto *ctx = static_cast<PrefillTapCtx *>(vctx);
+        auto now = Time::now();
+        double dt = std::chrono::duration<double>(now - ctx->last_tp).count();
+        ctx->last_tp = now;
+        auto ps = ctx->self->power.sample_active();
+        if (ps.valid && dt > 0.0)
+            *(ctx->joules_acc) += ps.watts * dt;
+        {
+            std::lock_guard<std::mutex> lk(ctx->self->ring.mu);
+            ctx->self->ring.ring_pos = pos;
+            if (ps.valid)
+                ctx->self->ring.last_watts = ps.watts;
+            if (ps.pstate >= 0)
+                ctx->self->ring.last_pstate = ps.pstate;
+            ctx->self->ring.last_active_tp = now;
+        }
+        char buf[256];
+        int n = snprintf(buf, sizeof(buf),
+                         "{\"type\":\"prefill_chunk\",\"turn_id\":%llu,\"pos\":%d,\"chunk\":%d,"
+                         "\"total\":%d,\"power_w\":%.2f,\"pstate\":%d}",
+                         (unsigned long long)ctx->turn_id, pos, chunk_len, total,
+                         ps.valid ? ps.watts : 0.0, ps.pstate);
+        if (n > 0)
+            ctx->self->ring.publish({buf, size_t(n)});
+    }
+
+    void extract_last_user_preview(char *dst, size_t cap) {
+        dst[0] = '\0';
+        int msgs = json.field(0, "messages");
+        if (msgs < 0 || json[msgs].type != '[')
+            return;
+        View last_user;
+        for (int m = msgs + 1; m < json[msgs].end; m = json[m].end) {
+            if (json[m].type != '{')
+                continue;
+            int r = json.field(m, "role");
+            int c = json.field(m, "content");
+            if (r >= 0 && json[r].type == '"' && json[r].text == "user" && c >= 0 && json[c].type == '"')
+                last_user = json.str(c);
+        }
+        copy_preview(dst, cap, last_user);
+    }
+
+    // Unified turn execution for both /v1/chat/completions (fd >= 0) and detached /v1/paradox/turns (fd == -1).
+    void execute_turn(int fd, char *body, size_t bytes, bool detached, uint64_t assigned_turn_id,
+                      uint64_t pre_start_seq, bool &started) {
+        clear_explicit_abort();
+        active_client.store(detached ? -1 : fd, std::memory_order_release);
+
+        json.parse(body, bytes);
         demand(json[0].type == '{', "expected object");
         auto field = [&](View name) { return json.field(0, name); };
         int requested = field("model");
@@ -327,9 +433,9 @@ struct Handler {
                "invalid sampling parameter");
         int k = json.number(field("speculative_k"), default_spec_k);
         demand(k >= 0 && k <= 8, "speculative_k must be in 0..8");
-        bool stream = json.boolean(field("stream"), false);
+        bool stream = (!detached) && json.boolean(field("stream"), false);
         int so = field("stream_options");
-        bool include_usage = (so >= 0 && json[so].type == '{')
+        bool include_usage = (!detached) && (so >= 0 && json[so].type == '{')
                                  ? json.boolean(json.field(so, "include_usage"), false)
                                  : false;
         int max_field = field("max_tokens");
@@ -414,6 +520,10 @@ struct Handler {
         } else {
             demand(false, "unsupported chat_template_family");
         }
+
+        tr = ParadoxEventRing::TurnReceipt{};
+        extract_last_user_preview(tr.user_preview, sizeof(tr.user_preview));
+
         tokens.clear();
         tokenizer.encode(prompt, tokens);
         demand(tokens.size() < size_t(context), "context limit exceeded");
@@ -421,22 +531,115 @@ struct Handler {
         auto last = std::find(tokens.rbegin(), tokens.rend(), 248045);
         demand(last != tokens.rend(), "missing chat boundary");
         int boundary = int(last.base() - tokens.begin());
-        int cached = engine.begin(tokens, boundary, cfg, k);
+
+        turn = assigned_turn_id ? assigned_turn_id : (turn + 1);
+        tr.turn_id = turn;
+        tr.prompt_tokens = int(tokens.size());
+        tr.spec_k = k;
+        tr.detached = detached;
+
+        auto turn_t0 = Time::now();
+        double total_joules = 0.0;
+
+        // Publish turn_start into observer ring
+        tap_buf.clear();
+        tap_buf += "{\"type\":\"turn_start\",\"turn_id\":";
+        tap_buf += std::to_string(turn);
+        tap_buf += ",\"detached\":";
+        tap_buf += detached ? "true" : "false";
+        tap_buf += ",\"prompt_tokens\":";
+        tap_buf += std::to_string(tokens.size());
+        tap_buf += ",\"spec_k\":";
+        tap_buf += std::to_string(k);
+        tap_buf += ",\"thinking\":";
+        tap_buf += thinking ? "true" : "false";
+        tap_buf += ",\"user_preview\":";
+        json_append_escaped(tap_buf, tr.user_preview);
+        tap_buf += '}';
+        uint64_t start_seq = ring.publish(tap_buf);
+        tr.start_seq = pre_start_seq ? pre_start_seq : start_seq;
+        {
+            std::lock_guard<std::mutex> lk(ring.mu);
+            ring.busy = true;
+            ring.active_turn_id = turn;
+            ring.active_turn_start_seq = tr.start_seq;
+        }
+
+        PrefillTapCtx pctx{this, turn, turn_t0, &total_joules};
+        engine.set_prefill_progress(&Handler::on_prefill_chunk, &pctx);
+        int cached = 0;
+        bool aborted_prefill = false;
+        try {
+            cached = engine.begin(tokens, boundary, cfg, k);
+        } catch (const std::exception &e) {
+            engine.set_prefill_progress(nullptr, nullptr);
+            if (View(e.what()) == "request interrupted") {
+                aborted_prefill = true;
+            } else {
+                {
+                    std::lock_guard<std::mutex> lk(ring.mu);
+                    ring.busy = false;
+                    ring.active_turn_id = 0;
+                }
+                throw;
+            }
+        }
+        engine.set_prefill_progress(nullptr, nullptr);
+
+        auto prefill_t1 = Time::now();
+        double prefill_s = std::max(1e-6, std::chrono::duration<double>(prefill_t1 - turn_t0).count());
+        int prefilled = std::max(0, int(tokens.size()) - cached);
+        tr.cached_tokens = cached;
+        tr.prefix_reuse_pct = tokens.empty() ? 0.0 : (100.0 * double(cached) / double(tokens.size()));
+        tr.pp_tok_s = (prefilled > 0) ? (double(prefilled) / prefill_s) : 0.0;
+
+        if (aborted_prefill) {
+            tr.aborted = true;
+            std::strncpy(tr.finish_reason, "aborted", sizeof(tr.finish_reason) - 1);
+            tr.ring_pos = engine.current_pos();
+            tr.total_joules = total_joules;
+            char abuf[256];
+            int an = snprintf(abuf, sizeof(abuf),
+                              "{\"type\":\"turn_receipt\",\"turn_id\":%llu,\"aborted\":true,\"finish_reason\":\"aborted\","
+                              "\"prompt_tokens\":%d,\"cached_tokens\":%d,\"completion_tokens\":0,\"steps\":0}",
+                              (unsigned long long)turn, tr.prompt_tokens, cached);
+            if (an > 0)
+                tr.end_seq = ring.publish({abuf, size_t(an)});
+            ring.record_receipt(tr);
+            {
+                std::lock_guard<std::mutex> lk(ring.mu);
+                ring.busy = false;
+                ring.active_turn_id = 0;
+                ring.ring_pos = engine.current_pos();
+                ring.cached_prefix = engine.cached_prefix();
+            }
+            ring.publish("{\"type\":\"idle_state\",\"busy\":false}");
+            if (!detached)
+                throw std::runtime_error("request interrupted");
+            return;
+        }
+
         auto before = traffic();
-        ++turn;
         started = stream;
         if (stream && (!send_all(fd, "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: "
                                      "no-cache\r\nConnection: close\r\n\r\n") ||
-                       !event(fd, "role", "assistant")))
+                       !event(fd, "role", "assistant"))) {
+            {
+                std::lock_guard<std::mutex> lk(ring.mu);
+                ring.busy = false;
+                ring.active_turn_id = 0;
+            }
             return;
+        }
         content.clear();
         reasoning.clear();
         pending.clear();
-        std::string tool_capture;
+        tool_capture.clear();
         std::vector<ParsedToolCall> parsed_tool_calls;
         bool in_tool_capture = false;
         int generated = 0, steps = 0;
-        bool stopped = false, disconnected = false;
+        bool stopped = false, disconnected = false, aborted = false;
+        uint64_t pdxe_h2d_total = 0;
 
         auto drain_tool_capture = [&](bool final_drain) {
             constexpr View open_tag = "<tool_call>";
@@ -495,7 +698,6 @@ struct Handler {
             }
             if (!stopped)
                 n = std::min(n, pending.size() - keep);
-            // Token boundaries can bisect UTF-8. Hold incomplete sequences across steps.
             size_t pos = 0, valid = 0;
             while (pos < n) {
                 unsigned c = (unsigned char)pending[pos];
@@ -557,17 +759,52 @@ struct Handler {
             if (stopped)
                 pending.clear();
         };
+
+        auto decode_t0 = Time::now();
+        auto step_prev_tp = decode_t0;
+        double decode_joules = 0.0;
+        auto last_pw_sample_tp = decode_t0;
+        auto last_pw = power.sample_active();
+
         while (generated < maximum && !stopped && !disconnected && !quitting) {
-            if (ready(fd, POLLRDHUP, 0) & (POLLERR | POLLHUP | POLLRDHUP)) {
+            if (explicit_abort.load(std::memory_order_acquire)) {
+                aborted = true;
+                break;
+            }
+            if (!detached && fd >= 0 && (ready(fd, POLLRDHUP, 0) & (POLLERR | POLLHUP | POLLRDHUP))) {
                 disconnected = true;
                 break;
             }
-            int ids[9];
-            int n = engine.next(ids);
+            int ids[9]{};
+            int draft_ids[9]{};
+            int draft_n = 0;
+            size_t step_h2d = 0;
+            const bool want_drafts = (ring.active_observers.load(std::memory_order_relaxed) > 0);
+            int n = engine.next_with_drafts(ids, draft_ids, &draft_n, &step_h2d, want_drafts);
+            auto step_now = Time::now();
+            double step_dt = std::max(1e-6, std::chrono::duration<double>(step_now - step_prev_tp).count());
+            step_prev_tp = step_now;
+            if (std::chrono::duration<double>(step_now - last_pw_sample_tp).count() >= 0.05) {
+                last_pw = power.sample_active();
+                last_pw_sample_tp = step_now;
+            }
+            if (last_pw.valid) {
+                decode_joules += last_pw.watts * step_dt;
+                total_joules += last_pw.watts * step_dt;
+            }
+            pdxe_h2d_total += step_h2d;
             ++steps;
+            int acc_drafts = std::max(0, std::min(8, n - 1));
+            tr.k_hist[acc_drafts]++;
+
+            // Collect committed step text for observer event without affecting main UTF-8 stream
+            int step_committed = 0;
+            step_text.clear();
+            bool step_thinking = thinking;
             for (int i = 0; i < n && generated < maximum && !stopped && !disconnected; ++i) {
                 int id = ids[i];
                 ++generated;
+                ++step_committed;
                 if (id == 248044 || id == 248046 ||
                     std::find(stop_ids.begin(), stop_ids.begin() + ni, id) != stop_ids.begin() + ni) {
                     flush(true);
@@ -578,18 +815,83 @@ struct Handler {
                 if (piece == "<think>" || piece == "</think>") {
                     flush(true);
                     thinking = piece == "<think>";
+                    step_thinking = thinking;
                 } else {
                     pending += piece;
+                    step_text.append(piece.data(), piece.size());
                     flush(false);
                 }
             }
+
+            double inst_tps = double(std::max(1, step_committed)) / step_dt;
+            double inst_jpt = last_pw.valid ? (last_pw.watts / std::max(1e-3, inst_tps)) : 0.0;
+
+            // Build draft lookahead text (only when drafts were captured for active observers)
+            draft_text.clear();
+            for (int di = 0; di < draft_n && di < 8; ++di) {
+                int did = draft_ids[di];
+                if (did >= 0 && did < 248320 && did != 248044 && did != 248046) {
+                    View dp = tokenizer.piece(did);
+                    if (dp != "<think>" && dp != "</think>")
+                        draft_text.append(dp.data(), dp.size());
+                }
+            }
+
+            // Emit compact decode_step event into pre-allocated ring (single lock acquisition)
+            tap_buf.clear();
+            tap_buf += "{\"type\":\"decode_step\",\"turn_id\":";
+            tap_buf += std::to_string(turn);
+            tap_buf += ",\"pos\":";
+            tap_buf += std::to_string(engine.current_pos());
+            tap_buf += ",\"accepted_count\":";
+            tap_buf += std::to_string(acc_drafts);
+            tap_buf += ",\"committed_count\":";
+            tap_buf += std::to_string(step_committed);
+            tap_buf += ",\"thinking\":";
+            tap_buf += step_thinking ? "true" : "false";
+            tap_buf += ",\"committed_ids\":[";
+            for (int i = 0; i < step_committed; ++i) {
+                if (i)
+                    tap_buf.push_back(',');
+                tap_buf += std::to_string(ids[i]);
+            }
+            tap_buf += "],\"committed_text\":";
+            json_append_escaped(tap_buf, step_text);
+            tap_buf += ",\"drafted_ids\":[";
+            for (int di = 0; di < draft_n; ++di) {
+                if (di)
+                    tap_buf.push_back(',');
+                tap_buf += std::to_string(draft_ids[di]);
+            }
+            tap_buf += "],\"drafted_text\":";
+            json_append_escaped(tap_buf, draft_text);
+            char numbuf[192];
+            int nn = snprintf(numbuf, sizeof(numbuf),
+                              ",\"inst_tok_s\":%.2f,\"inst_j_per_tok\":%.4f,\"power_w\":%.2f,"
+                              "\"pstate\":%d,\"pdxe_h2d_bytes\":%zu}",
+                              inst_tps, inst_jpt, last_pw.valid ? last_pw.watts : 0.0, last_pw.pstate, step_h2d);
+            if (nn > 0)
+                tap_buf.append(numbuf, size_t(nn));
+            {
+                std::lock_guard<std::mutex> lk(ring.mu);
+                ring.ring_pos = engine.current_pos();
+                ring.cached_prefix = engine.cached_prefix();
+                if (last_pw.valid)
+                    ring.last_watts = last_pw.watts;
+                if (last_pw.pstate >= 0)
+                    ring.last_pstate = last_pw.pstate;
+                ring.last_active_tp = step_now;
+                ring.publish_locked(tap_buf);
+            }
+            ring.signal_observers();
         }
-        if (!stopped && !disconnected)
+
+        if (!stopped && !disconnected && !aborted)
             flush(true);
-        if (in_tool_capture && !disconnected)
+        if (in_tool_capture && !disconnected && !aborted)
             drain_tool_capture(true);
-        const char *finish = !parsed_tool_calls.empty() ? "tool_calls" : (stopped ? "stop" : "length");
-        if (!disconnected && !quitting) {
+        const char *finish = aborted ? "aborted" : (!parsed_tool_calls.empty() ? "tool_calls" : (stopped ? "stop" : "length"));
+        if (!detached && !disconnected && !quitting && !aborted) {
             if (stream) {
                 if (!event(fd, {}, {}, finish) ||
                     (include_usage && !usage_event(fd, tokens.size(), generated, cached)) ||
@@ -630,78 +932,565 @@ struct Handler {
                 reply(fd, "200 OK", response);
             }
         }
+
+        auto decode_t1 = Time::now();
+        double decode_s = std::max(1e-6, std::chrono::duration<double>(decode_t1 - decode_t0).count());
         auto after = traffic();
+        tr.completion_tokens = generated;
+        tr.steps = steps;
+        tr.ring_pos = engine.current_pos();
+        tr.tg_tok_s = (generated > 0) ? (double(generated) / decode_s) : 0.0;
+        tr.total_joules = total_joules;
+        tr.j_per_tok = (generated > 0 && decode_joules > 0.0) ? (decode_joules / double(generated)) : 0.0;
+        tr.pdxe_h2d_bytes = pdxe_h2d_total;
+        tr.aborted = aborted || disconnected;
+        std::strncpy(tr.finish_reason, finish, sizeof(tr.finish_reason) - 1);
+        copy_preview(tr.content_preview, sizeof(tr.content_preview), content);
+        copy_preview(tr.reasoning_preview, sizeof(tr.reasoning_preview), reasoning);
+
+        tap_buf.clear();
+        char rbuf[512];
+        int rn = snprintf(
+            rbuf, sizeof(rbuf),
+            "{\"type\":\"turn_receipt\",\"turn_id\":%llu,\"prompt_tokens\":%d,\"cached_tokens\":%d,"
+            "\"completion_tokens\":%d,\"steps\":%d,\"spec_k\":%d,\"ring_pos\":%d,"
+            "\"pp_tok_s\":%.2f,\"tg_tok_s\":%.2f,\"total_joules\":%.4f,\"j_per_tok\":%.4f,"
+            "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"aborted\":%s,\"finish_reason\":\"%s\","
+            "\"k_hist\":[%u,%u,%u,%u,%u,%u,%u,%u,%u]}",
+            (unsigned long long)tr.turn_id, tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens,
+            tr.steps, tr.spec_k, tr.ring_pos, tr.pp_tok_s, tr.tg_tok_s, tr.total_joules, tr.j_per_tok,
+            tr.prefix_reuse_pct, (unsigned long long)tr.pdxe_h2d_bytes, tr.aborted ? "true" : "false",
+            tr.finish_reason, tr.k_hist[0], tr.k_hist[1], tr.k_hist[2], tr.k_hist[3], tr.k_hist[4],
+            tr.k_hist[5], tr.k_hist[6], tr.k_hist[7], tr.k_hist[8]);
+        if (rn > 0)
+            tr.end_seq = ring.publish({rbuf, size_t(rn)});
+        ring.record_receipt(tr);
+
+        {
+            std::lock_guard<std::mutex> lk(ring.mu);
+            ring.busy = false;
+            ring.active_turn_id = 0;
+            ring.ring_pos = tr.ring_pos;
+            ring.cached_prefix = engine.cached_prefix();
+            ring.last_active_tp = decode_t1;
+        }
+        ring.publish("{\"type\":\"idle_state\",\"busy\":false}");
+        active_client.store(-1, std::memory_order_release);
+        clear_explicit_abort();
+
         fprintf(stderr,
                 "{\"request\":%llu,\"prompt_tokens\":%zu,\"cached_tokens\":%d,\"prefilled_tokens\":%zu,"
                 "\"completion_tokens\":%d,\"steps\":%d,\"tool_calls\":%zu,\"disconnect\":%s,\"timed_h2d\":%llu,"
                 "\"timed_d2h\":%llu,\"malloc_calls\":%llu}\n",
                 (unsigned long long)turn, tokens.size(), cached, tokens.size() - cached, generated, steps,
-                parsed_tool_calls.size(), disconnected ? "true" : "false",
+                parsed_tool_calls.size(), (disconnected || aborted) ? "true" : "false",
                 (unsigned long long)(after.h2d - before.h2d), (unsigned long long)(after.d2h - before.d2h),
                 (unsigned long long)after.allocations);
     }
-    void handle(int fd) {
-        active_client = fd;
-        bool started = false;
-        try {
-            auto r = read_request(fd, wire);
-            if (r.line == "GET /health HTTP/1.1")
-                reply(fd, "200 OK", "{\"status\":\"ok\"}");
-            else if (r.line == "GET /v1/models HTTP/1.1") {
-                std::string models_json = "{\"object\":\"list\",\"data\":[{\"id\":";
-                quote(models_json, engine.model_id());
-                models_json += ",\"object\":\"model\",\"owned_by\":\"local\"}]}";
-                reply(fd, "200 OK", models_json);
-            } else if (r.line == "POST /v1/chat/completions HTTP/1.1")
-                chat(fd, r, started);
-            else
-                reply(fd, "404 Not Found", "{\"error\":\"unknown endpoint\"}");
-        } catch (const std::exception &e) {
-            if (!started && View(e.what()) == "request interrupted")
-                fprintf(stderr, "{\"aborted\":true,\"disconnect\":%s,\"quitting\":%s}\n",
-                        quitting ? "false" : "true", quitting ? "true" : "false");
-            if (!started && !quitting) {
-                packet = "{\"error\":";
-                quote(packet, e.what());
-                packet += '}';
-                reply(fd, "400 Bad Request", packet);
-            }
-        }
-        active_client = -1;
-    }
 };
+
+// Fixed-capacity non-blocking observer multiplexer (0 threads, 0 heap allocs per observer).
+struct ObserverSlot {
+    int fd = -1;
+    uint64_t last_seq = 0;
+    size_t pending_off = 0;
+    size_t pending_len = 0;
+    char pending_buf[ParadoxEventRing::kSlotBytes + 128]{};
+};
+
+static void build_state_json(std::string &out,
+                             std::array<ParadoxEventRing::TurnReceipt, ParadoxEventRing::kMaxReceipts> &copy_rec,
+                             const EngineInfo &info, const ParadoxEventRing &ring_c,
+                             const GpuPowerReader &power, int listen_port, int active_ctx, int spec_k) {
+    auto &ring = const_cast<ParadoxEventRing &>(ring_c);
+    out.clear();
+
+    bool busy = false;
+    uint64_t active_tid = 0, active_sseq = 0, latest_seq = 0;
+    int rpos = 0, cpref = 0, lpstate = -1;
+    double lwatts = 0.0;
+    double idle_s = 0.0;
+    size_t n_rec = 0, head_rec = 0;
+    {
+        std::lock_guard<std::mutex> lk(ring.mu);
+        busy = ring.busy;
+        active_tid = ring.active_turn_id;
+        active_sseq = ring.active_turn_start_seq;
+        latest_seq = ring.next_seq - 1;
+        rpos = ring.ring_pos;
+        cpref = ring.cached_prefix;
+        lwatts = ring.last_watts;
+        lpstate = ring.last_pstate;
+        idle_s = std::chrono::duration<double>(Time::now() - ring.last_active_tp).count();
+        n_rec = ring.receipt_count;
+        head_rec = ring.receipt_head;
+        for (size_t i = 0; i < n_rec; ++i)
+            copy_rec[i] = ring.receipts[(head_rec + ParadoxEventRing::kMaxReceipts - n_rec + i) %
+                                        ParadoxEventRing::kMaxReceipts];
+    }
+    if (!busy) {
+        auto ps = power.sample_passive_idle(idle_s);
+        if (ps.valid) {
+            lwatts = ps.watts;
+            if (ps.pstate >= 0)
+                lpstate = ps.pstate;
+        } else if (ps.pstate >= 0) {
+            lpstate = ps.pstate;
+            lwatts = ps.watts;
+        }
+    }
+
+    std::string pseudo = info.device_pseudonym.empty()
+                             ? compute_device_pseudonym(info.backend, info.arch, info.device_bdf)
+                             : info.device_pseudonym;
+
+    out += "{\"schema_version\":1,\"pid\":";
+    out += std::to_string(long(getpid()));
+    out += ",\"listen_addr\":\"127.0.0.1:";
+    out += std::to_string(listen_port);
+    out += "\",\"backend\":";
+    json_append_escaped(out, info.backend);
+    out += ",\"arch\":";
+    json_append_escaped(out, info.arch);
+    out += ",\"device_bdf\":";
+    json_append_escaped(out, info.device_bdf);
+    out += ",\"device_pseudonym\":";
+    json_append_escaped(out, pseudo);
+    out += ",\"model_id\":";
+    json_append_escaped(out, info.model_id);
+    out += ",\"engram_mode\":";
+    json_append_escaped(out, info.engram_mode);
+    char num[512];
+    int n = snprintf(
+        num, sizeof(num),
+        ",\"arena_bytes\":%llu,\"weight_bytes\":%llu,\"state_bytes\":%llu,\"scratch_bytes\":%llu,"
+        "\"vram_total_bytes\":%llu,\"engram_bytes\":%llu,\"max_ctx\":%d,\"spec_k\":%d,"
+        "\"busy\":%s,\"active_turn_id\":%llu,\"active_turn_start_seq\":%llu,\"latest_seq\":%llu,"
+        "\"ring_pos\":%d,\"cached_prefix\":%d,\"power_w\":%.2f,\"pstate\":%d,\"idle_seconds\":%.2f,\"turns\":[",
+        (unsigned long long)info.arena_bytes, (unsigned long long)info.weight_bytes,
+        (unsigned long long)info.state_bytes, (unsigned long long)info.scratch_bytes,
+        (unsigned long long)info.vram_total_bytes, (unsigned long long)info.engram_bytes,
+        active_ctx, spec_k, busy ? "true" : "false", (unsigned long long)active_tid,
+        (unsigned long long)active_sseq, (unsigned long long)latest_seq, rpos, cpref, lwatts, lpstate, idle_s);
+    out.append(num, size_t(n));
+
+    for (size_t i = 0; i < n_rec; ++i) {
+        if (i)
+            out.push_back(',');
+        const auto &tr = copy_rec[i];
+        char tb[512];
+        int tn = snprintf(
+            tb, sizeof(tb),
+            "{\"turn_id\":%llu,\"start_seq\":%llu,\"end_seq\":%llu,\"prompt_tokens\":%d,\"cached_tokens\":%d,"
+            "\"completion_tokens\":%d,\"steps\":%d,\"spec_k\":%d,\"ring_pos\":%d,"
+            "\"pp_tok_s\":%.2f,\"tg_tok_s\":%.2f,\"total_joules\":%.4f,\"j_per_tok\":%.4f,"
+            "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"aborted\":%s,\"detached\":%s,"
+            "\"finish_reason\":\"%s\",\"k_hist\":[%u,%u,%u,%u,%u,%u,%u,%u,%u],\"user_preview\":",
+            (unsigned long long)tr.turn_id, (unsigned long long)tr.start_seq, (unsigned long long)tr.end_seq,
+            tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens, tr.steps, tr.spec_k, tr.ring_pos,
+            tr.pp_tok_s, tr.tg_tok_s, tr.total_joules, tr.j_per_tok, tr.prefix_reuse_pct,
+            (unsigned long long)tr.pdxe_h2d_bytes, tr.aborted ? "true" : "false", tr.detached ? "true" : "false",
+            tr.finish_reason, tr.k_hist[0], tr.k_hist[1], tr.k_hist[2], tr.k_hist[3], tr.k_hist[4],
+            tr.k_hist[5], tr.k_hist[6], tr.k_hist[7], tr.k_hist[8]);
+        out.append(tb, size_t(tn));
+        json_append_escaped(out, tr.user_preview);
+        out += ",\"content\":";
+        json_append_escaped(out, tr.content_preview);
+        out += ",\"reasoning\":";
+        json_append_escaped(out, tr.reasoning_preview);
+        out.push_back('}');
+    }
+    out += "]}";
+}
+
+struct TurnWorkItem {
+    bool pending = false;
+    bool detached = false;
+    int client_fd = -1;
+    uint64_t turn_id = 0;
+    uint64_t pre_start_seq = 0;
+    size_t body_len = 0;
+    std::vector<char> body_buf;
+};
+
 void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
+    // Keep worker & HTTP threads sharing the pre-warmed main glibc arena (0 B steady-state RssAnon growth)
+    mallopt(M_ARENA_MAX, 1);
     Fd listener{fd};
-    std::atomic_bool loading{true};
-    std::jthread health([&](std::stop_token stop) {
-        while (!stop.stop_requested() && loading && !quitting) {
-            if (!ready(fd, POLLIN, 15))
-                continue;
-            Fd client{accept4(fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC)};
-            if (client.fd >= 0) {
-                char h[1024];
-                if (ready(client.fd, POLLIN, 30))
-                    recv(client.fd, h, sizeof(h), 0);
-                reply(client.fd, "503 Service Unavailable", "{\"status\":\"loading\"}");
+    auto ring = std::make_unique<ParadoxEventRing>();
+    GpuPowerReader power;
+    InstanceBeacon beacon;
+
+    // Shared work queue between HTTP/observer multiplexer (main thread) and dedicated GPU inference worker thread.
+    std::mutex work_mu;
+    std::condition_variable work_cv;
+    TurnWorkItem work;
+    work.body_buf.resize(max_input_bytes + 16384);
+    {
+        volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(work.body_buf.data());
+        for (size_t i = 0; i < work.body_buf.size(); i += 4096)
+            p[i] = 0;
+    }
+
+    std::atomic<bool> engine_ready{false};
+    std::atomic<bool> engine_failed{false};
+    std::string engine_error;
+    EngineInfo cached_info;
+    std::atomic<uint64_t> next_turn_id{1};
+
+    // Dedicated GPU worker thread creates, runs, and destroys Engine on ONE single OS thread (CUDA/HIP affinity).
+    std::thread worker([&]() {
+        std::unique_ptr<Engine> engine;
+        std::unique_ptr<Handler> handler;
+        try {
+            engine.reset(load(opts));
+            demand(opts.context <= engine->max_context(), "ctx-size exceeds loaded model context");
+            cached_info = engine->info();
+            cached_info.device_pseudonym =
+                compute_device_pseudonym(cached_info.backend, cached_info.arch, cached_info.device_bdf);
+            power.init(cached_info);
+            handler = std::make_unique<Handler>(*engine, opts, *ring, power);
+            engine_ready.store(true, std::memory_order_release);
+        } catch (const std::exception &e) {
+            engine_error = e.what();
+            engine_failed.store(true, std::memory_order_release);
+            return;
+        }
+
+        while (!quitting) {
+            int cli_fd = -1;
+            bool det = false;
+            uint64_t tid = 0, pre_seq = 0;
+            size_t blen = 0;
+            {
+                std::unique_lock<std::mutex> lk(work_mu);
+                work_cv.wait_for(lk, 25ms, [&]() { return work.pending || quitting; });
+                if (quitting)
+                    break;
+                if (!work.pending)
+                    continue;
+                cli_fd = work.client_fd;
+                det = work.detached;
+                tid = work.turn_id;
+                pre_seq = work.pre_start_seq;
+                blen = work.body_len;
+                // Copy into handler->wire before releasing work_mu so next check stays clean
+                std::memcpy(handler->wire.data(), work.body_buf.data(), blen);
+                work.client_fd = -1;
+            }
+
+            bool started = false;
+            try {
+                handler->execute_turn(cli_fd, handler->wire.data(), blen, det, tid, pre_seq, started);
+            } catch (const std::exception &e) {
+                if (!started && View(e.what()) == "request interrupted")
+                    fprintf(stderr, "{\"aborted\":true,\"disconnect\":%s,\"quitting\":%s}\n",
+                            quitting ? "false" : "true", quitting ? "true" : "false");
+                if (!det && cli_fd >= 0 && !started && !quitting) {
+                    handler->packet = "{\"error\":";
+                    quote(handler->packet, e.what());
+                    handler->packet += '}';
+                    reply(cli_fd, "400 Bad Request", handler->packet);
+                }
+                {
+                    std::lock_guard<std::mutex> lk(ring->mu);
+                    ring->busy = false;
+                    ring->active_turn_id = 0;
+                }
+            }
+            if (cli_fd >= 0)
+                close(cli_fd);
+            active_client.store(-1, std::memory_order_release);
+            clear_explicit_abort();
+            {
+                std::lock_guard<std::mutex> lk(work_mu);
+                work.pending = false;
             }
         }
+        handler.reset();
+        engine.reset();
     });
-    std::unique_ptr<Engine> engine(load(opts));
-    demand(opts.context <= engine->max_context(), "ctx-size exceeds loaded model context");
-    auto *handler = new Handler(*engine, opts);
-    loading = false;
-    health.join();
+
+    // Serve 503 loading responses until Engine initializes
+    while (!engine_ready.load(std::memory_order_acquire) && !engine_failed.load(std::memory_order_acquire) && !quitting) {
+        if (!ready(fd, POLLIN, 15))
+            continue;
+        Fd client{accept4(fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC)};
+        if (client.fd >= 0) {
+            char h[1024];
+            if (ready(client.fd, POLLIN, 30))
+                recv(client.fd, h, sizeof(h), 0);
+            reply(client.fd, "503 Service Unavailable", "{\"status\":\"loading\"}");
+        }
+    }
+    if (engine_failed.load(std::memory_order_acquire)) {
+        worker.join();
+        throw std::runtime_error(engine_error);
+    }
+    if (quitting) {
+        worker.join();
+        return;
+    }
+
+    int eff_spec_k = (opts.default_spec_k >= 0) ? opts.default_spec_k : cached_info.default_spec_k;
+    beacon.publish(cached_info, bound_listen_port, opts.context, eff_spec_k);
     auto init = traffic();
     fprintf(stderr, "{\"ready\":true,\"malloc_calls\":%llu,\"arena_bytes\":%llu}\n",
             (unsigned long long)init.allocations, (unsigned long long)init.allocated_bytes);
-    while (!quitting) {
-        if (!ready(fd, POLLIN, 25))
-            continue;
-        Fd client{accept4(fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC)};
-        if (client.fd >= 0)
-            handler->handle(client.fd);
+
+    // Pre-allocated HTTP request buffer, state JSON buffer & 16-slot observer array (0 heap allocations in steady state)
+    std::vector<char> http_buf(max_input_bytes + 16384);
+    {
+        volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(http_buf.data());
+        for (size_t i = 0; i < http_buf.size(); i += 4096)
+            p[i] = 0;
     }
-    engine.reset();
+    std::string state_buf, models_buf;
+    warm(state_buf, 512 * 1024);
+    warm(models_buf, 4096);
+    models_buf = "{\"object\":\"list\",\"data\":[{\"id\":";
+    quote(models_buf, cached_info.model_id);
+    models_buf += ",\"object\":\"model\",\"owned_by\":\"local\"}]}";
+    auto state_copy_rec = std::make_unique<std::array<ParadoxEventRing::TurnReceipt, ParadoxEventRing::kMaxReceipts>>();
+    {
+        volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(state_copy_rec->data());
+        for (size_t i = 0; i < sizeof(*state_copy_rec); i += 4096)
+            p[i] = 0;
+    }
+    constexpr int kMaxObservers = 16;
+    std::array<ObserverSlot, kMaxObservers> obs{};
+    {
+        volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(obs.data());
+        for (size_t i = 0; i < sizeof(obs); i += 4096)
+            p[i] = 0;
+    }
+
+    auto close_observer = [&](ObserverSlot &o) {
+        if (o.fd >= 0) {
+            close(o.fd);
+            o.fd = -1;
+            o.pending_off = 0;
+            o.pending_len = 0;
+            ring->active_observers.fetch_sub(1, std::memory_order_relaxed);
+        }
+    };
+
+    auto pump_observer = [&](ObserverSlot &o) {
+        while (o.fd >= 0) {
+            if (o.pending_off < o.pending_len) {
+                ssize_t n = send(o.fd, o.pending_buf + o.pending_off, o.pending_len - o.pending_off, MSG_NOSIGNAL);
+                if (n > 0) {
+                    o.pending_off += size_t(n);
+                    continue;
+                }
+                if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
+                    return;
+                // EPIPE / ECONNRESET / broken observer -> silently detach WITHOUT touching inference!
+                close_observer(o);
+                return;
+            }
+            size_t ev_len = 0;
+            uint64_t got_seq = ring->read_next(o.last_seq, o.pending_buf, ev_len);
+            if (got_seq == 0)
+                return;
+            o.last_seq = got_seq;
+            o.pending_off = 0;
+            o.pending_len = ev_len;
+        }
+    };
+
+    while (!quitting) {
+        pollfd pfds[2 + kMaxObservers]{};
+        int nfds = 0;
+        pfds[nfds++] = {fd, POLLIN, 0};
+        int notify_idx = -1;
+        if (ring->notify_fd >= 0) {
+            notify_idx = nfds;
+            pfds[nfds++] = {ring->notify_fd, POLLIN, 0};
+        }
+        int obs_map[kMaxObservers]{};
+        for (int i = 0; i < kMaxObservers; ++i) {
+            if (obs[i].fd >= 0) {
+                obs_map[nfds - (notify_idx >= 0 ? 2 : 1)] = i;
+                short ev = POLLRDHUP;
+                if (obs[i].pending_off < obs[i].pending_len)
+                    ev |= POLLOUT;
+                pfds[nfds++] = {obs[i].fd, ev, 0};
+            }
+        }
+
+        int pr = poll(pfds, nfds_t(nfds), 25);
+        if (pr < 0) {
+            if (errno == EINTR)
+                continue;
+            break;
+        }
+
+        // 1. Drain eventfd notifications & pump all attached observers
+        if (notify_idx >= 0 && (pfds[notify_idx].revents & POLLIN)) {
+            uint64_t drained = 0;
+            while (read(ring->notify_fd, &drained, sizeof(drained)) > 0) {
+            }
+            for (int i = 0; i < kMaxObservers; ++i)
+                if (obs[i].fd >= 0)
+                    pump_observer(obs[i]);
+        }
+
+        // 2. Handle observer writability / disconnects (never perturbs inference!)
+        int obs_base = (notify_idx >= 0 ? 2 : 1);
+        for (int pi = obs_base; pi < nfds; ++pi) {
+            int slot_i = obs_map[pi - obs_base];
+            if (obs[slot_i].fd < 0)
+                continue;
+            if (pfds[pi].revents & (POLLERR | POLLHUP | POLLRDHUP)) {
+                close_observer(obs[slot_i]);
+            } else if (pfds[pi].revents & POLLOUT) {
+                pump_observer(obs[slot_i]);
+            }
+        }
+
+        // 3. Accept incoming HTTP connections
+        if (pfds[0].revents & POLLIN) {
+            for (;;) {
+                int cfd = accept4(fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
+                if (cfd < 0)
+                    break;
+                try {
+                    auto req = read_request(cfd, http_buf);
+                    if (req.line == "GET /health HTTP/1.1") {
+                        bool is_busy = false;
+                        {
+                            std::lock_guard<std::mutex> lk(work_mu);
+                            is_busy = work.pending;
+                        }
+                        reply(cfd, "200 OK", is_busy ? "{\"status\":\"ok\",\"busy\":true}" : "{\"status\":\"ok\",\"busy\":false}");
+                        close(cfd);
+                    } else if (req.line == "GET /v1/models HTTP/1.1") {
+                        reply(cfd, "200 OK", models_buf);
+                        close(cfd);
+                    } else if (req.line == "GET /v1/paradox/state HTTP/1.1") {
+                        build_state_json(state_buf, *state_copy_rec, cached_info, *ring, power, bound_listen_port,
+                                         opts.context, eff_spec_k);
+                        reply(cfd, "200 OK", state_buf);
+                        close(cfd);
+                    } else if (req.line.starts_with("GET /v1/paradox/events") && req.line.ends_with(" HTTP/1.1")) {
+                        // Parse optional ?since=<seq>
+                        uint64_t since = 0;
+                        auto qpos = req.line.find("since=");
+                        if (qpos != View::npos) {
+                            View tail = req.line.substr(qpos + 6);
+                            auto sp = tail.find_first_of(" &");
+                            if (sp != View::npos)
+                                tail = tail.substr(0, sp);
+                            since = parse_u64_safe(tail, 0);
+                        }
+                        int free_slot = -1;
+                        for (int i = 0; i < kMaxObservers; ++i) {
+                            if (obs[i].fd < 0) {
+                                free_slot = i;
+                                break;
+                            }
+                        }
+                        if (free_slot < 0) {
+                            reply(cfd, "503 Service Unavailable", "{\"error\":\"observer slots full\"}");
+                            close(cfd);
+                        } else {
+                            constexpr View sse_hdr =
+                                "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\n"
+                                "Connection: close\r\n\r\n";
+                            auto &o = obs[free_slot];
+                            o.fd = cfd;
+                            o.last_seq = since;
+                            std::memcpy(o.pending_buf, sse_hdr.data(), sse_hdr.size());
+                            o.pending_off = 0;
+                            o.pending_len = sse_hdr.size();
+                            ring->active_observers.fetch_add(1, std::memory_order_relaxed);
+                            pump_observer(o);
+                        }
+                    } else if (req.line == "POST /v1/paradox/abort HTTP/1.1") {
+                        bool was_busy = false;
+                        {
+                            std::lock_guard<std::mutex> lk(work_mu);
+                            was_busy = work.pending;
+                        }
+                        if (was_busy)
+                            request_explicit_abort();
+                        reply(cfd, "200 OK", was_busy ? "{\"aborted\":true,\"was_busy\":true}" : "{\"aborted\":true,\"was_busy\":false}");
+                        close(cfd);
+                    } else if (req.line == "POST /v1/paradox/turns HTTP/1.1") {
+                        bool accepted = false;
+                        uint64_t tid = 0, sseq = 0;
+                        {
+                            std::lock_guard<std::mutex> lk(work_mu);
+                            if (!work.pending) {
+                                tid = next_turn_id.fetch_add(1, std::memory_order_relaxed);
+                                {
+                                    std::lock_guard<std::mutex> rlk(ring->mu);
+                                    sseq = ring->next_seq;
+                                }
+                                std::memcpy(work.body_buf.data(), req.body, req.bytes);
+                                work.body_len = req.bytes;
+                                work.detached = true;
+                                work.client_fd = -1;
+                                work.turn_id = tid;
+                                work.pre_start_seq = sseq;
+                                work.pending = true;
+                                accepted = true;
+                            }
+                        }
+                        if (!accepted) {
+                            reply(cfd, "409 Conflict", "{\"error\":\"turn already active\"}");
+                        } else {
+                            work_cv.notify_one();
+                            char abody[128];
+                            int an = snprintf(abody, sizeof(abody),
+                                              "{\"turn_id\":%llu,\"start_seq\":%llu,\"status\":\"accepted\"}",
+                                              (unsigned long long)tid, (unsigned long long)sseq);
+                            reply(cfd, "202 Accepted", {abody, size_t(an)});
+                        }
+                        close(cfd);
+                    } else if (req.line == "POST /v1/chat/completions HTTP/1.1") {
+                        bool queued = false;
+                        {
+                            std::lock_guard<std::mutex> lk(work_mu);
+                            if (!work.pending) {
+                                std::memcpy(work.body_buf.data(), req.body, req.bytes);
+                                work.body_len = req.bytes;
+                                work.detached = false;
+                                work.client_fd = cfd;
+                                work.turn_id = next_turn_id.fetch_add(1, std::memory_order_relaxed);
+                                work.pre_start_seq = 0;
+                                work.pending = true;
+                                queued = true;
+                            }
+                        }
+                        if (queued) {
+                            work_cv.notify_one();
+                            // Ownership of cfd transferred to inference worker
+                        } else {
+                            reply(cfd, "503 Service Unavailable", "{\"error\":\"server busy\"}");
+                            close(cfd);
+                        }
+                    } else {
+                        reply(cfd, "404 Not Found", "{\"error\":\"unknown endpoint\"}");
+                        close(cfd);
+                    }
+                } catch (const std::exception &e) {
+                    std::string err = "{\"error\":";
+                    quote(err, e.what());
+                    err += '}';
+                    reply(cfd, "400 Bad Request", err);
+                    close(cfd);
+                }
+            }
+        }
+    }
+
+    for (int i = 0; i < kMaxObservers; ++i)
+        close_observer(obs[i]);
+    work_cv.notify_all();
+    worker.join();
+    beacon.remove();
     if (listener.fd >= 0) {
         close(listener.fd);
         listener.fd = -1;
@@ -711,6 +1500,7 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
     fflush(nullptr);
     std::_Exit(0);
 }
+
 int render_chat_cli(const char *mode, const char *tokenizer_path, const char *family_override) {
     try {
         std::string body((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());

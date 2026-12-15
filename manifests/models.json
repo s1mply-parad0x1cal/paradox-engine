@@ -15,7 +15,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.7.0",
+      "compatible_engine_range": ">=0.5.1,<0.8.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.12,
         "panel_positions": 16384,
@@ -114,7 +114,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.7.0",
+      "compatible_engine_range": ">=0.5.1,<0.8.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.11,
         "panel_positions": 16384,
@@ -204,7 +204,7 @@
         "vram",
         "auto"
       ],
-      "compatible_engine_range": ">=0.5.0,<0.7.0",
+      "compatible_engine_range": ">=0.5.0,<0.8.0",
       "min_host_mem_available_bytes": 19864223744,
       "sealed_panel_bf16_quality": {
         "mean_bpw": 2.77,
@@ -326,7 +326,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.6.0,<0.7.0",
+      "compatible_engine_range": ">=0.6.0,<0.8.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 4.1373,
         "panel_positions": 16384,
@@ -444,6 +444,58 @@
           "greedy_tok_s": 153.4,
           "hot_k4_tok_s": 371.3,
           "hot_k4_joules_per_tok": 0.5846
+        }
+      ]
+    },
+    {
+      "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+      "base_model": "google/embeddinggemma-2",
+      "base_revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "license": "apache-2.0",
+      "task": "embedding",
+      "topology": "ENCODER",
+      "modalities": [
+        "text",
+        "code"
+      ],
+      "dimensions": [
+        768,
+        512,
+        256,
+        128
+      ],
+      "hf_repo": "s1mply-parad0x1cal/EmbeddingGemma-2-270M-IDP-PDX",
+      "hf_revision": "8cf9de60e0b9ea06ced1496ff3aa9de70c14e6ef",
+      "pdx_filename": "EmbeddingGemma-2-270M-idp-v2-v0.7.pdx",
+      "byte_size": 175042560,
+      "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+      "tokenizer_sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+      "role_config_sha256": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+      "probe_fixture_sha256": "78064736550665e36da79c081ee78af07236c519ea5a5282e66d615382f737e2",
+      "pdx_format_version": 2,
+      "arena_bytes": 360681472,
+      "chat_template_family": "NONE",
+      "compatible_engine_range": ">=0.7.0,<0.8.0",
+      "qualified_matrix": [
+        {
+          "arch": "sm_61",
+          "device_name": "NVIDIA GeForce GTX 1070",
+          "backend": "CUDA",
+          "max_qualified_ctx": 8192,
+          "arena_bytes": 360681472,
+          "measured_peak_vram_mib": 454.0,
+          "zero_gtt_spill": null,
+          "receipt_path": "docs/v0.7/embeddinggemma2/receipts/p3/api-stress.json"
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 8192,
+          "arena_bytes": 360681472,
+          "measured_peak_vram_mib": 486.57421875,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.7/embeddinggemma2/receipts/p3/api-stress.json"
         }
       ]
     }

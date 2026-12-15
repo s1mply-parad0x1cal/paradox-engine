@@ -1,0 +1,20 @@
+{
+  "Q4_0": {
+    "bytes": 177639648,
+    "identical_conversions": 2,
+    "sha256": "0cf08ef5e5367eadebfb70c7e56783016a32aae3b0b854e035efe1165481adf4"
+  },
+  "Q4_K_M": {
+    "bytes": 181694688,
+    "identical_conversions": 2,
+    "sha256": "1535a9fb5ab79d13bd7b8f918e4a41551ca4585c180d0acf2320e4eda28ddfa9"
+  },
+  "bf16": "68bae29d62fb8c7d23e98d21fd4662753ddd636e6b62b8a70dfe059a9844f216",
+  "threads": 4,
+  "tools": {
+    "libggml-cpu.so": "d0bf5d40679ad526059832621e314bdede89ea8f4f9776152882187bb1f5ae85",
+    "libllama-quantize-impl.so": "0d0d2669e5920e1dd5539025522f5ea326fb323ba5266adfe8015b8b9cfc760a",
+    "libllama.so": "514866d56c69debf77de1f3220360bedab514e6beff288cd3fc5fbe5448f47ea",
+    "llama-quantize": "b674b810cb011ffd7eb445cb6956ab432ba1d75725bd552ad3b38f32f2c12952"
+  }
+}

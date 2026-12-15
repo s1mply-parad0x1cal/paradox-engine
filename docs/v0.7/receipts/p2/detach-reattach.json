@@ -1,0 +1,26 @@
+{
+  "turn_id": 1,
+  "completion_tokens": 128,
+  "tg_tok_s": 126.98,
+  "finish_reason": "length",
+  "reattach_buffer_commits": 38,
+  "reattach_ui_audit": {
+    "gpu_fds": [],
+    "gpu_fd_count": 0,
+    "gpu_libs_mapped": [],
+    "gpu_lib_count": 0,
+    "rss_anon_bytes": 8089600,
+    "rss_anon_mib": 7.71,
+    "rss_le_64_mib": true,
+    "pass": true
+  },
+  "reattach_idle_3s_commits": 0,
+  "ui2_clean_exit_rc": 0,
+  "engine_sigterm_rc": 0,
+  "engine_exit_traffic": {
+    "allocs": 1,
+    "bytes": 1842987008,
+    "frees": 1
+  },
+  "pass": true
+}

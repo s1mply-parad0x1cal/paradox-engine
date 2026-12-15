@@ -26,7 +26,12 @@ jobs:
           m = json.load(open("manifests/models.json"))
           assert m["schema_version"] == 1 and len(m["models"]) >= 3
           for entry in m["models"]:
-              qp = entry["sealed_panel_bf16_quality"]["quality_report_path"]
+              if entry.get("topology") == "ENCODER":
+                  qp = "docs/v0.7/embeddinggemma2/p1-results.md"
+                  gate = json.load(open("docs/v0.7/embeddinggemma2/receipts/p1/gate.json"))
+                  assert gate["status"] == "PASS" and gate["image_sha256"] == entry["sha256"]
+              else:
+                  qp = entry["sealed_panel_bf16_quality"]["quality_report_path"]
               assert pathlib.Path(qp).is_file(), f"Missing {qp}"
               for qm in entry["qualified_matrix"]:
                   rp = qm["receipt_path"]

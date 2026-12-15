@@ -1,0 +1,363 @@
+{
+  "audits": {
+    "all_vs_public": {
+      "contains_reference": 0,
+      "exact": 0,
+      "inside_reference": 0,
+      "jaccard": 0,
+      "sha256": 0
+    },
+    "blind_vs_fit": {
+      "contains_reference": 0,
+      "exact": 0,
+      "inside_reference": 0,
+      "jaccard": 0,
+      "sha256": 0
+    },
+    "train_vs_validation": {
+      "contains_reference": 0,
+      "exact": 0,
+      "inside_reference": 0,
+      "jaccard": 0,
+      "sha256": 0
+    }
+  },
+  "blind_policy": "Equal strata. Paired BF16, student and Q4_0. Report deltas and source-grouped uncertainty. Compare matched BF16 macro losses to the P0 limits.",
+  "changes": {
+    "train": {
+      "by_original_language": {
+        "fiqa": 5,
+        "go": 21,
+        "java": 47,
+        "javascript": 49,
+        "php": 47,
+        "pubmed": 3,
+        "python": 53,
+        "ruby": 47
+      },
+      "replaced_pairs": 272,
+      "retained_pairs": 1776
+    },
+    "validation": {
+      "by_original_language": {
+        "fiqa": 2,
+        "go": 15,
+        "java": 9,
+        "javascript": 15,
+        "php": 17,
+        "pubmed": 3,
+        "python": 13,
+        "ruby": 13
+      },
+      "replaced_pairs": 87,
+      "retained_pairs": 425
+    }
+  },
+  "exclusions_sha": "df4056232f83006c48791372afe4ffad2936c15e04101a4069fdac2ec5a15f07",
+  "group_or_id_hits": 0,
+  "jaccard": "unique five-word shingle sets >=0.80",
+  "normalization": "NFKC, casefold, whitespace collapse, remove task/query and title/text prefixes",
+  "original_affected": 676,
+  "original_exact_train": 70,
+  "original_exact_validation": 24,
+  "p0_sha": "e68de79d3ca63775d0e9e65a8a50fe5c105140f31bece1aabe52df9f9c4386ad",
+  "pre_scrub_item_matches": {
+    "contains_reference": 342,
+    "exact": 94,
+    "inside_reference": 248,
+    "jaccard": 8
+  },
+  "public": {
+    "code": {
+      "AppsRetrieval": {
+        "documents": 8765,
+        "queries": 3765
+      },
+      "COIRCodeSearchNetRetrieval": {
+        "documents": 1003765,
+        "queries": 52561
+      },
+      "CodeEditSearchRetrieval": {
+        "documents": 13000,
+        "queries": 13000
+      },
+      "CodeFeedbackMT": {
+        "documents": 66383,
+        "queries": 13277
+      },
+      "CodeFeedbackST": {
+        "documents": 156526,
+        "queries": 31306
+      },
+      "CodeSearchNetCCRetrieval": {
+        "documents": 1005474,
+        "queries": 52561
+      },
+      "CodeSearchNetRetrieval": {
+        "documents": 6000,
+        "queries": 6000
+      },
+      "CodeTransOceanContest": {
+        "documents": 1008,
+        "queries": 221
+      },
+      "CodeTransOceanDL": {
+        "documents": 816,
+        "queries": 180
+      },
+      "CosQA": {
+        "documents": 20604,
+        "queries": 500
+      },
+      "StackOverflowQA": {
+        "documents": 19931,
+        "queries": 1994
+      },
+      "SyntheticText2SQL": {
+        "documents": 105851,
+        "queries": 5851
+      }
+    },
+    "empty": 1,
+    "lock_sha": "a8f8144fc9f27df2f90f33095d2d3bb692f81159efb636bd167e8db365ddda20",
+    "rows": 2608481,
+    "sealed": 16384,
+    "sha256": "39283d4336eda24471640d8d2ed1e7c2830c278bbe6a5d7fe621251c254fe7fa",
+    "short": {
+      "1": 11,
+      "10": 188,
+      "11": 289,
+      "12": 436,
+      "13": 703,
+      "14": 924,
+      "15": 1187,
+      "16": 1530,
+      "17": 1921,
+      "18": 2184,
+      "19": 2550,
+      "2": 12,
+      "20": 2802,
+      "21": 3052,
+      "22": 3471,
+      "23": 3691,
+      "24": 3991,
+      "25": 4395,
+      "26": 4938,
+      "27": 5319,
+      "28": 5848,
+      "29": 6105,
+      "3": 12,
+      "30": 6683,
+      "31": 6930,
+      "32": 7609,
+      "4": 41,
+      "5": 46,
+      "6": 33,
+      "7": 66,
+      "8": 93,
+      "9": 118
+    },
+    "sts_sentences": 2758
+  },
+  "recipe": "d866df4d14ac",
+  "seed": "V7E-P1R-01",
+  "sha256_all_lengths": true,
+  "sources_sha": "e298d5e8d1ba5e885a3cd2d41c57afc3efa73f247ff816911437fb2bf2e4bfc8",
+  "split": {
+    "blind": {
+      "files": {
+        "documents": {
+          "count": 1536,
+          "languages": {
+            "ar": 48,
+            "bn": 48,
+            "fi": 48,
+            "fiqa": 384,
+            "go": 72,
+            "hi": 48,
+            "id": 48,
+            "java": 72,
+            "javascript": 72,
+            "ko": 48,
+            "php": 72,
+            "pubmed": 384,
+            "python": 72,
+            "ruby": 24,
+            "sw": 48,
+            "te": 48
+          },
+          "sha256": "a3afdfce0d43b301d49bfc4ca994788b9848d19331525d0b56754c02f3a9c13d",
+          "strata": {
+            "code": 384,
+            "long": 384,
+            "multi": 384,
+            "technical": 384
+          },
+          "tokens": 1847712
+        },
+        "queries": {
+          "count": 512,
+          "languages": {
+            "ar": 16,
+            "bn": 16,
+            "fi": 16,
+            "fiqa": 128,
+            "go": 24,
+            "hi": 16,
+            "id": 16,
+            "java": 24,
+            "javascript": 24,
+            "ko": 16,
+            "php": 24,
+            "pubmed": 128,
+            "python": 24,
+            "ruby": 8,
+            "sw": 16,
+            "te": 16
+          },
+          "sha256": "b8f4a0cd6c3233824380b55cc583151cc6b4d86364bc34c7b74d793b3431876a",
+          "strata": {
+            "code": 128,
+            "long": 128,
+            "multi": 128,
+            "technical": 128
+          },
+          "tokens": 47845
+        }
+      },
+      "qrels_sha": "6a450b41d033a986f58f9932b73e214295e09e4d68fcfe4ce7823bcf6cfa89cd"
+    },
+    "train": {
+      "files": {
+        "documents": {
+          "count": 2048,
+          "languages": {
+            "ar": 64,
+            "bn": 64,
+            "english": 8,
+            "fi": 64,
+            "fiqa": 507,
+            "go": 86,
+            "hi": 64,
+            "id": 64,
+            "java": 86,
+            "javascript": 85,
+            "ko": 64,
+            "php": 85,
+            "pubmed": 509,
+            "python": 85,
+            "ruby": 85,
+            "sw": 64,
+            "te": 64
+          },
+          "sha256": "5a8105a896e6ba932e95ba95f4fe26f1e9582727cecd4fbb31af603de21a858e",
+          "strata": {
+            "code": 512,
+            "long": 512,
+            "multi": 512,
+            "technical": 512
+          },
+          "tokens": 2410556
+        },
+        "queries": {
+          "count": 2048,
+          "languages": {
+            "ar": 64,
+            "bn": 64,
+            "english": 8,
+            "fi": 64,
+            "fiqa": 507,
+            "go": 86,
+            "hi": 64,
+            "id": 64,
+            "java": 86,
+            "javascript": 85,
+            "ko": 64,
+            "php": 85,
+            "pubmed": 509,
+            "python": 85,
+            "ruby": 85,
+            "sw": 64,
+            "te": 64
+          },
+          "sha256": "889ae07c47174b9601a7beffbf255ab9be9d53301922e0e0e7b23d339eea7d48",
+          "strata": {
+            "code": 512,
+            "long": 512,
+            "multi": 512,
+            "technical": 512
+          },
+          "tokens": 190136
+        }
+      },
+      "qrels_sha": "6a3c8a6f0f3fb375917eef888359fe820a41e93fdf723131a1a2dd0cc9b2d377"
+    },
+    "validation": {
+      "files": {
+        "documents": {
+          "count": 512,
+          "languages": {
+            "ar": 16,
+            "bn": 16,
+            "english": 5,
+            "fi": 16,
+            "fiqa": 126,
+            "go": 22,
+            "hi": 16,
+            "id": 16,
+            "java": 22,
+            "javascript": 21,
+            "ko": 16,
+            "php": 21,
+            "pubmed": 125,
+            "python": 21,
+            "ruby": 21,
+            "sw": 16,
+            "te": 16
+          },
+          "sha256": "62f058a4c8065909f2b3c6ce727cdf0c0dd8aae3eaaf71a1e2fbfa300b6dad33",
+          "strata": {
+            "code": 128,
+            "long": 128,
+            "multi": 128,
+            "technical": 128
+          },
+          "tokens": 584266
+        },
+        "queries": {
+          "count": 512,
+          "languages": {
+            "ar": 16,
+            "bn": 16,
+            "english": 5,
+            "fi": 16,
+            "fiqa": 126,
+            "go": 22,
+            "hi": 16,
+            "id": 16,
+            "java": 22,
+            "javascript": 21,
+            "ko": 16,
+            "php": 21,
+            "pubmed": 125,
+            "python": 21,
+            "ruby": 21,
+            "sw": 16,
+            "te": 16
+          },
+          "sha256": "442583aed94ba713898ae0644c9b87f250fe1c66cd75663eb23725fb35175f59",
+          "strata": {
+            "code": 128,
+            "long": 128,
+            "multi": 128,
+            "technical": 128
+          },
+          "tokens": 46401
+        }
+      },
+      "qrels_sha": "cc14de2f58f10a1fdb51462b244d84df70aa0f6390eebca1d24b08974f2ab74b"
+    }
+  },
+  "substring": "complete normalized body in either direction",
+  "substring_min_chars": 24
+}

@@ -1,0 +1,16 @@
+{
+  "backend": "hip",
+  "control": "Q4_0",
+  "difference": 0.009144883212191868,
+  "dimensions": 768,
+  "documents": 3072,
+  "ndcg10": {
+    "Q4_0": 0.8713718085194864,
+    "student": 0.8805166917316782,
+    "teacher": 0.8824049913488978
+  },
+  "p0_control_sha": "1702be84e32cd488a16b719a976784304a22a536c98e0c6f512ae73e46b40603",
+  "queries": 1024,
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "vectors_sha": "3eb4d88a9adcac6e1b55562f8742761073937970adc4a9a16e89bdcf2681fbba"
+}

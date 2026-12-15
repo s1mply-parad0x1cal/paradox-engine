@@ -1,0 +1,16 @@
+{
+  "backend": "cuda",
+  "control": "Q4_0",
+  "difference": 0.00969318252030571,
+  "dimensions": 768,
+  "documents": 3072,
+  "ndcg10": {
+    "Q4_0": 0.8708235092113725,
+    "student": 0.8805166917316782,
+    "teacher": 0.8824049913488978
+  },
+  "p0_control_sha": "f739e8a9b29f3a6062829816e3596f0657a83df7bbc006b09011176201e1b1cf",
+  "queries": 1024,
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "vectors_sha": "a10ef90103ab4ff95130f1a8568f4eabb9956a8cac0056687248b88741351155"
+}

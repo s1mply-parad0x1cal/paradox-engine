@@ -1,0 +1,61 @@
+{
+  "arithmetic": "BF16 checkpoint loaded exactly into FP32. Eager Transformers, 512-row query tiles, inclusive +/-512 local mask, all valid keys for global, FP32 mean then normalize.",
+  "check": {
+    "fp32_eager": {
+      "max_abs": 1.7136335372924805e-07,
+      "min_cos": 1.0
+    },
+    "repeat_bit_errors": 0,
+    "st": {
+      "max_abs": 1.7508864402770996e-07,
+      "min_cos": 0.9999998807907104
+    }
+  },
+  "cooling_seconds": 553.25,
+  "count": 16384,
+  "fixtures_sha256": {
+    "0": "881293a16ff9363a3c992123504544ae0e3377d4acad7f7eed95b47c001b98a8",
+    "23": "1370dc3312075bcb808138804d9a6b266740dc5a123b4e0bb5a1e584d86c0eba",
+    "5": "23de975579b27494be2884279a098fe0b87a238fc75405cea36f444359207289",
+    "ids": "5f161702d66ad78a97c1addaed5fed3995488ad6282f57b38f66545cef20d758",
+    "offsets": "ca8e8b7c3c120210c5e20890425f0501e3a0d6a46c34c01f1bd37652a5564326",
+    "pool": "0ac356a118a12f689bee92da948c5b410ce186c600103b0245f039f15d83b005",
+    "pre_l2": "24149686408d4c4ba06e2c572f20ae326f08fdaebc89106c250897ea74f803eb",
+    "probe": "b2709d89ec4a3e39c6a66a7eba6c55a1b69adc54bc77909e5bfaf4b3527c6c53",
+    "teacher": "92d56b4959eab8e48cfa50f8acb879ac9b5742655d8ab54284a3b6369dadb308"
+  },
+  "implementation_sha": "1a00407ff8d89e5f656b2805c122339be5e517b8ff882ad306ed616a1073fc4b",
+  "libraries": {
+    "numpy": "2.5.5",
+    "safetensors": "0.8.0",
+    "sentence-transformers": "6.1.0",
+    "tokenizers": "0.23.3",
+    "torch": "2.15.0",
+    "transformers": "5.24.1"
+  },
+  "max_norm_error": 1.1920928955078125e-07,
+  "source_sha": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+  "splits_sha": "c7fbd9aa6bbbf81bc5baf4a780f3152416d715eac6fb6060a8f3cc01eebc712d",
+  "telemetry": {
+    "backend": "hip",
+    "gtt_peak_B": 17891328,
+    "hotspot_C_max": 99.0,
+    "mean_clock_MHz": 1527.35487020913,
+    "memory_peaks_B": {
+      "anon": 3727765504,
+      "file": 483053568,
+      "swap": 0,
+      "total_rss": 4306939904
+    },
+    "min_free_MiB": 9786.6875,
+    "power_w": 190.86491984701766,
+    "router_unchanged": true,
+    "samples": 12289,
+    "scope_memory_peak": 5224497152,
+    "temp_C_max": 69.0,
+    "trace_sha": "ac20da23d8fbe3ae465bbf9a36d14fdd2dcdcada532ac9289598c224fa67582d",
+    "voltage": "-50mV",
+    "vram_peak_B": 3857670144
+  },
+  "torch_hip": "7.17.0"
+}

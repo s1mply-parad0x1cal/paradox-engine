@@ -1,0 +1,254 @@
+{
+  "near_duplicate": "NFKC casefold whitespace, word 5-shingle Jaccard >=0.8, prefix join rejects prior matches",
+  "negative": "Highest TF-IDF within split and stratum outside positive group and known positives, same language for MIRACL. Unjudged possible.",
+  "overlap": {
+    "group": 0,
+    "id": 0,
+    "ids_sha": 0,
+    "norm_sha": 0,
+    "rendered_sha": 0
+  },
+  "packs": {
+    "train": 64,
+    "validation": 16
+  },
+  "prompts_sha": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+  "public_test_in_calibration": false,
+  "rejections": {
+    "group": 40,
+    "id": 721,
+    "near": 5,
+    "norm_sha": 51
+  },
+  "seed": "v7e-p0-1",
+  "sources_sha": "c9ae773ba3aaea1fda486095d5386c650f46f22ce9baa15c3821a399955a6bb7",
+  "split": {
+    "sealed": {
+      "files": {
+        "documents": {
+          "count": 12288,
+          "sha256": "77f0732f8ecd43c836860492705abecb4ab65612ab5b56008d2bef5ff98fc4b0",
+          "sources": {
+            "NFCorpus": 450,
+            "SciFact": 750,
+            "ar": 384,
+            "bn": 384,
+            "fi": 384,
+            "fiqa": 1872,
+            "go": 506,
+            "hi": 384,
+            "id": 384,
+            "java": 557,
+            "javascript": 587,
+            "ko": 384,
+            "php": 577,
+            "pubmed": 2699,
+            "python": 538,
+            "qasper": 373,
+            "ruby": 307,
+            "sw": 384,
+            "te": 384
+          },
+          "strata": {
+            "code": 3072,
+            "long": 3072,
+            "multi": 3072,
+            "technical": 3072
+          },
+          "tokens": 14822746
+        },
+        "queries": {
+          "count": 4096,
+          "sha256": "ed80600bf9ca6b952a68aef67ef760782e5cc5d24554cd4990f694500c0c362a",
+          "sources": {
+            "NFCorpus": 150,
+            "SciFact": 250,
+            "ar": 128,
+            "bn": 128,
+            "fi": 128,
+            "fiqa": 624,
+            "go": 170,
+            "hi": 128,
+            "id": 128,
+            "java": 175,
+            "javascript": 204,
+            "ko": 128,
+            "php": 202,
+            "pubmed": 651,
+            "python": 177,
+            "qasper": 373,
+            "ruby": 96,
+            "sw": 128,
+            "te": 128
+          },
+          "strata": {
+            "code": 1024,
+            "long": 1024,
+            "multi": 1024,
+            "technical": 1024
+          },
+          "tokens": 279400
+        }
+      },
+      "grades": {
+        "0": 1437,
+        "1": 6298,
+        "2": 147
+      },
+      "groups": 8949,
+      "hard_negative_positive_tfidf": 4061,
+      "long_range": [
+        2049,
+        8190
+      ],
+      "qrels_sha": "31d131093e592a48e4704720494a0c887f498e971f9ad050a3f18e79f466b3dd"
+    },
+    "train": {
+      "files": {
+        "documents": {
+          "count": 2048,
+          "sha256": "2f3ab5d00e0bad358ed22de2983b626417a2cb8f4418da0938bbe26026870aab",
+          "sources": {
+            "ar": 64,
+            "bn": 64,
+            "fi": 64,
+            "fiqa": 512,
+            "go": 86,
+            "hi": 64,
+            "id": 64,
+            "java": 86,
+            "javascript": 85,
+            "ko": 64,
+            "php": 85,
+            "pubmed": 512,
+            "python": 85,
+            "ruby": 85,
+            "sw": 64,
+            "te": 64
+          },
+          "strata": {
+            "code": 512,
+            "long": 512,
+            "multi": 512,
+            "technical": 512
+          },
+          "tokens": 2431249
+        },
+        "queries": {
+          "count": 2048,
+          "sha256": "0df400851b39b20f11e53f6792f330c9d87387d9d89ea5443006e9ae0a8efd4a",
+          "sources": {
+            "ar": 64,
+            "bn": 64,
+            "fi": 64,
+            "fiqa": 512,
+            "go": 86,
+            "hi": 64,
+            "id": 64,
+            "java": 86,
+            "javascript": 85,
+            "ko": 64,
+            "php": 85,
+            "pubmed": 512,
+            "python": 85,
+            "ruby": 85,
+            "sw": 64,
+            "te": 64
+          },
+          "strata": {
+            "code": 512,
+            "long": 512,
+            "multi": 512,
+            "technical": 512
+          },
+          "tokens": 190541
+        }
+      },
+      "grades": {
+        "0": 9,
+        "1": 2053
+      },
+      "groups": 1855,
+      "hard_negative_positive_tfidf": 2036,
+      "long_range": [
+        2053,
+        8123
+      ],
+      "qrels_sha": "a5fe32bf6b979d0b2864d23d7861a29b7811336d7df9132c89b70fc275bb699c"
+    },
+    "validation": {
+      "files": {
+        "documents": {
+          "count": 512,
+          "sha256": "3b0649eca844090da481226c360cdb48a9debe0d7b3dd44babd8ee9d1e9b339d",
+          "sources": {
+            "ar": 16,
+            "bn": 16,
+            "fi": 16,
+            "fiqa": 128,
+            "go": 22,
+            "hi": 16,
+            "id": 16,
+            "java": 22,
+            "javascript": 21,
+            "ko": 16,
+            "php": 21,
+            "pubmed": 128,
+            "python": 21,
+            "ruby": 21,
+            "sw": 16,
+            "te": 16
+          },
+          "strata": {
+            "code": 128,
+            "long": 128,
+            "multi": 128,
+            "technical": 128
+          },
+          "tokens": 590665
+        },
+        "queries": {
+          "count": 512,
+          "sha256": "afa69ef8a05a6e8f2adb5fe0b84ddf5ea7ef17d85f88a7bd525aea7ea1af9145",
+          "sources": {
+            "ar": 16,
+            "bn": 16,
+            "fi": 16,
+            "fiqa": 128,
+            "go": 22,
+            "hi": 16,
+            "id": 16,
+            "java": 22,
+            "javascript": 21,
+            "ko": 16,
+            "php": 21,
+            "pubmed": 128,
+            "python": 21,
+            "ruby": 21,
+            "sw": 16,
+            "te": 16
+          },
+          "strata": {
+            "code": 128,
+            "long": 128,
+            "multi": 128,
+            "technical": 128
+          },
+          "tokens": 46754
+        }
+      },
+      "grades": {
+        "0": 2,
+        "1": 512
+      },
+      "groups": 471,
+      "hard_negative_positive_tfidf": 510,
+      "long_range": [
+        2052,
+        8162
+      ],
+      "qrels_sha": "faab0a1863b296fcf49491ebd069420ed8f1e708cce0544f103f46f3cfc02c7b"
+    }
+  },
+  "triples_per_pack": 32
+}

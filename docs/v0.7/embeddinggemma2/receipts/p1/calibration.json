@@ -1,0 +1,14 @@
+{
+  "probe_max_abs": 2.1606683731079102e-07,
+  "source_sha": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+  "train": {
+    "representatives": 116,
+    "rows": 4096,
+    "sha256": "0796880591da7ea3d0bde6f2f31084cf735c010b6169f9080e8a1fe651056c75"
+  },
+  "validation": {
+    "representatives": 29,
+    "rows": 1024,
+    "sha256": "747bbc9c76c482c931dbf889950a9384a310261ef72b5a6e82bf3929003f4a15"
+  }
+}

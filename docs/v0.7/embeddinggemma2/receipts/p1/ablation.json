@@ -1,0 +1,191 @@
+{
+  "activation": "FP32, folded FWHT then Q8 from plus_q8 onward",
+  "alternate_lookup_rows": 12018,
+  "hot_source": "train IDs only, preserve BOS EOS PAD",
+  "matched_input_relative_rms": {
+    "0": {
+      "block": 0.0697559043765068,
+      "down": 0.08351094275712967,
+      "gate_up": 0.03461083024740219,
+      "o": 0.04533500596880913,
+      "ple_gate": 0.06681220233440399,
+      "ple_out": 0.08542487025260925,
+      "qkv": 0.0002870234602596611
+    },
+    "23": {
+      "block": 0.026317855343222618,
+      "down": 0.04711340740323067,
+      "gate_up": 0.02359509840607643,
+      "o": 0.047793373465538025,
+      "ple_gate": 0.026307692751288414,
+      "ple_out": 0.07945003360509872,
+      "qkv": 0.00015029766655061394
+    },
+    "5": {
+      "block": 0.05987263843417168,
+      "down": 0.0701385959982872,
+      "gate_up": 0.033375658094882965,
+      "o": 0.0725996345281601,
+      "ple_gate": 0.061210449784994125,
+      "ple_out": 0.06953037530183792,
+      "qkv": 0.000873022829182446
+    },
+    "lookup": 0.024907464161515236,
+    "pooled": 0.08485226333141327
+  },
+  "per_case": {
+    "4a_hot32k": {
+      "code": 0.9769331095982161,
+      "cosine": 0.9954171180725098,
+      "documents": 116,
+      "ndcg10": 0.9838166107328874,
+      "p01": 0.9880796074867249,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "4a_uniform_rate16": {
+      "code": 0.9769331095982161,
+      "cosine": 0.9951633214950562,
+      "documents": 116,
+      "ndcg10": 0.9835374160993311,
+      "p01": 0.9886583685874939,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0011167785342252046
+    },
+    "bf16": {
+      "code": 0.96875,
+      "cosine": 1.0,
+      "documents": 116,
+      "ndcg10": 0.9817708333333333,
+      "p01": 0.9999998807907104,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "lookup_q6": {
+      "code": 0.9769331095982161,
+      "cosine": 0.9999245405197144,
+      "documents": 116,
+      "ndcg10": 0.9838166107328874,
+      "p01": 0.9997573494911194,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "plus_4a": {
+      "code": 0.9769331095982161,
+      "cosine": 0.9955973029136658,
+      "documents": 116,
+      "ndcg10": 0.9838166107328874,
+      "p01": 0.9899659752845764,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "plus_gptq": {
+      "code": 0.9769331095982161,
+      "cosine": 0.9958100914955139,
+      "documents": 116,
+      "ndcg10": 0.9838166107328874,
+      "p01": 0.9887446761131287,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "plus_q8": {
+      "code": 0.96875,
+      "cosine": 0.99482661485672,
+      "documents": 116,
+      "ndcg10": 0.9821282372985629,
+      "p01": 0.9908069968223572,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "selected_after_4b": {
+      "code": 0.9769331095982161,
+      "cosine": 0.9956466555595398,
+      "documents": 116,
+      "ndcg10": 0.9835374160993311,
+      "p01": 0.9899072051048279,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0011167785342252046
+    },
+    "trunk": {
+      "code": 0.96875,
+      "cosine": 0.994904100894928,
+      "documents": 116,
+      "ndcg10": 0.9821282372985629,
+      "p01": 0.9908954501152039,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    },
+    "trunk_q6": {
+      "code": 0.96875,
+      "cosine": 0.9948486089706421,
+      "documents": 116,
+      "ndcg10": 0.9817708333333333,
+      "p01": 0.9908530712127686,
+      "queries": 64,
+      "reference_ndcg10": 0.9817708333333333,
+      "worst_stratum_drop": 0.0
+    }
+  },
+  "probe_lengths": [
+    43,
+    753
+  ],
+  "scope": "fixed 64 validation questions, their positives and mined negatives; all decoder-free controls use FP32 compute",
+  "taps": {
+    "down": "post-GELU product before down projection",
+    "o": "attention output before output projection",
+    "ple_out": "gated PLE before output projection"
+  },
+  "valid_residual_max_abs": 77.7049560546875,
+  "validation_cold_q6_lookup_cosine": {
+    "ar": {
+      "cold_rows": 524,
+      "mean": 0.999687135219574,
+      "p01": 0.9995746612548828
+    },
+    "bn": {
+      "cold_rows": 668,
+      "mean": 0.9996829032897949,
+      "p01": 0.9995512366294861
+    },
+    "fi": {
+      "cold_rows": 219,
+      "mean": 0.9996834993362427,
+      "p01": 0.9995548129081726
+    },
+    "hi": {
+      "cold_rows": 641,
+      "mean": 0.9996848106384277,
+      "p01": 0.9995546936988831
+    },
+    "id": {
+      "cold_rows": 376,
+      "mean": 0.9996819496154785,
+      "p01": 0.9995574355125427
+    },
+    "ko": {
+      "cold_rows": 476,
+      "mean": 0.9996819496154785,
+      "p01": 0.9995647668838501
+    },
+    "sw": {
+      "cold_rows": 268,
+      "mean": 0.9996824860572815,
+      "p01": 0.9995837807655334
+    },
+    "te": {
+      "cold_rows": 215,
+      "mean": 0.9996821880340576,
+      "p01": 0.9995439648628235
+    }
+  }
+}

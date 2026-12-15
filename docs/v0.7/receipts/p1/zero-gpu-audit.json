@@ -1,0 +1,24 @@
+{
+  "ui_audit": {
+    "gpu_fds": [],
+    "gpu_fd_count": 0,
+    "gpu_libs_mapped": [],
+    "gpu_lib_count": 0,
+    "rss_anon_bytes": 3981312,
+    "rss_anon_mib": 3.8,
+    "rss_le_64_mib": true,
+    "pass": true
+  },
+  "elf_forbidden_dt_needed": 0,
+  "elf_build_host_paths": 0,
+  "elf_needed_libs": [
+    "libxkbcommon.so.0",
+    "libgcc_s.so.1",
+    "libm.so.6",
+    "libc.so.6"
+  ],
+  "embedded_home_strings": 0,
+  "ctl_ping": "pong",
+  "ui_clean_exit_rc": 0,
+  "pass": true
+}

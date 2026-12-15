@@ -1,0 +1,227 @@
+{
+  "devices": {
+    "cuda": {
+      "controls": {
+        "BF16": {
+          "evidence": "controls/bench-cuda-BF16.json",
+          "first_ms": 100.13486794196069,
+          "gross_J_vector": 20.79518505729032,
+          "index_vectors_s": 5.16879578279257,
+          "long_p95_ms": 4189.116003410891,
+          "net_J_vector": 12.895843498999179,
+          "peak_process_MiB": 1844.26953125,
+          "query_p95_ms": 25.141366460593417,
+          "sample": {
+            "eligible": 90,
+            "hit1": 0.8828125,
+            "mrr10": 0.9401041666666666,
+            "ndcg10": 0.9557266917968782,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 1823.074870975688
+        },
+        "Q4_0": {
+          "evidence": "controls/bench-cuda-Q4_0.json",
+          "first_ms": 86.92627400159836,
+          "gross_J_vector": 19.951384488846678,
+          "index_vectors_s": 5.503976326570461,
+          "long_p95_ms": 3938.1479210220277,
+          "net_J_vector": 11.859643653225945,
+          "peak_process_MiB": 1488.26953125,
+          "query_p95_ms": 14.228811475913972,
+          "sample": {
+            "eligible": 88,
+            "hit1": 0.8359375,
+            "mrr10": 0.9140625,
+            "ndcg10": 0.9363807465959862,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 1314.0538630541414
+        },
+        "Q4_K_M": {
+          "evidence": "controls/bench-cuda-Q4_K_M.json",
+          "first_ms": 88.09823310002685,
+          "gross_J_vector": 20.415532095732086,
+          "index_vectors_s": 5.350222528687007,
+          "long_p95_ms": 4053.0989938182756,
+          "net_J_vector": 12.016831588279715,
+          "peak_process_MiB": 1492.26953125,
+          "query_p95_ms": 14.088691608048975,
+          "sample": {
+            "eligible": 90,
+            "hit1": 0.859375,
+            "mrr10": 0.9283854166666666,
+            "ndcg10": 0.9470766078962092,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 1364.9520729668438
+        },
+        "Q8_0": {
+          "evidence": "controls/bench-cuda-Q8_0.json",
+          "first_ms": 85.0892550079152,
+          "gross_J_vector": 19.898456622061577,
+          "index_vectors_s": 5.467633745487245,
+          "long_p95_ms": 4002.00051961001,
+          "net_J_vector": 12.078232739053547,
+          "peak_process_MiB": 1614.26953125,
+          "query_p95_ms": 14.725427457597107,
+          "sample": {
+            "eligible": 90,
+            "hit1": 0.8828125,
+            "mrr10": 0.9401041666666666,
+            "ndcg10": 0.9557266917968782,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 1566.767915035598
+        }
+      },
+      "provisional_thresholds": {
+        "gross_J_vector": {
+          "baseline": 19.898456622061577,
+          "floor": 20.893379453164656,
+          "material_win": 16.91368812875234,
+          "raw_best": "Q8_0"
+        },
+        "index_vectors_s": {
+          "baseline": 5.503976326570461,
+          "floor": 5.228777510241938,
+          "material_win": 6.32957277555603,
+          "raw_best": "Q4_0"
+        },
+        "peak_process_MiB": {
+          "baseline": 1488.26953125,
+          "floor": 1488.26953125,
+          "material_win": 1190.6156250000001,
+          "raw_best": "Q4_0"
+        },
+        "query_p95_ms": {
+          "baseline": 14.088691608048975,
+          "floor": 14.793126188451424,
+          "material_win": 12.679822447244078,
+          "raw_best": "Q4_K_M"
+        }
+      }
+    },
+    "hip": {
+      "controls": {
+        "BF16": {
+          "evidence": "controls/bench-hip-BF16.json",
+          "first_ms": 271.3405468966812,
+          "gross_J_vector": 9.20745905690093,
+          "index_vectors_s": 22.392841679990003,
+          "long_p95_ms": 863.167623966001,
+          "net_J_vector": 7.5497864608779786,
+          "peak_process_MiB": 2054.6171875,
+          "query_p95_ms": 14.435165916802362,
+          "sample": {
+            "eligible": 90,
+            "hit1": 0.8828125,
+            "mrr10": 0.9401041666666666,
+            "ndcg10": 0.9557266917968782,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 590.4024370247498
+        },
+        "Q4_0": {
+          "evidence": "controls/bench-hip-Q4_0.json",
+          "first_ms": 284.26937595941126,
+          "gross_J_vector": 7.299674030662115,
+          "index_vectors_s": 25.49637264501891,
+          "long_p95_ms": 776.6230983892456,
+          "net_J_vector": 5.8594691626502815,
+          "peak_process_MiB": 1690.046875,
+          "query_p95_ms": 7.955161528661847,
+          "sample": {
+            "eligible": 89,
+            "hit1": 0.8359375,
+            "mrr10": 0.9140625,
+            "ndcg10": 0.9363807465959862,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 539.541099104099
+        },
+        "Q4_K_M": {
+          "evidence": "controls/bench-hip-Q4_K_M.json",
+          "first_ms": 301.5383129240945,
+          "gross_J_vector": 7.658961626052078,
+          "index_vectors_s": 24.89727910427073,
+          "long_p95_ms": 789.652380370535,
+          "net_J_vector": 6.1792818648334835,
+          "peak_process_MiB": 1694.2109375,
+          "query_p95_ms": 8.28302793088369,
+          "sample": {
+            "eligible": 90,
+            "hit1": 0.859375,
+            "mrr10": 0.9283854166666666,
+            "ndcg10": 0.9470766078962092,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 531.4923069672659
+        },
+        "Q8_0": {
+          "evidence": "controls/bench-hip-Q8_0.json",
+          "first_ms": 295.3817860689014,
+          "gross_J_vector": 7.413162017339679,
+          "index_vectors_s": 25.520234931237592,
+          "long_p95_ms": 775.5657569738105,
+          "net_J_vector": 5.969601638712183,
+          "peak_process_MiB": 1815.51953125,
+          "query_p95_ms": 8.30820658011362,
+          "sample": {
+            "eligible": 90,
+            "hit1": 0.8828125,
+            "mrr10": 0.9401041666666666,
+            "ndcg10": 0.9557266917968782,
+            "queries": 128,
+            "recall10": 1.0
+          },
+          "startup_ms": 506.7896090913564
+        }
+      },
+      "provisional_thresholds": {
+        "gross_J_vector": {
+          "baseline": 7.299674030662115,
+          "floor": 7.664657732195221,
+          "material_win": 6.204722926062797,
+          "raw_best": "Q4_0"
+        },
+        "index_vectors_s": {
+          "baseline": 25.520234931237592,
+          "floor": 24.24422318467571,
+          "material_win": 29.34827017092323,
+          "raw_best": "Q8_0"
+        },
+        "peak_process_MiB": {
+          "baseline": 1690.046875,
+          "floor": 1690.046875,
+          "material_win": 1352.0375000000001,
+          "raw_best": "Q4_0"
+        },
+        "query_p95_ms": {
+          "baseline": 7.955161528661847,
+          "floor": 8.35291960509494,
+          "material_win": 7.159645375795662,
+          "raw_best": "Q4_0"
+        }
+      }
+    }
+  },
+  "highest_completed_hotspot_C": 99.0,
+  "highest_edge_C": 77.0,
+  "min_free_board_MiB": 6186.75,
+  "peak_host_B": {
+    "anon": 3727765504,
+    "file": 923766784,
+    "swap": 0,
+    "total_rss": 4306939904
+  },
+  "router_unchanged": true,
+  "scope": "Measured performance controls. Quality on 128x384 subset only. Provisional thresholds use all raw measurements. Recompute from eligible controls in the paired gate."
+}

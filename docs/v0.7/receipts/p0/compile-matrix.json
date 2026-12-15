@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "targets": [
+    {
+      "backend": "cuda",
+      "arch": "sm_61",
+      "kernels": 283,
+      "max_regs": 226,
+      "stack_bytes": 0,
+      "spills": 0,
+      "unmasked_warps": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 7.39,
+      "pass": true
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_75",
+      "kernels": 283,
+      "max_regs": 224,
+      "stack_bytes": 0,
+      "spills": 0,
+      "unmasked_warps": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 8.01,
+      "pass": true
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_86",
+      "kernels": 283,
+      "max_regs": 239,
+      "stack_bytes": 0,
+      "spills": 0,
+      "unmasked_warps": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 8.12,
+      "pass": true
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_89",
+      "kernels": 283,
+      "max_regs": 239,
+      "stack_bytes": 0,
+      "spills": 0,
+      "unmasked_warps": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 7.77,
+      "pass": true
+    },
+    {
+      "backend": "cuda",
+      "arch": "sm_120",
+      "kernels": 283,
+      "max_regs": 250,
+      "stack_bytes": 0,
+      "spills": 0,
+      "unmasked_warps": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 8.05,
+      "pass": true
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1030",
+      "kernels": 455,
+      "spills": 0,
+      "scratch_ops": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 10.0,
+      "pass": true
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1031",
+      "kernels": 455,
+      "spills": 0,
+      "scratch_ops": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 10.13,
+      "pass": true
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1100",
+      "kernels": 455,
+      "spills": 0,
+      "scratch_ops": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 11.26,
+      "pass": true
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1101",
+      "kernels": 455,
+      "spills": 0,
+      "scratch_ops": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 11.15,
+      "pass": true
+    },
+    {
+      "backend": "hip",
+      "arch": "gfx1201",
+      "kernels": 455,
+      "spills": 0,
+      "scratch_ops": 0,
+      "forbidden_dt": 0,
+      "elapsed_s": 10.9,
+      "pass": true
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "all_pass": true
+}

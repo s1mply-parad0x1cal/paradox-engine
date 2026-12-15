@@ -1,5 +1,6 @@
 #pragma once
 #include "json.h"
+#include "../common/sha256.h"
 #include <algorithm>
 #include <array>
 #include <fstream>
@@ -19,6 +20,7 @@ class Tokenizer {
     std::vector<std::string> pieces;
     std::vector<int> special;
     std::array<int, 256> byte_id{};
+    std::vector<int> scalar_id;
     struct Merge {
         int rank, id;
     };
@@ -52,13 +54,10 @@ class Tokenizer {
         heap.push_back({it->second.rank, p, n, it->second.id, links[p].id, links[n].id});
         std::push_heap(heap.begin(), heap.end(), later);
     }
-    void bpe(View v, std::vector<int> &out) {
-        links.clear();
+    void merge(std::vector<int> &out) {
+        if (links.empty())
+            return;
         heap.clear();
-        for (unsigned char c : v) {
-            int i = links.size();
-            links.push_back({byte_id[c], i - 1, i + 1});
-        }
         links.back().next = -1;
         for (int i = 0; i < int(links.size()); ++i)
             offer(i);
@@ -81,6 +80,77 @@ class Tokenizer {
             demand(out.size() < context_limit, "context limit");
             out.push_back(links[i].id);
         }
+    }
+    void symbol(int id) {
+        int i = links.size();
+        links.push_back({id, i - 1, i + 1});
+    }
+    void bpe(View v, std::vector<int> &out) {
+        links.clear();
+        for (unsigned char c : v)
+            symbol(byte_id[c]);
+        merge(out);
+    }
+    // Pinned Gemma tokenizer: map spaces to U+2581 before the split on
+    // literal spaces. There is no NFC pass or regex word boundary here.
+    void gemma_text(View raw, std::vector<int> &out) {
+        demand(raw.size() <= links.capacity(), "encoder byte limit");
+        links.clear();
+        for (size_t p = 0; p < raw.size();) {
+            size_t start = p;
+            unsigned cp = codepoint(raw, p);
+            int id = scalar_id[cp == ' ' ? 0x2581 : cp];
+            if (id >= 0)
+                symbol(id);
+            else
+                for (size_t j = start; j < p; ++j)
+                    symbol(byte_id[static_cast<unsigned char>(raw[j])]);
+        }
+        merge(out);
+    }
+    void load_gemma(std::string &data) {
+        auto pin = Sha256::hex(Sha256::hash(data.data(), data.size()));
+        demand(View(pin.data(), pin.size()) == "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+               "encoder tokenizer SHA-256 mismatch");
+        Json json(1900000);
+        json.parse(data.data(), data.size());
+        int model = json.field(0, "model");
+        int vocab = json.field(model, "vocab"), merges = json.field(model, "merges");
+        std::unordered_map<View, int> ids;
+        ids.reserve(262144);
+        scalar_id.assign(0x110000, -1);
+        for (int i = vocab + 1; i < json[vocab].end; i = json[i].end) {
+            int id = json.number(i, -1);
+            View token = json[i].key;
+            ids.emplace(token, id);
+            size_t p = 0;
+            unsigned cp = codepoint(token, p);
+            if (p == token.size())
+                scalar_id[cp] = id;
+        }
+        for (int i = 0; i < 256; ++i) {
+            char key[8];
+            std::snprintf(key, sizeof(key), "<0x%02X>", i);
+            byte_id[i] = ids.at(key);
+        }
+        pairs.reserve(515000);
+        std::string joined;
+        for (int i = merges + 1; i < json[merges].end; i = json[i].end) {
+            auto a = json.str(i + 1), b = json.str(i + 2);
+            joined.assign(a).append(b);
+            pairs.emplace(pair(ids.at(a), ids.at(b)), Merge{i, ids.at(joined)});
+        }
+        int added = json.field(0, "added_tokens");
+        for (int i = added + 1; i < json[added].end; i = json[i].end) {
+            int id = json.number(json.field(i, "id"), -1);
+            pieces.at(id) = json.str(json.field(i, "content"));
+            special.push_back(id);
+        }
+        std::sort(special.begin(), special.end(), [&](int a, int b) {
+            return pieces[a].size() > pieces[b].size();
+        });
+        prefault(links, 1 << 20);
+        prefault(heap, 3 << 20);
     }
     static unsigned cc(unsigned c) {
         auto p = lookup(classes, c);
@@ -190,6 +260,8 @@ class Tokenizer {
         return normalized;
     }
     void ordinary(View raw, std::vector<int> &out) {
+        if (!scalar_id.empty())
+            return gemma_text(raw, out);
         if (!use_nfc) {
             for (size_t i = 0; i < raw.size();) {
                 if (static_cast<unsigned char>(raw[i]) < 128)
@@ -213,13 +285,19 @@ class Tokenizer {
     }
 
   public:
-    explicit Tokenizer(const char *path, size_t context = 32768) : context_limit(context), pieces(248320) {
+    enum class Family { Qwen, EmbeddingGemma };
+    explicit Tokenizer(const char *path, size_t context = 32768, Family family = Family::Qwen)
+        : context_limit(context), pieces(family == Family::Qwen ? 248320 : 262144) {
         std::ifstream f(path, std::ios::binary | std::ios::ate);
         auto sz = f.tellg();
         demand(sz > 0 && sz < (32 << 20), "invalid tokenizer file");
         std::string data(sz, 0);
         f.seekg(0);
         f.read(data.data(), sz);
+        if (family == Family::EmbeddingGemma) {
+            load_gemma(data);
+            return;
+        }
         Json j(600000);
         j.parse(data.data(), data.size());
         int model = j.field(0, "model"), vocab = j.field(model, "vocab"), merges = j.field(model, "merges");
@@ -289,6 +367,10 @@ class Tokenizer {
     }
     void encode(View s, std::vector<int> &out) {
         demand(s.size() <= max_input_bytes, "prompt byte limit");
+        if (!scalar_id.empty()) {
+            demand(out.size() < context_limit, "context limit");
+            out.push_back(2);
+        }
         size_t p = 0, plain = 0;
         while ((p = s.find('<', p)) != View::npos) {
             int selected = -1;
@@ -308,6 +390,10 @@ class Tokenizer {
             plain = p;
         }
         ordinary(s.substr(plain), out);
+        if (!scalar_id.empty()) {
+            demand(out.size() < context_limit, "context limit");
+            out.push_back(1);
+        }
         demand(out.size() <= context_limit, "context limit");
     }
     View piece(int id) const { return pieces.at(id); }

@@ -1,0 +1,439 @@
+{
+  "checks": [
+    {
+      "evidence": "upstream-audit.json",
+      "limit": 413,
+      "name": "Checkpoint text inventory",
+      "unit": "BF16 tensors",
+      "value": 413,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "splits.json",
+      "limit": 4096,
+      "name": "Sealed queries",
+      "unit": "items",
+      "value": 4096,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "splits.json",
+      "limit": 12288,
+      "name": "Sealed documents",
+      "unit": "items",
+      "value": 12288,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "inputs.json",
+      "limit": {
+        "train": 64,
+        "validation": 16
+      },
+      "name": "Calibration split",
+      "unit": "32 triples per pack",
+      "value": {
+        "train": 64,
+        "validation": 16
+      },
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "inputs.json",
+      "limit": 0,
+      "name": "Leakage",
+      "unit": "group or digest hits",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "inputs.json",
+      "limit": 0,
+      "name": "Reference input parity",
+      "unit": "mismatches",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "arena-8192.json",
+      "limit": "<= 184549376",
+      "name": "Image",
+      "unit": "planned bytes",
+      "value": 175042560,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "arena-8192.json",
+      "limit": "<= 230686720",
+      "name": "Assets with image",
+      "unit": "planned bytes",
+      "value": 207222036,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "arena-8192.json",
+      "limit": "<= 402653184",
+      "name": "Arena",
+      "unit": "planned bytes",
+      "value": 360681472,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "teacher.json",
+      "limit": 0,
+      "name": "Reference deterministic replay",
+      "unit": "bit mismatches",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "teacher.json",
+      "limit": "<=0.001, cosine >=0.99999",
+      "name": "Reference cross-check",
+      "unit": "max abs",
+      "value": 1.7508864402770996e-07,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "checks.json",
+      "limit": 0,
+      "name": "Full FP64 reranking",
+      "unit": "top-10 slot mismatches",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "teacher.json",
+      "limit": 16384,
+      "name": "Teacher outputs",
+      "unit": "vectors",
+      "value": 16384,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "teacher-retrieval.json",
+      "limit": ">=500",
+      "name": "High margin",
+      "unit": "queries",
+      "value": 1956,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "quantize-gguf.json",
+      "limit": 2,
+      "name": "Q4_K_M reproducibility",
+      "unit": "conversions",
+      "value": 2,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "quantize-gguf.json",
+      "limit": 2,
+      "name": "Q4_0 reproducibility",
+      "unit": "conversions",
+      "value": 2,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/tokens-cuda-BF16.json",
+      "limit": 0,
+      "name": "cuda GGUF tokenizer",
+      "unit": "mismatches",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "cuda-BF16 fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-cuda-BF16.json",
+      "limit": ">=0.999",
+      "name": "cuda GGUF BF16 agreement",
+      "unit": "minimum cosine",
+      "value": 0.9999961853027344,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-cuda-BF16.json",
+      "limit": ">=1000,100,5",
+      "name": "cuda-BF16 controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "cuda-Q8_0 fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-cuda-Q8_0.json",
+      "limit": ">=1000,100,5",
+      "name": "cuda-Q8_0 controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "cuda-Q4_K_M fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-cuda-Q4_K_M.json",
+      "limit": ">=1000,100,5",
+      "name": "cuda-Q4_K_M controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "cuda-Q4_0 fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-cuda-Q4_0.json",
+      "limit": ">=1000,100,5",
+      "name": "cuda-Q4_0 controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/tokens-hip-BF16.json",
+      "limit": 0,
+      "name": "hip GGUF tokenizer",
+      "unit": "mismatches",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "hip-BF16 fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-hip-BF16.json",
+      "limit": ">=0.999",
+      "name": "hip GGUF BF16 agreement",
+      "unit": "minimum cosine",
+      "value": 0.9999791979789734,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-hip-BF16.json",
+      "limit": ">=1000,100,5",
+      "name": "hip-BF16 controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "hip-Q8_0 fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-hip-Q8_0.json",
+      "limit": ">=1000,100,5",
+      "name": "hip-Q8_0 controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "hip-Q4_K_M fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-hip-Q4_K_M.json",
+      "limit": ">=1000,100,5",
+      "name": "hip-Q4_K_M controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "sample-retrieval.json",
+      "limit": 512,
+      "name": "hip-Q4_0 fixed retrieval sample",
+      "unit": "vectors",
+      "value": 512,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "controls/bench-hip-Q4_0.json",
+      "limit": ">=1000,100,5",
+      "name": "hip-Q4_0 controls",
+      "unit": "query, index and long requests",
+      "value": [
+        1000,
+        100,
+        5
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "baselines.json",
+      "limit": "<=32 GiB",
+      "name": "Host anonymous peak",
+      "unit": "sampled bytes",
+      "value": 3727765504,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "baselines.json",
+      "limit": 0,
+      "name": "Worker swap",
+      "unit": "bytes",
+      "value": 0,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "baselines.json",
+      "limit": ">=1024",
+      "name": "Measured free board memory",
+      "unit": "MiB",
+      "value": 6186.75,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "postflight.json",
+      "limit": true,
+      "name": "Router identity",
+      "unit": "unchanged",
+      "value": true,
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "postflight.json",
+      "limit": [
+        0,
+        0
+      ],
+      "name": "Benchmark workers released",
+      "unit": "llama-server and CUDA compute processes",
+      "value": [
+        0,
+        0
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "device_image_built": false,
+  "evaluator_sha256": {
+    "docs/v0.7/embeddinggemma2/targets.json": "640bfaa95cebbe4820634de607daf6d9648d34f64394cf345b7bac5800d4fb92",
+    "tools/v7e/audit_gguf.py": "b055d74b232b1fdc834df070bfa93dad1b30208d9201fef7319acc43d88183fe",
+    "tools/v7e/checks.py": "bc74941a47e50dd5ca048fbda964977e53cf0f338610a358e3a97436584fcdda",
+    "tools/v7e/control.py": "21db2141b0330da7c9719e9ece35ce999d293977fa61305077d2026622efb767",
+    "tools/v7e/gate.py": "531e34ba1761b54fcc7c0aa937d6f70b56a0df5afde4f3bb96c907804655aac2",
+    "tools/v7e/guard.py": "a6abe8a6590b7a70de432d7b8d8d7369f93f540ee4212bcb03e6c1a1cb8c8913",
+    "tools/v7e/ledger.py": "deb9f203c37774fe210d4b665846675f5152b8d25636f016dd3d25066de008d7",
+    "tools/v7e/long_coverage.py": "95593582804309a9dd0233397ff3e1d97ace995c88756c3fa58f61f965880d60",
+    "tools/v7e/oracle.py": "22de2e5ad20969a927dcd0aaf03039764629750c248d97a535d06426f6e8ea53",
+    "tools/v7e/panel.py": "6c8d9bbb6d6fb38d82b7111f23b87a2c1135f753a0bc1727d71496641e2fbd30",
+    "tools/v7e/postflight.py": "c0ba3e71e46862f0e1bd2dd00ab4fc45e50cc356d7bc409af14d5583bdfd152b",
+    "tools/v7e/quantize_controls.py": "5eaf3194f42495d2df207c4d2bde183246cc13f6209dcd19ddb70b44d487d1b0",
+    "tools/v7e/retrieval.py": "d67cf42f57cd4c501c19916577b65b2d602b586238d257bfee6339a98bbc18f9",
+    "tools/v7e/sample.py": "a6c1111c256e89bc38fcac20f9808ff17cb6b803748553fd44dc7741ca56be28",
+    "tools/v7e/sources.py": "89e6378cfef2547a493e53040ef2b6ac7d9ba9dfc9d95dfa25554efa74807786",
+    "tools/v7e/sweep.py": "ebfc30912a869d5f89c8d209d3274ca98b0a7aeb67784251fd1632b665ffd302",
+    "tools/v7e/verify_inputs.py": "077682ec8f03e3fbffb59d4ae489ad5cbc3a62a92a18ab3f4bf51b13f1b6701e",
+    "tools/v7e/workloads.py": "5d9fa358b68bf6f00b33c446814f5c66a69594d8f7557427a7d53cf477fe5970"
+  },
+  "full_control_eligibility": "deferred to paired gate by direction",
+  "gate": "V7E-P0",
+  "p1_started": false,
+  "sha256": {
+    "arena-8192.json": "73c80674efed2db5fbb5f441690cb1947f03d03861d55347caced55c1128e81f",
+    "baselines.json": "b8edea3245c52b2baad48ad2bea8b2da97f98893e8729dfc1ff6b39c8119256e",
+    "checks.json": "3a1676c51e3f6ff93cc2104ed458af75a3f85a270fc1f9e84a20f8ac31c812cc",
+    "controls/bench-cuda-BF16.json": "bd7ab418769c4d9d98bd61c1a255ff495d8a83adc17a69a1b0d895f5c188013c",
+    "controls/bench-cuda-Q4_0.json": "e16258ed090d59b893cb148afdd4de899f84322c9667f5a61c36d7998fb8a830",
+    "controls/bench-cuda-Q4_K_M.json": "2c129cd34750aed790203ef8ab8d1fccf9000f6986f6f07eba5f4037816d7cc8",
+    "controls/bench-cuda-Q8_0.json": "859d2b4f9b1434833efc630b38e7e8d7883763dec0fcee680730d9e881029be9",
+    "controls/bench-hip-BF16.json": "73d57b1d81f26226af4a3d731f65cc5a6283cee09157e37b312df4d2133a52e7",
+    "controls/bench-hip-Q4_0.json": "4adb7dfa62c0d0104bd1140072954f961641ea1741692dff28efc2349ba8ff69",
+    "controls/bench-hip-Q4_K_M.json": "9f6cf65aec53ea174032df0056eeb490ff4fc0af47f2e206fd8b751dd6d7a989",
+    "controls/bench-hip-Q8_0.json": "6469c47172ff583b995aef6f8c58fd7d22780c916bb14b54bf5afbacda68e4e1",
+    "controls/sample-cuda-BF16.json": "ca6d14f2c8dc8c3004abfdb872404954fa382d801c8938963a1e3ee69c7bfe8f",
+    "controls/sample-cuda-Q4_0.json": "f739e8a9b29f3a6062829816e3596f0657a83df7bbc006b09011176201e1b1cf",
+    "controls/sample-cuda-Q4_K_M.json": "bd4bb83a872735ec32c9d17d9ba9d9c3fa74354bb61ca3870df39364d92909ed",
+    "controls/sample-cuda-Q8_0.json": "47e5a80f91ebd0fc7e69a81a8772328c7a039af65b19deb7c5103c9b56712ca2",
+    "controls/sample-hip-BF16.json": "56b55f57609ab4a003b4b5b8634fa72395982d4ecb178c0811a1637f1dfa6b7b",
+    "controls/sample-hip-Q4_0.json": "1702be84e32cd488a16b719a976784304a22a536c98e0c6f512ae73e46b40603",
+    "controls/sample-hip-Q4_K_M.json": "611d1b516edc761f452a7da345f2b83f28acac7054c2ba1c5716cd4c68acde03",
+    "controls/sample-hip-Q8_0.json": "7d607aa88ed6d499cc7bfd304ae79852f34a988158c6b5835cdbc4ae068ac819",
+    "controls/smoke-cuda-BF16.json": "0383541e4708be446625a3557bdfb3a585dec319abec04dca9578746a0f05226",
+    "controls/tokens-cuda-BF16.json": "a8f27b83ed311314fbe8ea06b4c2be99a182a1a5ac5cc3a0c9123c37a7a64c90",
+    "controls/tokens-hip-BF16.json": "561886ccb9c9cade4b2e50c215762d496aa73ac595dca08d55cb657980809408",
+    "environment.json": "4d2b07fa34d636828c5b8cd50d77431407c1ffe1c8c26d22759cb293db938ed9",
+    "gguf.json": "ce2e7f1b500194609789f53a057305a1f6ba02b5d2f2bcdf236690da6883365b",
+    "inputs.json": "de49afdd3fbc0b171137306378ea820aae37fba69deefe091971c2287bdf67e2",
+    "long-coverage.json": "60df07bd709182d0ffb3dae892f6dc9e96e4d8f2564854bd5625a3e21af36ef5",
+    "postflight.json": "8adcc20b8ae39399644eae3994d69174a01796d9c499a17f838cb13e34e36b13",
+    "protocol.json": "2839397f2c0b23a126903c21b8fa42df5762d3d708a90790b85a52c9981898cf",
+    "quantize-gguf.json": "ad1949c770ff0d3edf73c36e3d774aaadf4695a496208fa973a7d8739a65fde1",
+    "sample-lock.json": "5329b0c2683163d815df34d3f85480634d53c61f550ae33e6a22fb08bb5db994",
+    "sample-retrieval.json": "83db6645f08e3733dddb6fe028138e2072074d3c7df3d36299317f5dc8fc8429",
+    "sources.json": "c9ae773ba3aaea1fda486095d5386c650f46f22ce9baa15c3821a399955a6bb7",
+    "splits.json": "c7fbd9aa6bbbf81bc5baf4a780f3152416d715eac6fb6060a8f3cc01eebc712d",
+    "teacher-retrieval.json": "d4edcebba019b7b9c61e3c5257ff866faf6ae0f6884eaff9a6c90b6f4fed668c",
+    "teacher.json": "5105395fd7356c97c411f3169f4f325ed9705c439119ee1903e7066e7446c45f",
+    "upstream-audit.json": "48829d6af08041d80938ee158749c8ba7c5c6a3394206926dae501cc6187f1ad"
+  },
+  "status": "APPROVED_CLOSED"
+}

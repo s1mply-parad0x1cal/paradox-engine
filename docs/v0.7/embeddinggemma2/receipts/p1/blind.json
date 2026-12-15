@@ -1,0 +1,700 @@
+{
+  "backend": "hip",
+  "checks": {
+    "ndcg10": true,
+    "recall10": true
+  },
+  "contrasts": {
+    "student_minus_Q4_0": {
+      "paired_ci": {
+        "macro": {
+          "ndcg10": {
+            "lower05": -0.0015201162873538189,
+            "upper95": 0.007780156691041099
+          },
+          "recall10": {
+            "lower05": -0.005859375,
+            "upper95": 0.004231770833333333
+          }
+        },
+        "strata": {
+          "code": {
+            "groups": 6,
+            "upper95": {
+              "ndcg10": 0.01178759287044594,
+              "recall10": 0.0
+            }
+          },
+          "long": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.0,
+              "recall10": 0.0
+            }
+          },
+          "multi": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": -0.001022888699777012,
+              "recall10": 0.0
+            }
+          },
+          "technical": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.03158316004272898,
+              "recall10": 0.016927083333333332
+            }
+          }
+        }
+      },
+      "point": {
+        "ndcg10": 0.003260516262628124,
+        "recall10": -0.0006510416666666667
+      }
+    },
+    "teacher_minus_Q4_0": {
+      "paired_ci": {
+        "macro": {
+          "ndcg10": {
+            "lower05": -0.0009360761292158906,
+            "upper95": 0.008548722305954775
+          },
+          "recall10": {
+            "lower05": -0.003255208333333334,
+            "upper95": 0.008138020833333332
+          }
+        },
+        "strata": {
+          "code": {
+            "groups": 6,
+            "upper95": {
+              "ndcg10": 0.013181080229590802,
+              "recall10": 0.0
+            }
+          },
+          "long": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.0,
+              "recall10": 0.0
+            }
+          },
+          "multi": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": -0.0016289986306634186,
+              "recall10": 0.0
+            }
+          },
+          "technical": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.03421075759935061,
+              "recall10": 0.03255208333333333
+            }
+          }
+        }
+      },
+      "point": {
+        "ndcg10": 0.0038004297401680923,
+        "recall10": 0.002278645833333333
+      }
+    },
+    "teacher_minus_student": {
+      "paired_ci": {
+        "macro": {
+          "ndcg10": {
+            "lower05": -0.002861511651597539,
+            "upper95": 0.003997040061956911
+          },
+          "recall10": {
+            "lower05": -0.002604166666666667,
+            "upper95": 0.009114583333333334
+          }
+        },
+        "strata": {
+          "code": {
+            "groups": 6,
+            "upper95": {
+              "ndcg10": 0.002357233182613716,
+              "recall10": 0.0
+            }
+          },
+          "long": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.0,
+              "recall10": 0.0
+            }
+          },
+          "multi": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.0,
+              "recall10": 0.0
+            }
+          },
+          "technical": {
+            "groups": 128,
+            "upper95": {
+              "ndcg10": 0.015505077239054015,
+              "recall10": 0.036458333333333336
+            }
+          }
+        }
+      },
+      "point": {
+        "ndcg10": 0.0005399134775399684,
+        "recall10": 0.0029296875
+      }
+    }
+  },
+  "dimensions": 768,
+  "documents": 1536,
+  "p0_control_sha": "1702be84e32cd488a16b719a976784304a22a536c98e0c6f512ae73e46b40603",
+  "queries": 512,
+  "results": {
+    "Q4_0": {
+      "languages": {
+        "ar": {
+          "eligible": 12,
+          "hit1": 0.9375,
+          "mrr10": 0.96875,
+          "ndcg10": 0.9668982082417396,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "bn": {
+          "eligible": 8,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "fi": {
+          "eligible": 12,
+          "hit1": 0.875,
+          "mrr10": 0.9375,
+          "ndcg10": 0.9538662191964322,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "hi": {
+          "eligible": 11,
+          "hit1": 0.875,
+          "mrr10": 0.9270833333333333,
+          "ndcg10": 0.9456831095982161,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "id": {
+          "eligible": 10,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 0.9941265897209176,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "ko": {
+          "eligible": 11,
+          "hit1": 0.9375,
+          "mrr10": 0.96875,
+          "ndcg10": 0.9769331095982161,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "sw": {
+          "eligible": 12,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 0.9949825493217617,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "te": {
+          "eligible": 16,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 16,
+          "recall10": 1.0
+        }
+      },
+      "macro": {
+        "eligible": 337,
+        "hit1": 0.875,
+        "mrr10": 0.9065778459821427,
+        "ndcg10": 0.9129977695718376,
+        "queries": 512,
+        "recall10": 0.9580078125
+      },
+      "norm_max_error": 1.1920928955078125e-07,
+      "source_slices": {
+        "fiqa": {
+          "eligible": 32,
+          "hit1": 0.6328125,
+          "mrr10": 0.7137462797619047,
+          "ndcg10": 0.7242736400629137,
+          "queries": 128,
+          "recall10": 0.84765625
+        },
+        "go": {
+          "eligible": 20,
+          "hit1": 0.9583333333333334,
+          "mrr10": 0.9791666666666666,
+          "ndcg10": 0.9846220730654774,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "java": {
+          "eligible": 13,
+          "hit1": 0.8333333333333334,
+          "mrr10": 0.8565972222222222,
+          "ndcg10": 0.879355404295984,
+          "queries": 24,
+          "recall10": 0.9583333333333334
+        },
+        "javascript": {
+          "eligible": 18,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "php": {
+          "eligible": 13,
+          "hit1": 0.9166666666666666,
+          "mrr10": 0.9513888888888888,
+          "ndcg10": 0.9637887397321441,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "pubmed": {
+          "eligible": 128,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "python": {
+          "eligible": 16,
+          "hit1": 0.875,
+          "mrr10": 0.920138888888889,
+          "ndcg10": 0.9400669296518688,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "ruby": {
+          "eligible": 5,
+          "hit1": 0.875,
+          "mrr10": 0.875,
+          "ndcg10": 0.875,
+          "queries": 8,
+          "recall10": 0.875
+        }
+      },
+      "strata": {
+        "code": {
+          "eligible": 85,
+          "hit1": 0.9140625,
+          "mrr10": 0.9373046875,
+          "ndcg10": 0.9486562150147764,
+          "queries": 128,
+          "recall10": 0.984375
+        },
+        "long": {
+          "eligible": 128,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "multi": {
+          "eligible": 92,
+          "hit1": 0.953125,
+          "mrr10": 0.9752604166666666,
+          "ndcg10": 0.9790612232096605,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "technical": {
+          "eligible": 32,
+          "hit1": 0.6328125,
+          "mrr10": 0.7137462797619047,
+          "ndcg10": 0.7242736400629137,
+          "queries": 128,
+          "recall10": 0.84765625
+        }
+      },
+      "top1_ties": 0,
+      "vector_sha": "1b45e4c2c2d009b715c5b4d229398f3e5e08970242ef9e724f33dc3b1490b235"
+    },
+    "student": {
+      "languages": {
+        "ar": {
+          "eligible": 12,
+          "hit1": 0.875,
+          "mrr10": 0.9375,
+          "ndcg10": 0.9438313178399557,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "bn": {
+          "eligible": 8,
+          "hit1": 0.9375,
+          "mrr10": 0.96875,
+          "ndcg10": 0.9769331095982161,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "fi": {
+          "eligible": 12,
+          "hit1": 0.875,
+          "mrr10": 0.9375,
+          "ndcg10": 0.9538662191964322,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "hi": {
+          "eligible": 10,
+          "hit1": 0.8125,
+          "mrr10": 0.8958333333333333,
+          "ndcg10": 0.9226162191964322,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "id": {
+          "eligible": 11,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 0.997966748968073,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "ko": {
+          "eligible": 12,
+          "hit1": 0.9375,
+          "mrr10": 0.9583333333333333,
+          "ndcg10": 0.96875,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "sw": {
+          "eligible": 11,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "te": {
+          "eligible": 15,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 16,
+          "recall10": 1.0
+        }
+      },
+      "macro": {
+        "eligible": 336,
+        "hit1": 0.876953125,
+        "mrr10": 0.9101337735615078,
+        "ndcg10": 0.9162582858344658,
+        "queries": 512,
+        "recall10": 0.9573567708333333
+      },
+      "norm_max_error": 1.1920928955078125e-07,
+      "source_slices": {
+        "fiqa": {
+          "eligible": 33,
+          "hit1": 0.65625,
+          "mrr10": 0.7353267609126983,
+          "ndcg10": 0.7413340553120037,
+          "queries": 128,
+          "recall10": 0.8450520833333334
+        },
+        "go": {
+          "eligible": 20,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "java": {
+          "eligible": 12,
+          "hit1": 0.8333333333333334,
+          "mrr10": 0.8659722222222221,
+          "ndcg10": 0.8882303902211639,
+          "queries": 24,
+          "recall10": 0.9583333333333334
+        },
+        "javascript": {
+          "eligible": 18,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "php": {
+          "eligible": 13,
+          "hit1": 0.875,
+          "mrr10": 0.9305555555555555,
+          "ndcg10": 0.9484108127976215,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "pubmed": {
+          "eligible": 128,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "python": {
+          "eligible": 16,
+          "hit1": 0.9166666666666666,
+          "mrr10": 0.9409722222222223,
+          "ndcg10": 0.9554448565863914,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "ruby": {
+          "eligible": 5,
+          "hit1": 0.875,
+          "mrr10": 0.875,
+          "ndcg10": 0.875,
+          "queries": 8,
+          "recall10": 0.875
+        }
+      },
+      "strata": {
+        "code": {
+          "eligible": 84,
+          "hit1": 0.921875,
+          "mrr10": 0.94296875,
+          "ndcg10": 0.9532036361759706,
+          "queries": 128,
+          "recall10": 0.984375
+        },
+        "long": {
+          "eligible": 128,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "multi": {
+          "eligible": 91,
+          "hit1": 0.9296875,
+          "mrr10": 0.9622395833333333,
+          "ndcg10": 0.9704954518498887,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "technical": {
+          "eligible": 33,
+          "hit1": 0.65625,
+          "mrr10": 0.7353267609126983,
+          "ndcg10": 0.7413340553120037,
+          "queries": 128,
+          "recall10": 0.8450520833333334
+        }
+      },
+      "top1_ties": 0,
+      "vector_sha": "2238cb163cd53fc0014d8c55ed1674d9565deab93e01a9696d204bba65abf8fa"
+    },
+    "teacher": {
+      "languages": {
+        "ar": {
+          "eligible": 13,
+          "hit1": 0.875,
+          "mrr10": 0.9375,
+          "ndcg10": 0.9438313178399557,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "bn": {
+          "eligible": 8,
+          "hit1": 0.9375,
+          "mrr10": 0.96875,
+          "ndcg10": 0.9769331095982161,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "fi": {
+          "eligible": 13,
+          "hit1": 0.875,
+          "mrr10": 0.9375,
+          "ndcg10": 0.9538662191964322,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "hi": {
+          "eligible": 11,
+          "hit1": 0.8125,
+          "mrr10": 0.8958333333333333,
+          "ndcg10": 0.9226162191964322,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "id": {
+          "eligible": 12,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 0.9941265897209176,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "ko": {
+          "eligible": 13,
+          "hit1": 0.9375,
+          "mrr10": 0.9583333333333333,
+          "ndcg10": 0.96875,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "sw": {
+          "eligible": 11,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 16,
+          "recall10": 1.0
+        },
+        "te": {
+          "eligible": 16,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 16,
+          "recall10": 1.0
+        }
+      },
+      "macro": {
+        "eligible": 346,
+        "hit1": 0.87890625,
+        "mrr10": 0.9101306733630952,
+        "ndcg10": 0.9167981993120058,
+        "queries": 512,
+        "recall10": 0.9602864583333334
+      },
+      "norm_max_error": 1.1920928955078125e-07,
+      "source_slices": {
+        "fiqa": {
+          "eligible": 34,
+          "hit1": 0.6640625,
+          "mrr10": 0.734272693452381,
+          "ndcg10": 0.7430897666845779,
+          "queries": 128,
+          "recall10": 0.8567708333333333
+        },
+        "go": {
+          "eligible": 20,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "java": {
+          "eligible": 13,
+          "hit1": 0.8333333333333334,
+          "mrr10": 0.8715277777777777,
+          "ndcg10": 0.8929448565863914,
+          "queries": 24,
+          "recall10": 0.9583333333333334
+        },
+        "javascript": {
+          "eligible": 19,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "php": {
+          "eligible": 13,
+          "hit1": 0.875,
+          "mrr10": 0.9305555555555555,
+          "ndcg10": 0.9484108127976215,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "pubmed": {
+          "eligible": 128,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "python": {
+          "eligible": 17,
+          "hit1": 0.9166666666666666,
+          "mrr10": 0.9409722222222223,
+          "ndcg10": 0.9554448565863914,
+          "queries": 24,
+          "recall10": 1.0
+        },
+        "ruby": {
+          "eligible": 5,
+          "hit1": 0.875,
+          "mrr10": 0.875,
+          "ndcg10": 0.875,
+          "queries": 8,
+          "recall10": 0.875
+        }
+      },
+      "strata": {
+        "code": {
+          "eligible": 87,
+          "hit1": 0.921875,
+          "mrr10": 0.9440104166666667,
+          "ndcg10": 0.9540875986194508,
+          "queries": 128,
+          "recall10": 0.984375
+        },
+        "long": {
+          "eligible": 128,
+          "hit1": 1.0,
+          "mrr10": 1.0,
+          "ndcg10": 1.0,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "multi": {
+          "eligible": 97,
+          "hit1": 0.9296875,
+          "mrr10": 0.9622395833333333,
+          "ndcg10": 0.9700154319439942,
+          "queries": 128,
+          "recall10": 1.0
+        },
+        "technical": {
+          "eligible": 34,
+          "hit1": 0.6640625,
+          "mrr10": 0.734272693452381,
+          "ndcg10": 0.7430897666845779,
+          "queries": 128,
+          "recall10": 0.8567708333333333
+        }
+      },
+      "top1_ties": 0,
+      "vector_sha": "3f92bb4890e00be5e057754d12d4b046b346941995af8ef1b27e59ff802db8a4"
+    }
+  },
+  "scrub_sha": "7dada90d44a7f02fa6acd4c33b9b02516126fe724dda0fe9ba42c7b24136f143",
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "source_sha": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+  "uncertainty": "10000 paired source-group draws, equal stratum means. Code has six source groups."
+}

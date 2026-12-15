@@ -1,0 +1,26 @@
+[package]
+name = "paradox-ui"
+version = "0.7.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Zero-VRAM native Rust Wayland Aperture HUD and Bistable Workbench for paradox-inference"
+
+[dependencies]
+smithay-client-toolkit = { version = "0.19", default-features = false, features = ["calloop", "xkbcommon"] }
+tiny-skia = "0.11"
+cosmic-text = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+
+[dev-dependencies]
+wayland-server = "0.31"
+wayland-protocols = { version = "0.32", features = ["server", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["server"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

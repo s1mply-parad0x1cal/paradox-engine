@@ -52,10 +52,11 @@ for tree in "$engine" "$probe"; do
     install -m644 profiles/*.json "$stage/$tree/profiles/"
 done
 install -Dm644 tools/llama_swap_pdx.py "$stage/$engine/tools/llama_swap_pdx.py"
+install -Dm644 manifests/embeddinggemma-2-probe.json "$stage/$probe/manifests/embeddinggemma-2-probe.json"
 install -Dm755 tools/paradox-probe "$stage/$probe/paradox-probe"
-for panel in panel_9b.bin panel_27b.bin panel_qwen4.bin; do
-    install -Dm644 "/inputs/$panel" "$stage/$probe/panels/$panel"
-done
+install -Dm644 eval/panel_64x256.bin "$stage/$probe/panels/panel_9b.bin"
+install -Dm644 eval/v3_p0/panel_64x256.bin "$stage/$probe/panels/panel_27b.bin"
+install -Dm644 /inputs/panel_qwen4.bin "$stage/$probe/panels/panel_qwen4.bin"
 
 for tree in "$engine" "$probe"; do
     receipt="$stage/$tree/elf-portability.json"

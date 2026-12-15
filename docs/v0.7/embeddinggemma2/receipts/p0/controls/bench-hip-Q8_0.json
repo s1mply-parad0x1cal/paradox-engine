@@ -1,0 +1,574 @@
+{
+  "backend": "hip",
+  "cells": {
+    "16x128": {
+      "ms_p50_p95_p99": [
+        76.99880097061396,
+        78.48418254870921,
+        78.61621646676213
+      ],
+      "outside_requests_seconds": 0.0818360730772838,
+      "request_only_vectors_s": 206.5166013462201,
+      "requests": 3,
+      "seconds": 0.31426290795207024,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 71.0,
+        "mean_clock_MHz": 1197.0,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 144.66666666666666,
+        "samples": 3,
+        "temp_C_max": 51.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 19550.509603688424,
+      "vectors_per_s": 152.73835627881581
+    },
+    "16x256": {
+      "ms_p50_p95_p99": [
+        182.10446403827518,
+        183.29023291589692,
+        183.39563459390774
+      ],
+      "outside_requests_seconds": 0.24238954193424433,
+      "request_only_vectors_s": 87.85307155830924,
+      "requests": 3,
+      "seconds": 0.7887563239783049,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 79.0,
+        "mean_clock_MHz": 1264.8333333333333,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 149.5,
+        "samples": 6,
+        "temp_C_max": 53.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 15578.955916349632,
+      "vectors_per_s": 60.85529654824075
+    },
+    "16x512": {
+      "energy_windows": [
+        {
+          "gross_J": 11861.059227743486,
+          "requests": 100,
+          "seconds": 62.69534760597162,
+          "telemetry": {
+            "gtt_peak_B": 20004864,
+            "hotspot_C_max": 93.0,
+            "mean_clock_MHz": 1652.980694980695,
+            "min_free_MiB": 11609.97265625,
+            "power_w": 189.23166023166024,
+            "samples": 518,
+            "temp_C_max": 61.0,
+            "vram_peak_B": 1903710208
+          }
+        }
+      ],
+      "gross_J_per_vector": 7.413162017339679,
+      "ms_p50_p95_p99": [
+        545.6504360190593,
+        552.2730377211701,
+        555.0029083807021
+      ],
+      "net_J_per_vector": 5.969601638712183,
+      "outside_requests_seconds": 8.10066386021208,
+      "request_only_vectors_s": 29.3068828359002,
+      "requests": 100,
+      "seconds": 62.69534760597162,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 93.0,
+        "mean_clock_MHz": 1652.980694980695,
+        "min_free_MiB": 11609.97265625,
+        "power_w": 189.23166023166024,
+        "samples": 518,
+        "temp_C_max": 61.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 13066.360284793647,
+      "vectors_per_s": 25.520234931237592
+    },
+    "1x1024": {
+      "ms_p50_p95_p99": [
+        38.045347086153924,
+        39.110649994108826,
+        39.20534358592704
+      ],
+      "outside_requests_seconds": 0.0827619310002774,
+      "request_only_vectors_s": 26.108184276602874,
+      "requests": 3,
+      "seconds": 0.19766842806711793,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 70.0,
+        "mean_clock_MHz": 2037.0,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 126.5,
+        "samples": 2,
+        "temp_C_max": 52.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 15541.17685884014,
+      "vectors_per_s": 15.176930526211073
+    },
+    "1x128": {
+      "ms_p50_p95_p99": [
+        9.356640453916043,
+        9.792393090901896,
+        9.86138666397892
+      ],
+      "outside_requests_seconds": 0.012058361782692373,
+      "request_only_vectors_s": 106.37394474045232,
+      "requests": 20,
+      "seconds": 0.20007432799320668,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 54.0,
+        "mean_clock_MHz": 1866.0,
+        "min_free_MiB": 11637.69921875,
+        "power_w": 105.0,
+        "samples": 2,
+        "temp_C_max": 45.0,
+        "vram_peak_B": 1903706112
+      },
+      "tokens_per_s": 12795.244775666182,
+      "vectors_per_s": 99.96284980989205
+    },
+    "1x2048": {
+      "ms_p50_p95_p99": [
+        86.07722003944218,
+        87.18962002312765,
+        87.28850002167746
+      ],
+      "outside_requests_seconds": 0.2443576599471271,
+      "request_only_vectors_s": 11.577094878780569,
+      "requests": 3,
+      "seconds": 0.5034900270402431,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 74.0,
+        "mean_clock_MHz": 1123.5,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 121.25,
+        "samples": 4,
+        "temp_C_max": 52.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 12202.823631120145,
+      "vectors_per_s": 5.9584099761328835
+    },
+    "1x256": {
+      "ms_p50_p95_p99": [
+        11.939682997763157,
+        13.291311543434858,
+        13.518027048557997
+      ],
+      "outside_requests_seconds": 0.0016948860138654709,
+      "request_only_vectors_s": 81.70290559582915,
+      "requests": 5,
+      "seconds": 0.06289221998304129,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 59.0,
+        "mean_clock_MHz": 2187.0,
+        "min_free_MiB": 11639.69921875,
+        "power_w": 129.0,
+        "samples": 1,
+        "temp_C_max": 45.0,
+        "vram_peak_B": 1903706112
+      },
+      "tokens_per_s": 20352.27887241297,
+      "vectors_per_s": 79.50108934536317
+    },
+    "1x32": {
+      "ms_p50_p95_p99": [
+        7.504253997467458,
+        7.739510951796547,
+        7.750971821369603
+      ],
+      "outside_requests_seconds": 0.009878707001917064,
+      "request_only_vectors_s": 132.94952579715905,
+      "requests": 20,
+      "seconds": 0.16031173698138446,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 47.0,
+        "mean_clock_MHz": 1975.0,
+        "min_free_MiB": 11637.69921875,
+        "power_w": 72.0,
+        "samples": 1,
+        "temp_C_max": 43.0,
+        "vram_peak_B": 1903706112
+      },
+      "tokens_per_s": 3992.2217303048583,
+      "vectors_per_s": 124.75692907202682
+    },
+    "1x4096": {
+      "ms_p50_p95_p99": [
+        241.29207397345454,
+        242.9451004252769,
+        243.09203610988334
+      ],
+      "outside_requests_seconds": 0.243892515078187,
+      "request_only_vectors_s": 4.145229205587081,
+      "requests": 3,
+      "seconds": 0.9676160659873858,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 81.0,
+        "mean_clock_MHz": 1308.375,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 151.125,
+        "samples": 8,
+        "temp_C_max": 54.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 12699.251730035032,
+      "vectors_per_s": 3.100403254403084
+    },
+    "1x512": {
+      "ms_p50_p95_p99": [
+        20.334435044787824,
+        21.11669338773936,
+        21.26440505962819
+      ],
+      "outside_requests_seconds": 0.0031433559488505125,
+      "request_only_vectors_s": 48.84970712444055,
+      "requests": 5,
+      "seconds": 0.10549811495002359,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 62.0,
+        "mean_clock_MHz": 1804.0,
+        "min_free_MiB": 11639.69921875,
+        "power_w": 151.0,
+        "samples": 1,
+        "temp_C_max": 48.0,
+        "vram_peak_B": 1903706112
+      },
+      "tokens_per_s": 24265.836420041433,
+      "vectors_per_s": 47.39421175789342
+    },
+    "1x64": {
+      "ms_p50_p95_p99": [
+        7.850196503568441,
+        8.30820658011362,
+        8.515720078721642
+      ],
+      "outside_requests_seconds": 0.37345535901840776,
+      "request_only_vectors_s": 126.93897512264869,
+      "requests": 1000,
+      "seconds": 8.251256475923583,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 53.0,
+        "mean_clock_MHz": 2064.8382352941176,
+        "min_free_MiB": 11813.98046875,
+        "power_w": 97.77941176470588,
+        "samples": 68,
+        "temp_C_max": 45.0,
+        "vram_peak_B": 1689792512
+      },
+      "tokens_per_s": 7756.394457831506,
+      "vectors_per_s": 121.19366340361728
+    },
+    "1x8192": {
+      "ms_p50_p95_p99": [
+        770.6664969446138,
+        775.5657569738105,
+        776.013036170043
+      ],
+      "outside_requests_seconds": 0.4061736911535263,
+      "request_only_vectors_s": 1.2953471336188487,
+      "requests": 5,
+      "seconds": 4.266142860986292,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 94.0,
+        "mean_clock_MHz": 1428.3428571428572,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 171.31428571428572,
+        "samples": 35,
+        "temp_C_max": 60.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 9601.178707487174,
+      "vectors_per_s": 1.1720188851913054
+    },
+    "2x4096": {
+      "ms_p50_p95_p99": [
+        651.4325350290164,
+        657.5291052809916,
+        658.0710226367228
+      ],
+      "outside_requests_seconds": 0.24305998301133513,
+      "request_only_vectors_s": 3.064655382425359,
+      "requests": 3,
+      "seconds": 2.2008657560218126,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 87.0,
+        "mean_clock_MHz": 1564.2777777777778,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 172.05555555555554,
+        "samples": 18,
+        "temp_C_max": 56.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 11166.514782992712,
+      "vectors_per_s": 2.72619989819158
+    },
+    "32x128": {
+      "ms_p50_p95_p99": [
+        190.85474906023592,
+        192.76795827317983,
+        192.9380213143304
+      ],
+      "outside_requests_seconds": 0.24268220376688987,
+      "request_only_vectors_s": 167.08503100244477,
+      "requests": 3,
+      "seconds": 0.8172399569302797,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 76.0,
+        "mean_clock_MHz": 1292.5714285714287,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 150.57142857142858,
+        "samples": 7,
+        "temp_C_max": 54.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 15035.97553667865,
+      "vectors_per_s": 117.46855888030196
+    },
+    "32x256": {
+      "ms_p50_p95_p99": [
+        539.9269589688629,
+        542.9360172594897,
+        543.2034891075455
+      ],
+      "outside_requests_seconds": 0.2438487649196759,
+      "request_only_vectors_s": 59.177080338463085,
+      "requests": 3,
+      "seconds": 1.866098450962454,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 89.0,
+        "mean_clock_MHz": 1504.2666666666667,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 182.73333333333332,
+        "samples": 15,
+        "temp_C_max": 58.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 13169.723166173117,
+      "vectors_per_s": 51.44423111786374
+    },
+    "4x2048": {
+      "ms_p50_p95_p99": [
+        594.3468060577288,
+        596.6539038461633,
+        596.8589792051353
+      ],
+      "outside_requests_seconds": 0.24277554894797504,
+      "request_only_vectors_s": 6.721018429797241,
+      "requests": 3,
+      "seconds": 2.0282192470040172,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 89.0,
+        "mean_clock_MHz": 1624.8823529411766,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 184.76470588235293,
+        "samples": 17,
+        "temp_C_max": 57.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 12117.033223258493,
+      "vectors_per_s": 5.916520128544186
+    },
+    "8x1024": {
+      "ms_p50_p95_p99": [
+        562.886887928471,
+        567.2830126830377,
+        567.673779327888
+      ],
+      "outside_requests_seconds": 0.24303346907254308,
+      "request_only_vectors_s": 14.173650512942482,
+      "requests": 3,
+      "seconds": 1.9363163659581915,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 92.0,
+        "mean_clock_MHz": 1680.3125,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 188.9375,
+        "samples": 16,
+        "temp_C_max": 59.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 12692.140825777971,
+      "vectors_per_s": 12.3946687751738
+    },
+    "8x128": {
+      "ms_p50_p95_p99": [
+        35.16614204272628,
+        37.63938151532784,
+        37.859225024003536
+      ],
+      "outside_requests_seconds": 0.08207121503073722,
+      "request_only_vectors_s": 221.90348479203575,
+      "requests": 3,
+      "seconds": 0.19022634392604232,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 65.0,
+        "mean_clock_MHz": 1306.5,
+        "min_free_MiB": 11639.6953125,
+        "power_w": 134.0,
+        "samples": 2,
+        "temp_C_max": 49.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 16149.182792444122,
+      "vectors_per_s": 126.1654905659697
+    },
+    "8x256": {
+      "ms_p50_p95_p99": [
+        70.37661504000425,
+        71.17957338923588,
+        71.25094746472314
+      ],
+      "outside_requests_seconds": 0.24398476595524698,
+      "request_only_vectors_s": 113.63670042791009,
+      "requests": 3,
+      "seconds": 0.45518414000980556,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 71.0,
+        "mean_clock_MHz": 1230.75,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 132.5,
+        "samples": 4,
+        "temp_C_max": 51.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 13497.83408505324,
+      "vectors_per_s": 52.72591439473922
+    },
+    "8x512": {
+      "ms_p50_p95_p99": [
+        181.9647930096835,
+        188.4240858256817,
+        188.99824518710375
+      ],
+      "outside_requests_seconds": 0.24401130701880902,
+      "request_only_vectors_s": 43.40433824998638,
+      "requests": 3,
+      "seconds": 0.7969514270080253,
+      "telemetry": {
+        "gtt_peak_B": 20004864,
+        "hotspot_C_max": 80.0,
+        "mean_clock_MHz": 1289.0,
+        "min_free_MiB": 11637.6953125,
+        "power_w": 151.83333333333334,
+        "samples": 6,
+        "temp_C_max": 55.0,
+        "vram_peak_B": 1903710208
+      },
+      "tokens_per_s": 15418.756505816833,
+      "vectors_per_s": 30.114758800423502
+    }
+  },
+  "control": "Q8_0",
+  "first_ms": 295.3817860689014,
+  "flags": [
+    "-ot",
+    "^token_embd.weight=ROCm0",
+    "--embedding",
+    "--pooling",
+    "mean",
+    "--embd-normalize",
+    "2",
+    "-ngl",
+    "all",
+    "-c",
+    "8192",
+    "-b",
+    "8192",
+    "-ub",
+    "8192",
+    "-np",
+    "32",
+    "-kvu",
+    "-t",
+    "4",
+    "--fit",
+    "off",
+    "--cache-ram",
+    "0",
+    "--no-warmup",
+    "--no-context-shift",
+    "-fa",
+    "auto",
+    "-lv",
+    "4"
+  ],
+  "loaded_pause": {
+    "gtt_peak_B": 20004864,
+    "hotspot_C_max": 45.0,
+    "mean_clock_MHz": 85.36,
+    "min_free_MiB": 11813.98046875,
+    "power_w": 36.84,
+    "samples": 25,
+    "temp_C_max": 39.0,
+    "vram_peak_B": 1689792512
+  },
+  "local_build": {
+    "libllama_sha256": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+    "server_sha256": "47c3800cb2a2164637b05e60d728843595e34227e07ddf3bf6260e3fe144308a"
+  },
+  "model_bytes": 309855456,
+  "model_sha": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+  "offload": [
+    "0.00.352.006 I load_tensors: offloaded 25/25 layers to GPU",
+    "0.00.352.011 I load_tensors:        ROCm0 model buffer size =   280.44 MiB",
+    "0.00.416.421 I resolve_fused_ops: Flash Attention enabled",
+    "0.00.416.776 I resolve_fused_ops: Flash Attention over K/V rows enabled",
+    "0.00.461.742 I sched_reserve:      ROCm0 compute buffer size =  1090.22 MiB",
+    "0.00.461.748 I sched_reserve:  ROCm_Host compute buffer size =   290.22 MiB",
+    "0.00.462.399 I srv    load_model: initializing, n_slots = 32, n_ctx_slot = 8192, kv_unified = 'true'"
+  ],
+  "probe_cosines": [
+    0.9998906850814819,
+    0.9998887777328491,
+    0.9998143911361694,
+    0.999844491481781,
+    0.9996337890625,
+    0.9996291995048523
+  ],
+  "startup_ms": 506.7896090913564,
+  "telemetry": {
+    "backend": "hip",
+    "gtt_peak_B": 20004864,
+    "hotspot_C_max": 94.0,
+    "mean_clock_MHz": 1252.9971153846154,
+    "memory_peaks_B": {
+      "anon": 771072000,
+      "file": 197824512,
+      "swap": 0,
+      "total_rss": 1355833344
+    },
+    "min_free_MiB": 11609.97265625,
+    "power_w": 141.4721153846154,
+    "router_unchanged": true,
+    "samples": 1040,
+    "scope_memory_peak": 1504350208,
+    "temp_C_max": 61.0,
+    "trace_sha": "754147a02cd5a80a633f735baa754acb2ed2b686b4d8e8233680679f9d211c8b",
+    "voltage": "-50mV",
+    "vram_peak_B": 1903710208
+  },
+  "timings_sha256": "924071769ffeb5ac266752acc8ff8a37ac514a6187e8e595f49251257f9b7e91"
+}

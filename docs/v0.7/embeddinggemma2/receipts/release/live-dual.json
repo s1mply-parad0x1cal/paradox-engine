@@ -1,0 +1,73 @@
+{
+  "routes": [
+    "EmbeddingGemma-2-270M-pdx",
+    "pdx-2b-radeon-smoke"
+  ],
+  "requests": [
+    {
+      "route": "EmbeddingGemma-2-270M-pdx",
+      "path": "/v1/embeddings",
+      "status": 200,
+      "ms": 1423.97
+    },
+    {
+      "route": "pdx-2b-radeon-smoke",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "ms": 4427.3
+    },
+    {
+      "route": "EmbeddingGemma-2-270M-pdx",
+      "path": "/v1/embeddings",
+      "status": 200,
+      "ms": 9.77
+    }
+  ],
+  "beacons": [
+    {
+      "arch": "sm_61",
+      "backend": "cuda",
+      "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+      "topology": "ENCODER",
+      "arena_bytes": 360681472,
+      "max_ctx": 8192
+    },
+    {
+      "arch": "gfx1030",
+      "backend": "hip",
+      "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+      "topology": "DECODER",
+      "arena_bytes": 1842987008,
+      "max_ctx": 65536
+    }
+  ],
+  "same_xdg_runtime": true,
+  "cuda_service_mib": 454,
+  "hip_service_vram_gtt_B": [
+    1996312576,
+    18935808
+  ],
+  "no_eviction": true,
+  "identical_embedding_followup": true,
+  "encoder_matches_p3": true,
+  "junction_peak_C": 79.0,
+  "min_free_mib": 8020.68359375,
+  "unload_ms": 113.8,
+  "service_vram_gtt_after_B": [
+    0,
+    0
+  ],
+  "cuda_service_after_mib": 0,
+  "beacons_removed": true,
+  "status": "PASS",
+  "temporary_radeon_route": true,
+  "permanent_config_restored": true,
+  "permanent_2b_backend": "cuda",
+  "chat_token_limit": 4,
+  "chat_pacing": {
+    "prefill_chunk": 128,
+    "yield_budget_ms": 2,
+    "coexist_yield_us": 8000,
+    "spec_k": 0
+  }
+}

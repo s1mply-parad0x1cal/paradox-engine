@@ -1,8 +1,16 @@
-# Compression Quality & Downstream Task Evaluation (`paradox-inference v0.5.3`)
+# Compression Quality & Downstream Task Evaluation (`paradox-inference v0.7.0`)
 
-This document reports the compression-fidelity, perplexity, and downstream task-accuracy evidence for Paradox Engine `.pdx v2` models (`Qwen3.5-9B`, `Qwen3.5-27B`, and `Qwen4-35B-A3B` with `PDXE_HOST_Q6` and `PDXE_HOST_Q4`), alongside direct comparisons against `BF16` reference teachers and `llama.cpp` `GGUF` quantization baselines.
+The historical decoder sections report the compression-fidelity, perplexity, and downstream task-accuracy evidence for Paradox Engine `.pdx v2` models (`Qwen3.5-9B`, `Qwen3.5-27B`, and `Qwen4-35B-A3B` with `PDXE_HOST_Q6` and `PDXE_HOST_Q4`), alongside direct comparisons against `BF16` reference teachers and `llama.cpp` `GGUF` quantization baselines.
 
-Machine-readable receipts:
+## Text and code retrieval
+
+[EmbeddingGemma 2](v0.7/embeddinggemma2/results.md) uses a bidirectional text encoder. The sealed panel contains 4,096 queries and 12,288 documents. At 768 dimensions the native nDCG@10 was 0.86773059 with an absolute change of 0.00001978 from the compiler reference. All 1,956 high-margin winners held. The 512, 256 and 128-dimensional prefixes passed the separate MRL gates after FP32 L2 normalization.
+
+The [clean calibration image](v0.7/embeddinggemma2/p1-results.md) scored **78.9204** across 12 MTEB(Code, v1) tasks, 0.3497 points below BF16 and 0.6045 above Q4_0. An earlier image with evaluation overlap was superseded before scoring. [Native replay](v0.7/embeddinggemma2/p2-results.md) matched all 16,384 vectors across Pascal and RDNA2. [HTTP tests](v0.7/embeddinggemma2/receipts/p3/api-stress.json) checked each width against native vectors. The Wayland UI can report latency and energy without exposing the vectors.
+
+## Decoder evidence
+
+See the [2B results](v0.6/results.md) for the small decoder. The original decoder evaluations follow below.
 - [`docs/benchmarks/quality-evaluation.json`](benchmarks/quality-evaluation.json) — Reproducible `WikiText-2` perplexity, OpenAI `HumanEval` (`164/164`), OpenAI `GSM8K` (`test[0:100]`), and `ToolUse-24` results.
 - [`docs/benchmarks/qualified-silicon-summary.json`](benchmarks/qualified-silicon-summary.json) — Consolidated `L6` on-silicon throughput, VRAM residency, and `Joules/tok` receipts.
 - [`manifests/models.json`](../manifests/models.json) — Per-model `sealed_panel_bf16_quality` summaries and SHA-256 artifact manifests.
@@ -27,7 +35,7 @@ To avoid ambiguity when interpreting `.pdx v2` receipts:
 
 ## 2. Sealed `16,384`-Position `BF16` Teacher Rate-Distortion (`KL(BF16 || Model)`)
 
-Each `.pdx v2` image was evaluated before release on a sealed `64 x 256 = 16,384`-position held-out assistant token panel (`0` overlap with calibration trajectories) using full `248,320`-vocabulary `FP64` log-softmax `KL(P_BF16 || Q_Model)`. **High-confidence flips** count positions where the `BF16` teacher assigned `p_top1 > 0.90` and the quantized model predicted a different `argmax` token.
+Each decoder image below was evaluated before release on a sealed `64 x 256 = 16,384`-position held-out assistant token panel (`0` overlap with calibration trajectories) using full `248,320`-vocabulary `FP64` log-softmax `KL(P_BF16 || Q_Model)`. **High-confidence flips** count positions where the `BF16` teacher assigned `p_top1 > 0.90` and the quantized model predicted a different `argmax` token.
 
 ### 2.1 `Qwen/Qwen3.5-9B` (`32K` Context Envelope, `13,182` High-Confidence Teacher Positions)
 

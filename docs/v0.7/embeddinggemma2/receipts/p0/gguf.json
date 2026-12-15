@@ -1,0 +1,3250 @@
+{
+  "builds": {
+    "hip": {
+      "libggml-base.so.1.1.1": "5951bb0ffb0169344bcfc510bf96b53f7d2d4bd9f7c955299d5b4386b54ba8d5",
+      "libggml-cpu.so.1.1.1": "79d6efef2dbb14a7ed2946d3e51b49f4f443a23b2ae04895274fc3ae1ad7f403",
+      "libggml-hip.so.1.1.1": "bbeeea4894ff9e9b44528ae0d2d523536f8ac22d6322636b67e4342c37f95121",
+      "libggml.so.1.1.1": "ae56f4be4c81ef1f8307ec2234c8461359890e0c3fd45330a98426bff687ae83",
+      "libllama-common.so.1.1.0": "e92223df3435a897011796134bda9914c3d680287f514a93ad972d1b70f9d7bb",
+      "libllama-server-impl.so": "7150a3059f9e6cead920b48237c8b5fec448f2c801ca0e3853ef39ac1a56936b",
+      "libllama.so.1.1.0": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+      "llama-server": "47c3800cb2a2164637b05e60d728843595e34227e07ddf3bf6260e3fe144308a"
+    },
+    "mixed": {
+      "libggml-base.so.1.1.1": "5951bb0ffb0169344bcfc510bf96b53f7d2d4bd9f7c955299d5b4386b54ba8d5",
+      "libggml-cpu.so.1.1.1": "cc686de1bd144f98b82f82595f7550f56857fbed294182226a6e2acf6ff1b755",
+      "libggml-cuda.so.1.1.1": "975bf95c517c75709e63bb8f2acdaebd501f88218e236eaf306fc72d5394d4ab",
+      "libggml-vulkan.so.1.1.1": "a08647d0bc9fec42261c27528aff4759a9d9fde0568d12433248816aa848820f",
+      "libggml.so.1.1.1": "2abf2e2382812a887734423f94a602725c7b4988b45a28df4232200de9787c8f",
+      "libllama-common.so.1.1.0": "c4bfdb16371b774a576afd8b7a19fdcdec5fe583e0d4465d426d7bc747db52ca",
+      "libllama-server-impl.so": "773a03216eb81b8da944474425668d4d64b726d94cfdc26e501468b3b1851811",
+      "libllama.so.1.1.0": "dc45bc038ca9841efe2d1791d42a648243af804d163ce0abfbac76ef12a93414",
+      "llama-server": "68f941207214e487f7f3bce92ac1e13543f849128a4cb7dd0f6671080820f867"
+    }
+  },
+  "common_shapes_ggml_order": {
+    "blk.0.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.0.attn_k_norm.weight": [
+      256
+    ],
+    "blk.0.attn_norm.weight": [
+      512
+    ],
+    "blk.0.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.0.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.0.attn_q_norm.weight": [
+      256
+    ],
+    "blk.0.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.0.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.0.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.0.ffn_norm.weight": [
+      512
+    ],
+    "blk.0.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.0.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.0.layer_output_scale.weight": [
+      1
+    ],
+    "blk.0.post_attention_norm.weight": [
+      512
+    ],
+    "blk.0.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.0.post_norm.weight": [
+      512
+    ],
+    "blk.0.proj.weight": [
+      512,
+      512
+    ],
+    "blk.1.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.1.attn_k_norm.weight": [
+      256
+    ],
+    "blk.1.attn_norm.weight": [
+      512
+    ],
+    "blk.1.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.1.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.1.attn_q_norm.weight": [
+      256
+    ],
+    "blk.1.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.1.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.1.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.1.ffn_norm.weight": [
+      512
+    ],
+    "blk.1.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.1.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.1.layer_output_scale.weight": [
+      1
+    ],
+    "blk.1.post_attention_norm.weight": [
+      512
+    ],
+    "blk.1.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.1.post_norm.weight": [
+      512
+    ],
+    "blk.1.proj.weight": [
+      512,
+      512
+    ],
+    "blk.10.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.10.attn_k_norm.weight": [
+      256
+    ],
+    "blk.10.attn_norm.weight": [
+      512
+    ],
+    "blk.10.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.10.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.10.attn_q_norm.weight": [
+      256
+    ],
+    "blk.10.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.10.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.10.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.10.ffn_norm.weight": [
+      512
+    ],
+    "blk.10.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.10.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.10.layer_output_scale.weight": [
+      1
+    ],
+    "blk.10.post_attention_norm.weight": [
+      512
+    ],
+    "blk.10.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.10.post_norm.weight": [
+      512
+    ],
+    "blk.10.proj.weight": [
+      512,
+      512
+    ],
+    "blk.11.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.11.attn_k_norm.weight": [
+      512
+    ],
+    "blk.11.attn_norm.weight": [
+      512
+    ],
+    "blk.11.attn_output.weight": [
+      2048,
+      512
+    ],
+    "blk.11.attn_q.weight": [
+      512,
+      2048
+    ],
+    "blk.11.attn_q_norm.weight": [
+      512
+    ],
+    "blk.11.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.11.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.11.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.11.ffn_norm.weight": [
+      512
+    ],
+    "blk.11.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.11.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.11.layer_output_scale.weight": [
+      1
+    ],
+    "blk.11.post_attention_norm.weight": [
+      512
+    ],
+    "blk.11.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.11.post_norm.weight": [
+      512
+    ],
+    "blk.11.proj.weight": [
+      512,
+      512
+    ],
+    "blk.12.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.12.attn_k_norm.weight": [
+      256
+    ],
+    "blk.12.attn_norm.weight": [
+      512
+    ],
+    "blk.12.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.12.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.12.attn_q_norm.weight": [
+      256
+    ],
+    "blk.12.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.12.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.12.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.12.ffn_norm.weight": [
+      512
+    ],
+    "blk.12.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.12.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.12.layer_output_scale.weight": [
+      1
+    ],
+    "blk.12.post_attention_norm.weight": [
+      512
+    ],
+    "blk.12.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.12.post_norm.weight": [
+      512
+    ],
+    "blk.12.proj.weight": [
+      512,
+      512
+    ],
+    "blk.13.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.13.attn_k_norm.weight": [
+      256
+    ],
+    "blk.13.attn_norm.weight": [
+      512
+    ],
+    "blk.13.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.13.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.13.attn_q_norm.weight": [
+      256
+    ],
+    "blk.13.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.13.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.13.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.13.ffn_norm.weight": [
+      512
+    ],
+    "blk.13.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.13.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.13.layer_output_scale.weight": [
+      1
+    ],
+    "blk.13.post_attention_norm.weight": [
+      512
+    ],
+    "blk.13.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.13.post_norm.weight": [
+      512
+    ],
+    "blk.13.proj.weight": [
+      512,
+      512
+    ],
+    "blk.14.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.14.attn_k_norm.weight": [
+      256
+    ],
+    "blk.14.attn_norm.weight": [
+      512
+    ],
+    "blk.14.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.14.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.14.attn_q_norm.weight": [
+      256
+    ],
+    "blk.14.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.14.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.14.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.14.ffn_norm.weight": [
+      512
+    ],
+    "blk.14.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.14.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.14.layer_output_scale.weight": [
+      1
+    ],
+    "blk.14.post_attention_norm.weight": [
+      512
+    ],
+    "blk.14.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.14.post_norm.weight": [
+      512
+    ],
+    "blk.14.proj.weight": [
+      512,
+      512
+    ],
+    "blk.15.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.15.attn_k_norm.weight": [
+      256
+    ],
+    "blk.15.attn_norm.weight": [
+      512
+    ],
+    "blk.15.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.15.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.15.attn_q_norm.weight": [
+      256
+    ],
+    "blk.15.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.15.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.15.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.15.ffn_norm.weight": [
+      512
+    ],
+    "blk.15.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.15.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.15.layer_output_scale.weight": [
+      1
+    ],
+    "blk.15.post_attention_norm.weight": [
+      512
+    ],
+    "blk.15.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.15.post_norm.weight": [
+      512
+    ],
+    "blk.15.proj.weight": [
+      512,
+      512
+    ],
+    "blk.16.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.16.attn_k_norm.weight": [
+      256
+    ],
+    "blk.16.attn_norm.weight": [
+      512
+    ],
+    "blk.16.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.16.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.16.attn_q_norm.weight": [
+      256
+    ],
+    "blk.16.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.16.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.16.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.16.ffn_norm.weight": [
+      512
+    ],
+    "blk.16.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.16.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.16.layer_output_scale.weight": [
+      1
+    ],
+    "blk.16.post_attention_norm.weight": [
+      512
+    ],
+    "blk.16.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.16.post_norm.weight": [
+      512
+    ],
+    "blk.16.proj.weight": [
+      512,
+      512
+    ],
+    "blk.17.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.17.attn_k_norm.weight": [
+      512
+    ],
+    "blk.17.attn_norm.weight": [
+      512
+    ],
+    "blk.17.attn_output.weight": [
+      2048,
+      512
+    ],
+    "blk.17.attn_q.weight": [
+      512,
+      2048
+    ],
+    "blk.17.attn_q_norm.weight": [
+      512
+    ],
+    "blk.17.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.17.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.17.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.17.ffn_norm.weight": [
+      512
+    ],
+    "blk.17.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.17.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.17.layer_output_scale.weight": [
+      1
+    ],
+    "blk.17.post_attention_norm.weight": [
+      512
+    ],
+    "blk.17.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.17.post_norm.weight": [
+      512
+    ],
+    "blk.17.proj.weight": [
+      512,
+      512
+    ],
+    "blk.18.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.18.attn_k_norm.weight": [
+      256
+    ],
+    "blk.18.attn_norm.weight": [
+      512
+    ],
+    "blk.18.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.18.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.18.attn_q_norm.weight": [
+      256
+    ],
+    "blk.18.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.18.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.18.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.18.ffn_norm.weight": [
+      512
+    ],
+    "blk.18.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.18.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.18.layer_output_scale.weight": [
+      1
+    ],
+    "blk.18.post_attention_norm.weight": [
+      512
+    ],
+    "blk.18.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.18.post_norm.weight": [
+      512
+    ],
+    "blk.18.proj.weight": [
+      512,
+      512
+    ],
+    "blk.19.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.19.attn_k_norm.weight": [
+      256
+    ],
+    "blk.19.attn_norm.weight": [
+      512
+    ],
+    "blk.19.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.19.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.19.attn_q_norm.weight": [
+      256
+    ],
+    "blk.19.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.19.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.19.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.19.ffn_norm.weight": [
+      512
+    ],
+    "blk.19.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.19.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.19.layer_output_scale.weight": [
+      1
+    ],
+    "blk.19.post_attention_norm.weight": [
+      512
+    ],
+    "blk.19.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.19.post_norm.weight": [
+      512
+    ],
+    "blk.19.proj.weight": [
+      512,
+      512
+    ],
+    "blk.2.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.2.attn_k_norm.weight": [
+      256
+    ],
+    "blk.2.attn_norm.weight": [
+      512
+    ],
+    "blk.2.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.2.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.2.attn_q_norm.weight": [
+      256
+    ],
+    "blk.2.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.2.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.2.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.2.ffn_norm.weight": [
+      512
+    ],
+    "blk.2.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.2.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.2.layer_output_scale.weight": [
+      1
+    ],
+    "blk.2.post_attention_norm.weight": [
+      512
+    ],
+    "blk.2.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.2.post_norm.weight": [
+      512
+    ],
+    "blk.2.proj.weight": [
+      512,
+      512
+    ],
+    "blk.20.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.20.attn_k_norm.weight": [
+      256
+    ],
+    "blk.20.attn_norm.weight": [
+      512
+    ],
+    "blk.20.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.20.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.20.attn_q_norm.weight": [
+      256
+    ],
+    "blk.20.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.20.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.20.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.20.ffn_norm.weight": [
+      512
+    ],
+    "blk.20.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.20.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.20.layer_output_scale.weight": [
+      1
+    ],
+    "blk.20.post_attention_norm.weight": [
+      512
+    ],
+    "blk.20.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.20.post_norm.weight": [
+      512
+    ],
+    "blk.20.proj.weight": [
+      512,
+      512
+    ],
+    "blk.21.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.21.attn_k_norm.weight": [
+      256
+    ],
+    "blk.21.attn_norm.weight": [
+      512
+    ],
+    "blk.21.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.21.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.21.attn_q_norm.weight": [
+      256
+    ],
+    "blk.21.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.21.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.21.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.21.ffn_norm.weight": [
+      512
+    ],
+    "blk.21.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.21.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.21.layer_output_scale.weight": [
+      1
+    ],
+    "blk.21.post_attention_norm.weight": [
+      512
+    ],
+    "blk.21.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.21.post_norm.weight": [
+      512
+    ],
+    "blk.21.proj.weight": [
+      512,
+      512
+    ],
+    "blk.22.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.22.attn_k_norm.weight": [
+      256
+    ],
+    "blk.22.attn_norm.weight": [
+      512
+    ],
+    "blk.22.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.22.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.22.attn_q_norm.weight": [
+      256
+    ],
+    "blk.22.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.22.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.22.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.22.ffn_norm.weight": [
+      512
+    ],
+    "blk.22.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.22.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.22.layer_output_scale.weight": [
+      1
+    ],
+    "blk.22.post_attention_norm.weight": [
+      512
+    ],
+    "blk.22.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.22.post_norm.weight": [
+      512
+    ],
+    "blk.22.proj.weight": [
+      512,
+      512
+    ],
+    "blk.23.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.23.attn_k_norm.weight": [
+      512
+    ],
+    "blk.23.attn_norm.weight": [
+      512
+    ],
+    "blk.23.attn_output.weight": [
+      2048,
+      512
+    ],
+    "blk.23.attn_q.weight": [
+      512,
+      2048
+    ],
+    "blk.23.attn_q_norm.weight": [
+      512
+    ],
+    "blk.23.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.23.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.23.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.23.ffn_norm.weight": [
+      512
+    ],
+    "blk.23.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.23.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.23.layer_output_scale.weight": [
+      1
+    ],
+    "blk.23.post_attention_norm.weight": [
+      512
+    ],
+    "blk.23.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.23.post_norm.weight": [
+      512
+    ],
+    "blk.23.proj.weight": [
+      512,
+      512
+    ],
+    "blk.3.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.3.attn_k_norm.weight": [
+      256
+    ],
+    "blk.3.attn_norm.weight": [
+      512
+    ],
+    "blk.3.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.3.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.3.attn_q_norm.weight": [
+      256
+    ],
+    "blk.3.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.3.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.3.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.3.ffn_norm.weight": [
+      512
+    ],
+    "blk.3.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.3.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.3.layer_output_scale.weight": [
+      1
+    ],
+    "blk.3.post_attention_norm.weight": [
+      512
+    ],
+    "blk.3.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.3.post_norm.weight": [
+      512
+    ],
+    "blk.3.proj.weight": [
+      512,
+      512
+    ],
+    "blk.4.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.4.attn_k_norm.weight": [
+      256
+    ],
+    "blk.4.attn_norm.weight": [
+      512
+    ],
+    "blk.4.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.4.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.4.attn_q_norm.weight": [
+      256
+    ],
+    "blk.4.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.4.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.4.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.4.ffn_norm.weight": [
+      512
+    ],
+    "blk.4.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.4.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.4.layer_output_scale.weight": [
+      1
+    ],
+    "blk.4.post_attention_norm.weight": [
+      512
+    ],
+    "blk.4.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.4.post_norm.weight": [
+      512
+    ],
+    "blk.4.proj.weight": [
+      512,
+      512
+    ],
+    "blk.5.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.5.attn_k_norm.weight": [
+      512
+    ],
+    "blk.5.attn_norm.weight": [
+      512
+    ],
+    "blk.5.attn_output.weight": [
+      2048,
+      512
+    ],
+    "blk.5.attn_q.weight": [
+      512,
+      2048
+    ],
+    "blk.5.attn_q_norm.weight": [
+      512
+    ],
+    "blk.5.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.5.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.5.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.5.ffn_norm.weight": [
+      512
+    ],
+    "blk.5.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.5.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.5.layer_output_scale.weight": [
+      1
+    ],
+    "blk.5.post_attention_norm.weight": [
+      512
+    ],
+    "blk.5.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.5.post_norm.weight": [
+      512
+    ],
+    "blk.5.proj.weight": [
+      512,
+      512
+    ],
+    "blk.6.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.6.attn_k_norm.weight": [
+      256
+    ],
+    "blk.6.attn_norm.weight": [
+      512
+    ],
+    "blk.6.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.6.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.6.attn_q_norm.weight": [
+      256
+    ],
+    "blk.6.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.6.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.6.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.6.ffn_norm.weight": [
+      512
+    ],
+    "blk.6.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.6.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.6.layer_output_scale.weight": [
+      1
+    ],
+    "blk.6.post_attention_norm.weight": [
+      512
+    ],
+    "blk.6.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.6.post_norm.weight": [
+      512
+    ],
+    "blk.6.proj.weight": [
+      512,
+      512
+    ],
+    "blk.7.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.7.attn_k_norm.weight": [
+      256
+    ],
+    "blk.7.attn_norm.weight": [
+      512
+    ],
+    "blk.7.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.7.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.7.attn_q_norm.weight": [
+      256
+    ],
+    "blk.7.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.7.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.7.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.7.ffn_norm.weight": [
+      512
+    ],
+    "blk.7.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.7.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.7.layer_output_scale.weight": [
+      1
+    ],
+    "blk.7.post_attention_norm.weight": [
+      512
+    ],
+    "blk.7.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.7.post_norm.weight": [
+      512
+    ],
+    "blk.7.proj.weight": [
+      512,
+      512
+    ],
+    "blk.8.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.8.attn_k_norm.weight": [
+      256
+    ],
+    "blk.8.attn_norm.weight": [
+      512
+    ],
+    "blk.8.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.8.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.8.attn_q_norm.weight": [
+      256
+    ],
+    "blk.8.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.8.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.8.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.8.ffn_norm.weight": [
+      512
+    ],
+    "blk.8.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.8.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.8.layer_output_scale.weight": [
+      1
+    ],
+    "blk.8.post_attention_norm.weight": [
+      512
+    ],
+    "blk.8.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.8.post_norm.weight": [
+      512
+    ],
+    "blk.8.proj.weight": [
+      512,
+      512
+    ],
+    "blk.9.attn_k.weight": [
+      512,
+      512
+    ],
+    "blk.9.attn_k_norm.weight": [
+      256
+    ],
+    "blk.9.attn_norm.weight": [
+      512
+    ],
+    "blk.9.attn_output.weight": [
+      1024,
+      512
+    ],
+    "blk.9.attn_q.weight": [
+      512,
+      1024
+    ],
+    "blk.9.attn_q_norm.weight": [
+      256
+    ],
+    "blk.9.attn_v.weight": [
+      512,
+      512
+    ],
+    "blk.9.ffn_down.weight": [
+      2048,
+      512
+    ],
+    "blk.9.ffn_gate.weight": [
+      512,
+      2048
+    ],
+    "blk.9.ffn_norm.weight": [
+      512
+    ],
+    "blk.9.ffn_up.weight": [
+      512,
+      2048
+    ],
+    "blk.9.inp_gate.weight": [
+      512,
+      512
+    ],
+    "blk.9.layer_output_scale.weight": [
+      1
+    ],
+    "blk.9.post_attention_norm.weight": [
+      512
+    ],
+    "blk.9.post_ffw_norm.weight": [
+      512
+    ],
+    "blk.9.post_norm.weight": [
+      512
+    ],
+    "blk.9.proj.weight": [
+      512,
+      512
+    ],
+    "output.weight": [
+      512,
+      768
+    ],
+    "output_norm.weight": [
+      512
+    ],
+    "per_layer_model_proj.weight": [
+      512,
+      12288
+    ],
+    "per_layer_proj_norm.weight": [
+      512
+    ],
+    "token_embd.weight": [
+      512,
+      262144
+    ]
+  },
+  "controls": {
+    "BF16": {
+      "bytes": 557950176,
+      "fields": {
+        "gemma-embedding2.attention.causal": false,
+        "gemma-embedding2.attention.sliding_window": 1024,
+        "gemma-embedding2.block_count": 24,
+        "gemma-embedding2.pooling_type": 1,
+        "general.architecture": "gemma-embedding2",
+        "tokenizer.ggml.add_bos_token": true,
+        "tokenizer.ggml.add_eos_token": true
+      },
+      "sha256": "68bae29d62fb8c7d23e98d21fd4662753ddd636e6b62b8a70dfe059a9844f216",
+      "tensor_names": {
+        "BF16": [
+          "blk.0.attn_k.weight",
+          "blk.0.attn_output.weight",
+          "blk.0.attn_q.weight",
+          "blk.0.attn_v.weight",
+          "blk.0.ffn_down.weight",
+          "blk.0.ffn_gate.weight",
+          "blk.0.ffn_up.weight",
+          "blk.0.inp_gate.weight",
+          "blk.0.proj.weight",
+          "blk.1.attn_k.weight",
+          "blk.1.attn_output.weight",
+          "blk.1.attn_q.weight",
+          "blk.1.attn_v.weight",
+          "blk.1.ffn_down.weight",
+          "blk.1.ffn_gate.weight",
+          "blk.1.ffn_up.weight",
+          "blk.1.inp_gate.weight",
+          "blk.1.proj.weight",
+          "blk.10.attn_k.weight",
+          "blk.10.attn_output.weight",
+          "blk.10.attn_q.weight",
+          "blk.10.attn_v.weight",
+          "blk.10.ffn_down.weight",
+          "blk.10.ffn_gate.weight",
+          "blk.10.ffn_up.weight",
+          "blk.10.inp_gate.weight",
+          "blk.10.proj.weight",
+          "blk.11.attn_k.weight",
+          "blk.11.attn_output.weight",
+          "blk.11.attn_q.weight",
+          "blk.11.attn_v.weight",
+          "blk.11.ffn_down.weight",
+          "blk.11.ffn_gate.weight",
+          "blk.11.ffn_up.weight",
+          "blk.11.inp_gate.weight",
+          "blk.11.proj.weight",
+          "blk.12.attn_k.weight",
+          "blk.12.attn_output.weight",
+          "blk.12.attn_q.weight",
+          "blk.12.attn_v.weight",
+          "blk.12.ffn_down.weight",
+          "blk.12.ffn_gate.weight",
+          "blk.12.ffn_up.weight",
+          "blk.12.inp_gate.weight",
+          "blk.12.proj.weight",
+          "blk.13.attn_k.weight",
+          "blk.13.attn_output.weight",
+          "blk.13.attn_q.weight",
+          "blk.13.attn_v.weight",
+          "blk.13.ffn_down.weight",
+          "blk.13.ffn_gate.weight",
+          "blk.13.ffn_up.weight",
+          "blk.13.inp_gate.weight",
+          "blk.13.proj.weight",
+          "blk.14.attn_k.weight",
+          "blk.14.attn_output.weight",
+          "blk.14.attn_q.weight",
+          "blk.14.attn_v.weight",
+          "blk.14.ffn_down.weight",
+          "blk.14.ffn_gate.weight",
+          "blk.14.ffn_up.weight",
+          "blk.14.inp_gate.weight",
+          "blk.14.proj.weight",
+          "blk.15.attn_k.weight",
+          "blk.15.attn_output.weight",
+          "blk.15.attn_q.weight",
+          "blk.15.attn_v.weight",
+          "blk.15.ffn_down.weight",
+          "blk.15.ffn_gate.weight",
+          "blk.15.ffn_up.weight",
+          "blk.15.inp_gate.weight",
+          "blk.15.proj.weight",
+          "blk.16.attn_k.weight",
+          "blk.16.attn_output.weight",
+          "blk.16.attn_q.weight",
+          "blk.16.attn_v.weight",
+          "blk.16.ffn_down.weight",
+          "blk.16.ffn_gate.weight",
+          "blk.16.ffn_up.weight",
+          "blk.16.inp_gate.weight",
+          "blk.16.proj.weight",
+          "blk.17.attn_k.weight",
+          "blk.17.attn_output.weight",
+          "blk.17.attn_q.weight",
+          "blk.17.attn_v.weight",
+          "blk.17.ffn_down.weight",
+          "blk.17.ffn_gate.weight",
+          "blk.17.ffn_up.weight",
+          "blk.17.inp_gate.weight",
+          "blk.17.proj.weight",
+          "blk.18.attn_k.weight",
+          "blk.18.attn_output.weight",
+          "blk.18.attn_q.weight",
+          "blk.18.attn_v.weight",
+          "blk.18.ffn_down.weight",
+          "blk.18.ffn_gate.weight",
+          "blk.18.ffn_up.weight",
+          "blk.18.inp_gate.weight",
+          "blk.18.proj.weight",
+          "blk.19.attn_k.weight",
+          "blk.19.attn_output.weight",
+          "blk.19.attn_q.weight",
+          "blk.19.attn_v.weight",
+          "blk.19.ffn_down.weight",
+          "blk.19.ffn_gate.weight",
+          "blk.19.ffn_up.weight",
+          "blk.19.inp_gate.weight",
+          "blk.19.proj.weight",
+          "blk.2.attn_k.weight",
+          "blk.2.attn_output.weight",
+          "blk.2.attn_q.weight",
+          "blk.2.attn_v.weight",
+          "blk.2.ffn_down.weight",
+          "blk.2.ffn_gate.weight",
+          "blk.2.ffn_up.weight",
+          "blk.2.inp_gate.weight",
+          "blk.2.proj.weight",
+          "blk.20.attn_k.weight",
+          "blk.20.attn_output.weight",
+          "blk.20.attn_q.weight",
+          "blk.20.attn_v.weight",
+          "blk.20.ffn_down.weight",
+          "blk.20.ffn_gate.weight",
+          "blk.20.ffn_up.weight",
+          "blk.20.inp_gate.weight",
+          "blk.20.proj.weight",
+          "blk.21.attn_k.weight",
+          "blk.21.attn_output.weight",
+          "blk.21.attn_q.weight",
+          "blk.21.attn_v.weight",
+          "blk.21.ffn_down.weight",
+          "blk.21.ffn_gate.weight",
+          "blk.21.ffn_up.weight",
+          "blk.21.inp_gate.weight",
+          "blk.21.proj.weight",
+          "blk.22.attn_k.weight",
+          "blk.22.attn_output.weight",
+          "blk.22.attn_q.weight",
+          "blk.22.attn_v.weight",
+          "blk.22.ffn_down.weight",
+          "blk.22.ffn_gate.weight",
+          "blk.22.ffn_up.weight",
+          "blk.22.inp_gate.weight",
+          "blk.22.proj.weight",
+          "blk.23.attn_k.weight",
+          "blk.23.attn_output.weight",
+          "blk.23.attn_q.weight",
+          "blk.23.attn_v.weight",
+          "blk.23.ffn_down.weight",
+          "blk.23.ffn_gate.weight",
+          "blk.23.ffn_up.weight",
+          "blk.23.inp_gate.weight",
+          "blk.23.proj.weight",
+          "blk.3.attn_k.weight",
+          "blk.3.attn_output.weight",
+          "blk.3.attn_q.weight",
+          "blk.3.attn_v.weight",
+          "blk.3.ffn_down.weight",
+          "blk.3.ffn_gate.weight",
+          "blk.3.ffn_up.weight",
+          "blk.3.inp_gate.weight",
+          "blk.3.proj.weight",
+          "blk.4.attn_k.weight",
+          "blk.4.attn_output.weight",
+          "blk.4.attn_q.weight",
+          "blk.4.attn_v.weight",
+          "blk.4.ffn_down.weight",
+          "blk.4.ffn_gate.weight",
+          "blk.4.ffn_up.weight",
+          "blk.4.inp_gate.weight",
+          "blk.4.proj.weight",
+          "blk.5.attn_k.weight",
+          "blk.5.attn_output.weight",
+          "blk.5.attn_q.weight",
+          "blk.5.attn_v.weight",
+          "blk.5.ffn_down.weight",
+          "blk.5.ffn_gate.weight",
+          "blk.5.ffn_up.weight",
+          "blk.5.inp_gate.weight",
+          "blk.5.proj.weight",
+          "blk.6.attn_k.weight",
+          "blk.6.attn_output.weight",
+          "blk.6.attn_q.weight",
+          "blk.6.attn_v.weight",
+          "blk.6.ffn_down.weight",
+          "blk.6.ffn_gate.weight",
+          "blk.6.ffn_up.weight",
+          "blk.6.inp_gate.weight",
+          "blk.6.proj.weight",
+          "blk.7.attn_k.weight",
+          "blk.7.attn_output.weight",
+          "blk.7.attn_q.weight",
+          "blk.7.attn_v.weight",
+          "blk.7.ffn_down.weight",
+          "blk.7.ffn_gate.weight",
+          "blk.7.ffn_up.weight",
+          "blk.7.inp_gate.weight",
+          "blk.7.proj.weight",
+          "blk.8.attn_k.weight",
+          "blk.8.attn_output.weight",
+          "blk.8.attn_q.weight",
+          "blk.8.attn_v.weight",
+          "blk.8.ffn_down.weight",
+          "blk.8.ffn_gate.weight",
+          "blk.8.ffn_up.weight",
+          "blk.8.inp_gate.weight",
+          "blk.8.proj.weight",
+          "blk.9.attn_k.weight",
+          "blk.9.attn_output.weight",
+          "blk.9.attn_q.weight",
+          "blk.9.attn_v.weight",
+          "blk.9.ffn_down.weight",
+          "blk.9.ffn_gate.weight",
+          "blk.9.ffn_up.weight",
+          "blk.9.inp_gate.weight",
+          "blk.9.proj.weight",
+          "output.weight",
+          "per_layer_model_proj.weight",
+          "token_embd.weight"
+        ],
+        "F32": [
+          "blk.0.attn_k_norm.weight",
+          "blk.0.attn_norm.weight",
+          "blk.0.attn_q_norm.weight",
+          "blk.0.ffn_norm.weight",
+          "blk.0.layer_output_scale.weight",
+          "blk.0.post_attention_norm.weight",
+          "blk.0.post_ffw_norm.weight",
+          "blk.0.post_norm.weight",
+          "blk.1.attn_k_norm.weight",
+          "blk.1.attn_norm.weight",
+          "blk.1.attn_q_norm.weight",
+          "blk.1.ffn_norm.weight",
+          "blk.1.layer_output_scale.weight",
+          "blk.1.post_attention_norm.weight",
+          "blk.1.post_ffw_norm.weight",
+          "blk.1.post_norm.weight",
+          "blk.10.attn_k_norm.weight",
+          "blk.10.attn_norm.weight",
+          "blk.10.attn_q_norm.weight",
+          "blk.10.ffn_norm.weight",
+          "blk.10.layer_output_scale.weight",
+          "blk.10.post_attention_norm.weight",
+          "blk.10.post_ffw_norm.weight",
+          "blk.10.post_norm.weight",
+          "blk.11.attn_k_norm.weight",
+          "blk.11.attn_norm.weight",
+          "blk.11.attn_q_norm.weight",
+          "blk.11.ffn_norm.weight",
+          "blk.11.layer_output_scale.weight",
+          "blk.11.post_attention_norm.weight",
+          "blk.11.post_ffw_norm.weight",
+          "blk.11.post_norm.weight",
+          "blk.12.attn_k_norm.weight",
+          "blk.12.attn_norm.weight",
+          "blk.12.attn_q_norm.weight",
+          "blk.12.ffn_norm.weight",
+          "blk.12.layer_output_scale.weight",
+          "blk.12.post_attention_norm.weight",
+          "blk.12.post_ffw_norm.weight",
+          "blk.12.post_norm.weight",
+          "blk.13.attn_k_norm.weight",
+          "blk.13.attn_norm.weight",
+          "blk.13.attn_q_norm.weight",
+          "blk.13.ffn_norm.weight",
+          "blk.13.layer_output_scale.weight",
+          "blk.13.post_attention_norm.weight",
+          "blk.13.post_ffw_norm.weight",
+          "blk.13.post_norm.weight",
+          "blk.14.attn_k_norm.weight",
+          "blk.14.attn_norm.weight",
+          "blk.14.attn_q_norm.weight",
+          "blk.14.ffn_norm.weight",
+          "blk.14.layer_output_scale.weight",
+          "blk.14.post_attention_norm.weight",
+          "blk.14.post_ffw_norm.weight",
+          "blk.14.post_norm.weight",
+          "blk.15.attn_k_norm.weight",
+          "blk.15.attn_norm.weight",
+          "blk.15.attn_q_norm.weight",
+          "blk.15.ffn_norm.weight",
+          "blk.15.layer_output_scale.weight",
+          "blk.15.post_attention_norm.weight",
+          "blk.15.post_ffw_norm.weight",
+          "blk.15.post_norm.weight",
+          "blk.16.attn_k_norm.weight",
+          "blk.16.attn_norm.weight",
+          "blk.16.attn_q_norm.weight",
+          "blk.16.ffn_norm.weight",
+          "blk.16.layer_output_scale.weight",
+          "blk.16.post_attention_norm.weight",
+          "blk.16.post_ffw_norm.weight",
+          "blk.16.post_norm.weight",
+          "blk.17.attn_k_norm.weight",
+          "blk.17.attn_norm.weight",
+          "blk.17.attn_q_norm.weight",
+          "blk.17.ffn_norm.weight",
+          "blk.17.layer_output_scale.weight",
+          "blk.17.post_attention_norm.weight",
+          "blk.17.post_ffw_norm.weight",
+          "blk.17.post_norm.weight",
+          "blk.18.attn_k_norm.weight",
+          "blk.18.attn_norm.weight",
+          "blk.18.attn_q_norm.weight",
+          "blk.18.ffn_norm.weight",
+          "blk.18.layer_output_scale.weight",
+          "blk.18.post_attention_norm.weight",
+          "blk.18.post_ffw_norm.weight",
+          "blk.18.post_norm.weight",
+          "blk.19.attn_k_norm.weight",
+          "blk.19.attn_norm.weight",
+          "blk.19.attn_q_norm.weight",
+          "blk.19.ffn_norm.weight",
+          "blk.19.layer_output_scale.weight",
+          "blk.19.post_attention_norm.weight",
+          "blk.19.post_ffw_norm.weight",
+          "blk.19.post_norm.weight",
+          "blk.2.attn_k_norm.weight",
+          "blk.2.attn_norm.weight",
+          "blk.2.attn_q_norm.weight",
+          "blk.2.ffn_norm.weight",
+          "blk.2.layer_output_scale.weight",
+          "blk.2.post_attention_norm.weight",
+          "blk.2.post_ffw_norm.weight",
+          "blk.2.post_norm.weight",
+          "blk.20.attn_k_norm.weight",
+          "blk.20.attn_norm.weight",
+          "blk.20.attn_q_norm.weight",
+          "blk.20.ffn_norm.weight",
+          "blk.20.layer_output_scale.weight",
+          "blk.20.post_attention_norm.weight",
+          "blk.20.post_ffw_norm.weight",
+          "blk.20.post_norm.weight",
+          "blk.21.attn_k_norm.weight",
+          "blk.21.attn_norm.weight",
+          "blk.21.attn_q_norm.weight",
+          "blk.21.ffn_norm.weight",
+          "blk.21.layer_output_scale.weight",
+          "blk.21.post_attention_norm.weight",
+          "blk.21.post_ffw_norm.weight",
+          "blk.21.post_norm.weight",
+          "blk.22.attn_k_norm.weight",
+          "blk.22.attn_norm.weight",
+          "blk.22.attn_q_norm.weight",
+          "blk.22.ffn_norm.weight",
+          "blk.22.layer_output_scale.weight",
+          "blk.22.post_attention_norm.weight",
+          "blk.22.post_ffw_norm.weight",
+          "blk.22.post_norm.weight",
+          "blk.23.attn_k_norm.weight",
+          "blk.23.attn_norm.weight",
+          "blk.23.attn_q_norm.weight",
+          "blk.23.ffn_norm.weight",
+          "blk.23.layer_output_scale.weight",
+          "blk.23.post_attention_norm.weight",
+          "blk.23.post_ffw_norm.weight",
+          "blk.23.post_norm.weight",
+          "blk.3.attn_k_norm.weight",
+          "blk.3.attn_norm.weight",
+          "blk.3.attn_q_norm.weight",
+          "blk.3.ffn_norm.weight",
+          "blk.3.layer_output_scale.weight",
+          "blk.3.post_attention_norm.weight",
+          "blk.3.post_ffw_norm.weight",
+          "blk.3.post_norm.weight",
+          "blk.4.attn_k_norm.weight",
+          "blk.4.attn_norm.weight",
+          "blk.4.attn_q_norm.weight",
+          "blk.4.ffn_norm.weight",
+          "blk.4.layer_output_scale.weight",
+          "blk.4.post_attention_norm.weight",
+          "blk.4.post_ffw_norm.weight",
+          "blk.4.post_norm.weight",
+          "blk.5.attn_k_norm.weight",
+          "blk.5.attn_norm.weight",
+          "blk.5.attn_q_norm.weight",
+          "blk.5.ffn_norm.weight",
+          "blk.5.layer_output_scale.weight",
+          "blk.5.post_attention_norm.weight",
+          "blk.5.post_ffw_norm.weight",
+          "blk.5.post_norm.weight",
+          "blk.6.attn_k_norm.weight",
+          "blk.6.attn_norm.weight",
+          "blk.6.attn_q_norm.weight",
+          "blk.6.ffn_norm.weight",
+          "blk.6.layer_output_scale.weight",
+          "blk.6.post_attention_norm.weight",
+          "blk.6.post_ffw_norm.weight",
+          "blk.6.post_norm.weight",
+          "blk.7.attn_k_norm.weight",
+          "blk.7.attn_norm.weight",
+          "blk.7.attn_q_norm.weight",
+          "blk.7.ffn_norm.weight",
+          "blk.7.layer_output_scale.weight",
+          "blk.7.post_attention_norm.weight",
+          "blk.7.post_ffw_norm.weight",
+          "blk.7.post_norm.weight",
+          "blk.8.attn_k_norm.weight",
+          "blk.8.attn_norm.weight",
+          "blk.8.attn_q_norm.weight",
+          "blk.8.ffn_norm.weight",
+          "blk.8.layer_output_scale.weight",
+          "blk.8.post_attention_norm.weight",
+          "blk.8.post_ffw_norm.weight",
+          "blk.8.post_norm.weight",
+          "blk.9.attn_k_norm.weight",
+          "blk.9.attn_norm.weight",
+          "blk.9.attn_q_norm.weight",
+          "blk.9.ffn_norm.weight",
+          "blk.9.layer_output_scale.weight",
+          "blk.9.post_attention_norm.weight",
+          "blk.9.post_ffw_norm.weight",
+          "blk.9.post_norm.weight",
+          "output_norm.weight",
+          "per_layer_proj_norm.weight"
+        ]
+      },
+      "tokenizer_sha": "9f7293840c33205477104c090660656c28512c5b874d94da8860aa176f054373",
+      "types": {
+        "BF16": 219,
+        "F32": 194
+      }
+    },
+    "Q4_0": {
+      "bytes": 177639648,
+      "fields": {
+        "gemma-embedding2.attention.causal": false,
+        "gemma-embedding2.attention.sliding_window": 1024,
+        "gemma-embedding2.block_count": 24,
+        "gemma-embedding2.pooling_type": 1,
+        "general.architecture": "gemma-embedding2",
+        "tokenizer.ggml.add_bos_token": true,
+        "tokenizer.ggml.add_eos_token": true
+      },
+      "sha256": "0cf08ef5e5367eadebfb70c7e56783016a32aae3b0b854e035efe1165481adf4",
+      "tensor_names": {
+        "BF16": [
+          "per_layer_model_proj.weight"
+        ],
+        "F32": [
+          "blk.0.attn_k_norm.weight",
+          "blk.0.attn_norm.weight",
+          "blk.0.attn_q_norm.weight",
+          "blk.0.ffn_norm.weight",
+          "blk.0.layer_output_scale.weight",
+          "blk.0.post_attention_norm.weight",
+          "blk.0.post_ffw_norm.weight",
+          "blk.0.post_norm.weight",
+          "blk.1.attn_k_norm.weight",
+          "blk.1.attn_norm.weight",
+          "blk.1.attn_q_norm.weight",
+          "blk.1.ffn_norm.weight",
+          "blk.1.layer_output_scale.weight",
+          "blk.1.post_attention_norm.weight",
+          "blk.1.post_ffw_norm.weight",
+          "blk.1.post_norm.weight",
+          "blk.10.attn_k_norm.weight",
+          "blk.10.attn_norm.weight",
+          "blk.10.attn_q_norm.weight",
+          "blk.10.ffn_norm.weight",
+          "blk.10.layer_output_scale.weight",
+          "blk.10.post_attention_norm.weight",
+          "blk.10.post_ffw_norm.weight",
+          "blk.10.post_norm.weight",
+          "blk.11.attn_k_norm.weight",
+          "blk.11.attn_norm.weight",
+          "blk.11.attn_q_norm.weight",
+          "blk.11.ffn_norm.weight",
+          "blk.11.layer_output_scale.weight",
+          "blk.11.post_attention_norm.weight",
+          "blk.11.post_ffw_norm.weight",
+          "blk.11.post_norm.weight",
+          "blk.12.attn_k_norm.weight",
+          "blk.12.attn_norm.weight",
+          "blk.12.attn_q_norm.weight",
+          "blk.12.ffn_norm.weight",
+          "blk.12.layer_output_scale.weight",
+          "blk.12.post_attention_norm.weight",
+          "blk.12.post_ffw_norm.weight",
+          "blk.12.post_norm.weight",
+          "blk.13.attn_k_norm.weight",
+          "blk.13.attn_norm.weight",
+          "blk.13.attn_q_norm.weight",
+          "blk.13.ffn_norm.weight",
+          "blk.13.layer_output_scale.weight",
+          "blk.13.post_attention_norm.weight",
+          "blk.13.post_ffw_norm.weight",
+          "blk.13.post_norm.weight",
+          "blk.14.attn_k_norm.weight",
+          "blk.14.attn_norm.weight",
+          "blk.14.attn_q_norm.weight",
+          "blk.14.ffn_norm.weight",
+          "blk.14.layer_output_scale.weight",
+          "blk.14.post_attention_norm.weight",
+          "blk.14.post_ffw_norm.weight",
+          "blk.14.post_norm.weight",
+          "blk.15.attn_k_norm.weight",
+          "blk.15.attn_norm.weight",
+          "blk.15.attn_q_norm.weight",
+          "blk.15.ffn_norm.weight",
+          "blk.15.layer_output_scale.weight",
+          "blk.15.post_attention_norm.weight",
+          "blk.15.post_ffw_norm.weight",
+          "blk.15.post_norm.weight",
+          "blk.16.attn_k_norm.weight",
+          "blk.16.attn_norm.weight",
+          "blk.16.attn_q_norm.weight",
+          "blk.16.ffn_norm.weight",
+          "blk.16.layer_output_scale.weight",
+          "blk.16.post_attention_norm.weight",
+          "blk.16.post_ffw_norm.weight",
+          "blk.16.post_norm.weight",
+          "blk.17.attn_k_norm.weight",
+          "blk.17.attn_norm.weight",
+          "blk.17.attn_q_norm.weight",
+          "blk.17.ffn_norm.weight",
+          "blk.17.layer_output_scale.weight",
+          "blk.17.post_attention_norm.weight",
+          "blk.17.post_ffw_norm.weight",
+          "blk.17.post_norm.weight",
+          "blk.18.attn_k_norm.weight",
+          "blk.18.attn_norm.weight",
+          "blk.18.attn_q_norm.weight",
+          "blk.18.ffn_norm.weight",
+          "blk.18.layer_output_scale.weight",
+          "blk.18.post_attention_norm.weight",
+          "blk.18.post_ffw_norm.weight",
+          "blk.18.post_norm.weight",
+          "blk.19.attn_k_norm.weight",
+          "blk.19.attn_norm.weight",
+          "blk.19.attn_q_norm.weight",
+          "blk.19.ffn_norm.weight",
+          "blk.19.layer_output_scale.weight",
+          "blk.19.post_attention_norm.weight",
+          "blk.19.post_ffw_norm.weight",
+          "blk.19.post_norm.weight",
+          "blk.2.attn_k_norm.weight",
+          "blk.2.attn_norm.weight",
+          "blk.2.attn_q_norm.weight",
+          "blk.2.ffn_norm.weight",
+          "blk.2.layer_output_scale.weight",
+          "blk.2.post_attention_norm.weight",
+          "blk.2.post_ffw_norm.weight",
+          "blk.2.post_norm.weight",
+          "blk.20.attn_k_norm.weight",
+          "blk.20.attn_norm.weight",
+          "blk.20.attn_q_norm.weight",
+          "blk.20.ffn_norm.weight",
+          "blk.20.layer_output_scale.weight",
+          "blk.20.post_attention_norm.weight",
+          "blk.20.post_ffw_norm.weight",
+          "blk.20.post_norm.weight",
+          "blk.21.attn_k_norm.weight",
+          "blk.21.attn_norm.weight",
+          "blk.21.attn_q_norm.weight",
+          "blk.21.ffn_norm.weight",
+          "blk.21.layer_output_scale.weight",
+          "blk.21.post_attention_norm.weight",
+          "blk.21.post_ffw_norm.weight",
+          "blk.21.post_norm.weight",
+          "blk.22.attn_k_norm.weight",
+          "blk.22.attn_norm.weight",
+          "blk.22.attn_q_norm.weight",
+          "blk.22.ffn_norm.weight",
+          "blk.22.layer_output_scale.weight",
+          "blk.22.post_attention_norm.weight",
+          "blk.22.post_ffw_norm.weight",
+          "blk.22.post_norm.weight",
+          "blk.23.attn_k_norm.weight",
+          "blk.23.attn_norm.weight",
+          "blk.23.attn_q_norm.weight",
+          "blk.23.ffn_norm.weight",
+          "blk.23.layer_output_scale.weight",
+          "blk.23.post_attention_norm.weight",
+          "blk.23.post_ffw_norm.weight",
+          "blk.23.post_norm.weight",
+          "blk.3.attn_k_norm.weight",
+          "blk.3.attn_norm.weight",
+          "blk.3.attn_q_norm.weight",
+          "blk.3.ffn_norm.weight",
+          "blk.3.layer_output_scale.weight",
+          "blk.3.post_attention_norm.weight",
+          "blk.3.post_ffw_norm.weight",
+          "blk.3.post_norm.weight",
+          "blk.4.attn_k_norm.weight",
+          "blk.4.attn_norm.weight",
+          "blk.4.attn_q_norm.weight",
+          "blk.4.ffn_norm.weight",
+          "blk.4.layer_output_scale.weight",
+          "blk.4.post_attention_norm.weight",
+          "blk.4.post_ffw_norm.weight",
+          "blk.4.post_norm.weight",
+          "blk.5.attn_k_norm.weight",
+          "blk.5.attn_norm.weight",
+          "blk.5.attn_q_norm.weight",
+          "blk.5.ffn_norm.weight",
+          "blk.5.layer_output_scale.weight",
+          "blk.5.post_attention_norm.weight",
+          "blk.5.post_ffw_norm.weight",
+          "blk.5.post_norm.weight",
+          "blk.6.attn_k_norm.weight",
+          "blk.6.attn_norm.weight",
+          "blk.6.attn_q_norm.weight",
+          "blk.6.ffn_norm.weight",
+          "blk.6.layer_output_scale.weight",
+          "blk.6.post_attention_norm.weight",
+          "blk.6.post_ffw_norm.weight",
+          "blk.6.post_norm.weight",
+          "blk.7.attn_k_norm.weight",
+          "blk.7.attn_norm.weight",
+          "blk.7.attn_q_norm.weight",
+          "blk.7.ffn_norm.weight",
+          "blk.7.layer_output_scale.weight",
+          "blk.7.post_attention_norm.weight",
+          "blk.7.post_ffw_norm.weight",
+          "blk.7.post_norm.weight",
+          "blk.8.attn_k_norm.weight",
+          "blk.8.attn_norm.weight",
+          "blk.8.attn_q_norm.weight",
+          "blk.8.ffn_norm.weight",
+          "blk.8.layer_output_scale.weight",
+          "blk.8.post_attention_norm.weight",
+          "blk.8.post_ffw_norm.weight",
+          "blk.8.post_norm.weight",
+          "blk.9.attn_k_norm.weight",
+          "blk.9.attn_norm.weight",
+          "blk.9.attn_q_norm.weight",
+          "blk.9.ffn_norm.weight",
+          "blk.9.layer_output_scale.weight",
+          "blk.9.post_attention_norm.weight",
+          "blk.9.post_ffw_norm.weight",
+          "blk.9.post_norm.weight",
+          "output_norm.weight",
+          "per_layer_proj_norm.weight"
+        ],
+        "Q4_0": [
+          "blk.0.attn_k.weight",
+          "blk.0.attn_output.weight",
+          "blk.0.attn_q.weight",
+          "blk.0.attn_v.weight",
+          "blk.0.ffn_down.weight",
+          "blk.0.ffn_gate.weight",
+          "blk.0.ffn_up.weight",
+          "blk.0.inp_gate.weight",
+          "blk.0.proj.weight",
+          "blk.1.attn_k.weight",
+          "blk.1.attn_output.weight",
+          "blk.1.attn_q.weight",
+          "blk.1.attn_v.weight",
+          "blk.1.ffn_down.weight",
+          "blk.1.ffn_gate.weight",
+          "blk.1.ffn_up.weight",
+          "blk.1.inp_gate.weight",
+          "blk.1.proj.weight",
+          "blk.10.attn_k.weight",
+          "blk.10.attn_output.weight",
+          "blk.10.attn_q.weight",
+          "blk.10.attn_v.weight",
+          "blk.10.ffn_down.weight",
+          "blk.10.ffn_gate.weight",
+          "blk.10.ffn_up.weight",
+          "blk.10.inp_gate.weight",
+          "blk.10.proj.weight",
+          "blk.11.attn_k.weight",
+          "blk.11.attn_output.weight",
+          "blk.11.attn_q.weight",
+          "blk.11.attn_v.weight",
+          "blk.11.ffn_down.weight",
+          "blk.11.ffn_gate.weight",
+          "blk.11.ffn_up.weight",
+          "blk.11.inp_gate.weight",
+          "blk.11.proj.weight",
+          "blk.12.attn_k.weight",
+          "blk.12.attn_output.weight",
+          "blk.12.attn_q.weight",
+          "blk.12.attn_v.weight",
+          "blk.12.ffn_down.weight",
+          "blk.12.ffn_gate.weight",
+          "blk.12.ffn_up.weight",
+          "blk.12.inp_gate.weight",
+          "blk.12.proj.weight",
+          "blk.13.attn_k.weight",
+          "blk.13.attn_output.weight",
+          "blk.13.attn_q.weight",
+          "blk.13.attn_v.weight",
+          "blk.13.ffn_down.weight",
+          "blk.13.ffn_gate.weight",
+          "blk.13.ffn_up.weight",
+          "blk.13.inp_gate.weight",
+          "blk.13.proj.weight",
+          "blk.14.attn_k.weight",
+          "blk.14.attn_output.weight",
+          "blk.14.attn_q.weight",
+          "blk.14.attn_v.weight",
+          "blk.14.ffn_down.weight",
+          "blk.14.ffn_gate.weight",
+          "blk.14.ffn_up.weight",
+          "blk.14.inp_gate.weight",
+          "blk.14.proj.weight",
+          "blk.15.attn_k.weight",
+          "blk.15.attn_output.weight",
+          "blk.15.attn_q.weight",
+          "blk.15.attn_v.weight",
+          "blk.15.ffn_down.weight",
+          "blk.15.ffn_gate.weight",
+          "blk.15.ffn_up.weight",
+          "blk.15.inp_gate.weight",
+          "blk.15.proj.weight",
+          "blk.16.attn_k.weight",
+          "blk.16.attn_output.weight",
+          "blk.16.attn_q.weight",
+          "blk.16.attn_v.weight",
+          "blk.16.ffn_down.weight",
+          "blk.16.ffn_gate.weight",
+          "blk.16.ffn_up.weight",
+          "blk.16.inp_gate.weight",
+          "blk.16.proj.weight",
+          "blk.17.attn_k.weight",
+          "blk.17.attn_output.weight",
+          "blk.17.attn_q.weight",
+          "blk.17.attn_v.weight",
+          "blk.17.ffn_down.weight",
+          "blk.17.ffn_gate.weight",
+          "blk.17.ffn_up.weight",
+          "blk.17.inp_gate.weight",
+          "blk.17.proj.weight",
+          "blk.18.attn_k.weight",
+          "blk.18.attn_output.weight",
+          "blk.18.attn_q.weight",
+          "blk.18.attn_v.weight",
+          "blk.18.ffn_down.weight",
+          "blk.18.ffn_gate.weight",
+          "blk.18.ffn_up.weight",
+          "blk.18.inp_gate.weight",
+          "blk.18.proj.weight",
+          "blk.19.attn_k.weight",
+          "blk.19.attn_output.weight",
+          "blk.19.attn_q.weight",
+          "blk.19.attn_v.weight",
+          "blk.19.ffn_down.weight",
+          "blk.19.ffn_gate.weight",
+          "blk.19.ffn_up.weight",
+          "blk.19.inp_gate.weight",
+          "blk.19.proj.weight",
+          "blk.2.attn_k.weight",
+          "blk.2.attn_output.weight",
+          "blk.2.attn_q.weight",
+          "blk.2.attn_v.weight",
+          "blk.2.ffn_down.weight",
+          "blk.2.ffn_gate.weight",
+          "blk.2.ffn_up.weight",
+          "blk.2.inp_gate.weight",
+          "blk.2.proj.weight",
+          "blk.20.attn_k.weight",
+          "blk.20.attn_output.weight",
+          "blk.20.attn_q.weight",
+          "blk.20.attn_v.weight",
+          "blk.20.ffn_down.weight",
+          "blk.20.ffn_gate.weight",
+          "blk.20.ffn_up.weight",
+          "blk.20.inp_gate.weight",
+          "blk.20.proj.weight",
+          "blk.21.attn_k.weight",
+          "blk.21.attn_output.weight",
+          "blk.21.attn_q.weight",
+          "blk.21.attn_v.weight",
+          "blk.21.ffn_down.weight",
+          "blk.21.ffn_gate.weight",
+          "blk.21.ffn_up.weight",
+          "blk.21.inp_gate.weight",
+          "blk.21.proj.weight",
+          "blk.22.attn_k.weight",
+          "blk.22.attn_output.weight",
+          "blk.22.attn_q.weight",
+          "blk.22.attn_v.weight",
+          "blk.22.ffn_down.weight",
+          "blk.22.ffn_gate.weight",
+          "blk.22.ffn_up.weight",
+          "blk.22.inp_gate.weight",
+          "blk.22.proj.weight",
+          "blk.23.attn_k.weight",
+          "blk.23.attn_output.weight",
+          "blk.23.attn_q.weight",
+          "blk.23.attn_v.weight",
+          "blk.23.ffn_down.weight",
+          "blk.23.ffn_gate.weight",
+          "blk.23.ffn_up.weight",
+          "blk.23.inp_gate.weight",
+          "blk.23.proj.weight",
+          "blk.3.attn_k.weight",
+          "blk.3.attn_output.weight",
+          "blk.3.attn_q.weight",
+          "blk.3.attn_v.weight",
+          "blk.3.ffn_down.weight",
+          "blk.3.ffn_gate.weight",
+          "blk.3.ffn_up.weight",
+          "blk.3.inp_gate.weight",
+          "blk.3.proj.weight",
+          "blk.4.attn_k.weight",
+          "blk.4.attn_output.weight",
+          "blk.4.attn_q.weight",
+          "blk.4.attn_v.weight",
+          "blk.4.ffn_down.weight",
+          "blk.4.ffn_gate.weight",
+          "blk.4.ffn_up.weight",
+          "blk.4.inp_gate.weight",
+          "blk.4.proj.weight",
+          "blk.5.attn_k.weight",
+          "blk.5.attn_output.weight",
+          "blk.5.attn_q.weight",
+          "blk.5.attn_v.weight",
+          "blk.5.ffn_down.weight",
+          "blk.5.ffn_gate.weight",
+          "blk.5.ffn_up.weight",
+          "blk.5.inp_gate.weight",
+          "blk.5.proj.weight",
+          "blk.6.attn_k.weight",
+          "blk.6.attn_output.weight",
+          "blk.6.attn_q.weight",
+          "blk.6.attn_v.weight",
+          "blk.6.ffn_down.weight",
+          "blk.6.ffn_gate.weight",
+          "blk.6.ffn_up.weight",
+          "blk.6.inp_gate.weight",
+          "blk.6.proj.weight",
+          "blk.7.attn_k.weight",
+          "blk.7.attn_output.weight",
+          "blk.7.attn_q.weight",
+          "blk.7.attn_v.weight",
+          "blk.7.ffn_down.weight",
+          "blk.7.ffn_gate.weight",
+          "blk.7.ffn_up.weight",
+          "blk.7.inp_gate.weight",
+          "blk.7.proj.weight",
+          "blk.8.attn_k.weight",
+          "blk.8.attn_output.weight",
+          "blk.8.attn_q.weight",
+          "blk.8.attn_v.weight",
+          "blk.8.ffn_down.weight",
+          "blk.8.ffn_gate.weight",
+          "blk.8.ffn_up.weight",
+          "blk.8.inp_gate.weight",
+          "blk.8.proj.weight",
+          "blk.9.attn_k.weight",
+          "blk.9.attn_output.weight",
+          "blk.9.attn_q.weight",
+          "blk.9.attn_v.weight",
+          "blk.9.ffn_down.weight",
+          "blk.9.ffn_gate.weight",
+          "blk.9.ffn_up.weight",
+          "blk.9.inp_gate.weight",
+          "blk.9.proj.weight",
+          "token_embd.weight"
+        ],
+        "Q6_K": [
+          "output.weight"
+        ]
+      },
+      "tokenizer_sha": "9f7293840c33205477104c090660656c28512c5b874d94da8860aa176f054373",
+      "types": {
+        "BF16": 1,
+        "F32": 194,
+        "Q4_0": 217,
+        "Q6_K": 1
+      }
+    },
+    "Q4_K_M": {
+      "bytes": 181694688,
+      "fields": {
+        "gemma-embedding2.attention.causal": false,
+        "gemma-embedding2.attention.sliding_window": 1024,
+        "gemma-embedding2.block_count": 24,
+        "gemma-embedding2.pooling_type": 1,
+        "general.architecture": "gemma-embedding2",
+        "tokenizer.ggml.add_bos_token": true,
+        "tokenizer.ggml.add_eos_token": true
+      },
+      "sha256": "1535a9fb5ab79d13bd7b8f918e4a41551ca4585c180d0acf2320e4eda28ddfa9",
+      "tensor_names": {
+        "BF16": [
+          "per_layer_model_proj.weight"
+        ],
+        "F32": [
+          "blk.0.attn_k_norm.weight",
+          "blk.0.attn_norm.weight",
+          "blk.0.attn_q_norm.weight",
+          "blk.0.ffn_norm.weight",
+          "blk.0.layer_output_scale.weight",
+          "blk.0.post_attention_norm.weight",
+          "blk.0.post_ffw_norm.weight",
+          "blk.0.post_norm.weight",
+          "blk.1.attn_k_norm.weight",
+          "blk.1.attn_norm.weight",
+          "blk.1.attn_q_norm.weight",
+          "blk.1.ffn_norm.weight",
+          "blk.1.layer_output_scale.weight",
+          "blk.1.post_attention_norm.weight",
+          "blk.1.post_ffw_norm.weight",
+          "blk.1.post_norm.weight",
+          "blk.10.attn_k_norm.weight",
+          "blk.10.attn_norm.weight",
+          "blk.10.attn_q_norm.weight",
+          "blk.10.ffn_norm.weight",
+          "blk.10.layer_output_scale.weight",
+          "blk.10.post_attention_norm.weight",
+          "blk.10.post_ffw_norm.weight",
+          "blk.10.post_norm.weight",
+          "blk.11.attn_k_norm.weight",
+          "blk.11.attn_norm.weight",
+          "blk.11.attn_q_norm.weight",
+          "blk.11.ffn_norm.weight",
+          "blk.11.layer_output_scale.weight",
+          "blk.11.post_attention_norm.weight",
+          "blk.11.post_ffw_norm.weight",
+          "blk.11.post_norm.weight",
+          "blk.12.attn_k_norm.weight",
+          "blk.12.attn_norm.weight",
+          "blk.12.attn_q_norm.weight",
+          "blk.12.ffn_norm.weight",
+          "blk.12.layer_output_scale.weight",
+          "blk.12.post_attention_norm.weight",
+          "blk.12.post_ffw_norm.weight",
+          "blk.12.post_norm.weight",
+          "blk.13.attn_k_norm.weight",
+          "blk.13.attn_norm.weight",
+          "blk.13.attn_q_norm.weight",
+          "blk.13.ffn_norm.weight",
+          "blk.13.layer_output_scale.weight",
+          "blk.13.post_attention_norm.weight",
+          "blk.13.post_ffw_norm.weight",
+          "blk.13.post_norm.weight",
+          "blk.14.attn_k_norm.weight",
+          "blk.14.attn_norm.weight",
+          "blk.14.attn_q_norm.weight",
+          "blk.14.ffn_norm.weight",
+          "blk.14.layer_output_scale.weight",
+          "blk.14.post_attention_norm.weight",
+          "blk.14.post_ffw_norm.weight",
+          "blk.14.post_norm.weight",
+          "blk.15.attn_k_norm.weight",
+          "blk.15.attn_norm.weight",
+          "blk.15.attn_q_norm.weight",
+          "blk.15.ffn_norm.weight",
+          "blk.15.layer_output_scale.weight",
+          "blk.15.post_attention_norm.weight",
+          "blk.15.post_ffw_norm.weight",
+          "blk.15.post_norm.weight",
+          "blk.16.attn_k_norm.weight",
+          "blk.16.attn_norm.weight",
+          "blk.16.attn_q_norm.weight",
+          "blk.16.ffn_norm.weight",
+          "blk.16.layer_output_scale.weight",
+          "blk.16.post_attention_norm.weight",
+          "blk.16.post_ffw_norm.weight",
+          "blk.16.post_norm.weight",
+          "blk.17.attn_k_norm.weight",
+          "blk.17.attn_norm.weight",
+          "blk.17.attn_q_norm.weight",
+          "blk.17.ffn_norm.weight",
+          "blk.17.layer_output_scale.weight",
+          "blk.17.post_attention_norm.weight",
+          "blk.17.post_ffw_norm.weight",
+          "blk.17.post_norm.weight",
+          "blk.18.attn_k_norm.weight",
+          "blk.18.attn_norm.weight",
+          "blk.18.attn_q_norm.weight",
+          "blk.18.ffn_norm.weight",
+          "blk.18.layer_output_scale.weight",
+          "blk.18.post_attention_norm.weight",
+          "blk.18.post_ffw_norm.weight",
+          "blk.18.post_norm.weight",
+          "blk.19.attn_k_norm.weight",
+          "blk.19.attn_norm.weight",
+          "blk.19.attn_q_norm.weight",
+          "blk.19.ffn_norm.weight",
+          "blk.19.layer_output_scale.weight",
+          "blk.19.post_attention_norm.weight",
+          "blk.19.post_ffw_norm.weight",
+          "blk.19.post_norm.weight",
+          "blk.2.attn_k_norm.weight",
+          "blk.2.attn_norm.weight",
+          "blk.2.attn_q_norm.weight",
+          "blk.2.ffn_norm.weight",
+          "blk.2.layer_output_scale.weight",
+          "blk.2.post_attention_norm.weight",
+          "blk.2.post_ffw_norm.weight",
+          "blk.2.post_norm.weight",
+          "blk.20.attn_k_norm.weight",
+          "blk.20.attn_norm.weight",
+          "blk.20.attn_q_norm.weight",
+          "blk.20.ffn_norm.weight",
+          "blk.20.layer_output_scale.weight",
+          "blk.20.post_attention_norm.weight",
+          "blk.20.post_ffw_norm.weight",
+          "blk.20.post_norm.weight",
+          "blk.21.attn_k_norm.weight",
+          "blk.21.attn_norm.weight",
+          "blk.21.attn_q_norm.weight",
+          "blk.21.ffn_norm.weight",
+          "blk.21.layer_output_scale.weight",
+          "blk.21.post_attention_norm.weight",
+          "blk.21.post_ffw_norm.weight",
+          "blk.21.post_norm.weight",
+          "blk.22.attn_k_norm.weight",
+          "blk.22.attn_norm.weight",
+          "blk.22.attn_q_norm.weight",
+          "blk.22.ffn_norm.weight",
+          "blk.22.layer_output_scale.weight",
+          "blk.22.post_attention_norm.weight",
+          "blk.22.post_ffw_norm.weight",
+          "blk.22.post_norm.weight",
+          "blk.23.attn_k_norm.weight",
+          "blk.23.attn_norm.weight",
+          "blk.23.attn_q_norm.weight",
+          "blk.23.ffn_norm.weight",
+          "blk.23.layer_output_scale.weight",
+          "blk.23.post_attention_norm.weight",
+          "blk.23.post_ffw_norm.weight",
+          "blk.23.post_norm.weight",
+          "blk.3.attn_k_norm.weight",
+          "blk.3.attn_norm.weight",
+          "blk.3.attn_q_norm.weight",
+          "blk.3.ffn_norm.weight",
+          "blk.3.layer_output_scale.weight",
+          "blk.3.post_attention_norm.weight",
+          "blk.3.post_ffw_norm.weight",
+          "blk.3.post_norm.weight",
+          "blk.4.attn_k_norm.weight",
+          "blk.4.attn_norm.weight",
+          "blk.4.attn_q_norm.weight",
+          "blk.4.ffn_norm.weight",
+          "blk.4.layer_output_scale.weight",
+          "blk.4.post_attention_norm.weight",
+          "blk.4.post_ffw_norm.weight",
+          "blk.4.post_norm.weight",
+          "blk.5.attn_k_norm.weight",
+          "blk.5.attn_norm.weight",
+          "blk.5.attn_q_norm.weight",
+          "blk.5.ffn_norm.weight",
+          "blk.5.layer_output_scale.weight",
+          "blk.5.post_attention_norm.weight",
+          "blk.5.post_ffw_norm.weight",
+          "blk.5.post_norm.weight",
+          "blk.6.attn_k_norm.weight",
+          "blk.6.attn_norm.weight",
+          "blk.6.attn_q_norm.weight",
+          "blk.6.ffn_norm.weight",
+          "blk.6.layer_output_scale.weight",
+          "blk.6.post_attention_norm.weight",
+          "blk.6.post_ffw_norm.weight",
+          "blk.6.post_norm.weight",
+          "blk.7.attn_k_norm.weight",
+          "blk.7.attn_norm.weight",
+          "blk.7.attn_q_norm.weight",
+          "blk.7.ffn_norm.weight",
+          "blk.7.layer_output_scale.weight",
+          "blk.7.post_attention_norm.weight",
+          "blk.7.post_ffw_norm.weight",
+          "blk.7.post_norm.weight",
+          "blk.8.attn_k_norm.weight",
+          "blk.8.attn_norm.weight",
+          "blk.8.attn_q_norm.weight",
+          "blk.8.ffn_norm.weight",
+          "blk.8.layer_output_scale.weight",
+          "blk.8.post_attention_norm.weight",
+          "blk.8.post_ffw_norm.weight",
+          "blk.8.post_norm.weight",
+          "blk.9.attn_k_norm.weight",
+          "blk.9.attn_norm.weight",
+          "blk.9.attn_q_norm.weight",
+          "blk.9.ffn_norm.weight",
+          "blk.9.layer_output_scale.weight",
+          "blk.9.post_attention_norm.weight",
+          "blk.9.post_ffw_norm.weight",
+          "blk.9.post_norm.weight",
+          "output_norm.weight",
+          "per_layer_proj_norm.weight"
+        ],
+        "Q4_K": [
+          "blk.0.attn_k.weight",
+          "blk.0.attn_output.weight",
+          "blk.0.attn_q.weight",
+          "blk.0.ffn_gate.weight",
+          "blk.0.ffn_up.weight",
+          "blk.0.inp_gate.weight",
+          "blk.0.proj.weight",
+          "blk.1.attn_k.weight",
+          "blk.1.attn_output.weight",
+          "blk.1.attn_q.weight",
+          "blk.1.ffn_gate.weight",
+          "blk.1.ffn_up.weight",
+          "blk.1.inp_gate.weight",
+          "blk.1.proj.weight",
+          "blk.10.attn_k.weight",
+          "blk.10.attn_output.weight",
+          "blk.10.attn_q.weight",
+          "blk.10.attn_v.weight",
+          "blk.10.ffn_down.weight",
+          "blk.10.ffn_gate.weight",
+          "blk.10.ffn_up.weight",
+          "blk.10.inp_gate.weight",
+          "blk.10.proj.weight",
+          "blk.11.attn_k.weight",
+          "blk.11.attn_output.weight",
+          "blk.11.attn_q.weight",
+          "blk.11.ffn_gate.weight",
+          "blk.11.ffn_up.weight",
+          "blk.11.inp_gate.weight",
+          "blk.11.proj.weight",
+          "blk.12.attn_k.weight",
+          "blk.12.attn_output.weight",
+          "blk.12.attn_q.weight",
+          "blk.12.attn_v.weight",
+          "blk.12.ffn_down.weight",
+          "blk.12.ffn_gate.weight",
+          "blk.12.ffn_up.weight",
+          "blk.12.inp_gate.weight",
+          "blk.12.proj.weight",
+          "blk.13.attn_k.weight",
+          "blk.13.attn_output.weight",
+          "blk.13.attn_q.weight",
+          "blk.13.attn_v.weight",
+          "blk.13.ffn_down.weight",
+          "blk.13.ffn_gate.weight",
+          "blk.13.ffn_up.weight",
+          "blk.13.inp_gate.weight",
+          "blk.13.proj.weight",
+          "blk.14.attn_k.weight",
+          "blk.14.attn_output.weight",
+          "blk.14.attn_q.weight",
+          "blk.14.ffn_gate.weight",
+          "blk.14.ffn_up.weight",
+          "blk.14.inp_gate.weight",
+          "blk.14.proj.weight",
+          "blk.15.attn_k.weight",
+          "blk.15.attn_output.weight",
+          "blk.15.attn_q.weight",
+          "blk.15.attn_v.weight",
+          "blk.15.ffn_down.weight",
+          "blk.15.ffn_gate.weight",
+          "blk.15.ffn_up.weight",
+          "blk.15.inp_gate.weight",
+          "blk.15.proj.weight",
+          "blk.16.attn_k.weight",
+          "blk.16.attn_output.weight",
+          "blk.16.attn_q.weight",
+          "blk.16.attn_v.weight",
+          "blk.16.ffn_down.weight",
+          "blk.16.ffn_gate.weight",
+          "blk.16.ffn_up.weight",
+          "blk.16.inp_gate.weight",
+          "blk.16.proj.weight",
+          "blk.17.attn_k.weight",
+          "blk.17.attn_output.weight",
+          "blk.17.attn_q.weight",
+          "blk.17.ffn_gate.weight",
+          "blk.17.ffn_up.weight",
+          "blk.17.inp_gate.weight",
+          "blk.17.proj.weight",
+          "blk.18.attn_k.weight",
+          "blk.18.attn_output.weight",
+          "blk.18.attn_q.weight",
+          "blk.18.attn_v.weight",
+          "blk.18.ffn_down.weight",
+          "blk.18.ffn_gate.weight",
+          "blk.18.ffn_up.weight",
+          "blk.18.inp_gate.weight",
+          "blk.18.proj.weight",
+          "blk.19.attn_k.weight",
+          "blk.19.attn_output.weight",
+          "blk.19.attn_q.weight",
+          "blk.19.attn_v.weight",
+          "blk.19.ffn_down.weight",
+          "blk.19.ffn_gate.weight",
+          "blk.19.ffn_up.weight",
+          "blk.19.inp_gate.weight",
+          "blk.19.proj.weight",
+          "blk.2.attn_k.weight",
+          "blk.2.attn_output.weight",
+          "blk.2.attn_q.weight",
+          "blk.2.ffn_gate.weight",
+          "blk.2.ffn_up.weight",
+          "blk.2.inp_gate.weight",
+          "blk.2.proj.weight",
+          "blk.20.attn_k.weight",
+          "blk.20.attn_output.weight",
+          "blk.20.attn_q.weight",
+          "blk.20.ffn_gate.weight",
+          "blk.20.ffn_up.weight",
+          "blk.20.inp_gate.weight",
+          "blk.20.proj.weight",
+          "blk.21.attn_k.weight",
+          "blk.21.attn_output.weight",
+          "blk.21.attn_q.weight",
+          "blk.21.ffn_gate.weight",
+          "blk.21.ffn_up.weight",
+          "blk.21.inp_gate.weight",
+          "blk.21.proj.weight",
+          "blk.22.attn_k.weight",
+          "blk.22.attn_output.weight",
+          "blk.22.attn_q.weight",
+          "blk.22.ffn_gate.weight",
+          "blk.22.ffn_up.weight",
+          "blk.22.inp_gate.weight",
+          "blk.22.proj.weight",
+          "blk.23.attn_k.weight",
+          "blk.23.attn_output.weight",
+          "blk.23.attn_q.weight",
+          "blk.23.ffn_gate.weight",
+          "blk.23.ffn_up.weight",
+          "blk.23.inp_gate.weight",
+          "blk.23.proj.weight",
+          "blk.3.attn_k.weight",
+          "blk.3.attn_output.weight",
+          "blk.3.attn_q.weight",
+          "blk.3.attn_v.weight",
+          "blk.3.ffn_down.weight",
+          "blk.3.ffn_gate.weight",
+          "blk.3.ffn_up.weight",
+          "blk.3.inp_gate.weight",
+          "blk.3.proj.weight",
+          "blk.4.attn_k.weight",
+          "blk.4.attn_output.weight",
+          "blk.4.attn_q.weight",
+          "blk.4.attn_v.weight",
+          "blk.4.ffn_down.weight",
+          "blk.4.ffn_gate.weight",
+          "blk.4.ffn_up.weight",
+          "blk.4.inp_gate.weight",
+          "blk.4.proj.weight",
+          "blk.5.attn_k.weight",
+          "blk.5.attn_output.weight",
+          "blk.5.attn_q.weight",
+          "blk.5.ffn_gate.weight",
+          "blk.5.ffn_up.weight",
+          "blk.5.inp_gate.weight",
+          "blk.5.proj.weight",
+          "blk.6.attn_k.weight",
+          "blk.6.attn_output.weight",
+          "blk.6.attn_q.weight",
+          "blk.6.attn_v.weight",
+          "blk.6.ffn_down.weight",
+          "blk.6.ffn_gate.weight",
+          "blk.6.ffn_up.weight",
+          "blk.6.inp_gate.weight",
+          "blk.6.proj.weight",
+          "blk.7.attn_k.weight",
+          "blk.7.attn_output.weight",
+          "blk.7.attn_q.weight",
+          "blk.7.attn_v.weight",
+          "blk.7.ffn_down.weight",
+          "blk.7.ffn_gate.weight",
+          "blk.7.ffn_up.weight",
+          "blk.7.inp_gate.weight",
+          "blk.7.proj.weight",
+          "blk.8.attn_k.weight",
+          "blk.8.attn_output.weight",
+          "blk.8.attn_q.weight",
+          "blk.8.ffn_gate.weight",
+          "blk.8.ffn_up.weight",
+          "blk.8.inp_gate.weight",
+          "blk.8.proj.weight",
+          "blk.9.attn_k.weight",
+          "blk.9.attn_output.weight",
+          "blk.9.attn_q.weight",
+          "blk.9.attn_v.weight",
+          "blk.9.ffn_down.weight",
+          "blk.9.ffn_gate.weight",
+          "blk.9.ffn_up.weight",
+          "blk.9.inp_gate.weight",
+          "blk.9.proj.weight",
+          "token_embd.weight"
+        ],
+        "Q6_K": [
+          "blk.0.attn_v.weight",
+          "blk.0.ffn_down.weight",
+          "blk.1.attn_v.weight",
+          "blk.1.ffn_down.weight",
+          "blk.11.attn_v.weight",
+          "blk.11.ffn_down.weight",
+          "blk.14.attn_v.weight",
+          "blk.14.ffn_down.weight",
+          "blk.17.attn_v.weight",
+          "blk.17.ffn_down.weight",
+          "blk.2.attn_v.weight",
+          "blk.2.ffn_down.weight",
+          "blk.20.attn_v.weight",
+          "blk.20.ffn_down.weight",
+          "blk.21.attn_v.weight",
+          "blk.21.ffn_down.weight",
+          "blk.22.attn_v.weight",
+          "blk.22.ffn_down.weight",
+          "blk.23.attn_v.weight",
+          "blk.23.ffn_down.weight",
+          "blk.5.attn_v.weight",
+          "blk.5.ffn_down.weight",
+          "blk.8.attn_v.weight",
+          "blk.8.ffn_down.weight",
+          "output.weight"
+        ]
+      },
+      "tokenizer_sha": "9f7293840c33205477104c090660656c28512c5b874d94da8860aa176f054373",
+      "types": {
+        "BF16": 1,
+        "F32": 194,
+        "Q4_K": 193,
+        "Q6_K": 25
+      }
+    },
+    "Q8_0": {
+      "bytes": 309855456,
+      "fields": {
+        "gemma-embedding2.attention.causal": false,
+        "gemma-embedding2.attention.sliding_window": 1024,
+        "gemma-embedding2.block_count": 24,
+        "gemma-embedding2.pooling_type": 1,
+        "general.architecture": "gemma-embedding2",
+        "tokenizer.ggml.add_bos_token": true,
+        "tokenizer.ggml.add_eos_token": true
+      },
+      "sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "tensor_names": {
+        "BF16": [
+          "per_layer_model_proj.weight"
+        ],
+        "F32": [
+          "blk.0.attn_k_norm.weight",
+          "blk.0.attn_norm.weight",
+          "blk.0.attn_q_norm.weight",
+          "blk.0.ffn_norm.weight",
+          "blk.0.layer_output_scale.weight",
+          "blk.0.post_attention_norm.weight",
+          "blk.0.post_ffw_norm.weight",
+          "blk.0.post_norm.weight",
+          "blk.1.attn_k_norm.weight",
+          "blk.1.attn_norm.weight",
+          "blk.1.attn_q_norm.weight",
+          "blk.1.ffn_norm.weight",
+          "blk.1.layer_output_scale.weight",
+          "blk.1.post_attention_norm.weight",
+          "blk.1.post_ffw_norm.weight",
+          "blk.1.post_norm.weight",
+          "blk.10.attn_k_norm.weight",
+          "blk.10.attn_norm.weight",
+          "blk.10.attn_q_norm.weight",
+          "blk.10.ffn_norm.weight",
+          "blk.10.layer_output_scale.weight",
+          "blk.10.post_attention_norm.weight",
+          "blk.10.post_ffw_norm.weight",
+          "blk.10.post_norm.weight",
+          "blk.11.attn_k_norm.weight",
+          "blk.11.attn_norm.weight",
+          "blk.11.attn_q_norm.weight",
+          "blk.11.ffn_norm.weight",
+          "blk.11.layer_output_scale.weight",
+          "blk.11.post_attention_norm.weight",
+          "blk.11.post_ffw_norm.weight",
+          "blk.11.post_norm.weight",
+          "blk.12.attn_k_norm.weight",
+          "blk.12.attn_norm.weight",
+          "blk.12.attn_q_norm.weight",
+          "blk.12.ffn_norm.weight",
+          "blk.12.layer_output_scale.weight",
+          "blk.12.post_attention_norm.weight",
+          "blk.12.post_ffw_norm.weight",
+          "blk.12.post_norm.weight",
+          "blk.13.attn_k_norm.weight",
+          "blk.13.attn_norm.weight",
+          "blk.13.attn_q_norm.weight",
+          "blk.13.ffn_norm.weight",
+          "blk.13.layer_output_scale.weight",
+          "blk.13.post_attention_norm.weight",
+          "blk.13.post_ffw_norm.weight",
+          "blk.13.post_norm.weight",
+          "blk.14.attn_k_norm.weight",
+          "blk.14.attn_norm.weight",
+          "blk.14.attn_q_norm.weight",
+          "blk.14.ffn_norm.weight",
+          "blk.14.layer_output_scale.weight",
+          "blk.14.post_attention_norm.weight",
+          "blk.14.post_ffw_norm.weight",
+          "blk.14.post_norm.weight",
+          "blk.15.attn_k_norm.weight",
+          "blk.15.attn_norm.weight",
+          "blk.15.attn_q_norm.weight",
+          "blk.15.ffn_norm.weight",
+          "blk.15.layer_output_scale.weight",
+          "blk.15.post_attention_norm.weight",
+          "blk.15.post_ffw_norm.weight",
+          "blk.15.post_norm.weight",
+          "blk.16.attn_k_norm.weight",
+          "blk.16.attn_norm.weight",
+          "blk.16.attn_q_norm.weight",
+          "blk.16.ffn_norm.weight",
+          "blk.16.layer_output_scale.weight",
+          "blk.16.post_attention_norm.weight",
+          "blk.16.post_ffw_norm.weight",
+          "blk.16.post_norm.weight",
+          "blk.17.attn_k_norm.weight",
+          "blk.17.attn_norm.weight",
+          "blk.17.attn_q_norm.weight",
+          "blk.17.ffn_norm.weight",
+          "blk.17.layer_output_scale.weight",
+          "blk.17.post_attention_norm.weight",
+          "blk.17.post_ffw_norm.weight",
+          "blk.17.post_norm.weight",
+          "blk.18.attn_k_norm.weight",
+          "blk.18.attn_norm.weight",
+          "blk.18.attn_q_norm.weight",
+          "blk.18.ffn_norm.weight",
+          "blk.18.layer_output_scale.weight",
+          "blk.18.post_attention_norm.weight",
+          "blk.18.post_ffw_norm.weight",
+          "blk.18.post_norm.weight",
+          "blk.19.attn_k_norm.weight",
+          "blk.19.attn_norm.weight",
+          "blk.19.attn_q_norm.weight",
+          "blk.19.ffn_norm.weight",
+          "blk.19.layer_output_scale.weight",
+          "blk.19.post_attention_norm.weight",
+          "blk.19.post_ffw_norm.weight",
+          "blk.19.post_norm.weight",
+          "blk.2.attn_k_norm.weight",
+          "blk.2.attn_norm.weight",
+          "blk.2.attn_q_norm.weight",
+          "blk.2.ffn_norm.weight",
+          "blk.2.layer_output_scale.weight",
+          "blk.2.post_attention_norm.weight",
+          "blk.2.post_ffw_norm.weight",
+          "blk.2.post_norm.weight",
+          "blk.20.attn_k_norm.weight",
+          "blk.20.attn_norm.weight",
+          "blk.20.attn_q_norm.weight",
+          "blk.20.ffn_norm.weight",
+          "blk.20.layer_output_scale.weight",
+          "blk.20.post_attention_norm.weight",
+          "blk.20.post_ffw_norm.weight",
+          "blk.20.post_norm.weight",
+          "blk.21.attn_k_norm.weight",
+          "blk.21.attn_norm.weight",
+          "blk.21.attn_q_norm.weight",
+          "blk.21.ffn_norm.weight",
+          "blk.21.layer_output_scale.weight",
+          "blk.21.post_attention_norm.weight",
+          "blk.21.post_ffw_norm.weight",
+          "blk.21.post_norm.weight",
+          "blk.22.attn_k_norm.weight",
+          "blk.22.attn_norm.weight",
+          "blk.22.attn_q_norm.weight",
+          "blk.22.ffn_norm.weight",
+          "blk.22.layer_output_scale.weight",
+          "blk.22.post_attention_norm.weight",
+          "blk.22.post_ffw_norm.weight",
+          "blk.22.post_norm.weight",
+          "blk.23.attn_k_norm.weight",
+          "blk.23.attn_norm.weight",
+          "blk.23.attn_q_norm.weight",
+          "blk.23.ffn_norm.weight",
+          "blk.23.layer_output_scale.weight",
+          "blk.23.post_attention_norm.weight",
+          "blk.23.post_ffw_norm.weight",
+          "blk.23.post_norm.weight",
+          "blk.3.attn_k_norm.weight",
+          "blk.3.attn_norm.weight",
+          "blk.3.attn_q_norm.weight",
+          "blk.3.ffn_norm.weight",
+          "blk.3.layer_output_scale.weight",
+          "blk.3.post_attention_norm.weight",
+          "blk.3.post_ffw_norm.weight",
+          "blk.3.post_norm.weight",
+          "blk.4.attn_k_norm.weight",
+          "blk.4.attn_norm.weight",
+          "blk.4.attn_q_norm.weight",
+          "blk.4.ffn_norm.weight",
+          "blk.4.layer_output_scale.weight",
+          "blk.4.post_attention_norm.weight",
+          "blk.4.post_ffw_norm.weight",
+          "blk.4.post_norm.weight",
+          "blk.5.attn_k_norm.weight",
+          "blk.5.attn_norm.weight",
+          "blk.5.attn_q_norm.weight",
+          "blk.5.ffn_norm.weight",
+          "blk.5.layer_output_scale.weight",
+          "blk.5.post_attention_norm.weight",
+          "blk.5.post_ffw_norm.weight",
+          "blk.5.post_norm.weight",
+          "blk.6.attn_k_norm.weight",
+          "blk.6.attn_norm.weight",
+          "blk.6.attn_q_norm.weight",
+          "blk.6.ffn_norm.weight",
+          "blk.6.layer_output_scale.weight",
+          "blk.6.post_attention_norm.weight",
+          "blk.6.post_ffw_norm.weight",
+          "blk.6.post_norm.weight",
+          "blk.7.attn_k_norm.weight",
+          "blk.7.attn_norm.weight",
+          "blk.7.attn_q_norm.weight",
+          "blk.7.ffn_norm.weight",
+          "blk.7.layer_output_scale.weight",
+          "blk.7.post_attention_norm.weight",
+          "blk.7.post_ffw_norm.weight",
+          "blk.7.post_norm.weight",
+          "blk.8.attn_k_norm.weight",
+          "blk.8.attn_norm.weight",
+          "blk.8.attn_q_norm.weight",
+          "blk.8.ffn_norm.weight",
+          "blk.8.layer_output_scale.weight",
+          "blk.8.post_attention_norm.weight",
+          "blk.8.post_ffw_norm.weight",
+          "blk.8.post_norm.weight",
+          "blk.9.attn_k_norm.weight",
+          "blk.9.attn_norm.weight",
+          "blk.9.attn_q_norm.weight",
+          "blk.9.ffn_norm.weight",
+          "blk.9.layer_output_scale.weight",
+          "blk.9.post_attention_norm.weight",
+          "blk.9.post_ffw_norm.weight",
+          "blk.9.post_norm.weight",
+          "output_norm.weight",
+          "per_layer_proj_norm.weight"
+        ],
+        "Q8_0": [
+          "blk.0.attn_k.weight",
+          "blk.0.attn_output.weight",
+          "blk.0.attn_q.weight",
+          "blk.0.attn_v.weight",
+          "blk.0.ffn_down.weight",
+          "blk.0.ffn_gate.weight",
+          "blk.0.ffn_up.weight",
+          "blk.0.inp_gate.weight",
+          "blk.0.proj.weight",
+          "blk.1.attn_k.weight",
+          "blk.1.attn_output.weight",
+          "blk.1.attn_q.weight",
+          "blk.1.attn_v.weight",
+          "blk.1.ffn_down.weight",
+          "blk.1.ffn_gate.weight",
+          "blk.1.ffn_up.weight",
+          "blk.1.inp_gate.weight",
+          "blk.1.proj.weight",
+          "blk.10.attn_k.weight",
+          "blk.10.attn_output.weight",
+          "blk.10.attn_q.weight",
+          "blk.10.attn_v.weight",
+          "blk.10.ffn_down.weight",
+          "blk.10.ffn_gate.weight",
+          "blk.10.ffn_up.weight",
+          "blk.10.inp_gate.weight",
+          "blk.10.proj.weight",
+          "blk.11.attn_k.weight",
+          "blk.11.attn_output.weight",
+          "blk.11.attn_q.weight",
+          "blk.11.attn_v.weight",
+          "blk.11.ffn_down.weight",
+          "blk.11.ffn_gate.weight",
+          "blk.11.ffn_up.weight",
+          "blk.11.inp_gate.weight",
+          "blk.11.proj.weight",
+          "blk.12.attn_k.weight",
+          "blk.12.attn_output.weight",
+          "blk.12.attn_q.weight",
+          "blk.12.attn_v.weight",
+          "blk.12.ffn_down.weight",
+          "blk.12.ffn_gate.weight",
+          "blk.12.ffn_up.weight",
+          "blk.12.inp_gate.weight",
+          "blk.12.proj.weight",
+          "blk.13.attn_k.weight",
+          "blk.13.attn_output.weight",
+          "blk.13.attn_q.weight",
+          "blk.13.attn_v.weight",
+          "blk.13.ffn_down.weight",
+          "blk.13.ffn_gate.weight",
+          "blk.13.ffn_up.weight",
+          "blk.13.inp_gate.weight",
+          "blk.13.proj.weight",
+          "blk.14.attn_k.weight",
+          "blk.14.attn_output.weight",
+          "blk.14.attn_q.weight",
+          "blk.14.attn_v.weight",
+          "blk.14.ffn_down.weight",
+          "blk.14.ffn_gate.weight",
+          "blk.14.ffn_up.weight",
+          "blk.14.inp_gate.weight",
+          "blk.14.proj.weight",
+          "blk.15.attn_k.weight",
+          "blk.15.attn_output.weight",
+          "blk.15.attn_q.weight",
+          "blk.15.attn_v.weight",
+          "blk.15.ffn_down.weight",
+          "blk.15.ffn_gate.weight",
+          "blk.15.ffn_up.weight",
+          "blk.15.inp_gate.weight",
+          "blk.15.proj.weight",
+          "blk.16.attn_k.weight",
+          "blk.16.attn_output.weight",
+          "blk.16.attn_q.weight",
+          "blk.16.attn_v.weight",
+          "blk.16.ffn_down.weight",
+          "blk.16.ffn_gate.weight",
+          "blk.16.ffn_up.weight",
+          "blk.16.inp_gate.weight",
+          "blk.16.proj.weight",
+          "blk.17.attn_k.weight",
+          "blk.17.attn_output.weight",
+          "blk.17.attn_q.weight",
+          "blk.17.attn_v.weight",
+          "blk.17.ffn_down.weight",
+          "blk.17.ffn_gate.weight",
+          "blk.17.ffn_up.weight",
+          "blk.17.inp_gate.weight",
+          "blk.17.proj.weight",
+          "blk.18.attn_k.weight",
+          "blk.18.attn_output.weight",
+          "blk.18.attn_q.weight",
+          "blk.18.attn_v.weight",
+          "blk.18.ffn_down.weight",
+          "blk.18.ffn_gate.weight",
+          "blk.18.ffn_up.weight",
+          "blk.18.inp_gate.weight",
+          "blk.18.proj.weight",
+          "blk.19.attn_k.weight",
+          "blk.19.attn_output.weight",
+          "blk.19.attn_q.weight",
+          "blk.19.attn_v.weight",
+          "blk.19.ffn_down.weight",
+          "blk.19.ffn_gate.weight",
+          "blk.19.ffn_up.weight",
+          "blk.19.inp_gate.weight",
+          "blk.19.proj.weight",
+          "blk.2.attn_k.weight",
+          "blk.2.attn_output.weight",
+          "blk.2.attn_q.weight",
+          "blk.2.attn_v.weight",
+          "blk.2.ffn_down.weight",
+          "blk.2.ffn_gate.weight",
+          "blk.2.ffn_up.weight",
+          "blk.2.inp_gate.weight",
+          "blk.2.proj.weight",
+          "blk.20.attn_k.weight",
+          "blk.20.attn_output.weight",
+          "blk.20.attn_q.weight",
+          "blk.20.attn_v.weight",
+          "blk.20.ffn_down.weight",
+          "blk.20.ffn_gate.weight",
+          "blk.20.ffn_up.weight",
+          "blk.20.inp_gate.weight",
+          "blk.20.proj.weight",
+          "blk.21.attn_k.weight",
+          "blk.21.attn_output.weight",
+          "blk.21.attn_q.weight",
+          "blk.21.attn_v.weight",
+          "blk.21.ffn_down.weight",
+          "blk.21.ffn_gate.weight",
+          "blk.21.ffn_up.weight",
+          "blk.21.inp_gate.weight",
+          "blk.21.proj.weight",
+          "blk.22.attn_k.weight",
+          "blk.22.attn_output.weight",
+          "blk.22.attn_q.weight",
+          "blk.22.attn_v.weight",
+          "blk.22.ffn_down.weight",
+          "blk.22.ffn_gate.weight",
+          "blk.22.ffn_up.weight",
+          "blk.22.inp_gate.weight",
+          "blk.22.proj.weight",
+          "blk.23.attn_k.weight",
+          "blk.23.attn_output.weight",
+          "blk.23.attn_q.weight",
+          "blk.23.attn_v.weight",
+          "blk.23.ffn_down.weight",
+          "blk.23.ffn_gate.weight",
+          "blk.23.ffn_up.weight",
+          "blk.23.inp_gate.weight",
+          "blk.23.proj.weight",
+          "blk.3.attn_k.weight",
+          "blk.3.attn_output.weight",
+          "blk.3.attn_q.weight",
+          "blk.3.attn_v.weight",
+          "blk.3.ffn_down.weight",
+          "blk.3.ffn_gate.weight",
+          "blk.3.ffn_up.weight",
+          "blk.3.inp_gate.weight",
+          "blk.3.proj.weight",
+          "blk.4.attn_k.weight",
+          "blk.4.attn_output.weight",
+          "blk.4.attn_q.weight",
+          "blk.4.attn_v.weight",
+          "blk.4.ffn_down.weight",
+          "blk.4.ffn_gate.weight",
+          "blk.4.ffn_up.weight",
+          "blk.4.inp_gate.weight",
+          "blk.4.proj.weight",
+          "blk.5.attn_k.weight",
+          "blk.5.attn_output.weight",
+          "blk.5.attn_q.weight",
+          "blk.5.attn_v.weight",
+          "blk.5.ffn_down.weight",
+          "blk.5.ffn_gate.weight",
+          "blk.5.ffn_up.weight",
+          "blk.5.inp_gate.weight",
+          "blk.5.proj.weight",
+          "blk.6.attn_k.weight",
+          "blk.6.attn_output.weight",
+          "blk.6.attn_q.weight",
+          "blk.6.attn_v.weight",
+          "blk.6.ffn_down.weight",
+          "blk.6.ffn_gate.weight",
+          "blk.6.ffn_up.weight",
+          "blk.6.inp_gate.weight",
+          "blk.6.proj.weight",
+          "blk.7.attn_k.weight",
+          "blk.7.attn_output.weight",
+          "blk.7.attn_q.weight",
+          "blk.7.attn_v.weight",
+          "blk.7.ffn_down.weight",
+          "blk.7.ffn_gate.weight",
+          "blk.7.ffn_up.weight",
+          "blk.7.inp_gate.weight",
+          "blk.7.proj.weight",
+          "blk.8.attn_k.weight",
+          "blk.8.attn_output.weight",
+          "blk.8.attn_q.weight",
+          "blk.8.attn_v.weight",
+          "blk.8.ffn_down.weight",
+          "blk.8.ffn_gate.weight",
+          "blk.8.ffn_up.weight",
+          "blk.8.inp_gate.weight",
+          "blk.8.proj.weight",
+          "blk.9.attn_k.weight",
+          "blk.9.attn_output.weight",
+          "blk.9.attn_q.weight",
+          "blk.9.attn_v.weight",
+          "blk.9.ffn_down.weight",
+          "blk.9.ffn_gate.weight",
+          "blk.9.ffn_up.weight",
+          "blk.9.inp_gate.weight",
+          "blk.9.proj.weight",
+          "output.weight",
+          "token_embd.weight"
+        ]
+      },
+      "tokenizer_sha": "9f7293840c33205477104c090660656c28512c5b874d94da8860aa176f054373",
+      "types": {
+        "BF16": 1,
+        "F32": 194,
+        "Q8_0": 218
+      }
+    }
+  }
+}

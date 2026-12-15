@@ -1,0 +1,597 @@
+{
+  "admission": {
+    "board_MiB": 16368.0,
+    "buffer_MiB": 160,
+    "floor_MiB": 1024,
+    "junction_C_max": 44.0,
+    "max_free_MiB": 15004.17578125,
+    "min_free_MiB": 14993.37890625,
+    "router_unchanged": true,
+    "sample_count": 62,
+    "targets": {
+      "27B": {
+        "admitted": true,
+        "external_limit_MiB": 1934.0,
+        "free_required_MiB": 14434,
+        "headroom_delta_MiB": 559.37890625,
+        "projected_process_MiB": 13250
+      },
+      "35B": {
+        "admitted": true,
+        "external_limit_MiB": 1966.0,
+        "free_required_MiB": 14402,
+        "headroom_delta_MiB": 591.37890625,
+        "projected_process_MiB": 13218
+      },
+      "35B_and_encoder": {
+        "admitted": true,
+        "external_limit_MiB": 1479.0,
+        "free_required_MiB": 14889,
+        "headroom_delta_MiB": 104.37890625,
+        "projected_process_MiB": 13705
+      }
+    },
+    "trace_sha": "c05933b497b8d6e3a626b3cd822a6c6d1992a6e2052700926efabcffec0351ce"
+  },
+  "coexist": {
+    "cuda": {
+      "active_commits": 66,
+      "arch": "sm_61",
+      "chat_sha": "cf05c1ad47233b1f33353deb729eeae2f2c32544c040f0e395516877011318a7",
+      "decoder": {
+        "backend": "cuda",
+        "binary_sha": "a951ffb287f409317b178e470b9c7338b1fe917703ad30c4e6d8a5a2da55a9bb",
+        "init": {
+          "arena_bytes": 1842987008,
+          "malloc_calls": 1,
+          "ready": true
+        },
+        "models": [
+          {
+            "id": "Qwen3.5-2B-idp-v2-v0.6",
+            "object": "model",
+            "owned_by": "local"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06337963300029514,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 4.958065174996591,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1868.1451612903227,
+          "memory_peaks_B": {
+            "anon": 1396953088,
+            "file": 1765871616,
+            "swap": 0,
+            "total_rss": 2577166336
+          },
+          "min_free_MiB": 5795.6875,
+          "power_w": 72.55245161290323,
+          "router_unchanged": true,
+          "samples": 124,
+          "scope_memory_peak": 1658789888,
+          "temp_C_max": 53.0,
+          "trace_sha": "75819d925a7bd98cdd660a740934252951495ff155a5846d668f0944cd049990",
+          "voltage": null,
+          "vram_peak_B": 1939865600
+        }
+      },
+      "encoder": {
+        "backend": "cuda",
+        "binary_sha": "a951ffb287f409317b178e470b9c7338b1fe917703ad30c4e6d8a5a2da55a9bb",
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06343200500123203,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.2489529670019692,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1822.142857142857,
+          "memory_peaks_B": {
+            "anon": 1396953088,
+            "file": 1765871616,
+            "swap": 0,
+            "total_rss": 2577166336
+          },
+          "min_free_MiB": 5795.6875,
+          "power_w": 65.17140259740259,
+          "router_unchanged": true,
+          "samples": 154,
+          "scope_memory_peak": 1658789888,
+          "temp_C_max": 53.0,
+          "trace_sha": "0fcc3c3f4924b558b59709831051c1bf5322573ddeb75eaeef253ab86fef308a",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        }
+      },
+      "isolated_chat_tok_s": 155.7995870433386,
+      "isolated_vectors_s": 288.8225180096463,
+      "process_vram_gtt": [
+        476053504,
+        null,
+        1939865600,
+        null
+      ],
+      "qwen": "Qwen3.5-2B-idp-v2-v0.6",
+      "rates": [
+        {
+          "chat_tok_s": 80.10496654427061,
+          "overlap_s": 0.3993095629994059,
+          "vectors_s": 168.41395442757948
+        },
+        {
+          "chat_tok_s": 81.69664258109867,
+          "overlap_s": 0.39162538300297456,
+          "vectors_s": 169.51552815169154
+        },
+        {
+          "chat_tok_s": 82.1690895609763,
+          "overlap_s": 0.38936528799968073,
+          "vectors_s": 166.9143110925951
+        }
+      ],
+      "span_B": [
+        0,
+        null,
+        0,
+        null
+      ],
+      "ui": [
+        {
+          "commits": 102,
+          "gpu_fd_count": 0,
+          "gpu_fds": [],
+          "gpu_lib_count": 0,
+          "gpu_libs_mapped": [],
+          "mode": "--both",
+          "pass": true,
+          "rss_anon_bytes": 16732160,
+          "rss_anon_mib": 15.96,
+          "rss_le_64_mib": true
+        }
+      ],
+      "vectors_sha": "4f1790f187025a4c52edac994c09ef26df31f91b6e9888257db5b43102c2f65b"
+    },
+    "hip": {
+      "active_commits": 38,
+      "arch": "gfx1030",
+      "chat_sha": "07440437bf0c05e5eeb1a0fcc78dc3ff48911de91db0b0da26a6d76d4adc23bc",
+      "decoder": {
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "init": {
+          "arena_bytes": 13675626496,
+          "malloc_calls": 1,
+          "ready": true
+        },
+        "models": [
+          {
+            "id": "Qwen4-35B-A3B-idp-v2-v0.5",
+            "object": "model",
+            "owned_by": "local"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06344391000311589,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 40.388549572002375,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 19992576,
+          "hotspot_C_max": 65.0,
+          "mean_clock_MHz": 350.41847826086956,
+          "memory_peaks_B": {
+            "anon": 1531359232,
+            "file": 13052710912,
+            "swap": 0,
+            "total_rss": 14045642752
+          },
+          "min_free_MiB": 1089.88671875,
+          "power_w": 48.53623188405797,
+          "router_unchanged": true,
+          "samples": 552,
+          "scope_memory_peak": 17620975616,
+          "temp_C_max": 46.0,
+          "trace_sha": "38a9efb409a9602b83ff7a83fbcccb2071bd516dd7e7db28c9b009ca608d8fd5",
+          "voltage": "-50mV",
+          "vram_peak_B": 13866438656
+        }
+      },
+      "encoder": {
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06343363100313582,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 0.9916246209977544,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 65.0,
+          "mean_clock_MHz": 341.91709844559585,
+          "memory_peaks_B": {
+            "anon": 1531359232,
+            "file": 13052710912,
+            "swap": 0,
+            "total_rss": 14045642752
+          },
+          "min_free_MiB": 1089.88671875,
+          "power_w": 47.95682210708117,
+          "router_unchanged": true,
+          "samples": 579,
+          "scope_memory_peak": 17620975616,
+          "temp_C_max": 46.0,
+          "trace_sha": "86f32912f186055e1343484c424771124970142d2bc32a61a71878a937061bc6",
+          "voltage": "-50mV",
+          "vram_peak_B": 510214144
+        }
+      },
+      "isolated_chat_tok_s": 156.52830089718552,
+      "isolated_vectors_s": 370.3892975737718,
+      "process_vram_gtt": [
+        510214144,
+        18935808,
+        13866438656,
+        19992576
+      ],
+      "qwen": "Qwen4-35B-A3B-idp-v2-v0.5",
+      "rates": [
+        {
+          "chat_tok_s": 154.11397206743183,
+          "overlap_s": 0.20746854699973483,
+          "vectors_s": 272.05465880781594
+        },
+        {
+          "chat_tok_s": 154.04813539384972,
+          "overlap_s": 0.2076327280010446,
+          "vectors_s": 271.89815637044353
+        },
+        {
+          "chat_tok_s": 153.2119066408523,
+          "overlap_s": 0.20875603100284934,
+          "vectors_s": 268.52444007095545
+        }
+      ],
+      "span_B": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ui": [
+        {
+          "commits": 82,
+          "gpu_fd_count": 0,
+          "gpu_fds": [],
+          "gpu_lib_count": 0,
+          "gpu_libs_mapped": [],
+          "mode": "--both",
+          "pass": true,
+          "rss_anon_bytes": 12660736,
+          "rss_anon_mib": 12.07,
+          "rss_le_64_mib": true
+        }
+      ],
+      "vectors_sha": "4f1790f187025a4c52edac994c09ef26df31f91b6e9888257db5b43102c2f65b"
+    },
+    "hip-small": {
+      "active_commits": 26,
+      "arch": "gfx1030",
+      "chat_sha": "cf05c1ad47233b1f33353deb729eeae2f2c32544c040f0e395516877011318a7",
+      "decoder": {
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "init": {
+          "arena_bytes": 1842987008,
+          "malloc_calls": 1,
+          "ready": true
+        },
+        "models": [
+          {
+            "id": "Qwen3.5-2B-idp-v2-v0.6",
+            "object": "model",
+            "owned_by": "local"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.03137387800234137,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 3.629836209998757,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 57.0,
+          "mean_clock_MHz": 1107.8953488372092,
+          "memory_peaks_B": {
+            "anon": 1476616192,
+            "file": 1645195264,
+            "swap": 0,
+            "total_rss": 2602987520
+          },
+          "min_free_MiB": 11054.04296875,
+          "power_w": 72.76744186046511,
+          "router_unchanged": true,
+          "samples": 86,
+          "scope_memory_peak": 1651695616,
+          "temp_C_max": 42.0,
+          "trace_sha": "029bb31355b059baf4b8bcd4925ae18d4ff5a1b1298642edf76d06bfff6ec2b7",
+          "voltage": "-50mV",
+          "vram_peak_B": 1996312576
+        }
+      },
+      "encoder": {
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06353538500115974,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.0943581230021664,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 58.0,
+          "mean_clock_MHz": 851.9824561403509,
+          "memory_peaks_B": {
+            "anon": 1476616192,
+            "file": 1643950080,
+            "swap": 0,
+            "total_rss": 2600714240
+          },
+          "min_free_MiB": 11054.04296875,
+          "power_w": 63.53508771929825,
+          "router_unchanged": true,
+          "samples": 114,
+          "scope_memory_peak": 1651695616,
+          "temp_C_max": 42.0,
+          "trace_sha": "07d87179f372efb33479f50d33480bdeaaa346daea293e91e01c14f9f1cfd56a",
+          "voltage": "-50mV",
+          "vram_peak_B": 510210048
+        }
+      },
+      "isolated_chat_tok_s": 351.9546992159204,
+      "isolated_vectors_s": 366.5117034818483,
+      "process_vram_gtt": [
+        510210048,
+        18935808,
+        1996312576,
+        18935808
+      ],
+      "qwen": "Qwen3.5-2B-idp-v2-v0.6",
+      "rates": [
+        {
+          "chat_tok_s": 349.42967289649044,
+          "overlap_s": 0.09136939600284677,
+          "vectors_s": 316.61601645791933
+        },
+        {
+          "chat_tok_s": 350.8806017632632,
+          "overlap_s": 0.09108971300156554,
+          "vectors_s": 321.27946620153057
+        },
+        {
+          "chat_tok_s": 351.2549345392152,
+          "overlap_s": 0.09096367199890665,
+          "vectors_s": 323.9465923866877
+        }
+      ],
+      "span_B": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ui": [
+        {
+          "commits": 46,
+          "gpu_fd_count": 0,
+          "gpu_fds": [],
+          "gpu_lib_count": 0,
+          "gpu_libs_mapped": [],
+          "mode": "--both",
+          "pass": true,
+          "rss_anon_bytes": 12709888,
+          "rss_anon_mib": 12.12,
+          "rss_le_64_mib": true
+        }
+      ],
+      "vectors_sha": "4f1790f187025a4c52edac994c09ef26df31f91b6e9888257db5b43102c2f65b"
+    }
+  },
+  "idle_pascal": {
+    "backend": "cuda",
+    "binary_sha": "a951ffb287f409317b178e470b9c7338b1fe917703ad30c4e6d8a5a2da55a9bb",
+    "init": {
+      "arena_bytes": 360681472,
+      "malloc_calls": 1,
+      "ready": true,
+      "topology": "ENCODER"
+    },
+    "models": [
+      {
+        "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+        "object": "model",
+        "owned_by": "local",
+        "task": "embedding"
+      }
+    ],
+    "quiet": {
+      "clocks_MHz": [
+        139,
+        405
+      ],
+      "end_pstate": 8,
+      "energy_mJ": 870123,
+      "mean_W": 4.833303984152644,
+      "unpolled_s": 180.0265414409987
+    },
+    "released": true,
+    "shutdown": {
+      "deadline_s": 3,
+      "elapsed_s": 0.06347512800130062,
+      "escalated": false,
+      "exit_code": 0,
+      "signal": "SIGTERM"
+    },
+    "startup_s": 1.2462611880000622,
+    "telemetry": {
+      "backend": "cuda",
+      "gtt_peak_B": null,
+      "hotspot_C_max": null,
+      "mean_clock_MHz": 1361.717765508282,
+      "memory_peaks_B": {
+        "anon": 767623168,
+        "file": 643125248,
+        "swap": 0,
+        "total_rss": 1419137024
+      },
+      "min_free_MiB": 7645.6875,
+      "power_w": 27.315590126664503,
+      "router_unchanged": true,
+      "samples": 3079,
+      "scope_memory_peak": 864620544,
+      "temp_C_max": 32.0,
+      "trace_sha": "68b9fdc86fbad088b8beeaf30869556084ab1b565c42815c0870a972e8cb410b",
+      "voltage": null,
+      "vram_peak_B": 476053504
+    },
+    "vector_sha256": "ad4f5814730210dd5b4f531ea1d59f52def57eb15ae6b679b880e7366d93016c",
+    "wakes": [
+      {
+        "identical": true,
+        "ms": 26.380815001175506,
+        "pstate": 8,
+        "settle_s": 48.005464616999234
+      },
+      {
+        "identical": true,
+        "ms": 26.276399999915157,
+        "pstate": 8,
+        "settle_s": 23.002598856000986
+      },
+      {
+        "identical": true,
+        "ms": 24.004239996429533,
+        "pstate": 8,
+        "settle_s": 23.002775698998448
+      },
+      {
+        "identical": true,
+        "ms": 28.961086998606334,
+        "pstate": 8,
+        "settle_s": 23.002617794001708
+      },
+      {
+        "identical": true,
+        "ms": 33.3904569997685,
+        "pstate": 8,
+        "settle_s": 23.00612014700164
+      },
+      {
+        "identical": true,
+        "ms": 24.62630099762464,
+        "pstate": 8,
+        "settle_s": 23.0026086129983
+      },
+      {
+        "identical": true,
+        "ms": 28.134388998296345,
+        "pstate": 8,
+        "settle_s": 23.003314805002447
+      },
+      {
+        "identical": true,
+        "ms": 26.71766099956585,
+        "pstate": 8,
+        "settle_s": 22.002717423998547
+      },
+      {
+        "identical": true,
+        "ms": 28.94754400040256,
+        "pstate": 8,
+        "settle_s": 23.002655091000634
+      },
+      {
+        "identical": true,
+        "ms": 22.828241002571303,
+        "pstate": 8,
+        "settle_s": 22.003114928000286
+      }
+    ]
+  }
+}

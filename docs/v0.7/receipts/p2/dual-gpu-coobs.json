@@ -1,0 +1,80 @@
+{
+  "instance_beacons_discovered": 2,
+  "cuda_sm61": {
+    "baseline_tok_s": [
+      139.25,
+      138.73,
+      138.91,
+      139.1
+    ],
+    "observed_tok_s": [
+      138.64,
+      138.53,
+      138.44,
+      138.92
+    ],
+    "baseline_median": 139.0,
+    "observed_median": 138.58,
+    "slowdown_pct": 0.302,
+    "within_1pct": true,
+    "exit_rc": 0,
+    "exit_traffic": {
+      "allocs": 1,
+      "bytes": 1842987008,
+      "frees": 1
+    }
+  },
+  "hip_gfx1030": {
+    "baseline_tok_s": [
+      358.24,
+      356.46,
+      357.85,
+      357.74,
+      353.27,
+      356.1,
+      356.05,
+      356.84,
+      356.24,
+      356.72,
+      356.79,
+      355.81
+    ],
+    "observed_tok_s": [
+      355.58,
+      352.68,
+      355.19,
+      355.43,
+      357.1,
+      353.39,
+      356.84,
+      355.89,
+      355.42,
+      356.42,
+      358.32,
+      354.38
+    ],
+    "baseline_median": 356.59,
+    "observed_median": 355.5,
+    "slowdown_pct": 0.304,
+    "within_1pct": true,
+    "exit_rc": 0,
+    "exit_traffic": {
+      "allocs": 1,
+      "bytes": 1842987008,
+      "frees": 1
+    }
+  },
+  "ui_active_buffer_commits": 534,
+  "ui_audit": {
+    "gpu_fds": [],
+    "gpu_fd_count": 0,
+    "gpu_libs_mapped": [],
+    "gpu_lib_count": 0,
+    "rss_anon_bytes": 12021760,
+    "rss_anon_mib": 11.46,
+    "rss_le_64_mib": true,
+    "pass": true
+  },
+  "ui_clean_exit_rc": 0,
+  "pass": true
+}

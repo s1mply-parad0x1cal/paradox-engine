@@ -1,0 +1,90 @@
+{
+  "backend": "hip",
+  "control": "BF16",
+  "first_ms": 266.3218319648877,
+  "flags": [
+    "-ot",
+    "^token_embd.weight=ROCm0",
+    "--embedding",
+    "--pooling",
+    "mean",
+    "--embd-normalize",
+    "2",
+    "-ngl",
+    "all",
+    "-c",
+    "8192",
+    "-b",
+    "8192",
+    "-ub",
+    "8192",
+    "-np",
+    "32",
+    "-kvu",
+    "-t",
+    "4",
+    "--fit",
+    "off",
+    "--cache-ram",
+    "0",
+    "--no-warmup",
+    "--no-context-shift",
+    "-fa",
+    "auto",
+    "-lv",
+    "4"
+  ],
+  "local_build": {
+    "libllama_sha256": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+    "server_sha256": "47c3800cb2a2164637b05e60d728843595e34227e07ddf3bf6260e3fe144308a"
+  },
+  "model_bytes": 557950176,
+  "model_sha": "68bae29d62fb8c7d23e98d21fd4662753ddd636e6b62b8a70dfe059a9844f216",
+  "offload": [
+    "0.00.371.594 I load_tensors: offloaded 25/25 layers to GPU",
+    "0.00.371.601 I load_tensors:        ROCm0 model buffer size =   517.05 MiB",
+    "0.00.459.088 I resolve_fused_ops: Flash Attention enabled",
+    "0.00.459.406 I resolve_fused_ops: Flash Attention over K/V rows enabled",
+    "0.00.504.380 I sched_reserve:      ROCm0 compute buffer size =  1090.22 MiB",
+    "0.00.504.386 I sched_reserve:  ROCm_Host compute buffer size =   290.22 MiB",
+    "0.00.505.003 I srv    load_model: initializing, n_slots = 32, n_ctx_slot = 8192, kv_unified = 'true'"
+  ],
+  "probe_cosines": [
+    0.9999971389770508,
+    0.9999976754188538,
+    0.9999957084655762,
+    0.9999966621398926,
+    0.9999808669090271,
+    0.9999791979789734
+  ],
+  "sample": {
+    "batches": 191,
+    "effective_tokens_checked": 444526,
+    "lock_sha": "5329b0c2683163d815df34d3f85480634d53c61f550ae33e6a22fb08bb5db994",
+    "max_norm_error": 1.1920928955078125e-07,
+    "vectors": 512,
+    "vectors_sha": "c4166c5d0735c23cd5804ee60ecaff4c40a1f67b053c27e534aa4429bb853284"
+  },
+  "startup_ms": 590.1522419881076,
+  "telemetry": {
+    "backend": "hip",
+    "gtt_peak_B": 20004864,
+    "hotspot_C_max": 94.0,
+    "mean_clock_MHz": 1434.121037463977,
+    "memory_peaks_B": {
+      "anon": 778293248,
+      "file": 192421888,
+      "swap": 0,
+      "total_rss": 1360531456
+    },
+    "min_free_MiB": 11373.54296875,
+    "power_w": 174.12103746397693,
+    "router_unchanged": true,
+    "samples": 347,
+    "scope_memory_peak": 1177751552,
+    "temp_C_max": 60.0,
+    "trace_sha": "d0c87f6e40981e1d51dd4e547cb5bbffdad0cefb1bec24f1e3cedb2451c8c9f9",
+    "voltage": "-50mV",
+    "vram_peak_B": 2141696000
+  }
+}

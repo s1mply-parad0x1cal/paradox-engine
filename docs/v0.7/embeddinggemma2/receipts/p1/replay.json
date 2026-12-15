@@ -1,0 +1,127 @@
+{
+  "layers": [
+    {
+      "bit_differences": 0,
+      "layer": 0,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 1,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 2,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 3,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 4,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 5,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 6,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 7,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 8,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 9,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 10,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 11,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 12,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 13,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 14,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 15,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 16,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 17,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 18,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 19,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 20,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 21,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 22,
+      "rel_rms": 0.0
+    },
+    {
+      "bit_differences": 0,
+      "layer": 23,
+      "rel_rms": 0.0
+    }
+  ],
+  "max_rel_rms": 0.0,
+  "new_interpreters": 24,
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f"
+}

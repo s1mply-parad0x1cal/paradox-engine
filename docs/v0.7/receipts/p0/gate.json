@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "gate": "V7-P0",
+  "elapsed_s": 128.19,
+  "verdict": "GATE_V7_P0_PASS",
+  "checks": {
+    "compile_matrix_10_targets_zero_spill": true,
+    "tap_50_turns_zero_growth_and_exit_traffic": true,
+    "observer_20_cycle_kill9_torture_and_aborts": true,
+    "probe_v025_airgapped_ndjson_journal": true,
+    "llama_swap_postflight_healthy_idle": true
+  }
+}

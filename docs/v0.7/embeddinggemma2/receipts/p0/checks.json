@@ -1,0 +1,114 @@
+{
+  "Radeon_hotspot": {
+    "bench-hip-BF16": {
+      "at_least_95_C": 122,
+      "at_least_98_C": 5,
+      "maximum_C": 99.0,
+      "p95_C": 96.0,
+      "samples": 1263,
+      "trace_sha": "df7e1acb21dff44265b739061e02d10b417dd4062700d9d192adcb7941fe45a6"
+    },
+    "bench-hip-Q4_0": {
+      "at_least_95_C": 0,
+      "at_least_98_C": 0,
+      "maximum_C": 92.0,
+      "p95_C": 88.5,
+      "samples": 971,
+      "trace_sha": "7eeb60dd12bf287a1a30a976f2df3ae39286d2c07a22c0ad1e0185c0753e33d5"
+    },
+    "bench-hip-Q4_K_M": {
+      "at_least_95_C": 0,
+      "at_least_98_C": 0,
+      "maximum_C": 94.0,
+      "p95_C": 90.0,
+      "samples": 1057,
+      "trace_sha": "93d505d576c4f8d63737673851cfcbb9a385f6ffd4fe9cf74055b7585abaafc5"
+    },
+    "bench-hip-Q8_0": {
+      "at_least_95_C": 0,
+      "at_least_98_C": 0,
+      "maximum_C": 94.0,
+      "p95_C": 90.0,
+      "samples": 1040,
+      "trace_sha": "754147a02cd5a80a633f735baa754acb2ed2b686b4d8e8233680679f9d211c8b"
+    },
+    "teacher": {
+      "at_least_95_C": 1342,
+      "at_least_98_C": 47,
+      "maximum_C": 99.0,
+      "p95_C": 96.0,
+      "samples": 12289,
+      "trace_sha": "ac20da23d8fbe3ae465bbf9a36d14fdd2dcdcada532ac9289598c224fa67582d"
+    }
+  },
+  "documents_per_query": 12288,
+  "fp64_exhaustive_top10_slot_mismatches": {
+    "128": 0,
+    "256": 0,
+    "512": 0,
+    "768": 0
+  },
+  "indexing": {
+    "bench-cuda-BF16": {
+      "gross_J": 33272.29609166451,
+      "integrated_mean_W": 107.48606482651327,
+      "outside_requests_seconds": 0.00029487255960702896,
+      "request_only_vectors_s": 5.168800706514729,
+      "sample_mean_W": 107.55211106671995
+    },
+    "bench-cuda-Q4_0": {
+      "gross_J": 31922.215182154683,
+      "integrated_mean_W": 109.8119479089172,
+      "outside_requests_seconds": 0.00028400239534676075,
+      "request_only_vectors_s": 5.503981703762651,
+      "sample_mean_W": 109.88846474086661
+    },
+    "bench-cuda-Q4_K_M": {
+      "gross_J": 32664.851353171336,
+      "integrated_mean_W": 109.22763975371846,
+      "outside_requests_seconds": 0.0002847348805516958,
+      "request_only_vectors_s": 5.350227622755671,
+      "sample_mean_W": 109.29445931433293
+    },
+    "bench-cuda-Q8_0": {
+      "gross_J": 31837.53059529852,
+      "integrated_mean_W": 108.797472909898,
+      "outside_requests_seconds": 0.00030748220160603523,
+      "request_only_vectors_s": 5.46763949060965,
+      "sample_mean_W": 108.85578758445946
+    },
+    "bench-hip-BF16": {
+      "gross_J": 14731.934491041487,
+      "integrated_mean_W": 206.1811729361726,
+      "outside_requests_seconds": 8.107335407868959,
+      "request_only_vectors_s": 25.258876012818913,
+      "sample_mean_W": 206.12224108658742
+    },
+    "bench-hip-Q4_0": {
+      "gross_J": 11679.478449059385,
+      "integrated_mean_W": 186.11520927292847,
+      "outside_requests_seconds": 8.119245463516563,
+      "request_only_vectors_s": 29.285375010139138,
+      "sample_mean_W": 186.12355212355212
+    },
+    "bench-hip-Q4_K_M": {
+      "gross_J": 12254.338601683325,
+      "integrated_mean_W": 190.68730525271775,
+      "outside_requests_seconds": 8.110841515706852,
+      "request_only_vectors_s": 28.493474030275436,
+      "sample_mean_W": 190.73446327683615
+    },
+    "bench-hip-Q8_0": {
+      "gross_J": 11861.059227743486,
+      "integrated_mean_W": 189.1856362658358,
+      "outside_requests_seconds": 8.10066386021208,
+      "request_only_vectors_s": 29.3068828359002,
+      "sample_mean_W": 189.23166023166024
+    }
+  },
+  "ledger_sha": "73c80674efed2db5fbb5f441690cb1947f03d03861d55347caced55c1128e81f",
+  "matrix_layouts_checked": 218,
+  "measured_cells_rechecked": 160,
+  "queries_per_width": 4096,
+  "ranking_sha": "c9c09c25bfcec30a30dcbd774a962fbf2582db32a5ff8c95645f4adbb22ed4f9"
+}

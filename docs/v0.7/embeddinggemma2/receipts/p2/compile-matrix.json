@@ -1,0 +1,674 @@
+{
+  "audited": 10,
+  "physical": [
+    "cuda-sm_61",
+    "hip-gfx1030"
+  ],
+  "targets": [
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "4e5b8058e01fbd824a77f5dc8310bbeaa5140c03d289659426f3bb5f85313368",
+        "cli_binary_sha": "8e6dcd326c3c979f4a00168e46f6f50777a5214ef29c08026da85eb27ee24e01",
+        "device_sha256": "74f2e4d17671abb9f376e6f2fc40f9fd252bea6a067b42961f3adce3947246d1",
+        "identical": true,
+        "section": ".nv_fatbin"
+      },
+      "arch": "sm_61",
+      "backend": "cuda",
+      "binary_sha256": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "d29da6f1b1964b7477e3c0df96c2fbc915efd0b089b98efa4556dff49e20cf2b"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4"
+        }
+      },
+      "kernel_count": 310,
+      "max_regs": 226,
+      "max_v2_smem_bytes": 16416,
+      "primitives": {
+        "arch": "sm_61",
+        "backend": "cuda",
+        "binary_sha256": "d29da6f1b1964b7477e3c0df96c2fbc915efd0b089b98efa4556dff49e20cf2b",
+        "kernel_count": 226,
+        "max_regs": 226,
+        "max_v2_smem_bytes": 16416,
+        "ptx_unmasked_warp_ops": 0,
+        "ptx_warp_sync_ops": 2584,
+        "ptxas_kernel_count": 70,
+        "sass_warp_ops": {
+          "SHFL": 2429,
+          "VOTE": 255,
+          "WARPSYNC": 0
+        },
+        "spills": 0,
+        "status": "PASS"
+      },
+      "ptx_unmasked_warp_ops": 0,
+      "ptx_warp_sync_ops": 3408,
+      "ptxas_kernel_count": 149,
+      "query_build_device_sha256": "197d34e723390e39792c123b15ec1f94d60b7eb18fa7d664c84e2ac5e2079ade",
+      "sass_warp_ops": {
+        "SHFL": 3180,
+        "VOTE": 271,
+        "WARPSYNC": 0
+      },
+      "spills": 0,
+      "status": "PASS"
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "928a59dce103db764068a1ed2978251d2f79c0e81fe33a208f308115e1854096",
+        "cli_binary_sha": "e62632e757c4c83d9f3115bd78dfe17196ed58fbd9bc5c30e077a7f439dbdb9f",
+        "device_sha256": "34ac0b7389b6b887af76c05fe8617a57eb0de8641d3859f04c4510b925eac110",
+        "identical": true,
+        "section": ".nv_fatbin"
+      },
+      "arch": "sm_75",
+      "backend": "cuda",
+      "binary_sha256": "ec0bac8249a4a3d91820944ea76b281ff999204398ccf2e6ce0e876aa1faa841",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "727846138a4fb4dbaf1e4d708216684cc5be47f80579f0a0da96945091614bd2"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "ec0bac8249a4a3d91820944ea76b281ff999204398ccf2e6ce0e876aa1faa841"
+        }
+      },
+      "kernel_count": 310,
+      "max_regs": 224,
+      "max_v2_smem_bytes": 16416,
+      "primitives": {
+        "arch": "sm_75",
+        "backend": "cuda",
+        "binary_sha256": "727846138a4fb4dbaf1e4d708216684cc5be47f80579f0a0da96945091614bd2",
+        "kernel_count": 226,
+        "max_regs": 224,
+        "max_v2_smem_bytes": 16416,
+        "ptx_unmasked_warp_ops": 0,
+        "ptx_warp_sync_ops": 2664,
+        "ptxas_kernel_count": 70,
+        "sass_warp_ops": {
+          "SHFL": 2473,
+          "VOTE": 504,
+          "WARPSYNC": 70
+        },
+        "spills": 0,
+        "status": "PASS"
+      },
+      "ptx_unmasked_warp_ops": 0,
+      "ptx_warp_sync_ops": 3548,
+      "ptxas_kernel_count": 149,
+      "query_build_device_sha256": "5ff25e27114653b00209a133b9860bcec4e39d998700c9f4a490a09ec869d31c",
+      "sass_warp_ops": {
+        "SHFL": 3285,
+        "VOTE": 529,
+        "WARPSYNC": 139
+      },
+      "spills": 0,
+      "status": "PASS"
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "23c088e1b2765ae5c1705ef00ad7548c6bb484b1a2c984109e779a4996e9fd9a",
+        "cli_binary_sha": "564d167832edf1e35457a6365203e3d35ef6fa9b21a37de80c55f7337eac7d2c",
+        "device_sha256": "feccee225f230d1791f35a3b3ad581a6e962b1a82748e63ac26dd71de72e240f",
+        "identical": true,
+        "section": ".nv_fatbin"
+      },
+      "arch": "sm_86",
+      "backend": "cuda",
+      "binary_sha256": "11f83a811e40bf5bf3e34c7d20609a598497fcfb65db32dd3de6e6cb6b0e7a2d",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "85f2cf575af19653dfd342735479d47c6aa90102c4d3fbc2af98c0bc5dfd9f62"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "11f83a811e40bf5bf3e34c7d20609a598497fcfb65db32dd3de6e6cb6b0e7a2d"
+        }
+      },
+      "kernel_count": 310,
+      "max_regs": 239,
+      "max_v2_smem_bytes": 16416,
+      "primitives": {
+        "arch": "sm_86",
+        "backend": "cuda",
+        "binary_sha256": "85f2cf575af19653dfd342735479d47c6aa90102c4d3fbc2af98c0bc5dfd9f62",
+        "kernel_count": 226,
+        "max_regs": 239,
+        "max_v2_smem_bytes": 16416,
+        "ptx_unmasked_warp_ops": 0,
+        "ptx_warp_sync_ops": 2538,
+        "ptxas_kernel_count": 70,
+        "sass_warp_ops": {
+          "SHFL": 2444,
+          "VOTE": 172,
+          "WARPSYNC": 73
+        },
+        "spills": 0,
+        "status": "PASS"
+      },
+      "ptx_unmasked_warp_ops": 0,
+      "ptx_warp_sync_ops": 3422,
+      "ptxas_kernel_count": 149,
+      "query_build_device_sha256": "ff1fe1faf68df02cad7fb7706bd2fdb2a64eb3efc5b759eac10f3cc3b5432e1f",
+      "sass_warp_ops": {
+        "SHFL": 3257,
+        "VOTE": 189,
+        "WARPSYNC": 146
+      },
+      "spills": 0,
+      "status": "PASS"
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "81f786d99482ab07b2a2bc228fbdfb07e6a4b1977f6022d16dd44eb86044c906",
+        "cli_binary_sha": "cf723c5a5957bbfc2a82b3c1d708a92a1ac7b87056a915c769370e8f46722814",
+        "device_sha256": "46447a3884c61daad436fdc671f608bfa604c223ed44770afaa75c00d32effe0",
+        "identical": true,
+        "section": ".nv_fatbin"
+      },
+      "arch": "sm_89",
+      "backend": "cuda",
+      "binary_sha256": "a3a35f40cfbdc398583519f61ef1c7cf8095dec6131e57a7302b93d73d8f5d43",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "c6fb44d7cc8d371fcb5200bc3b9af7fc43c630b9fddb883d405e4b13745d2726"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "a3a35f40cfbdc398583519f61ef1c7cf8095dec6131e57a7302b93d73d8f5d43"
+        }
+      },
+      "kernel_count": 310,
+      "max_regs": 239,
+      "max_v2_smem_bytes": 16416,
+      "primitives": {
+        "arch": "sm_89",
+        "backend": "cuda",
+        "binary_sha256": "c6fb44d7cc8d371fcb5200bc3b9af7fc43c630b9fddb883d405e4b13745d2726",
+        "kernel_count": 226,
+        "max_regs": 239,
+        "max_v2_smem_bytes": 16416,
+        "ptx_unmasked_warp_ops": 0,
+        "ptx_warp_sync_ops": 2538,
+        "ptxas_kernel_count": 70,
+        "sass_warp_ops": {
+          "SHFL": 2444,
+          "VOTE": 172,
+          "WARPSYNC": 73
+        },
+        "spills": 0,
+        "status": "PASS"
+      },
+      "ptx_unmasked_warp_ops": 0,
+      "ptx_warp_sync_ops": 3422,
+      "ptxas_kernel_count": 149,
+      "query_build_device_sha256": "16cc2cf7e05a56da5bac42ae2bd7ac6c97ae26a008b4b9523a8a31f3376cbc77",
+      "sass_warp_ops": {
+        "SHFL": 3257,
+        "VOTE": 189,
+        "WARPSYNC": 146
+      },
+      "spills": 0,
+      "status": "PASS"
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "7b24ddcccb5c981b9ef0a81243160823704d79271daf621fb520bc5d8073c694",
+        "cli_binary_sha": "33a868ab307e4b053981b846f667181f853bbb6fdda5b35140d9e8e71884cca9",
+        "device_sha256": "5ceba96b7e5b5ce28f0bbada119bdf8cce991bbe95ac062f5eb1e971b3ececc7",
+        "identical": true,
+        "section": ".nv_fatbin"
+      },
+      "arch": "sm_120",
+      "backend": "cuda",
+      "binary_sha256": "f122025d65bea89e45bea880f906311c1cac5baf03ac554119438d5d4d67193b",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "894da8f83a7bffc8f4131b94db33d1426a8256bcb552efca0d65bcf109399182"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "f122025d65bea89e45bea880f906311c1cac5baf03ac554119438d5d4d67193b"
+        }
+      },
+      "kernel_count": 310,
+      "max_regs": 250,
+      "max_v2_smem_bytes": 16416,
+      "primitives": {
+        "arch": "sm_120",
+        "backend": "cuda",
+        "binary_sha256": "894da8f83a7bffc8f4131b94db33d1426a8256bcb552efca0d65bcf109399182",
+        "kernel_count": 226,
+        "max_regs": 250,
+        "max_v2_smem_bytes": 16416,
+        "ptx_unmasked_warp_ops": 0,
+        "ptx_warp_sync_ops": 2582,
+        "ptxas_kernel_count": 70,
+        "sass_warp_ops": {
+          "SHFL": 3233,
+          "VOTE": 187,
+          "WARPSYNC": 831
+        },
+        "spills": 0,
+        "status": "PASS"
+      },
+      "ptx_unmasked_warp_ops": 0,
+      "ptx_warp_sync_ops": 3406,
+      "ptxas_kernel_count": 149,
+      "query_build_device_sha256": "7884d20889a18390a41084849b879d51a0379ec8c92de1e769360b03926c6366",
+      "sass_warp_ops": {
+        "SHFL": 4052,
+        "VOTE": 219,
+        "WARPSYNC": 1011
+      },
+      "spills": 0,
+      "status": "PASS"
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "0f4644c645f049ec01d0b5e4f9993411865955e273274a23a90e64f2ad6d4361",
+        "cli_binary_sha": "08d6745789e9171636fbd34ce22cb751777ddd15085604c55c2f189c2f41db44",
+        "device_sha256": "01842178b0b1e85416c2af273946e49c9a8e24bfe34224687c50af5cafa4feb2",
+        "identical": true,
+        "section": ".hip_fatbin"
+      },
+      "arch": "gfx1030",
+      "backend": "hip",
+      "binary_sha256": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "sha256": "dbebff35578f914717ba42391c5aa6218e836748086513f13b5f0c0a39ded400"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0"
+        }
+      },
+      "kernel_count": 482,
+      "max_sgpr": 83,
+      "max_v2_lds_bytes": 16416,
+      "max_vgpr": 143,
+      "primitives": {
+        "arch": "gfx1030",
+        "backend": "hip",
+        "binary_sha256": "dbebff35578f914717ba42391c5aa6218e836748086513f13b5f0c0a39ded400",
+        "kernel_count": 398,
+        "max_sgpr": 83,
+        "max_v2_lds_bytes": 0,
+        "max_vgpr": 127,
+        "spills": 0,
+        "status": "PASS",
+        "wavefront_size": 32
+      },
+      "query_build_device_sha256": "057cecea3152196c0c55464fc6890b149c47247c52bc2bdf0c90f69c19a5857b",
+      "spills": 0,
+      "status": "PASS",
+      "wavefront_size": 32
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "4c157c026e4f9c53f8e6384877b27dbb44946e689859455fba0dffbf7304fc00",
+        "cli_binary_sha": "2c82534f8b6560c6e01b55927c65ed24ef169ef0ee602d85764af76197908dca",
+        "device_sha256": "9aefac5274e8f259c9ff4e21b037d0bc89e2c488d892c12ff20841c2642f799f",
+        "identical": true,
+        "section": ".hip_fatbin"
+      },
+      "arch": "gfx1031",
+      "backend": "hip",
+      "binary_sha256": "0506c34449f0a0849a3b62a797a77dc62db451f18d9a2d46dbfaa392a99db5ef",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "sha256": "7da55f519eea42a15d535bb9b725eed9d4b1e90aff0f779bfd504a1ed503a8bc"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "0506c34449f0a0849a3b62a797a77dc62db451f18d9a2d46dbfaa392a99db5ef"
+        }
+      },
+      "kernel_count": 482,
+      "max_sgpr": 83,
+      "max_v2_lds_bytes": 16416,
+      "max_vgpr": 143,
+      "primitives": {
+        "arch": "gfx1031",
+        "backend": "hip",
+        "binary_sha256": "7da55f519eea42a15d535bb9b725eed9d4b1e90aff0f779bfd504a1ed503a8bc",
+        "kernel_count": 398,
+        "max_sgpr": 83,
+        "max_v2_lds_bytes": 0,
+        "max_vgpr": 127,
+        "spills": 0,
+        "status": "PASS",
+        "wavefront_size": 32
+      },
+      "query_build_device_sha256": "85a729c1466fe5e67657609a7b08f0e702c292836320aa1ffe3cbb1224920146",
+      "spills": 0,
+      "status": "PASS",
+      "wavefront_size": 32
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "27045524d1d289cbf34cd2bfd06d8189840de2bed3cf9565c6764039b01e49aa",
+        "cli_binary_sha": "4c104691ba126231899950b0be72cc7acb10d57d9c5f15cb312ac7f3f69a39d1",
+        "device_sha256": "9b5cd27a6971f6aeb75c97278e2a352c7ee703d264ffd724c36c0dcea8d7455a",
+        "identical": true,
+        "section": ".hip_fatbin"
+      },
+      "arch": "gfx1100",
+      "backend": "hip",
+      "binary_sha256": "93d1d84a3ca692931a10768a7f2218aed4655bb08eb23934d7c5b325182b4b8f",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "sha256": "e51f15faec4d7b0c9090f8df4fc3494a622ba4b17b64f43c2148edf37cc30804"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "93d1d84a3ca692931a10768a7f2218aed4655bb08eb23934d7c5b325182b4b8f"
+        }
+      },
+      "kernel_count": 482,
+      "max_sgpr": 83,
+      "max_v2_lds_bytes": 16416,
+      "max_vgpr": 147,
+      "primitives": {
+        "arch": "gfx1100",
+        "backend": "hip",
+        "binary_sha256": "e51f15faec4d7b0c9090f8df4fc3494a622ba4b17b64f43c2148edf37cc30804",
+        "kernel_count": 398,
+        "max_sgpr": 83,
+        "max_v2_lds_bytes": 0,
+        "max_vgpr": 130,
+        "spills": 0,
+        "status": "PASS",
+        "wavefront_size": 32
+      },
+      "query_build_device_sha256": "0ccb57c9ff05f36b3d4101b427885753a73da136f5e3ba7b29fc57783b727a60",
+      "spills": 0,
+      "status": "PASS",
+      "wavefront_size": 32
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "f36051e6348b6ef8c19f284d3a507f741288643cd56a3a8a278e3b4eee6e2cf8",
+        "cli_binary_sha": "90ae85a38bbed76632bc60ec8a51f97c24c9729a37cef0829d50057f70f1da61",
+        "device_sha256": "543543177ce3947397b25a695f7121c4809f13977a266b0f94a23959afe6f555",
+        "identical": true,
+        "section": ".hip_fatbin"
+      },
+      "arch": "gfx1101",
+      "backend": "hip",
+      "binary_sha256": "f2cfd19890e1dc72e9b305df500cd6a3a522702cad3fc25c0cab7e3bec49990f",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "sha256": "147cad80d2e047819d54f03644509a57ab48a7204ada39f9076647e0ce36763b"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "f2cfd19890e1dc72e9b305df500cd6a3a522702cad3fc25c0cab7e3bec49990f"
+        }
+      },
+      "kernel_count": 482,
+      "max_sgpr": 83,
+      "max_v2_lds_bytes": 16416,
+      "max_vgpr": 147,
+      "primitives": {
+        "arch": "gfx1101",
+        "backend": "hip",
+        "binary_sha256": "147cad80d2e047819d54f03644509a57ab48a7204ada39f9076647e0ce36763b",
+        "kernel_count": 398,
+        "max_sgpr": 83,
+        "max_v2_lds_bytes": 0,
+        "max_vgpr": 130,
+        "spills": 0,
+        "status": "PASS",
+        "wavefront_size": 32
+      },
+      "query_build_device_sha256": "fb6c454c958729f1f1fd4fd45ddeb078878c54f80e14404082dea048470d5643",
+      "spills": 0,
+      "status": "PASS",
+      "wavefront_size": 32
+    },
+    {
+      "approved_vs_cli": {
+        "approved_binary_sha": "b28b42211b5a3e679a0ec9dcbb4c22f3bd92ff351811d3016986e68ecb9b451e",
+        "cli_binary_sha": "1a09508f0a95a40115f85f887c3ef07dd8bd0c8f566fc2ec2adfc35ee85d63fc",
+        "device_sha256": "89383afd5ec212d67189cdadcb2db6c8ce78146badab519bfc4540b080350824",
+        "identical": true,
+        "section": ".hip_fatbin"
+      },
+      "arch": "gfx1201",
+      "backend": "hip",
+      "binary_sha256": "224d8d9cd7ee49fc1e155ac4261a103211a11436104a2c9b635c391d9ae3f4fb",
+      "elf": {
+        "paradox-primitives": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "sha256": "287d71592ec3a41d7f752dad69bfa5cab2fd9ca9667155629da3bd5a2f63a929"
+        },
+        "paradox-run": {
+          "build_host_path_count": 0,
+          "forbidden_needed_count": 0,
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "sha256": "224d8d9cd7ee49fc1e155ac4261a103211a11436104a2c9b635c391d9ae3f4fb"
+        }
+      },
+      "kernel_count": 482,
+      "max_sgpr": 85,
+      "max_v2_lds_bytes": 16416,
+      "max_vgpr": 147,
+      "primitives": {
+        "arch": "gfx1201",
+        "backend": "hip",
+        "binary_sha256": "287d71592ec3a41d7f752dad69bfa5cab2fd9ca9667155629da3bd5a2f63a929",
+        "kernel_count": 398,
+        "max_sgpr": 85,
+        "max_v2_lds_bytes": 0,
+        "max_vgpr": 130,
+        "spills": 0,
+        "status": "PASS",
+        "wavefront_size": 32
+      },
+      "query_build_device_sha256": "8056e8a83d56f176fa42520bbe6b6544bb5da0573f69295b1d2f23ef9633597f",
+      "spills": 0,
+      "status": "PASS",
+      "wavefront_size": 32
+    }
+  ]
+}

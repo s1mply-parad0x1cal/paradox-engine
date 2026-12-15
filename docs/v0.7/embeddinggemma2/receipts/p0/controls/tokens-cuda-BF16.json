@@ -1,0 +1,90 @@
+{
+  "backend": "cuda",
+  "control": "BF16",
+  "first_ms": 122.39044904708862,
+  "flags": [
+    "-ot",
+    "^token_embd.weight=CUDA0",
+    "--embedding",
+    "--pooling",
+    "mean",
+    "--embd-normalize",
+    "2",
+    "-ngl",
+    "all",
+    "-c",
+    "8192",
+    "-b",
+    "8192",
+    "-ub",
+    "8192",
+    "-np",
+    "32",
+    "-kvu",
+    "-t",
+    "4",
+    "--fit",
+    "off",
+    "--cache-ram",
+    "0",
+    "--no-warmup",
+    "--no-context-shift",
+    "-fa",
+    "auto",
+    "-lv",
+    "4"
+  ],
+  "local_build": {
+    "libllama_sha256": "dc45bc038ca9841efe2d1791d42a648243af804d163ce0abfbac76ef12a93414",
+    "server_sha256": "68f941207214e487f7f3bce92ac1e13543f849128a4cb7dd0f6671080820f867"
+  },
+  "model_bytes": 557950176,
+  "model_sha": "68bae29d62fb8c7d23e98d21fd4662753ddd636e6b62b8a70dfe059a9844f216",
+  "offload": [
+    "0.00.974.865 I load_tensors: offloaded 25/25 layers to GPU",
+    "0.00.974.872 I load_tensors:        CUDA0 model buffer size =   517.05 MiB",
+    "0.01.755.405 I resolve_fused_ops: Flash Attention enabled",
+    "0.01.755.754 I resolve_fused_ops: Flash Attention over K/V rows enabled",
+    "0.01.898.234 I sched_reserve:      CUDA0 compute buffer size =  1090.22 MiB",
+    "0.01.898.241 I sched_reserve:  CUDA_Host compute buffer size =   290.22 MiB",
+    "0.01.898.958 I srv    load_model: initializing, n_slots = 32, n_ctx_slot = 8192, kv_unified = 'true'"
+  ],
+  "probe_cosines": [
+    0.9999974966049194,
+    0.9999976754188538,
+    0.9999961853027344,
+    0.9999963045120239,
+    1.0,
+    1.0
+  ],
+  "startup_ms": 2235.8474399661645,
+  "telemetry": {
+    "backend": "cuda",
+    "gtt_peak_B": null,
+    "hotspot_C_max": null,
+    "mean_clock_MHz": 1611.2899408284025,
+    "memory_peaks_B": {
+      "anon": 1357156352,
+      "file": 920838144,
+      "swap": 0,
+      "total_rss": 2352091136
+    },
+    "min_free_MiB": 6292.75,
+    "power_w": 36.22038461538462,
+    "router_unchanged": true,
+    "samples": 169,
+    "scope_memory_peak": 2440998912,
+    "temp_C_max": 46.0,
+    "trace_sha": "cf2ad35ac61313e8e5016d53e59136fe41bc91608100c51244e36c36b6ad8914",
+    "voltage": null,
+    "vram_peak_B": 1822707712
+  },
+  "tokenizer": {
+    "failures": [],
+    "fixture_sha": "4a03fcd9ef3b831c0702160fbdf2f450612e1f8b3f68fdd6fa49caa0732bd464",
+    "fixtures": 12898,
+    "gguf_mismatches": 0,
+    "over_limit": 1,
+    "raw_vs_auto_mismatches": 0
+  }
+}

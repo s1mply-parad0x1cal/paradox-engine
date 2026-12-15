@@ -1,0 +1,12 @@
+{
+  "dataset": "mteb/stsbenchmark-sts",
+  "dimensions": 768,
+  "drop": 0.00260059901529619,
+  "pairs": 1379,
+  "prompt": "SentenceSimilarity",
+  "revision": "96943a16ea6a35129e253c659081cb59daf81b30",
+  "sha256": "524a75137d413dbfc40c3e84905f733714232647c3848521acb6bc375b834e1c",
+  "split": "test",
+  "student": 0.8723511920031194,
+  "teacher": 0.8749517910184156
+}

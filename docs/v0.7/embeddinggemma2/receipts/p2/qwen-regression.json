@@ -1,0 +1,486 @@
+{
+  "complete": true,
+  "devices": [
+    {
+      "arch": "sm_61",
+      "binary_sha": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4",
+      "checks": [
+        {
+          "alloc": 1,
+          "arena": 1842987008,
+          "before_load_C": 23.0,
+          "digest": "ad177507f3297417842321cf89636a1b93076b769f28ac4526de2b218d92cffe",
+          "free": 1,
+          "k": 0,
+          "policy": "full",
+          "telemetry": {
+            "backend": "cuda",
+            "gtt_peak_B": null,
+            "hotspot_C_max": null,
+            "mean_clock_MHz": 1704.4123505976095,
+            "memory_peaks_B": {
+              "anon": 91009024,
+              "file": 1145004032,
+              "swap": 0,
+              "total_rss": 1222262784
+            },
+            "min_free_MiB": 6249.4375,
+            "power_w": 106.65961952191235,
+            "router_unchanged": true,
+            "samples": 502,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 48.0,
+            "trace_sha": "ce9b928f1ba78c5c797dd976b6044936aa8591e0b40af8ac22bfa483e1519376",
+            "voltage": null,
+            "vram_peak_B": 1939865600
+          }
+        },
+        {
+          "alloc": 1,
+          "arena": 1842987008,
+          "before_load_C": 40.0,
+          "digest": "ad177507f3297417842321cf89636a1b93076b769f28ac4526de2b218d92cffe",
+          "free": 1,
+          "k": 6,
+          "policy": "hot",
+          "telemetry": {
+            "backend": "cuda",
+            "gtt_peak_B": null,
+            "hotspot_C_max": null,
+            "mean_clock_MHz": 1718.3874643874644,
+            "memory_peaks_B": {
+              "anon": 91357184,
+              "file": 1144786944,
+              "swap": 0,
+              "total_rss": 1208524800
+            },
+            "min_free_MiB": 6249.4375,
+            "power_w": 102.5413789173789,
+            "router_unchanged": true,
+            "samples": 351,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 55.0,
+            "trace_sha": "e66bde8eb1e3781e7a49a8755403f4d616038716fae31d4a254c535b3919b6d0",
+            "voltage": null,
+            "vram_peak_B": 1939865600
+          }
+        }
+      ],
+      "coexist_yield_us": 0,
+      "matched": 32,
+      "model": "Qwen3.5-2B",
+      "model_sha256": "e740c60dd133be6cca5716d8947779268e04d8c98d91fbd9eacaba80d619f8e6",
+      "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+      "pdxe_sha256": null,
+      "pre_query_build": {
+        "binary_sha": "8e6dcd326c3c979f4a00168e46f6f50777a5214ef29c08026da85eb27ee24e01",
+        "same_tokens": true
+      },
+      "prefill_chunk": 512,
+      "prompts": 32,
+      "tokens_per_prompt": 64
+    },
+    {
+      "arch": "sm_61",
+      "binary_sha": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4",
+      "checks": [
+        {
+          "alloc": 1,
+          "arena": 5169451008,
+          "before_load_C": 48.0,
+          "digest": "fa352f7a1843d3b5aa1d8b6207719b43f4dd98c998f9b66b166d3410fe73ffe3",
+          "free": 1,
+          "k": 0,
+          "policy": "full",
+          "telemetry": {
+            "backend": "cuda",
+            "gtt_peak_B": null,
+            "hotspot_C_max": null,
+            "mean_clock_MHz": 1794.687210072896,
+            "memory_peaks_B": {
+              "anon": 153636864,
+              "file": 3836358656,
+              "swap": 0,
+              "total_rss": 3900133376
+            },
+            "min_free_MiB": 2979.4375,
+            "power_w": 122.59831742876077,
+            "router_unchanged": true,
+            "samples": 1509,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 73.0,
+            "trace_sha": "f311c9542bc55b99798e498bc2adf3fc4e8d5ee6083ba8b36c7af75d1807bb01",
+            "voltage": null,
+            "vram_peak_B": 5368709120
+          }
+        },
+        {
+          "alloc": 1,
+          "arena": 5169451008,
+          "before_load_C": 65.0,
+          "digest": "fa352f7a1843d3b5aa1d8b6207719b43f4dd98c998f9b66b166d3410fe73ffe3",
+          "free": 1,
+          "k": 6,
+          "policy": "hot",
+          "telemetry": {
+            "backend": "cuda",
+            "gtt_peak_B": null,
+            "hotspot_C_max": null,
+            "mean_clock_MHz": 1604.9763851044504,
+            "memory_peaks_B": {
+              "anon": 184799232,
+              "file": 3836448768,
+              "swap": 0,
+              "total_rss": 3900301312
+            },
+            "min_free_MiB": 2937.4375,
+            "power_w": 111.16743142597639,
+            "router_unchanged": true,
+            "samples": 1101,
+            "scope_memory_peak": 17520160768,
+            "temp_C_max": 75.0,
+            "trace_sha": "32091fc7fc30693c10fceb4833c2c0b5abb343c375deab2466be23d1662333cb",
+            "voltage": null,
+            "vram_peak_B": 5412749312
+          }
+        }
+      ],
+      "coexist_yield_us": 0,
+      "matched": 32,
+      "model": "Qwen3.5-9B",
+      "model_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+      "pdxe_sha256": null,
+      "pre_query_build": {
+        "binary_sha": "8e6dcd326c3c979f4a00168e46f6f50777a5214ef29c08026da85eb27ee24e01",
+        "same_tokens": true
+      },
+      "prefill_chunk": 512,
+      "prompts": 32,
+      "tokens_per_prompt": 64
+    },
+    {
+      "arch": "gfx1030",
+      "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+      "checks": [
+        {
+          "alloc": 1,
+          "arena": 1842987008,
+          "before_load_C": 41.0,
+          "digest": "f72eab46568af3be0fb73d3ae6e9351b0033395e8963e4e4163cdab41c99854c",
+          "free": 1,
+          "k": 0,
+          "policy": "full",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 18935808,
+            "hotspot_C_max": 63.0,
+            "mean_clock_MHz": 1088.3499267935579,
+            "memory_peaks_B": {
+              "anon": 135618560,
+              "file": 1088212992,
+              "swap": 0,
+              "total_rss": 1235701760
+            },
+            "min_free_MiB": 12805.61328125,
+            "power_w": 73.26500732064422,
+            "router_unchanged": true,
+            "samples": 683,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 44.0,
+            "trace_sha": "dba9e27846c5c31b6bb66547c3d677afb3b5e55d51b00294a29a387570622abf",
+            "voltage": "-50mV",
+            "vram_peak_B": 1996316672
+          }
+        },
+        {
+          "alloc": 1,
+          "arena": 1842987008,
+          "before_load_C": 40.0,
+          "digest": "f72eab46568af3be0fb73d3ae6e9351b0033395e8963e4e4163cdab41c99854c",
+          "free": 1,
+          "k": 6,
+          "policy": "hot",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 18935808,
+            "hotspot_C_max": 65.0,
+            "mean_clock_MHz": 1028.1554252199414,
+            "memory_peaks_B": {
+              "anon": 135606272,
+              "file": 1088262144,
+              "swap": 0,
+              "total_rss": 1235746816
+            },
+            "min_free_MiB": 12801.58984375,
+            "power_w": 84.37243401759531,
+            "router_unchanged": true,
+            "samples": 341,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 45.0,
+            "trace_sha": "2f6e10238524586073824ba7011ae4212fc4415f5b5e0adf02acec3a97dbf181",
+            "voltage": "-50mV",
+            "vram_peak_B": 1996320768
+          }
+        }
+      ],
+      "coexist_yield_us": 5000,
+      "matched": 32,
+      "model": "Qwen3.5-2B",
+      "model_sha256": "e740c60dd133be6cca5716d8947779268e04d8c98d91fbd9eacaba80d619f8e6",
+      "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+      "pdxe_sha256": null,
+      "pre_query_build": {
+        "binary_sha": "08d6745789e9171636fbd34ce22cb751777ddd15085604c55c2f189c2f41db44",
+        "same_tokens": true
+      },
+      "prefill_chunk": 512,
+      "prompts": 32,
+      "tokens_per_prompt": 64
+    },
+    {
+      "arch": "gfx1030",
+      "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+      "checks": [
+        {
+          "alloc": 1,
+          "arena": 5169451008,
+          "before_load_C": 41.0,
+          "digest": "cdbb874e7a6bb65ce16479bca1b85853d216c40b8c1f6a2c05182defbbcf4b45",
+          "free": 1,
+          "k": 0,
+          "policy": "full",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 18935808,
+            "hotspot_C_max": 89.0,
+            "mean_clock_MHz": 1167.875907111756,
+            "memory_peaks_B": {
+              "anon": 157245440,
+              "file": 3779665920,
+              "swap": 0,
+              "total_rss": 3927199744
+            },
+            "min_free_MiB": 9607.09375,
+            "power_w": 107.67053701015965,
+            "router_unchanged": true,
+            "samples": 1378,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 54.0,
+            "trace_sha": "ddd417c2c82f6e45217da9021f031bfef770d11e3afd5bf12f29cd9bfaaf3072",
+            "voltage": "-50mV",
+            "vram_peak_B": 5350207488
+          }
+        },
+        {
+          "alloc": 1,
+          "arena": 5169451008,
+          "before_load_C": 41.0,
+          "digest": "cdbb874e7a6bb65ce16479bca1b85853d216c40b8c1f6a2c05182defbbcf4b45",
+          "free": 1,
+          "k": 6,
+          "policy": "hot",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 18935808,
+            "hotspot_C_max": 91.0,
+            "mean_clock_MHz": 1213.1439894319683,
+            "memory_peaks_B": {
+              "anon": 165429248,
+              "file": 3777601536,
+              "swap": 0,
+              "total_rss": 3925131264
+            },
+            "min_free_MiB": 9598.1640625,
+            "power_w": 121.64464993394981,
+            "router_unchanged": true,
+            "samples": 757,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 55.0,
+            "trace_sha": "477737a0ec23a67d90c62a77ad5f80157aeb1783f9efbedd0484825451caec1a",
+            "voltage": "-50mV",
+            "vram_peak_B": 5359575040
+          }
+        }
+      ],
+      "coexist_yield_us": 5000,
+      "matched": 32,
+      "model": "Qwen3.5-9B",
+      "model_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+      "pdxe_sha256": null,
+      "pre_query_build": {
+        "binary_sha": "08d6745789e9171636fbd34ce22cb751777ddd15085604c55c2f189c2f41db44",
+        "same_tokens": true
+      },
+      "prefill_chunk": 512,
+      "prompts": 32,
+      "tokens_per_prompt": 64
+    },
+    {
+      "arch": "gfx1030",
+      "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+      "checks": [
+        {
+          "alloc": 1,
+          "arena": 13705961472,
+          "before_load_C": 45.0,
+          "digest": "262076cf4e2eb79ca406ef532fa1bed8a7907dc09758842cf1c6cb728e9dc8fd",
+          "free": 1,
+          "k": 0,
+          "policy": "full",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 18935808,
+            "hotspot_C_max": 82.0,
+            "mean_clock_MHz": 762.42746002017,
+            "memory_peaks_B": {
+              "anon": 136687616,
+              "file": 10842578944,
+              "swap": 0,
+              "total_rss": 10987393024
+            },
+            "min_free_MiB": 1328.0078125,
+            "power_w": 82.67814435960236,
+            "router_unchanged": true,
+            "samples": 6941,
+            "scope_memory_peak": 10939011072,
+            "temp_C_max": 55.0,
+            "trace_sha": "aeca3be46f63021d60b2039e6876752120555ac10f015c34d7627b5ee0811bf9",
+            "voltage": "-50mV",
+            "vram_peak_B": 13879578624
+          }
+        },
+        {
+          "alloc": 1,
+          "arena": 13705961472,
+          "before_load_C": 43.0,
+          "digest": "262076cf4e2eb79ca406ef532fa1bed8a7907dc09758842cf1c6cb728e9dc8fd",
+          "free": 1,
+          "k": 6,
+          "policy": "hot",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 18935808,
+            "hotspot_C_max": 81.0,
+            "mean_clock_MHz": 892.7509715994021,
+            "memory_peaks_B": {
+              "anon": 137670656,
+              "file": 10844164096,
+              "swap": 0,
+              "total_rss": 10995556352
+            },
+            "min_free_MiB": 1468.83984375,
+            "power_w": 97.36292974588939,
+            "router_unchanged": true,
+            "samples": 3345,
+            "scope_memory_peak": 10942676992,
+            "temp_C_max": 51.0,
+            "trace_sha": "fd9551b01f0e4c08abf81946ab6d1f38fd04eca32263437839462778094e2824",
+            "voltage": "-50mV",
+            "vram_peak_B": 13879590912
+          }
+        }
+      ],
+      "coexist_yield_us": 20000,
+      "matched": 32,
+      "model": "Qwen3.5-27B",
+      "model_sha256": "f90c94ca25e07c62b734837fa7988c28959db4858f423d2744274283c1502e0a",
+      "panel_sha256": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74",
+      "pdxe_sha256": null,
+      "pre_query_build": {
+        "binary_sha": "08d6745789e9171636fbd34ce22cb751777ddd15085604c55c2f189c2f41db44",
+        "same_tokens": true
+      },
+      "prefill_chunk": 512,
+      "prompts": 32,
+      "tokens_per_prompt": 64
+    },
+    {
+      "arch": "gfx1030",
+      "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+      "checks": [
+        {
+          "alloc": 1,
+          "arena": 13675626496,
+          "before_load_C": 41.0,
+          "digest": "7af3dc82a151b2d5cfeb2ac922cee8f698d5dc00d72d8ef82e66012a4f0b2cfc",
+          "free": 1,
+          "k": 0,
+          "policy": "full",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 19992576,
+            "hotspot_C_max": 65.0,
+            "mean_clock_MHz": 547.2902546832246,
+            "memory_peaks_B": {
+              "anon": 162312192,
+              "file": 12495769600,
+              "swap": 0,
+              "total_rss": 12681977856
+            },
+            "min_free_MiB": 1468.5,
+            "power_w": 58.36497579456957,
+            "router_unchanged": true,
+            "samples": 4751,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 44.0,
+            "trace_sha": "75622a1651526e95a80532ab467cc48258ec0cc437bf1cc1b2eb834c57855908",
+            "voltage": "-50mV",
+            "vram_peak_B": 13852176384
+          }
+        },
+        {
+          "alloc": 1,
+          "arena": 13675626496,
+          "before_load_C": 40.0,
+          "digest": "7af3dc82a151b2d5cfeb2ac922cee8f698d5dc00d72d8ef82e66012a4f0b2cfc",
+          "free": 1,
+          "k": 6,
+          "policy": "hot",
+          "telemetry": {
+            "backend": "hip",
+            "gtt_peak_B": 19992576,
+            "hotspot_C_max": 66.0,
+            "mean_clock_MHz": 785.2515723270441,
+            "memory_peaks_B": {
+              "anon": 163160064,
+              "file": 12497256448,
+              "swap": 0,
+              "total_rss": 12688502784
+            },
+            "min_free_MiB": 1467.95703125,
+            "power_w": 73.87125416204218,
+            "router_unchanged": true,
+            "samples": 2703,
+            "scope_memory_peak": 17504243712,
+            "temp_C_max": 46.0,
+            "trace_sha": "96dc55f411dc53c7797f9a52afc9839e45e68d88d42a775e15f278d5ec57f02e",
+            "voltage": "-50mV",
+            "vram_peak_B": 13852553216
+          }
+        }
+      ],
+      "coexist_yield_us": 20000,
+      "matched": 32,
+      "model": "Qwen4-35B-A3B",
+      "model_sha256": "c8d9b704f7998dad8cfce4835912b637b32658a17242b3652620369360fcfb61",
+      "panel_sha256": "06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45",
+      "pdxe_sha256": "d06ed760644a250e5eb9cde283a18e61b38bf5ac0af72af0512f134f792c1441",
+      "pre_query_build": {
+        "binary_sha": "08d6745789e9171636fbd34ce22cb751777ddd15085604c55c2f189c2f41db44",
+        "same_tokens": true
+      },
+      "prefill_chunk": 512,
+      "prompts": 32,
+      "tokens_per_prompt": 64
+    }
+  ],
+  "method": "32 prompts, 64 tokens each, greedy versus Hot K=6",
+  "panel_junction_C": {
+    "pause_above": 88,
+    "resume_at_most": 70,
+    "start_at_most": 65,
+    "stop": 100
+  }
+}

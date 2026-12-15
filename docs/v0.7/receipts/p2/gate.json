@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "gate": "V7-P2",
+  "elapsed_s": 188.88,
+  "verdict": "GATE_V7_P2_PASS",
+  "golden_raster": "GOLDEN_RASTER_OK hud_ms=1.48 wb_1080p_ms=1.60 bone_inv_delta=207582",
+  "ui_embedded_home_strings": 0,
+  "elf_forbidden_dt_needed": 0,
+  "elf_build_host_paths": 0,
+  "checks": {
+    "rust_golden_raster_and_wayland_mock_pass": true,
+    "elf_portability_and_zero_home_strings": true,
+    "elf_unittest_and_fuzz_asan_ubsan_pass": true,
+    "detach_reattach_continuity": true,
+    "dual_gpu_co_observation_lt_1pct": true,
+    "live_probe_interferometer_coupling": true,
+    "llama_swap_postflight_healthy_idle": true
+  }
+}

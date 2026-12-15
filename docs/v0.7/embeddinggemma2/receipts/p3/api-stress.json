@@ -1,0 +1,444 @@
+{
+  "devices": {
+    "cuda-sm_61": {
+      "direct": {
+        "abort_ms": [
+          2.0990580014768057,
+          0.9887330015772022,
+          2.76167799893301
+        ],
+        "backend": "cuda",
+        "binary_sha": "a951ffb287f409317b178e470b9c7338b1fe917703ad30c4e6d8a5a2da55a9bb",
+        "d2h_bytes": 726016,
+        "dimensions": [
+          128,
+          256,
+          512,
+          768
+        ],
+        "h2d_bytes": 27840,
+        "heap_in_use_delta": 0,
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "invalid": 23,
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "packed": 8192,
+        "released": true,
+        "requests": 50,
+        "roles": 6,
+        "rss_vram_gtt_delta": [
+          0,
+          0,
+          null
+        ],
+        "rss_vram_gtt_span": [
+          0,
+          0,
+          null
+        ],
+        "rss_vram_gtt_start": [
+          209833984,
+          476053504,
+          null
+        ],
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06346776999998838,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.2462506109986862,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1773.71875,
+          "memory_peaks_B": {
+            "anon": 769187840,
+            "file": 644202496,
+            "swap": 0,
+            "total_rss": 1420595200
+          },
+          "min_free_MiB": 7645.6875,
+          "power_w": 73.455375,
+          "router_unchanged": true,
+          "samples": 96,
+          "scope_memory_peak": 864808960,
+          "temp_C_max": 29.0,
+          "trace_sha": "0d52f93517488e405b691c968f7e05f0b70a71935ca24531bdaf191ce38800a4",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        }
+      },
+      "http_vs_p2": {
+        "max_single_tokens": 8190,
+        "mismatched_fp32": 0,
+        "packed_items_per_width": 16,
+        "packed_tokens": 8166,
+        "per_width_singles": 27,
+        "reference_sha256": "0fd33d5e2a767fdc5ecbb6f6fa8c00c5e2f9a2ff866b844c2a1c1ef863f5beda",
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.11346677399706095,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1820.3353474320243,
+          "memory_peaks_B": {
+            "anon": 948854784,
+            "file": 642875392,
+            "swap": 0,
+            "total_rss": 1600118784
+          },
+          "min_free_MiB": 7645.6875,
+          "power_w": 120.59594561933535,
+          "router_unchanged": true,
+          "samples": 331,
+          "scope_memory_peak": 1047126016,
+          "temp_C_max": 56.0,
+          "trace_sha": "a9c1b557956ef1b879cee3af2855729f49200196b2406584971fd6e3cf6eaea3",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        },
+        "vectors": 172
+      },
+      "instrumented": {
+        "abort_ms": [
+          2.0050329985679127,
+          2.1205449993431102,
+          2.427988001727499
+        ],
+        "backend": "cuda",
+        "binary_sha": "a951ffb287f409317b178e470b9c7338b1fe917703ad30c4e6d8a5a2da55a9bb",
+        "d2h_bytes": 726016,
+        "dimensions": [
+          128,
+          256,
+          512,
+          768
+        ],
+        "h2d_bytes": 27840,
+        "heap_in_use_delta": 0,
+        "host_allocation_delta": 0,
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "invalid": 23,
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "packed": 8192,
+        "released": true,
+        "requests": 50,
+        "roles": 6,
+        "rss_vram_gtt_delta": [
+          0,
+          0,
+          null
+        ],
+        "rss_vram_gtt_span": [
+          0,
+          0,
+          null
+        ],
+        "rss_vram_gtt_start": [
+          209833984,
+          476053504,
+          null
+        ],
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06346974499683711,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.3290521590024582,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1777.4536082474226,
+          "memory_peaks_B": {
+            "anon": 768110592,
+            "file": 644026368,
+            "swap": 0,
+            "total_rss": 1420525568
+          },
+          "min_free_MiB": 7645.6875,
+          "power_w": 75.81003092783504,
+          "router_unchanged": true,
+          "samples": 97,
+          "scope_memory_peak": 864784384,
+          "temp_C_max": 38.0,
+          "trace_sha": "f59fb3bbe179d131365f9edfcf7e55d526b82efa599b8aadf8935a02ad3711f3",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        }
+      }
+    },
+    "hip-gfx1030": {
+      "direct": {
+        "abort_ms": [
+          0.4272660007700324,
+          0.39040599949657917,
+          0.36865500078420155
+        ],
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "d2h_bytes": 726016,
+        "dimensions": [
+          128,
+          256,
+          512,
+          768
+        ],
+        "h2d_bytes": 27840,
+        "heap_in_use_delta": 0,
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "invalid": 23,
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "packed": 8192,
+        "released": true,
+        "requests": 50,
+        "roles": 6,
+        "rss_vram_gtt_delta": [
+          0,
+          0,
+          0
+        ],
+        "rss_vram_gtt_span": [
+          0,
+          0,
+          0
+        ],
+        "rss_vram_gtt_start": [
+          255680512,
+          510210048,
+          18935808
+        ],
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06347914300204138,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.012574896998558,
+        "telemetry": {
+          "backend": "hip",
+          "full_batch_admission": {
+            "limit_C": 52,
+            "max_C": 52.0,
+            "max_restart_C": null,
+            "min_since_peak_s": null,
+            "peak_trigger_C": 95,
+            "peak_wait_s": 0,
+            "requests_including_warmup": 4,
+            "waits_after_peak": 0
+          },
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 52.0,
+          "mean_clock_MHz": 1953.7058823529412,
+          "memory_peaks_B": {
+            "anon": 891158528,
+            "file": 575983616,
+            "swap": 0,
+            "total_rss": 1488683008
+          },
+          "min_free_MiB": 13052.8125,
+          "power_w": 90.2,
+          "router_unchanged": true,
+          "samples": 85,
+          "scope_memory_peak": 920739840,
+          "temp_C_max": 40.0,
+          "trace_sha": "6ee6b5d4b517b0d381bfb4aa602073a2fd8d7f76c4b203251fab5a4337db5827",
+          "voltage": "-50mV",
+          "vram_peak_B": 510210048
+        }
+      },
+      "http_vs_p2": {
+        "max_single_tokens": 8190,
+        "mismatched_fp32": 0,
+        "packed_items_per_width": 16,
+        "packed_tokens": 8166,
+        "per_width_singles": 27,
+        "reference_sha256": "0fd33d5e2a767fdc5ecbb6f6fa8c00c5e2f9a2ff866b844c2a1c1ef863f5beda",
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.0634846370012383,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "telemetry": {
+          "backend": "hip",
+          "full_batch_admission": {
+            "limit_C": 52,
+            "max_C": 48.0,
+            "max_restart_C": null,
+            "min_since_peak_s": null,
+            "peak_trigger_C": 95,
+            "peak_wait_s": 0,
+            "requests_including_warmup": 16,
+            "waits_after_peak": 0
+          },
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 62.0,
+          "mean_clock_MHz": 1276.1818181818182,
+          "memory_peaks_B": {
+            "anon": 980779008,
+            "file": 575201280,
+            "swap": 0,
+            "total_rss": 1577836544
+          },
+          "min_free_MiB": 14418.9453125,
+          "power_w": 89.66363636363636,
+          "router_unchanged": true,
+          "samples": 440,
+          "scope_memory_peak": 1129865216,
+          "temp_C_max": 47.0,
+          "trace_sha": "e5514650cb5c78c9a969c10a1ddf726ec88f0074a93ec5a95eb847a8cb0ebd03",
+          "voltage": "-50mV",
+          "vram_peak_B": 510185472
+        },
+        "vectors": 172
+      },
+      "instrumented": {
+        "abort_ms": [
+          0.2608819995657541,
+          0.2620429986563977,
+          0.26427300326758996
+        ],
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "d2h_bytes": 726016,
+        "dimensions": [
+          128,
+          256,
+          512,
+          768
+        ],
+        "h2d_bytes": 27840,
+        "heap_in_use_delta": -208,
+        "host_allocation_delta": 0,
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "invalid": 23,
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "packed": 8192,
+        "released": true,
+        "requests": 50,
+        "roles": 6,
+        "rss_vram_gtt_delta": [
+          0,
+          0,
+          0
+        ],
+        "rss_vram_gtt_span": [
+          0,
+          0,
+          0
+        ],
+        "rss_vram_gtt_start": [
+          255590400,
+          510205952,
+          18935808
+        ],
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06355883899959736,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.1559861220011953,
+        "telemetry": {
+          "backend": "hip",
+          "full_batch_admission": {
+            "limit_C": 52,
+            "max_C": 52.0,
+            "max_restart_C": null,
+            "min_since_peak_s": null,
+            "peak_trigger_C": 95,
+            "peak_wait_s": 0,
+            "requests_including_warmup": 4,
+            "waits_after_peak": 0
+          },
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 55.0,
+          "mean_clock_MHz": 1804.3033707865168,
+          "memory_peaks_B": {
+            "anon": 800595968,
+            "file": 575885312,
+            "swap": 0,
+            "total_rss": 1398022144
+          },
+          "min_free_MiB": 13021.30078125,
+          "power_w": 88.12359550561797,
+          "router_unchanged": true,
+          "samples": 89,
+          "scope_memory_peak": 919646208,
+          "temp_C_max": 43.0,
+          "trace_sha": "5df20cf6ae1fad7cea5d21fee93c3e6505bc4ebb9e49226b213754991d20bec1",
+          "voltage": "-50mV",
+          "vram_peak_B": 510205952
+        }
+      }
+    }
+  },
+  "memory_order": [
+    "RssAnon",
+    "VRAM",
+    "GTT"
+  ],
+  "method": "50 valid requests after warm-up. Span covers samples 5 through 50. CUDA GTT unavailable. Host call counts instrument executable allocation sites, excluding driver DSOs. The second run includes the allocation shim. Three separately correlated resets per run under 8192-token load. Traffic counts cover 50 complete physical batches."
+}

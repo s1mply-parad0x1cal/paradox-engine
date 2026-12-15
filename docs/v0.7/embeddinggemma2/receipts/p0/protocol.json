@@ -1,0 +1,75 @@
+{
+  "gate": "V7E-P0",
+  "task": "text and code embedding",
+  "authority": "P0 only. Stop before P1 for review.",
+  "target_contract": "../../targets.json",
+  "calibration": {
+    "train_packs": 64,
+    "validation_packs": 16,
+    "triples_per_pack": 32,
+    "per_stratum_per_pack": 8,
+    "training_access": "Only train and validation files. Keep sealed rows, labels and embeddings in the independent evaluator.",
+    "selection": "NFKC casefold and whitespace deduplication on unprefixed bodies, separate token and formatted hashes, source groups and 0.8 Jaccard on sets of five-word shingles. Reject collisions before scoring."
+  },
+  "sealed": {
+    "queries": 4096,
+    "documents": 12288,
+    "qrels": "Preserve positive grades and any explicit zeroes within the selected corpus. Score unjudged documents as zero.",
+    "strata": [
+      "code",
+      "technical",
+      "multi",
+      "long"
+    ],
+    "queries_per_stratum": 1024,
+    "documents_per_stratum": 3072,
+    "widths": [
+      768,
+      512,
+      256,
+      128
+    ],
+    "teacher": "Original BF16 checkpoint stored exactly in FP32. Text only, eval mode, full sequence, per-token projection, mask-aware FP32 prompt-inclusive mean. Normalize the prefix at every width.",
+    "scoring": "FP32 exhaustive cosine against the full selected corpus. Recompute all results within 0.0001 of the tenth score and higher in FP64, resolve exact ties by ascending document ID. Linear gain nDCG@10, recall@10, MRR@10, hit@1, macro and stratum results.",
+    "eligibility": "At 768d require at least 500 queries whose BF16 top-1 has a positive grade and cosine gap of at least 0.05. Lock those query IDs before any PDX scoring.",
+    "sample": "All four GGUFs per device. Evaluate the same fixed 128 queries over the same 384 documents with teacher and each control. Sample is diagnostic. Reserve full GGUF eligibility for the paired gate.",
+    "future_intervals": "10000 source-grouped stratified paired resamples. Apply one-sided 95% upper confidence bound for nDCG and recall losses."
+  },
+  "performance": {
+    "controls": [
+      "BF16",
+      "Q8_0",
+      "Q4_K_M",
+      "Q4_0"
+    ],
+    "devices": [
+      "cuda-sm_61",
+      "hip-gfx1030"
+    ],
+    "load": "One model per board, loopback only. 32 slots, unified context, 8192 batch and microbatch, mean pooling, L2, 768 float JSON coordinates. Explicit token table override and all layers offloaded.",
+    "timing": "One persistent HTTP client. Preformatted exact-length strings with changing request keys. Body serialization outside timed region. Measure from send through JSON parsing and token count and order checks. Exclude warmup.",
+    "primary": {
+      "1x64": {
+        "min_requests": 1000,
+        "metric": "p95 ms"
+      },
+      "16x512": {
+        "min_batches": 100,
+        "min_seconds_per_energy_window": 30,
+        "metrics": [
+          "vectors/s",
+          "gross J/vector"
+        ]
+      },
+      "1x8192": {
+        "min_requests": 5,
+        "metric": "peak process VRAM over all three primary cells"
+      }
+    },
+    "telemetry": "NVML or AMD hwmon and per-client DRM fdinfo sampled at 120 ms plus sampling cost. Gross trapezoidal sensor energy, net subtracts a brief loaded pause. Exclude breaks between indexing windows. Counters have different sensor domains across vendors.",
+    "conditions": "Radeon -50 mV, watchdog floor 1024 MiB free, 32 GiB zero-swap scopes. CUDA controls may overlap a cooled HIP reference pass. Run timed HIP controls with the GTX idle. No change to the live router.",
+    "interpretation": "P0 singles are baseline anchors. Full competitive eligibility, production PDX timings and inference gains are untested.",
+    "paired_gate": "Five or more independent warm ABBA blocks per configuration and workload. Match load, cooling, inputs and effective batch. Choose the best eligible control separately for each metric on each GPU, including at least one compressed control. Use conservative 95% endpoints and repeat ambiguous comparisons. Apply targets.json V7E-P2 floors and one material win per device.",
+    "thermal_pacing": "On Radeon, wait for hotspot at most 68 C before requests of >=1024 packed tokens, 83 C otherwise. Include waits in the uninterrupted energy and sustained throughput window, exclude them from single request latencies. Report request-only rate separately. Match this policy in the paired gate."
+  }
+}

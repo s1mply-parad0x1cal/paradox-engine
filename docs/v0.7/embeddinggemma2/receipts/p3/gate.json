@@ -1,0 +1,525 @@
+{
+  "accepted_p2": "19dc76bbfb21",
+  "checks": {
+    "cuda-sm_61/airgap": {
+      "evidence": "cleanroom.json",
+      "limit": 5,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "stages",
+      "value": 5
+    },
+    "cuda-sm_61/anonymous_rss": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 0
+    },
+    "cuda-sm_61/cosine_128": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.9999999999999992
+    },
+    "cuda-sm_61/cosine_256": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.999999999999999
+    },
+    "cuda-sm_61/cosine_512": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.9999999999999993
+    },
+    "cuda-sm_61/cosine_768": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.9999999999999998
+    },
+    "cuda-sm_61/detach": {
+      "evidence": "tap.json",
+      "limit": 20,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "cycles",
+      "value": 20
+    },
+    "cuda-sm_61/disconnect": {
+      "evidence": "api-stress.json",
+      "limit": 10,
+      "operator": "<",
+      "status": "PASS",
+      "unit": "ms",
+      "value": 2.76167799893301
+    },
+    "cuda-sm_61/elf": {
+      "evidence": "cleanroom.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "forbidden libraries or search paths",
+      "value": 0
+    },
+    "cuda-sm_61/host_allocations": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "calls",
+      "value": 0
+    },
+    "cuda-sm_61/http_vs_p2": {
+      "evidence": "api-stress.json",
+      "limit": 172,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bit-identical vectors",
+      "value": 172
+    },
+    "cuda-sm_61/idle": {
+      "evidence": "tap.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "commits in 5 s",
+      "value": 0
+    },
+    "cuda-sm_61/norm_128": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 3.572693962894391e-08
+    },
+    "cuda-sm_61/norm_256": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 6.65729091853251e-08
+    },
+    "cuda-sm_61/norm_512": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 1.0045217990750643e-07
+    },
+    "cuda-sm_61/norm_768": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 9.133876133216035e-08
+    },
+    "cuda-sm_61/observer": {
+      "evidence": "tap.json",
+      "limit": 1,
+      "operator": "<",
+      "status": "PASS",
+      "unit": "percent",
+      "value": 0.5050885179515685
+    },
+    "cuda-sm_61/shutdown": {
+      "evidence": "api-stress.json",
+      "limit": 500,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "ms",
+      "value": 63.46974499683711
+    },
+    "cuda-sm_61/spills": {
+      "evidence": "cleanroom.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "spills",
+      "value": 0
+    },
+    "cuda-sm_61/ui_gpu": {
+      "evidence": "tap.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "handles and libraries",
+      "value": 0
+    },
+    "cuda-sm_61/ui_host": {
+      "evidence": "tap.json",
+      "limit": 67108864,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 11636736
+    },
+    "cuda-sm_61/valid": {
+      "evidence": "api-stress.json",
+      "limit": 50,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "requests",
+      "value": 50
+    },
+    "cuda-sm_61/vram": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 0
+    },
+    "cuda/coexist": {
+      "evidence": "idle-coexist.json",
+      "limit": 3,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "overlapping matched trials",
+      "value": 3
+    },
+    "cuda/p8": {
+      "evidence": "idle-coexist.json",
+      "limit": 6,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "W",
+      "value": 4.833303984152644
+    },
+    "cuda/wakes": {
+      "evidence": "idle-coexist.json",
+      "limit": 10,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "wakes",
+      "value": 10
+    },
+    "hip-gfx1030/airgap": {
+      "evidence": "cleanroom.json",
+      "limit": 5,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "stages",
+      "value": 5
+    },
+    "hip-gfx1030/anonymous_rss": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 0
+    },
+    "hip-gfx1030/cosine_128": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.9999999999999992
+    },
+    "hip-gfx1030/cosine_256": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.999999999999999
+    },
+    "hip-gfx1030/cosine_512": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.9999999999999993
+    },
+    "hip-gfx1030/cosine_768": {
+      "evidence": "cleanroom.json",
+      "limit": 0.99999,
+      "operator": ">=",
+      "status": "PASS",
+      "unit": "cosine",
+      "value": 0.9999999999999998
+    },
+    "hip-gfx1030/detach": {
+      "evidence": "tap.json",
+      "limit": 20,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "cycles",
+      "value": 20
+    },
+    "hip-gfx1030/disconnect": {
+      "evidence": "api-stress.json",
+      "limit": 10,
+      "operator": "<",
+      "status": "PASS",
+      "unit": "ms",
+      "value": 0.4272660007700324
+    },
+    "hip-gfx1030/elf": {
+      "evidence": "cleanroom.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "forbidden libraries or search paths",
+      "value": 0
+    },
+    "hip-gfx1030/gtt": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 0
+    },
+    "hip-gfx1030/host_allocations": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "calls",
+      "value": 0
+    },
+    "hip-gfx1030/http_vs_p2": {
+      "evidence": "api-stress.json",
+      "limit": 172,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bit-identical vectors",
+      "value": 172
+    },
+    "hip-gfx1030/idle": {
+      "evidence": "tap.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "commits in 5 s",
+      "value": 0
+    },
+    "hip-gfx1030/norm_128": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 3.572693962894391e-08
+    },
+    "hip-gfx1030/norm_256": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 6.65729091853251e-08
+    },
+    "hip-gfx1030/norm_512": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 1.0045217990750643e-07
+    },
+    "hip-gfx1030/norm_768": {
+      "evidence": "cleanroom.json",
+      "limit": 1e-05,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "absolute L2 error",
+      "value": 9.133876133216035e-08
+    },
+    "hip-gfx1030/observer": {
+      "evidence": "tap.json",
+      "limit": 1,
+      "operator": "<",
+      "status": "PASS",
+      "unit": "percent",
+      "value": -0.1508035562073351
+    },
+    "hip-gfx1030/shutdown": {
+      "evidence": "api-stress.json",
+      "limit": 500,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "ms",
+      "value": 63.558838999597356
+    },
+    "hip-gfx1030/spills": {
+      "evidence": "cleanroom.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "spills",
+      "value": 0
+    },
+    "hip-gfx1030/ui_gpu": {
+      "evidence": "tap.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "handles and libraries",
+      "value": 0
+    },
+    "hip-gfx1030/ui_host": {
+      "evidence": "tap.json",
+      "limit": 67108864,
+      "operator": "<=",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 11632640
+    },
+    "hip-gfx1030/valid": {
+      "evidence": "api-stress.json",
+      "limit": 50,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "requests",
+      "value": 50
+    },
+    "hip-gfx1030/vram": {
+      "evidence": "api-stress.json",
+      "limit": 0,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "bytes",
+      "value": 0
+    },
+    "hip/coexist": {
+      "evidence": "idle-coexist.json",
+      "limit": 3,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "overlapping matched trials",
+      "value": 3
+    },
+    "qwen-gfx1030-Qwen3.5-27B/greedy": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 32,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "prompts matching K=6 and P2",
+      "value": 32
+    },
+    "qwen-gfx1030-Qwen3.5-27B/rollback": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 27,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "rollbacks",
+      "value": 27
+    },
+    "qwen-gfx1030-Qwen3.5-2B/greedy": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 32,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "prompts matching K=6 and P2",
+      "value": 32
+    },
+    "qwen-gfx1030-Qwen3.5-2B/rollback": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 27,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "rollbacks",
+      "value": 27
+    },
+    "qwen-gfx1030-Qwen3.5-9B/greedy": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 32,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "prompts matching K=6 and P2",
+      "value": 32
+    },
+    "qwen-gfx1030-Qwen3.5-9B/rollback": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 27,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "rollbacks",
+      "value": 27
+    },
+    "qwen-gfx1030-Qwen4-35B-A3B/greedy": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 32,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "prompts matching K=6 and P2",
+      "value": 32
+    },
+    "qwen-gfx1030-Qwen4-35B-A3B/rollback": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 27,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "rollbacks",
+      "value": 27
+    },
+    "qwen-sm_61-Qwen3.5-2B/greedy": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 32,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "prompts matching K=6 and P2",
+      "value": 32
+    },
+    "qwen-sm_61-Qwen3.5-2B/rollback": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 27,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "rollbacks",
+      "value": 27
+    },
+    "qwen-sm_61-Qwen3.5-9B/greedy": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 32,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "prompts matching K=6 and P2",
+      "value": 32
+    },
+    "qwen-sm_61-Qwen3.5-9B/rollback": {
+      "evidence": "qwen-nonreg.json",
+      "limit": 27,
+      "operator": "==",
+      "status": "PASS",
+      "unit": "rollbacks",
+      "value": 27
+    }
+  },
+  "docs_and_harness_files_scanned": 186,
+  "evidence_sha256": {
+    "api-stress.json": "00f4c38338765448cd2471654ca122cdbd6d0cb8f41f863a8988bfe1a9b677d4",
+    "cleanroom.json": "7bd7bf908b7f244de258c0aade12527e6af43ace115597f5b845be40f2d39761",
+    "idle-coexist.json": "941b6b2b6cd0d680b0b8f3620d95d13ce89988b319a9e250e1febe9dad3c6374",
+    "qwen-nonreg.json": "ed1560416e1a8859b35485d83500489ce27368bec0c75b77c3709a43d72c4469",
+    "tap.json": "47b4d17262cfe53a859d2fe1f5031ee564687a246a7f34876981699fb6a8d3b5"
+  },
+  "failed": [],
+  "gate": "V7E-P3",
+  "image": "EmbeddingGemma-2-270M-idp-v2-v0.7.pdx",
+  "image_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "p2_gate_sha256": "15cfac205f09e0fa4e021c452926c925098cb771441c549b3e8a8f5b860d37ca",
+  "pending": [],
+  "status": "PASS",
+  "ui_ancestor": "02d2c2a6332cd980ceabd7997a521b983a99e693"
+}

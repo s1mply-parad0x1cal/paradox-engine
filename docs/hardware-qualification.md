@@ -21,9 +21,22 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
 
 ---
 
-## Running `paradox-probe` on an `L1` GPU
+## Encoder qualification with probe v0.2.6
 
-1. **Download the matching prebuilt probe kit** from [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) (or build from source with `make -j8 PARADOX_BACKEND=<cuda|hip> PARADOX_ARCH=<arch> all primitives`):
+For EmbeddingGemma 2, stage 3 checks the projection digest and a single allocation and free. Stage 4 checks synthetic retrieval, cosine ≥0.99999 and unit-norm error ≤1e-5 at all four dimensions. The decoder rollback and generation checks in the table apply to Qwen workers. Only GTX 1070 FE and RX 6900 XT have [measured encoder qualification](v0.7/embeddinggemma2/results.md).
+
+After [downloading and verifying the encoder](v0.7/embeddinggemma2/bundle/README.md), run from the source root. Choose `hip:0` on Radeon.
+
+```sh
+tools/paradox-probe --device cuda:0 --suite qualify --bin-dir build/v0.7 \
+  --models-dir models/eg2 --models EmbeddingGemma-2-270M-idp-v2-v0.7 --out-dir build/eg2-probe
+```
+
+Use `make ui` and `ui/target/release/paradox-ui --both` in the same desktop session to inspect the worker and the probe journal. The UI uses CPU buffers.
+
+## Decoder qualification on an `L1` GPU
+
+1. **Use the matching prebuilt probe kit when available** from [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) (or build from source with `make -j8 PARADOX_BACKEND=<cuda|hip> PARADOX_ARCH=<arch> all primitives`):
    ```sh
    sha256sum --strict -c SHA256SUMS
    tar -xzf paradox-probe-*-linux-x86_64-<cuda|rocm>.tar.gz
@@ -48,7 +61,7 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
      --out-dir ./probe-runs
    ```
 
-   For `8 GiB+` / `16 GiB+` tiers, also download `s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX` (`rev 7d5059b02ea597195687676ec2ea9cc7ecbb7400`), `s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX` (`rev db4529ef0c3b2edaed62c5ceea9a9166bb10bc9c`), or `s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX` (`rev b9fd43d3709fe1297aeafcead72d035817dd2f2c`). `paradox-probe v0.2.4` automatically qualifies every model that fits the target GPU's VRAM and marks larger models `unsupported_capacity`.
+   For `8 GiB+` / `16 GiB+` tiers, also download `s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX` (`rev 7d5059b02ea597195687676ec2ea9cc7ecbb7400`), `s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX` (`rev db4529ef0c3b2edaed62c5ceea9a9166bb10bc9c`), or `s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX` (`rev b9fd43d3709fe1297aeafcead72d035817dd2f2c`). `paradox-probe v0.2.6` checks the selected models that fit the target GPU's VRAM and marks larger models `unsupported_capacity`.
 
 ---
 

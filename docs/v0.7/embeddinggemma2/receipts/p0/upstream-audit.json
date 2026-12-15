@@ -1,0 +1,189 @@
+{
+  "all_ranges_verified": true,
+  "anchors": {
+    "gguf": {
+      "files": {
+        "embeddinggemma-2-BF16.gguf": {
+          "bytes": 557950176,
+          "sha256": "68bae29d62fb8c7d23e98d21fd4662753ddd636e6b62b8a70dfe059a9844f216"
+        },
+        "embeddinggemma-2-Q8_0.gguf": {
+          "bytes": 309855456,
+          "sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135"
+        }
+      },
+      "repo": "ggml-org/embeddinggemma-2-GGUF",
+      "revision": "6ea3e3a309d12a4779cfda98b8c19800d2d5da71"
+    },
+    "internal_v070": "9f473f7c2222e8b5e9abe164d98aaf4d771de7a1",
+    "local_llama_cpp": {
+      "control_build": "b12973-09f5f6d-sm61-gfx1030",
+      "hip": {
+        "libllama_sha256": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+        "server_sha256": "47c3800cb2a2164637b05e60d728843595e34227e07ddf3bf6260e3fe144308a"
+      },
+      "mixed": {
+        "libllama_sha256": "dc45bc038ca9841efe2d1791d42a648243af804d163ce0abfbac76ef12a93414",
+        "server_sha256": "68f941207214e487f7f3bce92ac1e13543f849128a4cb7dd0f6671080820f867"
+      },
+      "separately_inspected_source_revisions": {
+        "gemma_embedding2_cpp_sha256": "2e9ee20f383566b187d755f1b6379cc47a812e2a3560e74fa53cd87255e85ab4",
+        "gfx1030_optimizations": "4e7c7f24d289729c48dbbefcc55077f74c9a9934",
+        "sm61_v3": "e5e44bf95b7646fb5943c78710c10eecd953cd04"
+      }
+    },
+    "public_stage_checkout": "6303a6d8168032558964bc5ec2c5a7983a39dd7c",
+    "upstream": {
+      "files": {
+        "model.safetensors": {
+          "bytes": 1488915288,
+          "sha256": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79"
+        },
+        "tokenizer.json": {
+          "bytes": 32170510,
+          "sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4"
+        }
+      },
+      "license": "apache-2.0",
+      "repo": "google/embeddinggemma-2",
+      "revision": "f9972ac22e696a105c482202646979e33e4b5a1e"
+    }
+  },
+  "license": "apache-2.0",
+  "mmproj": false,
+  "omitted": [
+    "audio_tower",
+    "embed_audio",
+    "embed_vision",
+    "vision_tower"
+  ],
+  "pooling": {
+    "embedding_dimension": 768,
+    "include_prompt": true,
+    "pooling_mode": "mean"
+  },
+  "profile": {
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "bos_token_id": 2,
+    "dtype": "bfloat16",
+    "embedding_dim": 768,
+    "eos_token_id": 1,
+    "head_dim": 256,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 512,
+    "hidden_size_per_layer_input": 512,
+    "initializer_range": 0.02,
+    "intermediate_size": 2048,
+    "layer_types": [
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention"
+    ],
+    "max_position_embeddings": 262144,
+    "model_type": "embedding_gemma2_text",
+    "num_attention_heads": 4,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 2,
+    "pad_token_id": 0,
+    "per_layer_config": {
+      "05": {
+        "head_dim": 512,
+        "num_key_value_heads": 1
+      },
+      "11": {
+        "head_dim": 512,
+        "num_key_value_heads": 1
+      },
+      "17": {
+        "head_dim": 512,
+        "num_key_value_heads": 1
+      },
+      "23": {
+        "head_dim": 512,
+        "num_key_value_heads": 1
+      }
+    },
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "full_attention": {
+        "rope_theta": 1000000.0,
+        "rope_type": "default"
+      },
+      "sliding_attention": {
+        "rope_theta": 10000.0,
+        "rope_type": "default"
+      }
+    },
+    "sliding_window": 512,
+    "vocab_size": 262144
+  },
+  "selected": [
+    "language_model"
+  ],
+  "sha_sources": "c9ae773ba3aaea1fda486095d5386c650f46f22ce9baa15c3821a399955a6bb7",
+  "tensor_header_sha": "bc0454dcd8369fc8edb711f6527a88254c1cb366f4bfaff959ceb5416166321c",
+  "towers": {
+    "audio_tower": {
+      "bytes": 609650176,
+      "dtypes": {
+        "BF16": 751
+      },
+      "params": 304825088,
+      "tensors": 751
+    },
+    "embed_audio": {
+      "bytes": 1572864,
+      "dtypes": {
+        "BF16": 1
+      },
+      "params": 786432,
+      "tensors": 1
+    },
+    "embed_vision": {
+      "bytes": 786432,
+      "dtypes": {
+        "BF16": 1
+      },
+      "params": 393216,
+      "tensors": 1
+    },
+    "language_model": {
+      "bytes": 542005296,
+      "dtypes": {
+        "BF16": 413
+      },
+      "params": 271002648,
+      "tensors": 413
+    },
+    "vision_tower": {
+      "bytes": 334729216,
+      "dtypes": {
+        "BF16": 210
+      },
+      "params": 167364608,
+      "tensors": 210
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "common_sha": "92c05a277c8e7bef0bb852bfed8fce6b2322ad9bc06befaa83d502d5aa170eda",
+  "flags": [
+    "--offload-arch=gfx1030",
+    "-mno-wavefrontsize64",
+    "-fhip-fp32-correctly-rounded-divide-sqrt",
+    "-D__AMDGCN_WAVEFRONT_SIZE=32",
+    "-std=c++20",
+    "-O3",
+    "-ffp-contract=off",
+    "-fPIC",
+    "-shared"
+  ],
+  "libraries": {
+    "eval": {
+      "sha": "173afddf5ed73b60251073aeea3968e653e35f2e0b68edf4c6a9beefef26d8ca",
+      "source": "compiler/v7e/eval.hip",
+      "source_sha": "404be52c6195a6b3f11ff77e6c30ed1c08297b14952f610d982dd3e6fd9c8726"
+    },
+    "unpack": {
+      "sha": "5699f7dced904903a24cffcc38b375f8014e78a0c11df4b38f6558d85e30afec",
+      "source": "compiler/v7e/unpack.hip",
+      "source_sha": "380b64d524df5b4933bbcee0faf685c23fadde8cb059ab91edcc211aface0d3e"
+    },
+    "viterbi": {
+      "sha": "bd9451c29e7dd4142af7ec41e702651e0cba84e9441d6b398009422da3295cee",
+      "source": "csrc/compiler/viterbi_idp.hip",
+      "source_sha": "634eedfcf66601d99ee6792388cab062d7e7f50d9005f5bd6601fbad3387c183"
+    }
+  },
+  "viterbi_header_sha": "cbfd2c64c16a8912b113b48ccd606b1dd6c03f40bd6449d758014925ed52e081"
+}

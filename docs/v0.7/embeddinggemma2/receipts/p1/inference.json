@@ -1,0 +1,10 @@
+{
+  "batch_count": 3767,
+  "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "max_abs_norm_error": 1.7881393432617188e-07,
+  "max_length": 8190,
+  "p0_teacher": "5105395fd7356c97c411f3169f4f325ed9705c439119ee1903e7066e7446c45f",
+  "student_sha": "499fd5d23f08d736091d86130ca10c745631276fea94f8f590e444852c040a24",
+  "tokens": 15102146,
+  "vectors": 16384
+}

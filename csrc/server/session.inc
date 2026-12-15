@@ -35,6 +35,10 @@ class ServingEngine final : public server::Engine {
     bool valid = false;
     server::Options serve_opts;
     int draft_count = 0;
+    int cached_prefix_len = 0;
+    int cur_ring_pos = 0;
+    server::PrefillProgressFn prefill_cb = nullptr;
+    void *prefill_cb_ctx = nullptr;
     pdx::backend::GraphExec exec{};
     const Runtime::SegmentedGraph *seg_exec = nullptr;
 
@@ -43,6 +47,35 @@ class ServingEngine final : public server::Engine {
     int max_context() const override { return r.RING; }
     std::string_view chat_template_family() const override { return r.chat_template_family; }
     int default_speculative_k() const override { return (!r.is_moe_qsa && r.H <= 2048) ? 4 : 6; }
+    int current_pos() const override { return cur_ring_pos; }
+    int cached_prefix() const override { return cached_prefix_len; }
+    void set_prefill_progress(server::PrefillProgressFn fn, void *ctx) override {
+        prefill_cb = fn;
+        prefill_cb_ctx = ctx;
+    }
+    server::EngineInfo info() const override {
+        server::EngineInfo inf;
+        inf.backend = r.inventory.backend;
+        inf.arch = r.inventory.compiled_arch;
+        inf.device_bdf = r.inventory.pci_bdf;
+        inf.model_id = r.model_id;
+        inf.engram_mode = r.engram_mode.empty() ? "NONE" : r.engram_mode;
+        inf.arena_bytes = r.arena_bytes;
+        inf.weight_bytes = r.image_bytes;
+        size_t hs_b = 0, sc_b = 0;
+        for (const auto &s : r.hybrid_state)
+            hs_b += s.bytes;
+        for (const auto &s : r.scratchpad)
+            sc_b += s.bytes;
+        inf.state_bytes = hs_b;
+        inf.scratch_bytes = sc_b;
+        inf.vram_total_bytes = r.inventory.total_vram_bytes;
+        inf.engram_bytes = (r.pdxe.active || r.pdxe.vram_active) ? uint64_t(r.pdxe.file_size) : 0;
+        inf.max_ctx = r.RING;
+        inf.default_spec_k = default_speculative_k();
+        inf.device_ordinal = r.inventory.device_index;
+        return inf;
+    }
 
     explicit ServingEngine(const server::Options &opts)
         : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr, opts.device, opts.pdxe, false, -1,
@@ -168,6 +201,9 @@ class ServingEngine final : public server::Engine {
                     m = std::min(64, m);
                 r.pref(prompt.data() + pos, m, pos, true);
                 pos += m;
+                cur_ring_pos = pos;
+                if (prefill_cb)
+                    prefill_cb(prefill_cb_ctx, pos, m, root);
                 r.sync_slice(true, r.coexist.enabled);
             }
         };
@@ -176,7 +212,9 @@ class ServingEngine final : public server::Engine {
         checkpoint.copy(true);
         valid = true;
         saved.assign(prompt.begin(), prompt.begin() + pos);
+        cached_prefix_len = int(saved.size());
         extend(root);
+        cur_ring_pos = root;
         if (!r.use_replay)
             r.fp32_state_pos = -1;
         r.upload(r.ids(), prompt.data() + root, 1);
@@ -197,18 +235,34 @@ class ServingEngine final : public server::Engine {
         return cached;
     }
     int next(int *ids) override {
+        return next_with_drafts(ids, nullptr, nullptr, nullptr, false);
+    }
+    int next_with_drafts(int *ids, int *draft_ids, int *draft_count_out, size_t *step_h2d_out,
+                         bool capture_drafts) override {
+        const size_t h2d_before = r.h2d;
+        if (draft_count_out)
+            *draft_count_out = 0;
         if (r.is_moe_qsa) {
             Verdict v{};
             int cur_k = (r.host_prev1 < 0 && draft_count > 0) ? 0 : draft_count;
             r.v2_run_step_eager_or_graphed(cur_k, cur_k != 0, true, v);
+            if (capture_drafts && draft_ids && cur_k > 0) {
+                PDX_CHECK(pdx::backend::memcpy_d2h_async(draft_ids, r.ids() + 1, size_t(cur_k) * sizeof(int), r.stream));
+                PDX_CHECK(pdx::backend::stream_sync(r.stream));
+                if (draft_count_out)
+                    *draft_count_out = cur_k;
+            }
             if (r.coexist.enabled) {
                 double ms = std::chrono::duration<double, std::milli>(Clock::now() - r.coexist.last_sync).count();
                 r.coexist.max_decode_slice_ms = std::max(r.coexist.max_decode_slice_ms, ms);
                 r.coexist.max_slice_ms = std::max(r.coexist.max_slice_ms, ms);
             }
             r.coexist.last_sync = Clock::now();
-            require(v.count >= 1 && v.count <= 7, "invalid serve verdict");
+            require(v.count >= 1 && v.count <= 9, "invalid serve verdict");
             std::copy_n(v.ids, v.count, ids);
+            cur_ring_pos += v.count;
+            if (step_h2d_out)
+                *step_h2d_out = (r.h2d >= h2d_before) ? (r.h2d - h2d_before) : 0;
             return v.count;
         }
         if (r.use_replay) {
@@ -223,8 +277,29 @@ class ServingEngine final : public server::Engine {
                 PDX_CHECK(pdx::backend::graph_launch(exec, r.stream));
         }
         Verdict v{};
-        PDX_CHECK(pdx::backend::memcpy_d2h_async(&v, r.vote(), sizeof(v), r.stream));
-        PDX_CHECK(pdx::backend::stream_sync(r.stream));
+        if (capture_drafts && draft_ids && draft_count > 0) {
+            const char *id_p = reinterpret_cast<const char *>(r.ids());
+            const char *vt_p = reinterpret_cast<const char *>(r.vote());
+            const size_t span = (vt_p > id_p) ? (size_t(vt_p - id_p) + sizeof(Verdict)) : 0;
+            if (span > 0 && span <= 4096) {
+                alignas(16) unsigned char coalesced[4096];
+                PDX_CHECK(pdx::backend::memcpy_d2h_async(coalesced, id_p, span, r.stream));
+                PDX_CHECK(pdx::backend::stream_sync(r.stream));
+                std::memcpy(&v, coalesced + size_t(vt_p - id_p), sizeof(Verdict));
+                std::memcpy(draft_ids, coalesced + sizeof(int), size_t(draft_count) * sizeof(int));
+                if (draft_count_out)
+                    *draft_count_out = draft_count;
+            } else {
+                PDX_CHECK(pdx::backend::memcpy_d2h_async(&v, r.vote(), sizeof(v), r.stream));
+                PDX_CHECK(pdx::backend::memcpy_d2h_async(draft_ids, r.ids() + 1, size_t(draft_count) * sizeof(int), r.stream));
+                PDX_CHECK(pdx::backend::stream_sync(r.stream));
+                if (draft_count_out)
+                    *draft_count_out = draft_count;
+            }
+        } else {
+            PDX_CHECK(pdx::backend::memcpy_d2h_async(&v, r.vote(), sizeof(v), r.stream));
+            PDX_CHECK(pdx::backend::stream_sync(r.stream));
+        }
         if (r.coexist.enabled && (r.use_replay || !seg_exec)) {
             double ms = std::chrono::duration<double, std::milli>(Clock::now() - r.coexist.last_sync).count();
             r.coexist.max_decode_slice_ms = std::max(r.coexist.max_decode_slice_ms, ms);
@@ -233,11 +308,45 @@ class ServingEngine final : public server::Engine {
         r.coexist.last_sync = Clock::now();
         require(v.count >= 1 && v.count <= 9, "invalid serve verdict");
         std::copy_n(v.ids, v.count, ids);
+        cur_ring_pos += v.count;
+        if (step_h2d_out)
+            *step_h2d_out = (r.h2d >= h2d_before) ? (r.h2d - h2d_before) : 0;
         return v.count;
     }
 };
 int serve_main(int argc, char **argv) {
     auto opts = server::options(argc, argv);
+    if (MappedPdxImage::read_chat_template_family(opts.image) == "NONE") {
+        require(!opts.pdxe && opts.default_spec_k <= 0 && !opts.render_chat_override,
+                "decoder options on an encoder");
+        MappedPdxImage image(opts.image, encoder::model_sha);
+        DeviceInventory inv;
+        validate_preflight(opts.profile, nullptr, inv, false, opts.device);
+        require(inv.free_vram_bytes >= encoder::arena_bytes + (opts.vram_reserve_mib << 20),
+                "insufficient encoder VRAM");
+        server::EngineInfo info;
+        info.encoder = true;
+        info.backend = inv.backend;
+        info.arch = inv.compiled_arch;
+        info.device_bdf = inv.pci_bdf;
+        info.device_ordinal = inv.device_index;
+        info.model_id = image.meta.model_id;
+        info.engram_mode = "NONE";
+        info.arena_bytes = encoder::arena_bytes;
+        info.weight_bytes = encoder::image_bytes;
+        info.scratch_bytes = encoder::arena_bytes - encoder::image_bytes;
+        info.vram_total_bytes = inv.total_vram_bytes;
+        info.max_ctx = std::min(opts.context, encoder::max_tokens);
+        info.default_spec_k = 0;
+        encoder::Engine engine(image);
+        struct Worker { encoder::Engine &engine; const server::Options &opts; } worker{engine, opts};
+        server::serve_embeddings(server::listen_local(opts.port), opts, info, &worker,
+            [](void *ctx, const server::EmbeddingRequest &r) {
+                auto &w = *static_cast<Worker *>(ctx);
+                return w.engine.serve_batch(r, w.opts);
+            });
+        return 0;
+    }
     int fd = server::listen_local(opts.port);
     server::serve(fd, opts, [](const server::Options &o) -> server::Engine * { return new ServingEngine(o); });
     return 0;

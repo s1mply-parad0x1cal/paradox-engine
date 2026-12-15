@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "gate": "V7-P1",
+  "elapsed_s": 59.23,
+  "verdict": "GATE_V7_P1_PASS",
+  "checks": {
+    "wayland_mock_unit_test_pass": true,
+    "zero_gpu_fds_libs_and_elf_audit": true,
+    "zero_idle_commits_5s_and_gtx1070_p8_resident": true,
+    "llama_swap_postflight_healthy_idle": true
+  }
+}

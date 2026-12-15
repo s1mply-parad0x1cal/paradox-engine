@@ -1,15 +1,49 @@
 #pragma once
 #include <csignal>
-#include <span>
-#include <string_view>
 #include <cstdint>
+#include <span>
+#include <string>
+#include <string_view>
 #include "sampling.h"
 namespace pdx::server {
 extern volatile sig_atomic_t quitting;
 bool interrupted();
+void request_explicit_abort();
+void clear_explicit_abort();
+struct EngineInfo {
+    bool encoder = false;
+    std::string backend;
+    std::string arch;
+    std::string device_bdf;
+    std::string device_pseudonym;
+    std::string model_id;
+    std::string engram_mode;
+    uint64_t arena_bytes = 0;
+    uint64_t weight_bytes = 0;
+    uint64_t state_bytes = 0;
+    uint64_t scratch_bytes = 0;
+    uint64_t vram_total_bytes = 0;
+    uint64_t engram_bytes = 0;
+    int max_ctx = 0;
+    int default_spec_k = 6;
+    int device_ordinal = 0;
+};
+using PrefillProgressFn = void (*)(void *ctx, int pos, int chunk, int total);
 struct Engine {
     virtual int begin(std::span<const int> prompt, int checkpoint, sampling::Params config, int k) = 0;
     virtual int next(int *ids) = 0;
+    virtual int next_with_drafts(int *committed_ids, int *draft_ids, int *draft_count_out,
+                                 size_t *step_h2d_out, bool /*capture_drafts*/) {
+        if (draft_count_out)
+            *draft_count_out = 0;
+        if (step_h2d_out)
+            *step_h2d_out = 0;
+        return next(committed_ids);
+    }
+    virtual void set_prefill_progress(PrefillProgressFn /*fn*/, void * /*ctx*/) {}
+    virtual int current_pos() const { return 0; }
+    virtual int cached_prefix() const { return 0; }
+    virtual EngineInfo info() const { return {}; }
     virtual std::string_view model_id() const = 0;
     virtual int max_context() const = 0;
     virtual std::string_view chat_template_family() const { return "qwen35"; }
@@ -30,6 +64,13 @@ struct Options {
 };
 Options options(int argc, char **argv);
 int listen_local(int port);
+struct EmbeddingRequest {
+    int fd, tokens, count, width;
+    const int *ids, *splits;
+    float *output;
+};
+using EmbedFn = bool (*)(void *, const EmbeddingRequest &);
+void serve_embeddings(int fd, const Options &, const EngineInfo &, void *, EmbedFn);
 void serve(int fd, const Options &opts, Engine *(*load)(const Options &));
 int render_chat_cli(const char *mode, const char *tokenizer_path, const char *image_path = nullptr);
 } // namespace pdx::server

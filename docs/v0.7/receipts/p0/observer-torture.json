@@ -1,0 +1,10 @@
+{
+  "device": "GTX 1070 FE (sm_61)",
+  "cycles": 20,
+  "bit_exact_matches": 20,
+  "divergences": 0,
+  "busy_409_verified": true,
+  "explicit_paradox_abort_ms": 3.217,
+  "chat_completions_disconnect_abort_ms": 3.562,
+  "pass": true
+}

@@ -1,0 +1,71 @@
+{
+  "arena_alloc": 1,
+  "arena_bytes": 5169451008,
+  "arena_free": null,
+  "backend": "hip",
+  "binary_sha": "0f4644c645f049ec01d0b5e4f9993411865955e273274a23a90e64f2ad6d4361",
+  "clean_exit_receipt": false,
+  "context": "Decoder panel-generate without --coexist. SIGTERM ended the worker at the first sample above the limit. No explicit exit counter was captured. Excluded from qualification.",
+  "elapsed_to_abort_s": 16.04345221607946,
+  "guard_C": 100,
+  "k": 0,
+  "last_power_W": 279.0,
+  "last_six_samples_s_before_abort_and_hotspot_C": [
+    [
+      0.4052,
+      83
+    ],
+    [
+      0.324,
+      83
+    ],
+    [
+      0.243,
+      83
+    ],
+    [
+      0.162,
+      97
+    ],
+    [
+      0.081,
+      99
+    ],
+    [
+      0.0,
+      101
+    ]
+  ],
+  "minimum_board_free_MiB": 9294.7734375,
+  "model": "Qwen3.5-9B",
+  "peak_edge_C": 60.0,
+  "peak_hotspot_C": 101.0,
+  "postflight": {
+    "cuda": {
+      "busy_pct": 0,
+      "compute_processes": 0,
+      "power_W": 4.87,
+      "pstate": "P8",
+      "temperature_C": 27,
+      "used_MiB": 8
+    },
+    "hip": {
+      "busy_pct": 9,
+      "edge_C": 39.0,
+      "fan_RPM": 990,
+      "hotspot_C": 45.0,
+      "power_W": 36.0,
+      "used_MiB": 1912.7890625,
+      "voltage": "-50mV"
+    },
+    "llama_servers": 0,
+    "router_active": true,
+    "router_idle": true,
+    "router_unchanged": true,
+    "utc": "2026-12-14T23:39:22.886045+00:00"
+  },
+  "private_trace_sha": "964e3df9b555bf97597d4b8087e752e2137c3fade96f27e888d8723cf1a3dc44",
+  "process_exit": -15,
+  "samples": 200,
+  "status": "ABORTED"
+}

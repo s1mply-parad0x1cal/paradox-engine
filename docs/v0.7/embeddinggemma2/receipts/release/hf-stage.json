@@ -1,0 +1,13 @@
+{
+  "hf_repo": "s1mply-parad0x1cal/EmbeddingGemma-2-270M-IDP-PDX",
+  "hf_revision": "8cf9de60e0b9ea06ced1496ff3aa9de70c14e6ef",
+  "private": true,
+  "commits": 1,
+  "phase": "private staging",
+  "pdx_bytes": 175042560,
+  "model_and_companion_bytes": 207222036,
+  "companions": 8,
+  "sha256sums": "cd6812a638868c8b47a211f591f55a23208c67df84948305bf41e5e7bdfd2088",
+  "verified_files": 12,
+  "pinned_download_verified": true
+}

@@ -1,0 +1,464 @@
+#pragma once
+#include "../common/json.h"
+#include "../common/sha256.h"
+#include "server.h"
+#include <array>
+#include <atomic>
+#include <cerrno>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <dirent.h>
+#include <dlfcn.h>
+#include <fcntl.h>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <sys/eventfd.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+namespace pdx::server {
+
+// Resolve runtime discovery root:
+//   PARADOX_RUNTIME_DIR -> $XDG_RUNTIME_DIR/paradox -> /tmp/paradox-<uid>
+inline std::string resolve_runtime_dir() {
+    if (const char *env = std::getenv("PARADOX_RUNTIME_DIR"); env && *env)
+        return std::string(env);
+    if (const char *xdg = std::getenv("XDG_RUNTIME_DIR"); xdg && *xdg)
+        return std::string(xdg) + "/paradox";
+    return "/tmp/paradox-" + std::to_string(static_cast<unsigned long>(geteuid()));
+}
+
+inline bool ensure_dir_0700(const std::string &path) {
+    if (path.empty())
+        return false;
+    struct stat st{};
+    if (stat(path.c_str(), &st) == 0) {
+        if (!S_ISDIR(st.st_mode))
+            return false;
+        (void)chmod(path.c_str(), 0700);
+        return true;
+    }
+    // Recursively ensure parent exists if needed
+    auto slash = path.find_last_of('/');
+    if (slash != std::string::npos && slash > 0) {
+        std::string parent = path.substr(0, slash);
+        struct stat pst{};
+        if (stat(parent.c_str(), &pst) != 0)
+            ensure_dir_0700(parent);
+    }
+    if (mkdir(path.c_str(), 0700) == 0 || errno == EEXIST) {
+        (void)chmod(path.c_str(), 0700);
+        return true;
+    }
+    return false;
+}
+
+inline std::string compute_device_pseudonym(std::string_view backend, std::string_view arch,
+                                            std::string_view pci_bdf) {
+    std::string key;
+    key.reserve(backend.size() + arch.size() + pci_bdf.size() + 4);
+    key.append(backend);
+    key.push_back('|');
+    key.append(arch);
+    key.push_back('|');
+    key.append(pci_bdf);
+    auto hex = pdx::Sha256::hex(pdx::Sha256::hash(key.data(), key.size()));
+    return std::string(hex.data(), 12);
+}
+
+inline void json_append_escaped(std::string &out, std::string_view s) {
+    out.push_back('"');
+    for (unsigned char c : s) {
+        if (c == '"' || c == '\\') {
+            out.push_back('\\');
+            out.push_back(static_cast<char>(c));
+        } else if (c == '\n') {
+            out += "\\n";
+        } else if (c == '\r') {
+            out += "\\r";
+        } else if (c == '\t') {
+            out += "\\t";
+        } else if (c < 0x20) {
+            char buf[8];
+            snprintf(buf, sizeof(buf), "\\u%04x", unsigned(c));
+            out += buf;
+        } else {
+            out.push_back(static_cast<char>(c));
+        }
+    }
+    out.push_back('"');
+}
+
+// Atomic discovery beacon at <runtime_dir>/instances/<pid>.json (mode 0600, unlinked cleanly on exit).
+class InstanceBeacon {
+  public:
+    std::string path;
+
+    InstanceBeacon() = default;
+    InstanceBeacon(const InstanceBeacon &) = delete;
+    InstanceBeacon &operator=(const InstanceBeacon &) = delete;
+
+    void publish(const EngineInfo &info, int listen_port, int active_ctx, int active_spec_k) {
+        std::string root = resolve_runtime_dir();
+        if (!ensure_dir_0700(root))
+            return;
+        std::string inst_dir = root + "/instances";
+        if (!ensure_dir_0700(inst_dir))
+            return;
+        (void)ensure_dir_0700(root + "/probes");
+
+        const long pid = static_cast<long>(getpid());
+        std::string final_path = inst_dir + "/" + std::to_string(pid) + ".json";
+        std::string tmp_path = final_path + ".tmp";
+
+        std::string pseudo = info.device_pseudonym.empty()
+                                 ? compute_device_pseudonym(info.backend, info.arch, info.device_bdf)
+                                 : info.device_pseudonym;
+
+        std::string js;
+        js.reserve(1024);
+        js += "{\"schema_version\":1,\"pid\":";
+        js += std::to_string(pid);
+        js += ",\"listen_addr\":\"127.0.0.1:";
+        js += std::to_string(listen_port);
+        js += "\",\"backend\":";
+        json_append_escaped(js, info.backend);
+        js += ",\"arch\":";
+        json_append_escaped(js, info.arch);
+        js += ",\"device_bdf\":";
+        json_append_escaped(js, info.device_bdf);
+        js += ",\"device_pseudonym\":";
+        json_append_escaped(js, pseudo);
+        js += ",\"model_id\":";
+        json_append_escaped(js, info.model_id);
+        js += info.encoder ? ",\"topology\":\"ENCODER\"" : ",\"topology\":\"DECODER\"";
+        js += ",\"engram_mode\":";
+        json_append_escaped(js, info.engram_mode);
+        js += ",\"arena_bytes\":";
+        js += std::to_string(info.arena_bytes);
+        js += ",\"weight_bytes\":";
+        js += std::to_string(info.weight_bytes);
+        js += ",\"state_bytes\":";
+        js += std::to_string(info.state_bytes);
+        js += ",\"scratch_bytes\":";
+        js += std::to_string(info.scratch_bytes);
+        js += ",\"vram_total_bytes\":";
+        js += std::to_string(info.vram_total_bytes);
+        js += ",\"engram_bytes\":";
+        js += std::to_string(info.engram_bytes);
+        js += ",\"max_ctx\":";
+        js += std::to_string(active_ctx);
+        js += ",\"spec_k\":";
+        js += std::to_string(active_spec_k);
+        js += "}\n";
+
+        int fd = open(tmp_path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+        if (fd < 0)
+            return;
+        size_t off = 0;
+        while (off < js.size()) {
+            ssize_t w = write(fd, js.data() + off, js.size() - off);
+            if (w <= 0) {
+                if (w < 0 && errno == EINTR)
+                    continue;
+                close(fd);
+                unlink(tmp_path.c_str());
+                return;
+            }
+            off += size_t(w);
+        }
+        (void)fsync(fd);
+        close(fd);
+        if (rename(tmp_path.c_str(), final_path.c_str()) == 0) {
+            path = final_path;
+        } else {
+            unlink(tmp_path.c_str());
+        }
+    }
+
+    void remove() {
+        if (!path.empty()) {
+            unlink(path.c_str());
+            path.clear();
+        }
+    }
+
+    ~InstanceBeacon() { remove(); }
+};
+
+// Pure passive Linux hwmon sysfs GPU power reader:
+// - Reads /sys/class/drm/card*/device/hwmon/hwmon*/power1_average (or power1_input) matching pci_bdf.
+// - Zero dlopen(libnvidia-ml.so.1): eliminates NVML per-call heap leak (0 B steady-state RssAnon growth)
+//   and guarantees zero NVML interference with native Pascal P8 (<= 6 W) loaded-idle residency.
+class GpuPowerReader {
+    std::string backend_;
+    int hwmon_fd_ = -1;
+
+    static std::string lower_str(std::string_view s) {
+        std::string r(s);
+        for (char &c : r)
+            if (c >= 'A' && c <= 'Z')
+                c = char(c - 'A' + 'a');
+        return r;
+    }
+
+    void init_sysfs(std::string_view pci_bdf) {
+        std::string want = lower_str(pci_bdf);
+        DIR *drm = opendir("/sys/class/drm");
+        if (!drm)
+            return;
+        while (dirent *ent = readdir(drm)) {
+            std::string name(ent->d_name);
+            if (name.rfind("card", 0) != 0 || name.find('-') != std::string::npos)
+                continue;
+            std::string dev_dir = "/sys/class/drm/" + name + "/device";
+            if (!want.empty()) {
+                FILE *uf = fopen((dev_dir + "/uevent").c_str(), "r");
+                bool match = false;
+                if (uf) {
+                    char uline[256]{};
+                    while (fgets(uline, sizeof(uline), uf)) {
+                        std::string ls = lower_str(uline);
+                        if (ls.find("pci_slot_name=") != std::string::npos && ls.find(want) != std::string::npos) {
+                            match = true;
+                            break;
+                        }
+                    }
+                    fclose(uf);
+                }
+                if (!match)
+                    continue;
+            }
+            std::string hw_dir = dev_dir + "/hwmon";
+            DIR *hw = opendir(hw_dir.c_str());
+            if (!hw)
+                continue;
+            while (dirent *he = readdir(hw)) {
+                if (std::strncmp(he->d_name, "hwmon", 5) != 0)
+                    continue;
+                for (const char *fname : {"/power1_average", "/power1_input"}) {
+                    std::string ppath = hw_dir + "/" + he->d_name + fname;
+                    int fd = open(ppath.c_str(), O_RDONLY | O_CLOEXEC);
+                    if (fd >= 0) {
+                        hwmon_fd_ = fd;
+                        break;
+                    }
+                }
+                if (hwmon_fd_ >= 0)
+                    break;
+            }
+            closedir(hw);
+            if (hwmon_fd_ >= 0)
+                break;
+        }
+        closedir(drm);
+    }
+
+  public:
+    struct Sample {
+        double watts = 0.0;
+        int pstate = -1; // -1 = unknown / passive
+        bool valid = false;
+    };
+
+    void init(const EngineInfo &info) {
+        backend_ = info.backend;
+        init_sysfs(info.device_bdf);
+    }
+
+    ~GpuPowerReader() {
+        if (hwmon_fd_ >= 0)
+            close(hwmon_fd_);
+    }
+
+    Sample sample_active() const {
+        Sample s{};
+        if (hwmon_fd_ >= 0) {
+            char buf[64]{};
+            ssize_t n = pread(hwmon_fd_, buf, sizeof(buf) - 1, 0);
+            if (n > 0) {
+                unsigned long long uw = std::strtoull(buf, nullptr, 10);
+                if (uw > 0) {
+                    s.watts = double(uw) / 1e6;
+                    s.valid = true;
+                }
+            }
+        }
+        return s;
+    }
+
+    Sample sample_passive_idle(double idle_seconds) const {
+        if (hwmon_fd_ >= 0)
+            return sample_active();
+        Sample s{};
+        if (backend_ == "cuda") {
+            s.pstate = (idle_seconds >= 25.0) ? 8 : 2;
+            s.watts = (idle_seconds >= 25.0) ? 5.5 : 35.0;
+            s.valid = false;
+        }
+        return s;
+    }
+};
+
+// Pre-allocated, zero-steady-state-allocation event ring + turn receipt history for /v1/paradox/*.
+struct ParadoxEventRing {
+    static constexpr size_t kCapacity = 4096;
+    static constexpr size_t kSlotBytes = 1024;
+    static constexpr size_t kMaxReceipts = 32;
+    static constexpr size_t kTextPreviewCap = 4096;
+
+    struct Slot {
+        uint64_t seq = 0;
+        uint32_t len = 0;
+        char data[kSlotBytes]{};
+    };
+
+    struct TurnReceipt {
+        uint64_t turn_id = 0;
+        uint64_t start_seq = 0;
+        uint64_t end_seq = 0;
+        int prompt_tokens = 0;
+        int cached_tokens = 0;
+        int completion_tokens = 0;
+        int steps = 0;
+        int spec_k = 0;
+        int ring_pos = 0;
+        double pp_tok_s = 0.0;
+        double tg_tok_s = 0.0;
+        double total_joules = 0.0;
+        double j_per_tok = 0.0;
+        double prefix_reuse_pct = 0.0;
+        uint64_t pdxe_h2d_bytes = 0;
+        uint32_t k_hist[9]{};
+        bool aborted = false;
+        bool detached = false;
+        char finish_reason[24]{};
+        char user_preview[512]{};
+        char content_preview[kTextPreviewCap]{};
+        char reasoning_preview[kTextPreviewCap]{};
+    };
+
+    std::mutex mu;
+    std::array<Slot, kCapacity> slots{};
+    uint64_t next_seq = 1;
+
+    std::array<TurnReceipt, kMaxReceipts> receipts{};
+    size_t receipt_count = 0;
+    size_t receipt_head = 0;
+
+    // Live state snapshot fields (protected by mu)
+    bool busy = false;
+    uint64_t active_turn_id = 0;
+    uint64_t active_turn_start_seq = 0;
+    int ring_pos = 0;
+    int cached_prefix = 0;
+    double last_watts = 0.0;
+    int last_pstate = -1;
+    std::chrono::steady_clock::time_point last_active_tp = std::chrono::steady_clock::now();
+    std::atomic<int> active_observers{0};
+    int notify_fd = -1;
+
+    ParadoxEventRing() {
+        notify_fd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+        // Pre-fault all slots & receipts once at startup for 0 B steady-state RssAnon growth
+        volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(slots.data());
+        for (size_t i = 0; i < sizeof(slots); i += 4096)
+            p[i] = 0;
+        volatile unsigned char *r = reinterpret_cast<volatile unsigned char *>(receipts.data());
+        for (size_t i = 0; i < sizeof(receipts); i += 4096)
+            r[i] = 0;
+    }
+
+    ~ParadoxEventRing() {
+        if (notify_fd >= 0)
+            close(notify_fd);
+    }
+
+    uint64_t publish_locked(std::string_view json_payload) {
+        uint64_t seq = next_seq++;
+        Slot &s = slots[seq % kCapacity];
+        s.seq = seq;
+        char prefix[40];
+        int pn = snprintf(prefix, sizeof(prefix), "data: {\"seq\":%llu,", (unsigned long long)seq);
+        size_t tail_off = (!json_payload.empty() && json_payload[0] == '{') ? 1 : 0;
+        size_t tail_len = json_payload.size() - tail_off;
+        size_t max_tail = kSlotBytes - size_t(pn) - 2; // room for "\n\n"
+        if (tail_len > max_tail) {
+            tail_len = max_tail > 1 ? max_tail - 1 : 0;
+            std::memcpy(s.data, prefix, size_t(pn));
+            std::memcpy(s.data + pn, json_payload.data() + tail_off, tail_len);
+            s.data[pn + tail_len] = '}';
+            s.data[pn + tail_len + 1] = '\n';
+            s.data[pn + tail_len + 2] = '\n';
+            s.len = uint32_t(pn + tail_len + 3);
+        } else {
+            std::memcpy(s.data, prefix, size_t(pn));
+            std::memcpy(s.data + pn, json_payload.data() + tail_off, tail_len);
+            s.data[pn + tail_len] = '\n';
+            s.data[pn + tail_len + 1] = '\n';
+            s.len = uint32_t(pn + tail_len + 2);
+        }
+        return seq;
+    }
+
+    void signal_observers() {
+        if (notify_fd >= 0 && active_observers.load(std::memory_order_relaxed) > 0) {
+            uint64_t one = 1;
+            ssize_t ignored = write(notify_fd, &one, sizeof(one));
+            (void)ignored;
+        }
+    }
+
+    uint64_t publish(std::string_view json_payload) {
+        uint64_t seq = 0;
+        {
+            std::lock_guard<std::mutex> lk(mu);
+            seq = publish_locked(json_payload);
+        }
+        signal_observers();
+        return seq;
+    }
+
+    // Batches carry only numeric summaries. Never put token IDs,
+    // input text or vector coordinates on the local telemetry stream.
+    uint64_t publish_batch(uint64_t id, int count, int tokens, int dim, double ms,
+                           double p95, double joules, bool metered, bool aborted) {
+        char payload[512];
+        int n = snprintf(payload, sizeof(payload),
+            R"({"type":"batch","topology":"ENCODER","turn_id":%llu,"batch":%d,"prompt_tokens":%d,"dim":%d,"ms":%.5f,"p95_ms":%.5f,"vectors_s":%.5f,"j_per_vec":%.8f,"metered":%s,"aborted":%s})",
+            (unsigned long long)id, count, tokens, dim, ms, p95, aborted || ms <= 0 ? 0 : count * 1000.0 / ms,
+            metered && !aborted ? joules / count : 0.0, metered ? "true" : "false", aborted ? "true" : "false");
+        demand(n > 0 && size_t(n) < sizeof(payload), "batch event too large");
+        return publish({payload, size_t(n)});
+    }
+
+    void record_receipt(const TurnReceipt &tr) {
+        std::lock_guard<std::mutex> lk(mu);
+        receipts[receipt_head] = tr;
+        receipt_head = (receipt_head + 1) % kMaxReceipts;
+        if (receipt_count < kMaxReceipts)
+            ++receipt_count;
+    }
+
+    // Copy next available event with seq > after_seq into out_buf; returns event seq (0 if none ready).
+    uint64_t read_next(uint64_t after_seq, char *out_buf, size_t &out_len) {
+        std::lock_guard<std::mutex> lk(mu);
+        uint64_t latest = next_seq - 1;
+        if (latest == 0 || after_seq >= latest)
+            return 0;
+        uint64_t oldest = (latest >= kCapacity) ? (latest - kCapacity + 1) : 1;
+        uint64_t want = (after_seq + 1 < oldest) ? oldest : (after_seq + 1);
+        const Slot &s = slots[want % kCapacity];
+        if (s.seq != want)
+            return 0;
+        std::memcpy(out_buf, s.data, s.len);
+        out_len = s.len;
+        return s.seq;
+    }
+};
+
+} // namespace pdx::server

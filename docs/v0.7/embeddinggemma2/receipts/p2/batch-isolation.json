@@ -1,0 +1,120 @@
+{
+  "cases": "108 length/width extremes including 8190+2, 1024 seeded shapes. Equal-length neighbor replacement, reordered inputs, poison then reuse graph storage. Fresh workers after forced SIGTERM.",
+  "devices": {
+    "cuda": {
+      "abort": {
+        "completed": 0,
+        "reason": "injected SIGTERM",
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.8142553030047566,
+          "escalated": false,
+          "exit_code": 1,
+          "signal": "SIGTERM"
+        },
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1809.1818181818182,
+          "memory_peaks_B": {
+            "anon": 505655296,
+            "file": 609124352,
+            "swap": 0,
+            "total_rss": 1123168256
+          },
+          "min_free_MiB": 7645.4375,
+          "power_w": 75.47486363636364,
+          "router_unchanged": true,
+          "samples": 22,
+          "scope_memory_peak": 520171520,
+          "temp_C_max": 67.0,
+          "trace_sha": "0fde10c64a8c492c5c8564f7e573119ee2e1793de416833defacb9725f71f6e6",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        }
+      },
+      "bit_identical_rows": 6334,
+      "compared_rows": 6334,
+      "max_abs": {
+        "128": 0.0,
+        "256": 0.0,
+        "512": 0.0,
+        "768": 0.0
+      },
+      "max_packed_tokens": 8192,
+      "min_cosine": {
+        "128": 0.9999999999999998,
+        "256": 0.9999999999999998,
+        "512": 0.9999999999999997,
+        "768": 0.9999999999999998
+      },
+      "neighbor_differences": 0,
+      "pass": true,
+      "replays": {
+        "368": 10,
+        "42": 10
+      },
+      "shapes": 1132
+    },
+    "hip": {
+      "abort": {
+        "completed": 0,
+        "reason": "injected SIGTERM",
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.031396643025800586,
+          "escalated": false,
+          "exit_code": 1,
+          "signal": "SIGTERM"
+        },
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 38.0,
+          "mean_clock_MHz": 36.54545454545455,
+          "memory_peaks_B": {
+            "anon": 554803200,
+            "file": 541364224,
+            "swap": 0,
+            "total_rss": 1118232576
+          },
+          "min_free_MiB": 14218.42578125,
+          "power_w": 32.54545454545455,
+          "router_unchanged": true,
+          "samples": 11,
+          "scope_memory_peak": 583536640,
+          "temp_C_max": 33.0,
+          "trace_sha": "9cc4763f2307fcee858f5869f42dd7a889a7f16704bd3b03b2a98e8a6776f120",
+          "voltage": "-50mV",
+          "vram_peak_B": 510210048
+        }
+      },
+      "bit_identical_rows": 6334,
+      "compared_rows": 6334,
+      "max_abs": {
+        "128": 0.0,
+        "256": 0.0,
+        "512": 0.0,
+        "768": 0.0
+      },
+      "max_packed_tokens": 8192,
+      "min_cosine": {
+        "128": 0.9999999999999998,
+        "256": 0.9999999999999998,
+        "512": 0.9999999999999997,
+        "768": 0.9999999999999998
+      },
+      "neighbor_differences": 0,
+      "pass": true,
+      "replays": {
+        "368": 10,
+        "42": 10
+      },
+      "shapes": 1132
+    }
+  },
+  "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f"
+}

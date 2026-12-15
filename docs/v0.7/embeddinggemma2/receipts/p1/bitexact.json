@@ -1,0 +1,92 @@
+{
+  "arena_bytes": 360681472,
+  "audit": "NumPy vs scalar C++20 vs Wave32; identity vocabulary order; one signed dot per 128-weight block",
+  "counts": {
+    "bf16_parameters": 470040,
+    "diagonal_elements": 128000,
+    "dots": 2113536,
+    "packed_words": 42205184,
+    "quant_records": 218,
+    "quantized_weights": 270532608,
+    "scales": 2113536,
+    "transforms": 146
+  },
+  "cpp_flags": [
+    "-std=c++20",
+    "-O3",
+    "-ffp-contract=off",
+    "-fPIC",
+    "-shared"
+  ],
+  "descriptor": {
+    "activation": "FWHT128_Q8",
+    "arithmetic": "FP32",
+    "dimensions": [
+      768,
+      512,
+      256,
+      128
+    ],
+    "engram": "NONE",
+    "ffn": 2048,
+    "global": {
+      "head_dim": 512,
+      "kv_heads": 1,
+      "layers_zero_based": [
+        5,
+        11,
+        17,
+        23
+      ],
+      "rope_theta": 1000000
+    },
+    "heads": 4,
+    "hidden": 512,
+    "l2": "fp32_after_prefix",
+    "local": {
+      "head_dim": 256,
+      "kv_heads": 2,
+      "layers": 20,
+      "radius_inclusive": 512,
+      "rope_theta": 10000
+    },
+    "lookup_only": true,
+    "max_batch_items": 32,
+    "max_packed_tokens": 8192,
+    "max_tokens_per_sequence": 8192,
+    "mtp_num_hidden_layers": 0,
+    "operators": [
+      "BIDIR_LOCAL_GLOBAL_ATTN",
+      "PLE_PROJ_MOD",
+      "MASKED_MEAN_POOL_MRL"
+    ],
+    "pdx_format_version": 2,
+    "ple_width": 512,
+    "pool": "valid_mean_including_prompt",
+    "projection": "before_mean",
+    "scale_dtype": "BF16",
+    "task": "embedding",
+    "topology": "embedding_gemma2_text",
+    "use_replay": false,
+    "vocab": 262144
+  },
+  "fixed_seed": 7071,
+  "host_sha": "4cd50b6dfe6398616fc3d0cc7caafea06c54d1aeb654635095154a0f43932b38",
+  "host_source_sha": "248b36ae861a733031eff798357595cf619a525cf5c377b630475af81ec17606",
+  "image_bytes": 175042560,
+  "mismatches": 0,
+  "prologue_rows_by_width": {
+    "512": 7168,
+    "1024": 4704,
+    "2048": 4960
+  },
+  "repacked_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "repeat_viterbi_weights": 65536,
+  "scale_ratio": [
+    0.8956834673881531,
+    1.1076923608779907
+  ],
+  "scale_violations": 0,
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "unintended_word_changes": 0
+}

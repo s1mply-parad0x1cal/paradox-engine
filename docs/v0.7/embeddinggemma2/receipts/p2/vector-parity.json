@@ -1,0 +1,206 @@
+{
+  "criteria": {
+    "A_B_direct": [
+      0.99999,
+      0.001
+    ],
+    "B_packed": 0.999999,
+    "C_min_mean": [
+      0.9999,
+      0.99997
+    ]
+  },
+  "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "lengths": [
+    10,
+    13,
+    19,
+    26,
+    31,
+    32,
+    33,
+    47,
+    63,
+    64,
+    65,
+    93,
+    127,
+    128,
+    129,
+    255,
+    256,
+    257,
+    511,
+    512,
+    513,
+    1018,
+    1012,
+    1039,
+    2049,
+    4096,
+    8190
+  ],
+  "oracle": {
+    "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+    "sha": "c339302a9b3c24df91c328994ff278b5c7c24841e9e049b836579ec6affaedda"
+  },
+  "stored_sha256": "499fd5d23f08d736091d86130ca10c745631276fea94f8f590e444852c040a24",
+  "tier_a": {
+    "cuda": {
+      "128": {
+        "cosine_mean": 0.9999999999999122,
+        "cosine_min": 0.9999999999993944,
+        "count": 27,
+        "max_abs_delta": 6.103235306031962e-07,
+        "pass": true
+      },
+      "256": {
+        "cosine_mean": 0.9999999999999097,
+        "cosine_min": 0.9999999999993316,
+        "count": 27,
+        "max_abs_delta": 5.90981362458276e-07,
+        "pass": true
+      },
+      "512": {
+        "cosine_mean": 0.9999999999999012,
+        "cosine_min": 0.9999999999991971,
+        "count": 27,
+        "max_abs_delta": 5.581468735527118e-07,
+        "pass": true
+      },
+      "768": {
+        "cosine_mean": 0.999999999999902,
+        "cosine_min": 0.9999999999991297,
+        "count": 27,
+        "max_abs_delta": 4.71044728778125e-07,
+        "pass": true
+      }
+    },
+    "hip": {
+      "128": {
+        "cosine_mean": 0.9999999999999122,
+        "cosine_min": 0.9999999999993944,
+        "count": 27,
+        "max_abs_delta": 6.103235306031962e-07,
+        "pass": true
+      },
+      "256": {
+        "cosine_mean": 0.9999999999999097,
+        "cosine_min": 0.9999999999993316,
+        "count": 27,
+        "max_abs_delta": 5.90981362458276e-07,
+        "pass": true
+      },
+      "512": {
+        "cosine_mean": 0.9999999999999012,
+        "cosine_min": 0.9999999999991971,
+        "count": 27,
+        "max_abs_delta": 5.581468735527118e-07,
+        "pass": true
+      },
+      "768": {
+        "cosine_mean": 0.999999999999902,
+        "cosine_min": 0.9999999999991297,
+        "count": 27,
+        "max_abs_delta": 4.71044728778125e-07,
+        "pass": true
+      }
+    }
+  },
+  "tier_b_direct": {
+    "128": {
+      "cosine_mean": 1.0,
+      "cosine_min": 0.9999999999999998,
+      "count": 27,
+      "max_abs_delta": 0.0,
+      "nonidentical_f32": 0,
+      "pass": true
+    },
+    "256": {
+      "cosine_mean": 1.0,
+      "cosine_min": 0.9999999999999998,
+      "count": 27,
+      "max_abs_delta": 0.0,
+      "nonidentical_f32": 0,
+      "pass": true
+    },
+    "512": {
+      "cosine_mean": 1.0,
+      "cosine_min": 0.9999999999999997,
+      "count": 27,
+      "max_abs_delta": 0.0,
+      "nonidentical_f32": 0,
+      "pass": true
+    },
+    "768": {
+      "cosine_mean": 1.0,
+      "cosine_min": 0.9999999999999998,
+      "count": 27,
+      "max_abs_delta": 0.0,
+      "nonidentical_f32": 0,
+      "pass": true
+    }
+  },
+  "tier_c_stored": {
+    "cuda": {
+      "128": {
+        "cosine_mean": 0.9999858712781798,
+        "cosine_min": 0.9999663850785847,
+        "count": 27,
+        "max_abs_delta": 0.002465026584259594,
+        "pass": true
+      },
+      "256": {
+        "cosine_mean": 0.9999796125349685,
+        "cosine_min": 0.9999495049853294,
+        "count": 27,
+        "max_abs_delta": 0.0020316555325372715,
+        "pass": true
+      },
+      "512": {
+        "cosine_mean": 0.9999775206160392,
+        "cosine_min": 0.9999466957656213,
+        "count": 27,
+        "max_abs_delta": 0.00162080790000374,
+        "pass": true
+      },
+      "768": {
+        "cosine_mean": 0.9999768068590922,
+        "cosine_min": 0.9999432385795852,
+        "count": 27,
+        "max_abs_delta": 0.0014175678964321523,
+        "pass": true
+      }
+    },
+    "hip": {
+      "128": {
+        "cosine_mean": 0.9999858712781798,
+        "cosine_min": 0.9999663850785847,
+        "count": 27,
+        "max_abs_delta": 0.002465026584259594,
+        "pass": true
+      },
+      "256": {
+        "cosine_mean": 0.9999796125349685,
+        "cosine_min": 0.9999495049853294,
+        "count": 27,
+        "max_abs_delta": 0.0020316555325372715,
+        "pass": true
+      },
+      "512": {
+        "cosine_mean": 0.9999775206160392,
+        "cosine_min": 0.9999466957656213,
+        "count": 27,
+        "max_abs_delta": 0.00162080790000374,
+        "pass": true
+      },
+      "768": {
+        "cosine_mean": 0.9999768068590922,
+        "cosine_min": 0.9999432385795852,
+        "count": 27,
+        "max_abs_delta": 0.0014175678964321523,
+        "pass": true
+      }
+    }
+  }
+}

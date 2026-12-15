@@ -1,0 +1,19 @@
+{
+  "probe_rc": 0,
+  "ndjson_events": 22,
+  "microbench_points": 7,
+  "ui_interferometer_buffer_commits": 14,
+  "post_probe_idle_3s_commits": 0,
+  "ui_audit": {
+    "gpu_fds": [],
+    "gpu_fd_count": 0,
+    "gpu_libs_mapped": [],
+    "gpu_lib_count": 0,
+    "rss_anon_bytes": 11935744,
+    "rss_anon_mib": 11.38,
+    "rss_le_64_mib": true,
+    "pass": true
+  },
+  "ui_clean_exit_rc": 0,
+  "pass": true
+}

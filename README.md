@@ -1,12 +1,18 @@
-# Paradox Engine (`paradox-inference v0.6.0`)
+# Paradox Engine (`paradox-inference v0.7.0`)
 
-Single-allocation static-arena GPU inference engine targeting NVIDIA CUDA (`sm_61..sm_120`) and AMD HIP Wave32 (`gfx1030..gfx1201`) across hybrid linear/full-attention dense models (`Qwen3.5-2B` `4 GB+` tier, `Qwen3.5-9B` `8 GB` tier, `Qwen3.5-27B` `16 GB` tier) and MoE + Sparse Attention + Engram models (`Qwen4-35B-A3B` `16 GB` tier) using the unified `.pdx v2` container format.
+Paradox Engine serves Qwen chat models and EmbeddingGemma 2 text and code embeddings on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena. The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
+
+## New in v0.7.0
+
+- **EmbeddingGemma 2** serves `POST /v1/embeddings` on a dedicated loopback worker. Choose 768, 512, 256 or 128 dimensions. Pack up to 32 items and 8,192 total tokens per request. The 343.97 MiB arena used 454–487 MiB of process VRAM on the two tested GPUs.
+- **Paradox UI** shows chat and retrieval activity side by side. Start `paradox-ui --both` for the HUD and workbench. Use `Ctrl+I` to invert receipts. Encoder receipts report vectors/s, width, p95 latency and estimated J/vector.
+- **Probe v0.2.6** adds offline operator and retrieval checks for the encoder. See the [release results](docs/v0.7/results.md) and [hardware guide](docs/hardware-qualification.md).
 
 ---
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-All 10 target architectures share a unified `.pdx v2` kernel tile union compiled with **zero register/LDS/local-memory spills**, **zero unmasked CUDA warp collectives**, and **zero forbidden `DT_NEEDED` libraries** ([`docs/v0.6/receipts/p2/compile-matrix.json`](docs/v0.6/receipts/p2/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.4`:
+All 10 target architectures share a unified `.pdx v2` kernel tile union compiled with **zero register/LDS/local-memory spills**, **zero unmasked CUDA warp collectives**, and **zero forbidden `DT_NEEDED` libraries** ([`docs/v0.6/receipts/p2/compile-matrix.json`](docs/v0.6/receipts/p2/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.6`:
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
@@ -29,12 +35,13 @@ All 10 target architectures share a unified `.pdx v2` kernel tile union compiled
   - `auto`: Automatically selects `vram` whenever free VRAM fits the combined `.pdx + .pdxe` arena, else `host` if `MemAvailable` meets the sidecar floor, else `demand-paged`.
 - **Lossless Stochastic `Hot K=6` Speculative Decoding & Hardened Loopback Serving:** On-device rejection sampling across `temperature >= 0`, `--coexist` desktop pacing, sub-`10 ms` client-disconnect abort recovery, multi-turn prefix checkpointing (`> 99%` reuse), OpenAI-compatible `reasoning_effort` + `preserve_thinking`, structured `tool_calls`, strict UTF-8/HTTP/NFC hardening, and continuous `libFuzzer + ASan/UBSan` coverage (`make fuzz`).
 - **CUDA Loaded-Idle Residency & Power Tuning ([`docs/power-tuning.md`](docs/power-tuning.md)):** Empirical attribution and cold-wake qualification showing Pascal (`GTX 1070 FE`, `sm_61`, `580.196.07`) drops natively `P2 -> P8` (`4.894 W`) in `~23–50 s` with zero engine flags required, plus `590+` Ada/Blackwell guidance.
+- **Wayland telemetry.** The worker publishes local beacons and events for the optional CPU-only UI. Decoder observation cost 0.30% in the original two-GPU replay. Encoder observation measured 0.505% on Pascal and −0.151% on RDNA2, within timing variation on Radeon. The UI recorded zero commits during five idle seconds. See [observer tests](docs/v0.7/embeddinggemma2/results.md).
 
 ---
 
 ## Qualified Model Manifest & Throughput ([`manifests/models.json`](manifests/models.json))
 
-All throughput figures below are measured on `L6` silicon at each model's maximum qualified context (`32,768` for `9B`, `65,536` for `2B`, `27B`, and `35B-A3B`). Ordinary `K=0` decode and verified lossless `Hot K*` speculative decode (`--spec-k 4` default on `2B`, `--spec-k 6` on `9B/27B/35B`) are reported separately:
+The following decoder throughput figures are measured on `L6` silicon at each model's maximum qualified context (`32,768` for `9B`, `65,536` for `2B`, `27B`, and `35B-A3B`). Ordinary `K=0` decode and verified lossless `Hot K*` speculative decode (`--spec-k 4` default on `2B`, `--spec-k 6` on `9B/27B/35B`) are reported separately:
 
 | Model ID | VRAM Tier | Container | Max Context | Single Arena | Ordinary `K=0` Greedy (`tg128`) | Verified `Hot K*` Speculative (`tg128`) |
 |---|---|---|---:|---:|---|---|
@@ -68,21 +75,9 @@ Full rate-distortion baselines against `BF16` and `llama.cpp` `GGUF` (`UD-IQ3_XX
 
 ---
 
-## Prebuilt Release Binaries & Paradox Probe Packages
+## Source and release packages
 
-Download prebuilt multi-target binaries (`paradox-engine-v0.6.0-linux-x86_64-{cuda,rocm}.tar.gz`) and standalone hardware qualification kits (`paradox-probe-v0.2.4-v0.6.0-linux-x86_64-{cuda,rocm}.tar.gz`) with `SHA256SUMS` from the [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases/latest) page:
-
-```sh
-# 1. Verify release tarball checksums
-sha256sum --strict -c SHA256SUMS
-
-# 2. Run zero-model primitive + microbenchmark bringup with paradox-probe v0.2.4
-./paradox-probe --device auto --suite bringup
-
-# 3. Run model qualification after placing .pdx v2 / .pdxe artifacts into ./models/
-#    (4 GB+ GPUs automatically qualify Qwen3.5-2B at L4 while skipping larger models cleanly)
-./paradox-probe --device auto --models-dir ./models --stages stage0_inventory,stage3_operators,stage4_qualify
-```
+Build v0.7.0 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest. Earlier kits lack the embedding worker and its qualification fixture.
 
 ## Building & Fuzzing from Source
 
@@ -97,31 +92,57 @@ make -j8 PARADOX_BACKEND=hip PARADOX_ARCH=gfx1030 all primitives
 
 # Host HTTP / JSON / Tokenizer / Tool-Call ASan+UBSan + libFuzzer regression gate
 make fuzz FUZZ_RUNS=250000
+
+# Optional pure-CPU native Wayland HUD & Bistable Workbench (requires Rust/Cargo; zero GPU deps)
+make ui
+./ui/target/release/paradox-ui --both   # --hud | --client | --both | ctl <ping|toggle-hud|toggle-client|invert|abort|quit>
 ```
 
-## Verification & Serving
+## Text and code embeddings
 
-Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `paradox-probe` (`v0.2.4`), and launch the OpenAI-compatible `--serve --coexist` server:
+Download the [pinned encoder](https://huggingface.co/s1mply-parad0x1cal/EmbeddingGemma-2-270M-IDP-PDX) into a separate directory. The following example uses the CUDA build. For Radeon, use `hip-gfx1030` with `profiles/gfx1030.json`.
+
+```sh
+hf download s1mply-parad0x1cal/EmbeddingGemma-2-270M-IDP-PDX \
+  --revision 8cf9de60e0b9ea06ced1496ff3aa9de70c14e6ef --local-dir models/eg2
+(cd models/eg2 && sha256sum --strict -c SHA256SUMS)
+./build/v0.7/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+  --profile profiles/sm_61.json --model models/eg2/EmbeddingGemma-2-270M-idp-v2-v0.7.pdx \
+  --tokenizer models/eg2/tokenizer.json
+```
+
+Use the printed port in a second terminal.
+
+```sh
+curl -fsS "http://127.0.0.1:${PORT}/v1/embeddings" -H 'Content-Type: application/json' \
+  -d '{"model":"EmbeddingGemma-2-270M-idp-v2-v0.7","input":"Find a CUDA prefix scan","task":"code_query","dimensions":256}'
+```
+
+The [model card](docs/v0.7/embeddinggemma2/bundle/README.md) covers document indexing, task prefixes, token arrays and base64. [Paired native tests](docs/v0.7/embeddinggemma2/p2-results.md) measured 3.57× and 1.72× the fastest quality-qualified GGUF indexing rates on GTX 1070 and RX 6900 XT. These ratios apply to 768d indexing.
+
+## Decoder verification and serving
+
+Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `paradox-probe` (`v0.2.6`), and launch the OpenAI-compatible `--serve --coexist` server:
 
 ```sh
 ./tools/paradox-probe --version
 ./tools/paradox-probe --device auto --models-dir ./models --stages stage0_inventory,stage3_operators,stage4_qualify
 
 # 4 GB+ GPU (or 24/7 resident GTX 1070 FE compaction tier, 64K ctx, optimal --spec-k 4):
-./build/v0.6/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.7/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --spec-k 4 --profile ./profiles/sm_61.json \
   --model ./models/Qwen3.5-2B-idp-v2-v0.6.pdx \
   --tokenizer ./models/tokenizer.json
 
 # 16 GiB GPU + >= 18.5 GiB free RAM (default host Q6 .pdxe):
-./build/v0.6/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.7/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./models/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./models/Qwen4-35B-A3B-engram-q6-v0.5.pdxe \
   --tokenizer ./models/tokenizer.json
 
 # Low-RAM / WSL2 (Q4 .pdxe + --pdxe-demand-paged) OR >= 24 GiB VRAM GPU (--pdxe-mode auto / --pdxe-vram):
-./build/v0.6/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.7/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./models/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./models/Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe --pdxe-mode auto \
@@ -131,6 +152,8 @@ Verify downloaded `.pdx v2` artifacts, check hardware compatibility with `parado
 ## Attribution, Upstream Research & Credits
 
 ### Base Models & Ecosystem Tooling
+
+* **Google** provided the [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) base checkpoint, tokenizer and task configuration. See the [encoder notice](docs/v0.7/embeddinggemma2/bundle/NOTICE).
 
 * **Qwen Team (Alibaba Cloud):** Upstream Apache-2.0 base checkpoints, tokenizers, and Jinja chat templates for [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B), [`Qwen/Qwen3.5-9B`](https://huggingface.co/Qwen/Qwen3.5-9B), [`Qwen/Qwen3.5-27B`](https://huggingface.co/Qwen/Qwen3.5-27B), and [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (including native `1L` multi-token prediction heads, `Qwen Sparse Attention`, and `Layer-2` bigram/trigram `Engram` tables).
 * **`llama.cpp` ([`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp)):** Reference GGUF implementation used as our pinned hardware baseline for `64K` memory residency, throughput, energy telemetry, and sealed-panel `KL` rate-distortion comparisons.

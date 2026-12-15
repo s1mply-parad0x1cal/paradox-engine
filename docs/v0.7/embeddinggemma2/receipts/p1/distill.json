@@ -1,0 +1,107 @@
+{
+  "byte_size": 175042560,
+  "calibration_sha": "7dada90d44a7f02fa6acd4c33b9b02516126fe724dda0fe9ba42c7b24136f143",
+  "filename": "EmbeddingGemma-2-270M-idp-v2-v0.7.pdx",
+  "history": [
+    {
+      "sha256": "8b908b8eb4ae56b7b91209e57f38f93ed45dc46757a8fee86673f9219b818c79",
+      "step": 0,
+      "validation": {
+        "code": 0.9801124654090565,
+        "cosine": 0.9953244924545288,
+        "documents": 512,
+        "ndcg10": 0.9654275502654212,
+        "p01": 0.986140251159668,
+        "queries": 512,
+        "reference_ndcg10": 0.9633460233754344,
+        "worst_stratum_drop": 0.002883361300223042
+      }
+    },
+    {
+      "anchor": 3.401726473839517e-07,
+      "gradient_norm": 0.007009188178926706,
+      "loss": [
+        0.004254127386957407,
+        0.003178951097652316,
+        0.001396960113197565
+      ],
+      "replay_max_abs": 6.258487701416016e-06,
+      "sha256": "f83a02369981cd069020fefaf8aa01acf1ec2d1ea3d45b0891e2abb3082e0657",
+      "step": 1,
+      "validation": {
+        "code": 0.9801124654090565,
+        "cosine": 0.9953217506408691,
+        "documents": 512,
+        "ndcg10": 0.9655413366559693,
+        "p01": 0.986354649066925,
+        "queries": 512,
+        "reference_ndcg10": 0.9633460233754344,
+        "worst_stratum_drop": 0.002883361300223042
+      }
+    },
+    {
+      "anchor": 3.4784778790708515e-07,
+      "gradient_norm": 0.06144314631819725,
+      "loss": [
+        0.004221858456730843,
+        0.005797559395432472,
+        0.0021748924627900124
+      ],
+      "replay_max_abs": 8.970499038696289e-06,
+      "sha256": "9814dc829ed6ae37ef1fa1995184d31b0c495802c16265a5ff3da4e4a5c65648",
+      "step": 2,
+      "validation": {
+        "code": 0.9801124654090565,
+        "cosine": 0.9953992962837219,
+        "documents": 512,
+        "ndcg10": 0.9648302724973726,
+        "p01": 0.9861369729042053,
+        "queries": 512,
+        "reference_ndcg10": 0.9633460233754344,
+        "worst_stratum_drop": 0.002883361300223042
+      }
+    },
+    {
+      "anchor": 3.6038571238350414e-07,
+      "gradient_norm": 0.031016752123832703,
+      "loss": [
+        0.004150607623159885,
+        0.003649615915492177,
+        0.0013591897441074252
+      ],
+      "replay_max_abs": 5.4389238357543945e-06,
+      "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+      "step": 3,
+      "validation": {
+        "code": 0.9829958267092794,
+        "cosine": 0.9953655004501343,
+        "documents": 512,
+        "ndcg10": 0.9662437600202932,
+        "p01": 0.9861072897911072,
+        "queries": 512,
+        "reference_ndcg10": 0.9633460233754344,
+        "worst_stratum_drop": 0.002883361300223042
+      }
+    }
+  ],
+  "prefix_weights": {
+    "128": 0.1,
+    "256": 0.15,
+    "512": 0.2,
+    "768": 0.55
+  },
+  "scale_anchor": 0.001,
+  "scale_type": "BF16",
+  "selected": 3,
+  "sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "teacher": "FP32 projection of BF16 reference weights",
+  "temperature": 0.05,
+  "train_packs": 64,
+  "trainable_layers": [
+    22,
+    23
+  ],
+  "trainable_norms": 7168,
+  "trainable_scales": 90112,
+  "validation_packs": 16
+}

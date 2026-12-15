@@ -1,0 +1,6925 @@
+{
+  "asset_bytes": {
+    "1_Pooling/config.json": 90,
+    "2_Normalize/config.json": 97,
+    "config.json": 4455,
+    "config_sentence_transformers.json": 1565,
+    "modules.json": 413,
+    "sentence_bert_config.json": 747,
+    "tokenizer.json": 32170510,
+    "tokenizer_config.json": 1599
+  },
+  "bundle_bytes": 207222036,
+  "directory_region_bytes": 524288,
+  "directory_zlib9_bytes": 9550,
+  "layout": {
+    "arena_bytes": 360681472,
+    "chat_template_family": "NONE",
+    "directory_capacity": 520192,
+    "directory_offset": 4096,
+    "engram_mode": "NONE",
+    "entries": [
+      {
+        "kind": "BF16",
+        "length": 786432,
+        "name": "embedding_projection.weight",
+        "offset": 524288,
+        "shape": [
+          768,
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "norm.weight",
+        "offset": 1310720,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "ple.per_layer_projection_norm.weight",
+        "offset": 1311744,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.0.layer_scalar",
+        "offset": 1312768,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.0.input_layernorm.weight",
+        "offset": 1312832,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.0.post_attention_layernorm.weight",
+        "offset": 1313856,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.0.pre_feedforward_layernorm.weight",
+        "offset": 1314880,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.0.post_feedforward_layernorm.weight",
+        "offset": 1315904,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.0.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1316928,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.0.self_attn.q_norm.weight",
+        "offset": 1317952,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.0.self_attn.k_norm.weight",
+        "offset": 1318464,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.1.layer_scalar",
+        "offset": 1318976,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.1.input_layernorm.weight",
+        "offset": 1319040,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.1.post_attention_layernorm.weight",
+        "offset": 1320064,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.1.pre_feedforward_layernorm.weight",
+        "offset": 1321088,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.1.post_feedforward_layernorm.weight",
+        "offset": 1322112,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.1.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1323136,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.1.self_attn.q_norm.weight",
+        "offset": 1324160,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.1.self_attn.k_norm.weight",
+        "offset": 1324672,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.2.layer_scalar",
+        "offset": 1325184,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.2.input_layernorm.weight",
+        "offset": 1325248,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.2.post_attention_layernorm.weight",
+        "offset": 1326272,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.2.pre_feedforward_layernorm.weight",
+        "offset": 1327296,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.2.post_feedforward_layernorm.weight",
+        "offset": 1328320,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.2.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1329344,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.2.self_attn.q_norm.weight",
+        "offset": 1330368,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.2.self_attn.k_norm.weight",
+        "offset": 1330880,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.3.layer_scalar",
+        "offset": 1331392,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.3.input_layernorm.weight",
+        "offset": 1331456,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.3.post_attention_layernorm.weight",
+        "offset": 1332480,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.3.pre_feedforward_layernorm.weight",
+        "offset": 1333504,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.3.post_feedforward_layernorm.weight",
+        "offset": 1334528,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.3.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1335552,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.3.self_attn.q_norm.weight",
+        "offset": 1336576,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.3.self_attn.k_norm.weight",
+        "offset": 1337088,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.4.layer_scalar",
+        "offset": 1337600,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.4.input_layernorm.weight",
+        "offset": 1337664,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.4.post_attention_layernorm.weight",
+        "offset": 1338688,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.4.pre_feedforward_layernorm.weight",
+        "offset": 1339712,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.4.post_feedforward_layernorm.weight",
+        "offset": 1340736,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.4.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1341760,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.4.self_attn.q_norm.weight",
+        "offset": 1342784,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.4.self_attn.k_norm.weight",
+        "offset": 1343296,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.5.layer_scalar",
+        "offset": 1343808,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.input_layernorm.weight",
+        "offset": 1343872,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.post_attention_layernorm.weight",
+        "offset": 1344896,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.pre_feedforward_layernorm.weight",
+        "offset": 1345920,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.post_feedforward_layernorm.weight",
+        "offset": 1346944,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1347968,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.self_attn.q_norm.weight",
+        "offset": 1348992,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.5.self_attn.k_norm.weight",
+        "offset": 1350016,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.6.layer_scalar",
+        "offset": 1351040,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.6.input_layernorm.weight",
+        "offset": 1351104,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.6.post_attention_layernorm.weight",
+        "offset": 1352128,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.6.pre_feedforward_layernorm.weight",
+        "offset": 1353152,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.6.post_feedforward_layernorm.weight",
+        "offset": 1354176,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.6.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1355200,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.6.self_attn.q_norm.weight",
+        "offset": 1356224,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.6.self_attn.k_norm.weight",
+        "offset": 1356736,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.7.layer_scalar",
+        "offset": 1357248,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.7.input_layernorm.weight",
+        "offset": 1357312,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.7.post_attention_layernorm.weight",
+        "offset": 1358336,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.7.pre_feedforward_layernorm.weight",
+        "offset": 1359360,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.7.post_feedforward_layernorm.weight",
+        "offset": 1360384,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.7.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1361408,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.7.self_attn.q_norm.weight",
+        "offset": 1362432,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.7.self_attn.k_norm.weight",
+        "offset": 1362944,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.8.layer_scalar",
+        "offset": 1363456,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.8.input_layernorm.weight",
+        "offset": 1363520,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.8.post_attention_layernorm.weight",
+        "offset": 1364544,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.8.pre_feedforward_layernorm.weight",
+        "offset": 1365568,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.8.post_feedforward_layernorm.weight",
+        "offset": 1366592,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.8.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1367616,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.8.self_attn.q_norm.weight",
+        "offset": 1368640,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.8.self_attn.k_norm.weight",
+        "offset": 1369152,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.9.layer_scalar",
+        "offset": 1369664,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.9.input_layernorm.weight",
+        "offset": 1369728,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.9.post_attention_layernorm.weight",
+        "offset": 1370752,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.9.pre_feedforward_layernorm.weight",
+        "offset": 1371776,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.9.post_feedforward_layernorm.weight",
+        "offset": 1372800,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.9.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1373824,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.9.self_attn.q_norm.weight",
+        "offset": 1374848,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.9.self_attn.k_norm.weight",
+        "offset": 1375360,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.10.layer_scalar",
+        "offset": 1375872,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.10.input_layernorm.weight",
+        "offset": 1375936,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.10.post_attention_layernorm.weight",
+        "offset": 1376960,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.10.pre_feedforward_layernorm.weight",
+        "offset": 1377984,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.10.post_feedforward_layernorm.weight",
+        "offset": 1379008,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.10.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1380032,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.10.self_attn.q_norm.weight",
+        "offset": 1381056,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.10.self_attn.k_norm.weight",
+        "offset": 1381568,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.11.layer_scalar",
+        "offset": 1382080,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.input_layernorm.weight",
+        "offset": 1382144,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.post_attention_layernorm.weight",
+        "offset": 1383168,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.pre_feedforward_layernorm.weight",
+        "offset": 1384192,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.post_feedforward_layernorm.weight",
+        "offset": 1385216,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1386240,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.self_attn.q_norm.weight",
+        "offset": 1387264,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.11.self_attn.k_norm.weight",
+        "offset": 1388288,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.12.layer_scalar",
+        "offset": 1389312,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.12.input_layernorm.weight",
+        "offset": 1389376,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.12.post_attention_layernorm.weight",
+        "offset": 1390400,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.12.pre_feedforward_layernorm.weight",
+        "offset": 1391424,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.12.post_feedforward_layernorm.weight",
+        "offset": 1392448,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.12.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1393472,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.12.self_attn.q_norm.weight",
+        "offset": 1394496,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.12.self_attn.k_norm.weight",
+        "offset": 1395008,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.13.layer_scalar",
+        "offset": 1395520,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.13.input_layernorm.weight",
+        "offset": 1395584,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.13.post_attention_layernorm.weight",
+        "offset": 1396608,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.13.pre_feedforward_layernorm.weight",
+        "offset": 1397632,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.13.post_feedforward_layernorm.weight",
+        "offset": 1398656,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.13.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1399680,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.13.self_attn.q_norm.weight",
+        "offset": 1400704,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.13.self_attn.k_norm.weight",
+        "offset": 1401216,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.14.layer_scalar",
+        "offset": 1401728,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.14.input_layernorm.weight",
+        "offset": 1401792,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.14.post_attention_layernorm.weight",
+        "offset": 1402816,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.14.pre_feedforward_layernorm.weight",
+        "offset": 1403840,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.14.post_feedforward_layernorm.weight",
+        "offset": 1404864,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.14.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1405888,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.14.self_attn.q_norm.weight",
+        "offset": 1406912,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.14.self_attn.k_norm.weight",
+        "offset": 1407424,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.15.layer_scalar",
+        "offset": 1407936,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.15.input_layernorm.weight",
+        "offset": 1408000,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.15.post_attention_layernorm.weight",
+        "offset": 1409024,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.15.pre_feedforward_layernorm.weight",
+        "offset": 1410048,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.15.post_feedforward_layernorm.weight",
+        "offset": 1411072,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.15.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1412096,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.15.self_attn.q_norm.weight",
+        "offset": 1413120,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.15.self_attn.k_norm.weight",
+        "offset": 1413632,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.16.layer_scalar",
+        "offset": 1414144,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.16.input_layernorm.weight",
+        "offset": 1414208,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.16.post_attention_layernorm.weight",
+        "offset": 1415232,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.16.pre_feedforward_layernorm.weight",
+        "offset": 1416256,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.16.post_feedforward_layernorm.weight",
+        "offset": 1417280,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.16.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1418304,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.16.self_attn.q_norm.weight",
+        "offset": 1419328,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.16.self_attn.k_norm.weight",
+        "offset": 1419840,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.17.layer_scalar",
+        "offset": 1420352,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.input_layernorm.weight",
+        "offset": 1420416,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.post_attention_layernorm.weight",
+        "offset": 1421440,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.pre_feedforward_layernorm.weight",
+        "offset": 1422464,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.post_feedforward_layernorm.weight",
+        "offset": 1423488,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1424512,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.self_attn.q_norm.weight",
+        "offset": 1425536,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.17.self_attn.k_norm.weight",
+        "offset": 1426560,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.18.layer_scalar",
+        "offset": 1427584,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.18.input_layernorm.weight",
+        "offset": 1427648,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.18.post_attention_layernorm.weight",
+        "offset": 1428672,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.18.pre_feedforward_layernorm.weight",
+        "offset": 1429696,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.18.post_feedforward_layernorm.weight",
+        "offset": 1430720,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.18.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1431744,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.18.self_attn.q_norm.weight",
+        "offset": 1432768,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.18.self_attn.k_norm.weight",
+        "offset": 1433280,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.19.layer_scalar",
+        "offset": 1433792,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.19.input_layernorm.weight",
+        "offset": 1433856,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.19.post_attention_layernorm.weight",
+        "offset": 1434880,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.19.pre_feedforward_layernorm.weight",
+        "offset": 1435904,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.19.post_feedforward_layernorm.weight",
+        "offset": 1436928,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.19.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1437952,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.19.self_attn.q_norm.weight",
+        "offset": 1438976,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.19.self_attn.k_norm.weight",
+        "offset": 1439488,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.20.layer_scalar",
+        "offset": 1440000,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.20.input_layernorm.weight",
+        "offset": 1440064,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.20.post_attention_layernorm.weight",
+        "offset": 1441088,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.20.pre_feedforward_layernorm.weight",
+        "offset": 1442112,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.20.post_feedforward_layernorm.weight",
+        "offset": 1443136,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.20.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1444160,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.20.self_attn.q_norm.weight",
+        "offset": 1445184,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.20.self_attn.k_norm.weight",
+        "offset": 1445696,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.21.layer_scalar",
+        "offset": 1446208,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.21.input_layernorm.weight",
+        "offset": 1446272,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.21.post_attention_layernorm.weight",
+        "offset": 1447296,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.21.pre_feedforward_layernorm.weight",
+        "offset": 1448320,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.21.post_feedforward_layernorm.weight",
+        "offset": 1449344,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.21.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1450368,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.21.self_attn.q_norm.weight",
+        "offset": 1451392,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.21.self_attn.k_norm.weight",
+        "offset": 1451904,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.22.layer_scalar",
+        "offset": 1452416,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.22.input_layernorm.weight",
+        "offset": 1452480,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.22.post_attention_layernorm.weight",
+        "offset": 1453504,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.22.pre_feedforward_layernorm.weight",
+        "offset": 1454528,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.22.post_feedforward_layernorm.weight",
+        "offset": 1455552,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.22.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1456576,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.22.self_attn.q_norm.weight",
+        "offset": 1457600,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 512,
+        "name": "layers.22.self_attn.k_norm.weight",
+        "offset": 1458112,
+        "shape": [
+          256
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 2,
+        "name": "layers.23.layer_scalar",
+        "offset": 1458624,
+        "shape": [
+          1
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.input_layernorm.weight",
+        "offset": 1458688,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.post_attention_layernorm.weight",
+        "offset": 1459712,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.pre_feedforward_layernorm.weight",
+        "offset": 1460736,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.post_feedforward_layernorm.weight",
+        "offset": 1461760,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.ple_block.post_per_layer_input_norm.weight",
+        "offset": 1462784,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.self_attn.q_norm.weight",
+        "offset": 1463808,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "BF16",
+        "length": 1024,
+        "name": "layers.23.self_attn.k_norm.weight",
+        "offset": 1464832,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/ple_input",
+        "offset": 1465856,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l0.qkv",
+        "offset": 1467968,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l0.o",
+        "offset": 1470080,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l0.gate_up",
+        "offset": 1474304,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l0.down",
+        "offset": 1476416,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l0.ple_gate",
+        "offset": 1484864,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l0.ple_out",
+        "offset": 1486976,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l1.qkv",
+        "offset": 1489088,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l1.o",
+        "offset": 1491200,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l1.gate_up",
+        "offset": 1495424,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l1.down",
+        "offset": 1497536,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l1.ple_gate",
+        "offset": 1505984,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l1.ple_out",
+        "offset": 1508096,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l2.qkv",
+        "offset": 1510208,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l2.o",
+        "offset": 1512320,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l2.gate_up",
+        "offset": 1516544,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l2.down",
+        "offset": 1518656,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l2.ple_gate",
+        "offset": 1527104,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l2.ple_out",
+        "offset": 1529216,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l3.qkv",
+        "offset": 1531328,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l3.o",
+        "offset": 1533440,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l3.gate_up",
+        "offset": 1537664,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l3.down",
+        "offset": 1539776,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l3.ple_gate",
+        "offset": 1548224,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l3.ple_out",
+        "offset": 1550336,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l4.qkv",
+        "offset": 1552448,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l4.o",
+        "offset": 1554560,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l4.gate_up",
+        "offset": 1558784,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l4.down",
+        "offset": 1560896,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l4.ple_gate",
+        "offset": 1569344,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l4.ple_out",
+        "offset": 1571456,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l5.qkv",
+        "offset": 1573568,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l5.o",
+        "offset": 1575680,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l5.gate_up",
+        "offset": 1584128,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l5.down",
+        "offset": 1586240,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l5.ple_gate",
+        "offset": 1594688,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l5.ple_out",
+        "offset": 1596800,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l6.qkv",
+        "offset": 1598912,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l6.o",
+        "offset": 1601024,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l6.gate_up",
+        "offset": 1605248,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l6.down",
+        "offset": 1607360,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l6.ple_gate",
+        "offset": 1615808,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l6.ple_out",
+        "offset": 1617920,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l7.qkv",
+        "offset": 1620032,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l7.o",
+        "offset": 1622144,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l7.gate_up",
+        "offset": 1626368,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l7.down",
+        "offset": 1628480,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l7.ple_gate",
+        "offset": 1636928,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l7.ple_out",
+        "offset": 1639040,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l8.qkv",
+        "offset": 1641152,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l8.o",
+        "offset": 1643264,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l8.gate_up",
+        "offset": 1647488,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l8.down",
+        "offset": 1649600,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l8.ple_gate",
+        "offset": 1658048,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l8.ple_out",
+        "offset": 1660160,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l9.qkv",
+        "offset": 1662272,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l9.o",
+        "offset": 1664384,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l9.gate_up",
+        "offset": 1668608,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l9.down",
+        "offset": 1670720,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l9.ple_gate",
+        "offset": 1679168,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l9.ple_out",
+        "offset": 1681280,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l10.qkv",
+        "offset": 1683392,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l10.o",
+        "offset": 1685504,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l10.gate_up",
+        "offset": 1689728,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l10.down",
+        "offset": 1691840,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l10.ple_gate",
+        "offset": 1700288,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l10.ple_out",
+        "offset": 1702400,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l11.qkv",
+        "offset": 1704512,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l11.o",
+        "offset": 1706624,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l11.gate_up",
+        "offset": 1715072,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l11.down",
+        "offset": 1717184,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l11.ple_gate",
+        "offset": 1725632,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l11.ple_out",
+        "offset": 1727744,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l12.qkv",
+        "offset": 1729856,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l12.o",
+        "offset": 1731968,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l12.gate_up",
+        "offset": 1736192,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l12.down",
+        "offset": 1738304,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l12.ple_gate",
+        "offset": 1746752,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l12.ple_out",
+        "offset": 1748864,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l13.qkv",
+        "offset": 1750976,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l13.o",
+        "offset": 1753088,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l13.gate_up",
+        "offset": 1757312,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l13.down",
+        "offset": 1759424,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l13.ple_gate",
+        "offset": 1767872,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l13.ple_out",
+        "offset": 1769984,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l14.qkv",
+        "offset": 1772096,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l14.o",
+        "offset": 1774208,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l14.gate_up",
+        "offset": 1778432,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l14.down",
+        "offset": 1780544,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l14.ple_gate",
+        "offset": 1788992,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l14.ple_out",
+        "offset": 1791104,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l15.qkv",
+        "offset": 1793216,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l15.o",
+        "offset": 1795328,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l15.gate_up",
+        "offset": 1799552,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l15.down",
+        "offset": 1801664,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l15.ple_gate",
+        "offset": 1810112,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l15.ple_out",
+        "offset": 1812224,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l16.qkv",
+        "offset": 1814336,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l16.o",
+        "offset": 1816448,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l16.gate_up",
+        "offset": 1820672,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l16.down",
+        "offset": 1822784,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l16.ple_gate",
+        "offset": 1831232,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l16.ple_out",
+        "offset": 1833344,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l17.qkv",
+        "offset": 1835456,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l17.o",
+        "offset": 1837568,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l17.gate_up",
+        "offset": 1846016,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l17.down",
+        "offset": 1848128,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l17.ple_gate",
+        "offset": 1856576,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l17.ple_out",
+        "offset": 1858688,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l18.qkv",
+        "offset": 1860800,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l18.o",
+        "offset": 1862912,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l18.gate_up",
+        "offset": 1867136,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l18.down",
+        "offset": 1869248,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l18.ple_gate",
+        "offset": 1877696,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l18.ple_out",
+        "offset": 1879808,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l19.qkv",
+        "offset": 1881920,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l19.o",
+        "offset": 1884032,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l19.gate_up",
+        "offset": 1888256,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l19.down",
+        "offset": 1890368,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l19.ple_gate",
+        "offset": 1898816,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l19.ple_out",
+        "offset": 1900928,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l20.qkv",
+        "offset": 1903040,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l20.o",
+        "offset": 1905152,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l20.gate_up",
+        "offset": 1909376,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l20.down",
+        "offset": 1911488,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l20.ple_gate",
+        "offset": 1919936,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l20.ple_out",
+        "offset": 1922048,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l21.qkv",
+        "offset": 1924160,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l21.o",
+        "offset": 1926272,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l21.gate_up",
+        "offset": 1930496,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l21.down",
+        "offset": 1932608,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l21.ple_gate",
+        "offset": 1941056,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l21.ple_out",
+        "offset": 1943168,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l22.qkv",
+        "offset": 1945280,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 4224,
+        "name": "@transform/l22.o",
+        "offset": 1947392,
+        "shape": [
+          1024
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l22.gate_up",
+        "offset": 1951616,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l22.down",
+        "offset": 1953728,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l22.ple_gate",
+        "offset": 1962176,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l22.ple_out",
+        "offset": 1964288,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l23.qkv",
+        "offset": 1966400,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l23.o",
+        "offset": 1968512,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l23.gate_up",
+        "offset": 1976960,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 8448,
+        "name": "@transform/l23.down",
+        "offset": 1979072,
+        "shape": [
+          2048
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l23.ple_gate",
+        "offset": 1987520,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/l23.ple_out",
+        "offset": 1989632,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "kind": "transform",
+        "length": 2112,
+        "name": "@transform/lookup",
+        "offset": 1991744,
+        "shape": [
+          512
+        ],
+        "slab": "SPINE"
+      },
+      {
+        "group": "ple_input",
+        "kind": "quant",
+        "length": 3244032,
+        "name": "ple.per_layer_model_projection.weight",
+        "offset": 1994752,
+        "rate": 16,
+        "scale_offset": 5140480,
+        "shape": [
+          12288,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.0.self_attn.q_proj.weight",
+        "offset": 5238784,
+        "rate": 16,
+        "scale_offset": 5500928,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.0.self_attn.k_proj.weight",
+        "offset": 5509120,
+        "rate": 16,
+        "scale_offset": 5640192,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.0.self_attn.v_proj.weight",
+        "offset": 5644288,
+        "rate": 16,
+        "scale_offset": 5775360,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.0.self_attn.o_proj.weight",
+        "offset": 5779456,
+        "rate": 16,
+        "scale_offset": 6041600,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.0.mlp.gate_proj.weight",
+        "offset": 6049792,
+        "rate": 16,
+        "scale_offset": 6574080,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.0.mlp.up_proj.weight",
+        "offset": 6590464,
+        "rate": 16,
+        "scale_offset": 7114752,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.0.mlp.down_proj.weight",
+        "offset": 7131136,
+        "rate": 16,
+        "scale_offset": 7655424,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.0.ple_block.per_layer_input_gate.weight",
+        "offset": 7671808,
+        "rate": 16,
+        "scale_offset": 7802880,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l0.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.0.ple_block.per_layer_projection.weight",
+        "offset": 7806976,
+        "rate": 16,
+        "scale_offset": 7938048,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.1.self_attn.q_proj.weight",
+        "offset": 7942144,
+        "rate": 16,
+        "scale_offset": 8204288,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.1.self_attn.k_proj.weight",
+        "offset": 8212480,
+        "rate": 16,
+        "scale_offset": 8343552,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.1.self_attn.v_proj.weight",
+        "offset": 8347648,
+        "rate": 16,
+        "scale_offset": 8478720,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.1.self_attn.o_proj.weight",
+        "offset": 8482816,
+        "rate": 16,
+        "scale_offset": 8744960,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.1.mlp.gate_proj.weight",
+        "offset": 8753152,
+        "rate": 16,
+        "scale_offset": 9277440,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.1.mlp.up_proj.weight",
+        "offset": 9293824,
+        "rate": 16,
+        "scale_offset": 9818112,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.1.mlp.down_proj.weight",
+        "offset": 9834496,
+        "rate": 16,
+        "scale_offset": 10358784,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.1.ple_block.per_layer_input_gate.weight",
+        "offset": 10375168,
+        "rate": 16,
+        "scale_offset": 10506240,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l1.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.1.ple_block.per_layer_projection.weight",
+        "offset": 10510336,
+        "rate": 16,
+        "scale_offset": 10641408,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.2.self_attn.q_proj.weight",
+        "offset": 10645504,
+        "rate": 16,
+        "scale_offset": 10907648,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.2.self_attn.k_proj.weight",
+        "offset": 10915840,
+        "rate": 16,
+        "scale_offset": 11046912,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.2.self_attn.v_proj.weight",
+        "offset": 11051008,
+        "rate": 16,
+        "scale_offset": 11182080,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.2.self_attn.o_proj.weight",
+        "offset": 11186176,
+        "rate": 16,
+        "scale_offset": 11448320,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.2.mlp.gate_proj.weight",
+        "offset": 11456512,
+        "rate": 16,
+        "scale_offset": 11980800,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.2.mlp.up_proj.weight",
+        "offset": 11997184,
+        "rate": 16,
+        "scale_offset": 12521472,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.2.mlp.down_proj.weight",
+        "offset": 12537856,
+        "rate": 16,
+        "scale_offset": 13062144,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.2.ple_block.per_layer_input_gate.weight",
+        "offset": 13078528,
+        "rate": 16,
+        "scale_offset": 13209600,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l2.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.2.ple_block.per_layer_projection.weight",
+        "offset": 13213696,
+        "rate": 16,
+        "scale_offset": 13344768,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.3.self_attn.q_proj.weight",
+        "offset": 13348864,
+        "rate": 16,
+        "scale_offset": 13611008,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.3.self_attn.k_proj.weight",
+        "offset": 13619200,
+        "rate": 16,
+        "scale_offset": 13750272,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.3.self_attn.v_proj.weight",
+        "offset": 13754368,
+        "rate": 16,
+        "scale_offset": 13885440,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.3.self_attn.o_proj.weight",
+        "offset": 13889536,
+        "rate": 16,
+        "scale_offset": 14151680,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.3.mlp.gate_proj.weight",
+        "offset": 14159872,
+        "rate": 16,
+        "scale_offset": 14684160,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.3.mlp.up_proj.weight",
+        "offset": 14700544,
+        "rate": 16,
+        "scale_offset": 15224832,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.3.mlp.down_proj.weight",
+        "offset": 15241216,
+        "rate": 16,
+        "scale_offset": 15765504,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.3.ple_block.per_layer_input_gate.weight",
+        "offset": 15781888,
+        "rate": 16,
+        "scale_offset": 15912960,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l3.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.3.ple_block.per_layer_projection.weight",
+        "offset": 15917056,
+        "rate": 16,
+        "scale_offset": 16048128,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.4.self_attn.q_proj.weight",
+        "offset": 16052224,
+        "rate": 16,
+        "scale_offset": 16314368,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.4.self_attn.k_proj.weight",
+        "offset": 16322560,
+        "rate": 16,
+        "scale_offset": 16453632,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.4.self_attn.v_proj.weight",
+        "offset": 16457728,
+        "rate": 16,
+        "scale_offset": 16588800,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.4.self_attn.o_proj.weight",
+        "offset": 16592896,
+        "rate": 16,
+        "scale_offset": 16855040,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.4.mlp.gate_proj.weight",
+        "offset": 16863232,
+        "rate": 16,
+        "scale_offset": 17387520,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.4.mlp.up_proj.weight",
+        "offset": 17403904,
+        "rate": 16,
+        "scale_offset": 17928192,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.4.mlp.down_proj.weight",
+        "offset": 17944576,
+        "rate": 16,
+        "scale_offset": 18468864,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.4.ple_block.per_layer_input_gate.weight",
+        "offset": 18485248,
+        "rate": 16,
+        "scale_offset": 18616320,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l4.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.4.ple_block.per_layer_projection.weight",
+        "offset": 18620416,
+        "rate": 16,
+        "scale_offset": 18751488,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.qkv",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.5.self_attn.q_proj.weight",
+        "offset": 18755584,
+        "rate": 16,
+        "scale_offset": 19279872,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.5.self_attn.k_proj.weight",
+        "offset": 19296256,
+        "rate": 16,
+        "scale_offset": 19427328,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.5.self_attn.v_proj.weight",
+        "offset": 19431424,
+        "rate": 16,
+        "scale_offset": 19562496,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.o",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.5.self_attn.o_proj.weight",
+        "offset": 19566592,
+        "rate": 16,
+        "scale_offset": 20090880,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.5.mlp.gate_proj.weight",
+        "offset": 20107264,
+        "rate": 16,
+        "scale_offset": 20631552,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.5.mlp.up_proj.weight",
+        "offset": 20647936,
+        "rate": 16,
+        "scale_offset": 21172224,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.5.mlp.down_proj.weight",
+        "offset": 21188608,
+        "rate": 16,
+        "scale_offset": 21712896,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.5.ple_block.per_layer_input_gate.weight",
+        "offset": 21729280,
+        "rate": 16,
+        "scale_offset": 21860352,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l5.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.5.ple_block.per_layer_projection.weight",
+        "offset": 21864448,
+        "rate": 16,
+        "scale_offset": 21995520,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.6.self_attn.q_proj.weight",
+        "offset": 21999616,
+        "rate": 16,
+        "scale_offset": 22261760,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.6.self_attn.k_proj.weight",
+        "offset": 22269952,
+        "rate": 16,
+        "scale_offset": 22401024,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.6.self_attn.v_proj.weight",
+        "offset": 22405120,
+        "rate": 16,
+        "scale_offset": 22536192,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.6.self_attn.o_proj.weight",
+        "offset": 22540288,
+        "rate": 16,
+        "scale_offset": 22802432,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.6.mlp.gate_proj.weight",
+        "offset": 22810624,
+        "rate": 16,
+        "scale_offset": 23334912,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.6.mlp.up_proj.weight",
+        "offset": 23351296,
+        "rate": 16,
+        "scale_offset": 23875584,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.6.mlp.down_proj.weight",
+        "offset": 23891968,
+        "rate": 16,
+        "scale_offset": 24416256,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.6.ple_block.per_layer_input_gate.weight",
+        "offset": 24432640,
+        "rate": 16,
+        "scale_offset": 24563712,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l6.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.6.ple_block.per_layer_projection.weight",
+        "offset": 24567808,
+        "rate": 16,
+        "scale_offset": 24698880,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.7.self_attn.q_proj.weight",
+        "offset": 24702976,
+        "rate": 16,
+        "scale_offset": 24965120,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.7.self_attn.k_proj.weight",
+        "offset": 24973312,
+        "rate": 16,
+        "scale_offset": 25104384,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.7.self_attn.v_proj.weight",
+        "offset": 25108480,
+        "rate": 16,
+        "scale_offset": 25239552,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.7.self_attn.o_proj.weight",
+        "offset": 25243648,
+        "rate": 16,
+        "scale_offset": 25505792,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.7.mlp.gate_proj.weight",
+        "offset": 25513984,
+        "rate": 16,
+        "scale_offset": 26038272,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.7.mlp.up_proj.weight",
+        "offset": 26054656,
+        "rate": 16,
+        "scale_offset": 26578944,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.7.mlp.down_proj.weight",
+        "offset": 26595328,
+        "rate": 16,
+        "scale_offset": 27119616,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.7.ple_block.per_layer_input_gate.weight",
+        "offset": 27136000,
+        "rate": 16,
+        "scale_offset": 27267072,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l7.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.7.ple_block.per_layer_projection.weight",
+        "offset": 27271168,
+        "rate": 16,
+        "scale_offset": 27402240,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.8.self_attn.q_proj.weight",
+        "offset": 27406336,
+        "rate": 16,
+        "scale_offset": 27668480,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.8.self_attn.k_proj.weight",
+        "offset": 27676672,
+        "rate": 16,
+        "scale_offset": 27807744,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.8.self_attn.v_proj.weight",
+        "offset": 27811840,
+        "rate": 16,
+        "scale_offset": 27942912,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.8.self_attn.o_proj.weight",
+        "offset": 27947008,
+        "rate": 16,
+        "scale_offset": 28209152,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.8.mlp.gate_proj.weight",
+        "offset": 28217344,
+        "rate": 16,
+        "scale_offset": 28741632,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.8.mlp.up_proj.weight",
+        "offset": 28758016,
+        "rate": 16,
+        "scale_offset": 29282304,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.8.mlp.down_proj.weight",
+        "offset": 29298688,
+        "rate": 16,
+        "scale_offset": 29822976,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.8.ple_block.per_layer_input_gate.weight",
+        "offset": 29839360,
+        "rate": 16,
+        "scale_offset": 29970432,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l8.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.8.ple_block.per_layer_projection.weight",
+        "offset": 29974528,
+        "rate": 16,
+        "scale_offset": 30105600,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.9.self_attn.q_proj.weight",
+        "offset": 30109696,
+        "rate": 16,
+        "scale_offset": 30371840,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.9.self_attn.k_proj.weight",
+        "offset": 30380032,
+        "rate": 16,
+        "scale_offset": 30511104,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.9.self_attn.v_proj.weight",
+        "offset": 30515200,
+        "rate": 16,
+        "scale_offset": 30646272,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.9.self_attn.o_proj.weight",
+        "offset": 30650368,
+        "rate": 16,
+        "scale_offset": 30912512,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.9.mlp.gate_proj.weight",
+        "offset": 30920704,
+        "rate": 16,
+        "scale_offset": 31444992,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.9.mlp.up_proj.weight",
+        "offset": 31461376,
+        "rate": 16,
+        "scale_offset": 31985664,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.9.mlp.down_proj.weight",
+        "offset": 32002048,
+        "rate": 16,
+        "scale_offset": 32526336,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.9.ple_block.per_layer_input_gate.weight",
+        "offset": 32542720,
+        "rate": 16,
+        "scale_offset": 32673792,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l9.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.9.ple_block.per_layer_projection.weight",
+        "offset": 32677888,
+        "rate": 16,
+        "scale_offset": 32808960,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.10.self_attn.q_proj.weight",
+        "offset": 32813056,
+        "rate": 16,
+        "scale_offset": 33075200,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.10.self_attn.k_proj.weight",
+        "offset": 33083392,
+        "rate": 16,
+        "scale_offset": 33214464,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.10.self_attn.v_proj.weight",
+        "offset": 33218560,
+        "rate": 16,
+        "scale_offset": 33349632,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.10.self_attn.o_proj.weight",
+        "offset": 33353728,
+        "rate": 16,
+        "scale_offset": 33615872,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.10.mlp.gate_proj.weight",
+        "offset": 33624064,
+        "rate": 16,
+        "scale_offset": 34148352,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.10.mlp.up_proj.weight",
+        "offset": 34164736,
+        "rate": 16,
+        "scale_offset": 34689024,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.10.mlp.down_proj.weight",
+        "offset": 34705408,
+        "rate": 16,
+        "scale_offset": 35229696,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.10.ple_block.per_layer_input_gate.weight",
+        "offset": 35246080,
+        "rate": 16,
+        "scale_offset": 35377152,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l10.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.10.ple_block.per_layer_projection.weight",
+        "offset": 35381248,
+        "rate": 16,
+        "scale_offset": 35512320,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.qkv",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.11.self_attn.q_proj.weight",
+        "offset": 35516416,
+        "rate": 16,
+        "scale_offset": 36040704,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.11.self_attn.k_proj.weight",
+        "offset": 36057088,
+        "rate": 16,
+        "scale_offset": 36188160,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.11.self_attn.v_proj.weight",
+        "offset": 36192256,
+        "rate": 16,
+        "scale_offset": 36323328,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.o",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.11.self_attn.o_proj.weight",
+        "offset": 36327424,
+        "rate": 16,
+        "scale_offset": 36851712,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.11.mlp.gate_proj.weight",
+        "offset": 36868096,
+        "rate": 16,
+        "scale_offset": 37392384,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.11.mlp.up_proj.weight",
+        "offset": 37408768,
+        "rate": 16,
+        "scale_offset": 37933056,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.11.mlp.down_proj.weight",
+        "offset": 37949440,
+        "rate": 16,
+        "scale_offset": 38473728,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.11.ple_block.per_layer_input_gate.weight",
+        "offset": 38490112,
+        "rate": 16,
+        "scale_offset": 38621184,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l11.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.11.ple_block.per_layer_projection.weight",
+        "offset": 38625280,
+        "rate": 16,
+        "scale_offset": 38756352,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.12.self_attn.q_proj.weight",
+        "offset": 38760448,
+        "rate": 16,
+        "scale_offset": 39022592,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.12.self_attn.k_proj.weight",
+        "offset": 39030784,
+        "rate": 16,
+        "scale_offset": 39161856,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.12.self_attn.v_proj.weight",
+        "offset": 39165952,
+        "rate": 16,
+        "scale_offset": 39297024,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.12.self_attn.o_proj.weight",
+        "offset": 39301120,
+        "rate": 16,
+        "scale_offset": 39563264,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.12.mlp.gate_proj.weight",
+        "offset": 39571456,
+        "rate": 16,
+        "scale_offset": 40095744,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.12.mlp.up_proj.weight",
+        "offset": 40112128,
+        "rate": 16,
+        "scale_offset": 40636416,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.12.mlp.down_proj.weight",
+        "offset": 40652800,
+        "rate": 16,
+        "scale_offset": 41177088,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.12.ple_block.per_layer_input_gate.weight",
+        "offset": 41193472,
+        "rate": 16,
+        "scale_offset": 41324544,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l12.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.12.ple_block.per_layer_projection.weight",
+        "offset": 41328640,
+        "rate": 16,
+        "scale_offset": 41459712,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.13.self_attn.q_proj.weight",
+        "offset": 41463808,
+        "rate": 16,
+        "scale_offset": 41725952,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.13.self_attn.k_proj.weight",
+        "offset": 41734144,
+        "rate": 16,
+        "scale_offset": 41865216,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.13.self_attn.v_proj.weight",
+        "offset": 41869312,
+        "rate": 16,
+        "scale_offset": 42000384,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.13.self_attn.o_proj.weight",
+        "offset": 42004480,
+        "rate": 16,
+        "scale_offset": 42266624,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.13.mlp.gate_proj.weight",
+        "offset": 42274816,
+        "rate": 16,
+        "scale_offset": 42799104,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.13.mlp.up_proj.weight",
+        "offset": 42815488,
+        "rate": 16,
+        "scale_offset": 43339776,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.13.mlp.down_proj.weight",
+        "offset": 43356160,
+        "rate": 16,
+        "scale_offset": 43880448,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.13.ple_block.per_layer_input_gate.weight",
+        "offset": 43896832,
+        "rate": 16,
+        "scale_offset": 44027904,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l13.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.13.ple_block.per_layer_projection.weight",
+        "offset": 44032000,
+        "rate": 16,
+        "scale_offset": 44163072,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.14.self_attn.q_proj.weight",
+        "offset": 44167168,
+        "rate": 16,
+        "scale_offset": 44429312,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.14.self_attn.k_proj.weight",
+        "offset": 44437504,
+        "rate": 16,
+        "scale_offset": 44568576,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.14.self_attn.v_proj.weight",
+        "offset": 44572672,
+        "rate": 16,
+        "scale_offset": 44703744,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.14.self_attn.o_proj.weight",
+        "offset": 44707840,
+        "rate": 16,
+        "scale_offset": 44969984,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.14.mlp.gate_proj.weight",
+        "offset": 44978176,
+        "rate": 16,
+        "scale_offset": 45502464,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.14.mlp.up_proj.weight",
+        "offset": 45518848,
+        "rate": 16,
+        "scale_offset": 46043136,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.14.mlp.down_proj.weight",
+        "offset": 46059520,
+        "rate": 16,
+        "scale_offset": 46583808,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.14.ple_block.per_layer_input_gate.weight",
+        "offset": 46600192,
+        "rate": 16,
+        "scale_offset": 46731264,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l14.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.14.ple_block.per_layer_projection.weight",
+        "offset": 46735360,
+        "rate": 16,
+        "scale_offset": 46866432,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.15.self_attn.q_proj.weight",
+        "offset": 46870528,
+        "rate": 16,
+        "scale_offset": 47132672,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.15.self_attn.k_proj.weight",
+        "offset": 47140864,
+        "rate": 16,
+        "scale_offset": 47271936,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.15.self_attn.v_proj.weight",
+        "offset": 47276032,
+        "rate": 16,
+        "scale_offset": 47407104,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.15.self_attn.o_proj.weight",
+        "offset": 47411200,
+        "rate": 16,
+        "scale_offset": 47673344,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.15.mlp.gate_proj.weight",
+        "offset": 47681536,
+        "rate": 16,
+        "scale_offset": 48205824,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.15.mlp.up_proj.weight",
+        "offset": 48222208,
+        "rate": 16,
+        "scale_offset": 48746496,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.15.mlp.down_proj.weight",
+        "offset": 48762880,
+        "rate": 16,
+        "scale_offset": 49287168,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.15.ple_block.per_layer_input_gate.weight",
+        "offset": 49303552,
+        "rate": 16,
+        "scale_offset": 49434624,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l15.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.15.ple_block.per_layer_projection.weight",
+        "offset": 49438720,
+        "rate": 16,
+        "scale_offset": 49569792,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.16.self_attn.q_proj.weight",
+        "offset": 49573888,
+        "rate": 16,
+        "scale_offset": 49836032,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.16.self_attn.k_proj.weight",
+        "offset": 49844224,
+        "rate": 16,
+        "scale_offset": 49975296,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.16.self_attn.v_proj.weight",
+        "offset": 49979392,
+        "rate": 16,
+        "scale_offset": 50110464,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.16.self_attn.o_proj.weight",
+        "offset": 50114560,
+        "rate": 16,
+        "scale_offset": 50376704,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.16.mlp.gate_proj.weight",
+        "offset": 50384896,
+        "rate": 16,
+        "scale_offset": 50909184,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.16.mlp.up_proj.weight",
+        "offset": 50925568,
+        "rate": 16,
+        "scale_offset": 51449856,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.16.mlp.down_proj.weight",
+        "offset": 51466240,
+        "rate": 16,
+        "scale_offset": 51990528,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.16.ple_block.per_layer_input_gate.weight",
+        "offset": 52006912,
+        "rate": 16,
+        "scale_offset": 52137984,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l16.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.16.ple_block.per_layer_projection.weight",
+        "offset": 52142080,
+        "rate": 16,
+        "scale_offset": 52273152,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.qkv",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.17.self_attn.q_proj.weight",
+        "offset": 52277248,
+        "rate": 16,
+        "scale_offset": 52801536,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.17.self_attn.k_proj.weight",
+        "offset": 52817920,
+        "rate": 16,
+        "scale_offset": 52948992,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.17.self_attn.v_proj.weight",
+        "offset": 52953088,
+        "rate": 16,
+        "scale_offset": 53084160,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.o",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.17.self_attn.o_proj.weight",
+        "offset": 53088256,
+        "rate": 16,
+        "scale_offset": 53612544,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.17.mlp.gate_proj.weight",
+        "offset": 53628928,
+        "rate": 16,
+        "scale_offset": 54153216,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.17.mlp.up_proj.weight",
+        "offset": 54169600,
+        "rate": 16,
+        "scale_offset": 54693888,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.17.mlp.down_proj.weight",
+        "offset": 54710272,
+        "rate": 16,
+        "scale_offset": 55234560,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.17.ple_block.per_layer_input_gate.weight",
+        "offset": 55250944,
+        "rate": 16,
+        "scale_offset": 55382016,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l17.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.17.ple_block.per_layer_projection.weight",
+        "offset": 55386112,
+        "rate": 16,
+        "scale_offset": 55517184,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.18.self_attn.q_proj.weight",
+        "offset": 55521280,
+        "rate": 16,
+        "scale_offset": 55783424,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.18.self_attn.k_proj.weight",
+        "offset": 55791616,
+        "rate": 16,
+        "scale_offset": 55922688,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.18.self_attn.v_proj.weight",
+        "offset": 55926784,
+        "rate": 16,
+        "scale_offset": 56057856,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.18.self_attn.o_proj.weight",
+        "offset": 56061952,
+        "rate": 16,
+        "scale_offset": 56324096,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.18.mlp.gate_proj.weight",
+        "offset": 56332288,
+        "rate": 16,
+        "scale_offset": 56856576,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.18.mlp.up_proj.weight",
+        "offset": 56872960,
+        "rate": 16,
+        "scale_offset": 57397248,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.18.mlp.down_proj.weight",
+        "offset": 57413632,
+        "rate": 16,
+        "scale_offset": 57937920,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.18.ple_block.per_layer_input_gate.weight",
+        "offset": 57954304,
+        "rate": 16,
+        "scale_offset": 58085376,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l18.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.18.ple_block.per_layer_projection.weight",
+        "offset": 58089472,
+        "rate": 16,
+        "scale_offset": 58220544,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.19.self_attn.q_proj.weight",
+        "offset": 58224640,
+        "rate": 16,
+        "scale_offset": 58486784,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.19.self_attn.k_proj.weight",
+        "offset": 58494976,
+        "rate": 16,
+        "scale_offset": 58626048,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.19.self_attn.v_proj.weight",
+        "offset": 58630144,
+        "rate": 16,
+        "scale_offset": 58761216,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.19.self_attn.o_proj.weight",
+        "offset": 58765312,
+        "rate": 16,
+        "scale_offset": 59027456,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.19.mlp.gate_proj.weight",
+        "offset": 59035648,
+        "rate": 16,
+        "scale_offset": 59559936,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.19.mlp.up_proj.weight",
+        "offset": 59576320,
+        "rate": 16,
+        "scale_offset": 60100608,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.19.mlp.down_proj.weight",
+        "offset": 60116992,
+        "rate": 16,
+        "scale_offset": 60641280,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.19.ple_block.per_layer_input_gate.weight",
+        "offset": 60657664,
+        "rate": 16,
+        "scale_offset": 60788736,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l19.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.19.ple_block.per_layer_projection.weight",
+        "offset": 60792832,
+        "rate": 16,
+        "scale_offset": 60923904,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.20.self_attn.q_proj.weight",
+        "offset": 60928000,
+        "rate": 16,
+        "scale_offset": 61190144,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.20.self_attn.k_proj.weight",
+        "offset": 61198336,
+        "rate": 16,
+        "scale_offset": 61329408,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.20.self_attn.v_proj.weight",
+        "offset": 61333504,
+        "rate": 16,
+        "scale_offset": 61464576,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.20.self_attn.o_proj.weight",
+        "offset": 61468672,
+        "rate": 16,
+        "scale_offset": 61730816,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.20.mlp.gate_proj.weight",
+        "offset": 61739008,
+        "rate": 16,
+        "scale_offset": 62263296,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.20.mlp.up_proj.weight",
+        "offset": 62279680,
+        "rate": 16,
+        "scale_offset": 62803968,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.20.mlp.down_proj.weight",
+        "offset": 62820352,
+        "rate": 16,
+        "scale_offset": 63344640,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.20.ple_block.per_layer_input_gate.weight",
+        "offset": 63361024,
+        "rate": 16,
+        "scale_offset": 63492096,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l20.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.20.ple_block.per_layer_projection.weight",
+        "offset": 63496192,
+        "rate": 16,
+        "scale_offset": 63627264,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.21.self_attn.q_proj.weight",
+        "offset": 63631360,
+        "rate": 16,
+        "scale_offset": 63893504,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.21.self_attn.k_proj.weight",
+        "offset": 63901696,
+        "rate": 16,
+        "scale_offset": 64032768,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.21.self_attn.v_proj.weight",
+        "offset": 64036864,
+        "rate": 16,
+        "scale_offset": 64167936,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.21.self_attn.o_proj.weight",
+        "offset": 64172032,
+        "rate": 16,
+        "scale_offset": 64434176,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.21.mlp.gate_proj.weight",
+        "offset": 64442368,
+        "rate": 16,
+        "scale_offset": 64966656,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.21.mlp.up_proj.weight",
+        "offset": 64983040,
+        "rate": 16,
+        "scale_offset": 65507328,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.21.mlp.down_proj.weight",
+        "offset": 65523712,
+        "rate": 16,
+        "scale_offset": 66048000,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.21.ple_block.per_layer_input_gate.weight",
+        "offset": 66064384,
+        "rate": 16,
+        "scale_offset": 66195456,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l21.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.21.ple_block.per_layer_projection.weight",
+        "offset": 66199552,
+        "rate": 16,
+        "scale_offset": 66330624,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.qkv",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.22.self_attn.q_proj.weight",
+        "offset": 66334720,
+        "rate": 16,
+        "scale_offset": 66596864,
+        "shape": [
+          1024,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.22.self_attn.k_proj.weight",
+        "offset": 66605056,
+        "rate": 16,
+        "scale_offset": 66736128,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.22.self_attn.v_proj.weight",
+        "offset": 66740224,
+        "rate": 16,
+        "scale_offset": 66871296,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.o",
+        "kind": "quant",
+        "length": 270336,
+        "name": "layers.22.self_attn.o_proj.weight",
+        "offset": 66875392,
+        "rate": 16,
+        "scale_offset": 67137536,
+        "shape": [
+          512,
+          1024
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.22.mlp.gate_proj.weight",
+        "offset": 67145728,
+        "rate": 16,
+        "scale_offset": 67670016,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.22.mlp.up_proj.weight",
+        "offset": 67686400,
+        "rate": 16,
+        "scale_offset": 68210688,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.22.mlp.down_proj.weight",
+        "offset": 68227072,
+        "rate": 16,
+        "scale_offset": 68751360,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.22.ple_block.per_layer_input_gate.weight",
+        "offset": 68767744,
+        "rate": 16,
+        "scale_offset": 68898816,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l22.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.22.ple_block.per_layer_projection.weight",
+        "offset": 68902912,
+        "rate": 16,
+        "scale_offset": 69033984,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.qkv",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.23.self_attn.q_proj.weight",
+        "offset": 69038080,
+        "rate": 16,
+        "scale_offset": 69562368,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.23.self_attn.k_proj.weight",
+        "offset": 69578752,
+        "rate": 16,
+        "scale_offset": 69709824,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.qkv",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.23.self_attn.v_proj.weight",
+        "offset": 69713920,
+        "rate": 16,
+        "scale_offset": 69844992,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.o",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.23.self_attn.o_proj.weight",
+        "offset": 69849088,
+        "rate": 16,
+        "scale_offset": 70373376,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.23.mlp.gate_proj.weight",
+        "offset": 70389760,
+        "rate": 16,
+        "scale_offset": 70914048,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.gate_up",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.23.mlp.up_proj.weight",
+        "offset": 70930432,
+        "rate": 16,
+        "scale_offset": 71454720,
+        "shape": [
+          2048,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.down",
+        "kind": "quant",
+        "length": 540672,
+        "name": "layers.23.mlp.down_proj.weight",
+        "offset": 71471104,
+        "rate": 16,
+        "scale_offset": 71995392,
+        "shape": [
+          512,
+          2048
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.ple_gate",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.23.ple_block.per_layer_input_gate.weight",
+        "offset": 72011776,
+        "rate": 16,
+        "scale_offset": 72142848,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "l23.ple_out",
+        "kind": "quant",
+        "length": 135168,
+        "name": "layers.23.ple_block.per_layer_projection.weight",
+        "offset": 72146944,
+        "rate": 16,
+        "scale_offset": 72278016,
+        "shape": [
+          512,
+          512
+        ],
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "group": "lookup",
+        "kind": "quant",
+        "length": 102760448,
+        "name": "embed_tokens.weight",
+        "offset": 72282112,
+        "rate": 24,
+        "scale_offset": 172945408,
+        "shape": [
+          262144,
+          512
+        ],
+        "slab": "BANDED_HEAD"
+      }
+    ],
+    "execution_plan": {
+      "dimensions": [
+        768,
+        512,
+        256,
+        128
+      ],
+      "engram": "NONE",
+      "ffn": 2048,
+      "global": {
+        "head_dim": 512,
+        "kv_heads": 1,
+        "layers_zero_based": [
+          5,
+          11,
+          17,
+          23
+        ],
+        "rope_theta": 1000000
+      },
+      "heads": 4,
+      "hidden": 512,
+      "l2": "fp32_after_prefix",
+      "local": {
+        "head_dim": 256,
+        "kv_heads": 2,
+        "layers": 20,
+        "radius_inclusive": 512,
+        "rope_theta": 10000
+      },
+      "lookup_only": true,
+      "max_batch_items": 32,
+      "max_packed_tokens": 8192,
+      "max_tokens_per_sequence": 8192,
+      "mtp_num_hidden_layers": 0,
+      "pdx_format_version": 2,
+      "ple_width": 512,
+      "pool": "valid_mean_including_prompt",
+      "projection": "before_mean",
+      "task": "embedding",
+      "topology": "embedding_gemma2_text",
+      "use_replay": false,
+      "vocab": 262144
+    },
+    "file_bytes": 175042560,
+    "format": "IDP-Trellis-v2",
+    "hybrid_state_slices": [],
+    "model_descriptor": {
+      "attention_bias": false,
+      "attention_dropout": 0.0,
+      "attention_scale": 1,
+      "bos_token_id": 2,
+      "causal": false,
+      "context": 8192,
+      "dtype": "bfloat16",
+      "embedding_dim": 768,
+      "eos_token_id": 1,
+      "head_dim": 256,
+      "hidden_activation": "gelu_pytorch_tanh",
+      "hidden_size": 512,
+      "hidden_size_per_layer_input": 512,
+      "initializer_range": 0.02,
+      "intermediate_size": 2048,
+      "layer_types": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "local_inclusive": true,
+      "max_position_embeddings": 262144,
+      "model_type": "embedding_gemma2_text",
+      "mtp_num_hidden_layers": 0,
+      "num_attention_heads": 4,
+      "num_hidden_layers": 24,
+      "num_key_value_heads": 2,
+      "pad_token_id": 0,
+      "per_layer_config": {
+        "05": {
+          "head_dim": 512,
+          "num_key_value_heads": 1
+        },
+        "11": {
+          "head_dim": 512,
+          "num_key_value_heads": 1
+        },
+        "17": {
+          "head_dim": 512,
+          "num_key_value_heads": 1
+        },
+        "23": {
+          "head_dim": 512,
+          "num_key_value_heads": 1
+        }
+      },
+      "ple_source": "original_scaled",
+      "residual_norm": "direct",
+      "rms_norm_eps": 1e-06,
+      "rope_parameters": {
+        "full_attention": {
+          "rope_theta": 1000000.0,
+          "rope_type": "default"
+        },
+        "sliding_attention": {
+          "rope_theta": 10000.0,
+          "rope_type": "default"
+        }
+      },
+      "sliding_window": 512,
+      "tie_word_embeddings": false,
+      "token_type": "text_only",
+      "v_rms_learned": false,
+      "vocab_size": 262144
+    },
+    "model_id": "EmbeddingGemma-2-text-idp-v2-v0.7",
+    "pdx_format_version": 2,
+    "prompt_sha256": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+    "scratchpad_slices": [
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "original_scaled",
+        "offset": 175042560
+      },
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "hidden",
+        "offset": 183431168
+      },
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "residual_branch",
+        "offset": 191819776
+      },
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "normalized",
+        "offset": 200208384
+      },
+      {
+        "bytes": 100663296,
+        "live": "per phase",
+        "name": "phase_workspace",
+        "offset": 208596992
+      },
+      {
+        "bytes": 33554432,
+        "live": "all blocks",
+        "name": "fp32_tile_4096x2048",
+        "offset": 309260288
+      },
+      {
+        "bytes": 16777216,
+        "live": "all blocks",
+        "name": "q8_activation",
+        "offset": 342814720
+      },
+      {
+        "bytes": 524288,
+        "live": "all blocks",
+        "name": "q8_scale",
+        "offset": 359591936
+      },
+      {
+        "bytes": 262144,
+        "live": "all blocks",
+        "name": "online_row_max_sum",
+        "offset": 360116224
+      },
+      {
+        "bytes": 32768,
+        "live": "all blocks",
+        "name": "ids",
+        "offset": 360378368
+      },
+      {
+        "bytes": 132,
+        "live": "all blocks",
+        "name": "row_splits",
+        "offset": 360411136
+      },
+      {
+        "bytes": 32768,
+        "live": "all blocks",
+        "name": "positions",
+        "offset": 360415232
+      },
+      {
+        "bytes": 32768,
+        "live": "all blocks",
+        "name": "sequence",
+        "offset": 360448000
+      },
+      {
+        "bytes": 98304,
+        "live": "all blocks",
+        "name": "pool_fp32",
+        "offset": 360480768
+      },
+      {
+        "bytes": 98304,
+        "live": "all blocks",
+        "name": "result_fp32",
+        "offset": 360579072
+      },
+      {
+        "bytes": 64,
+        "live": "all blocks",
+        "name": "status",
+        "offset": 360677376
+      }
+    ],
+    "slabs": [
+      {
+        "bytes": 1994752,
+        "offset": 0,
+        "slab": "SPINE"
+      },
+      {
+        "bytes": 70287360,
+        "offset": 1994752,
+        "slab": "TRELLIS_TRUNK"
+      },
+      {
+        "bytes": 102760448,
+        "offset": 72282112,
+        "slab": "BANDED_HEAD"
+      },
+      {
+        "bytes": 0,
+        "offset": 175042560,
+        "slab": "HYBRID_STATE"
+      },
+      {
+        "bytes": 185638912,
+        "offset": 175042560,
+        "slab": "SCRATCHPAD"
+      }
+    ],
+    "source_checkpoint": "f9972ac22e696a105c482202646979e33e4b5a1e",
+    "source_model": "google/embeddinggemma-2",
+    "task": "embedding",
+    "tokenizer_builtin_normalizer": {
+      "content": "\u2581",
+      "pattern": {
+        "String": " "
+      },
+      "type": "Replace"
+    },
+    "tokenizer_normalizer": "NONE",
+    "tokenizer_sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+    "workspace": [
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "original_scaled",
+        "offset": 175042560
+      },
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "hidden",
+        "offset": 183431168
+      },
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "residual_branch",
+        "offset": 191819776
+      },
+      {
+        "bytes": 8388608,
+        "live": "all blocks",
+        "name": "normalized",
+        "offset": 200208384
+      },
+      {
+        "bytes": 33554432,
+        "live": "attention",
+        "name": "Q",
+        "offset": 208596992
+      },
+      {
+        "bytes": 8388608,
+        "live": "attention",
+        "name": "K",
+        "offset": 242151424
+      },
+      {
+        "bytes": 8388608,
+        "live": "attention",
+        "name": "V",
+        "offset": 250540032
+      },
+      {
+        "bytes": 33554432,
+        "live": "attention",
+        "name": "attention_result",
+        "offset": 258928640
+      },
+      {
+        "bytes": 33554432,
+        "live": "ffn",
+        "name": "gate",
+        "offset": 208596992
+      },
+      {
+        "bytes": 33554432,
+        "live": "ffn",
+        "name": "up",
+        "offset": 242151424
+      },
+      {
+        "bytes": 33554432,
+        "live": "ffn",
+        "name": "product",
+        "offset": 275705856
+      },
+      {
+        "bytes": 8388608,
+        "live": "ple",
+        "name": "slice",
+        "offset": 208596992
+      },
+      {
+        "bytes": 8388608,
+        "live": "ple",
+        "name": "ple_gate",
+        "offset": 216985600
+      },
+      {
+        "bytes": 8388608,
+        "live": "ple",
+        "name": "ple_product",
+        "offset": 225374208
+      },
+      {
+        "bytes": 12582912,
+        "live": "pool",
+        "name": "projected_tokens",
+        "offset": 208596992
+      },
+      {
+        "bytes": 33554432,
+        "live": "all blocks",
+        "name": "fp32_tile_4096x2048",
+        "offset": 309260288
+      },
+      {
+        "bytes": 16777216,
+        "live": "all blocks",
+        "name": "q8_activation",
+        "offset": 342814720
+      },
+      {
+        "bytes": 524288,
+        "live": "all blocks",
+        "name": "q8_scale",
+        "offset": 359591936
+      },
+      {
+        "bytes": 262144,
+        "live": "all blocks",
+        "name": "online_row_max_sum",
+        "offset": 360116224
+      },
+      {
+        "bytes": 32768,
+        "live": "all blocks",
+        "name": "ids",
+        "offset": 360378368
+      },
+      {
+        "bytes": 132,
+        "live": "all blocks",
+        "name": "row_splits",
+        "offset": 360411136
+      },
+      {
+        "bytes": 32768,
+        "live": "all blocks",
+        "name": "positions",
+        "offset": 360415232
+      },
+      {
+        "bytes": 32768,
+        "live": "all blocks",
+        "name": "sequence",
+        "offset": 360448000
+      },
+      {
+        "bytes": 98304,
+        "live": "all blocks",
+        "name": "pool_fp32",
+        "offset": 360480768
+      },
+      {
+        "bytes": 98304,
+        "live": "all blocks",
+        "name": "result_fp32",
+        "offset": 360579072
+      },
+      {
+        "bytes": 64,
+        "live": "all blocks",
+        "name": "status",
+        "offset": 360677376
+      }
+    ]
+  },
+  "layout_sha256": "cd9d0891a309b20b29f5687f00832542cbe427ec32d63ae69ff21fff117278ec",
+  "live_overlap_errors": 0,
+  "pdx_weights_written": false,
+  "raw_plus_transform_bytes": 1468080,
+  "status": "P0 allocation contract only",
+  "transforms": 146
+}

@@ -1,0 +1,90 @@
+{
+  "backend": "cuda",
+  "control": "Q8_0",
+  "first_ms": 69.56849398557097,
+  "flags": [
+    "-ot",
+    "^token_embd.weight=CUDA0",
+    "--embedding",
+    "--pooling",
+    "mean",
+    "--embd-normalize",
+    "2",
+    "-ngl",
+    "all",
+    "-c",
+    "8192",
+    "-b",
+    "8192",
+    "-ub",
+    "8192",
+    "-np",
+    "32",
+    "-kvu",
+    "-t",
+    "4",
+    "--fit",
+    "off",
+    "--cache-ram",
+    "0",
+    "--no-warmup",
+    "--no-context-shift",
+    "-fa",
+    "auto",
+    "-lv",
+    "4"
+  ],
+  "local_build": {
+    "libllama_sha256": "dc45bc038ca9841efe2d1791d42a648243af804d163ce0abfbac76ef12a93414",
+    "server_sha256": "68f941207214e487f7f3bce92ac1e13543f849128a4cb7dd0f6671080820f867"
+  },
+  "model_bytes": 309855456,
+  "model_sha": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+  "offload": [
+    "0.00.520.152 I load_tensors: offloaded 25/25 layers to GPU",
+    "0.00.520.156 I load_tensors:        CUDA0 model buffer size =   280.44 MiB",
+    "0.00.947.338 I resolve_fused_ops: Flash Attention enabled",
+    "0.00.947.656 I resolve_fused_ops: Flash Attention over K/V rows enabled",
+    "0.01.063.011 I sched_reserve:      CUDA0 compute buffer size =  1090.22 MiB",
+    "0.01.063.016 I sched_reserve:  CUDA_Host compute buffer size =   290.22 MiB",
+    "0.01.063.500 I srv    load_model: initializing, n_slots = 32, n_ctx_slot = 8192, kv_unified = 'true'"
+  ],
+  "probe_cosines": [
+    0.9998863935470581,
+    0.9998962879180908,
+    0.999799907207489,
+    0.9998123645782471,
+    0.9996740818023682,
+    0.9997197985649109
+  ],
+  "sample": {
+    "batches": 191,
+    "effective_tokens_checked": 444526,
+    "lock_sha": "5329b0c2683163d815df34d3f85480634d53c61f550ae33e6a22fb08bb5db994",
+    "max_norm_error": 1.1920928955078125e-07,
+    "vectors": 512,
+    "vectors_sha": "12f1fd678ea01510fc31fbf1224c2d297d39d34e3a697c479a901ad335479435"
+  },
+  "startup_ms": 1113.0820929538459,
+  "telemetry": {
+    "backend": "cuda",
+    "gtt_peak_B": null,
+    "hotspot_C_max": null,
+    "mean_clock_MHz": 1827.1107382550335,
+    "memory_peaks_B": {
+      "anon": 729952256,
+      "file": 676462592,
+      "swap": 0,
+      "total_rss": 1459216384
+    },
+    "min_free_MiB": 6424.75,
+    "power_w": 110.2839899328859,
+    "router_unchanged": true,
+    "samples": 1192,
+    "scope_memory_peak": 1216643072,
+    "temp_C_max": 72.0,
+    "trace_sha": "eae1a4e4cda37e4a5eb725aeb48af9f5ae4529ace35fbfbff7a19e863fbe2476",
+    "voltage": null,
+    "vram_peak_B": 1684295680
+  }
+}

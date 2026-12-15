@@ -1,0 +1,24 @@
+{
+  "cuda": {
+    "busy_pct": 0,
+    "compute_processes": 0,
+    "power_W": 4.63,
+    "pstate": "P8",
+    "temperature_C": 22,
+    "used_MiB": 8
+  },
+  "hip": {
+    "busy_pct": 1,
+    "edge_C": 32.0,
+    "fan_RPM": 908,
+    "hotspot_C": 36.0,
+    "power_W": 34.0,
+    "used_MiB": 1976.03125,
+    "voltage": "-50mV"
+  },
+  "llama_servers": 0,
+  "router_active": true,
+  "router_idle": true,
+  "router_unchanged": true,
+  "utc": "2026-12-14T21:12:50.983351+00:00"
+}

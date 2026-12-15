@@ -15,6 +15,11 @@ ifeq ($(MAKECMDGOALS),fuzz)
 .PHONY: fuzz
 fuzz:
 	bash tests/fuzz/run_fuzz.sh
+else ifeq ($(MAKECMDGOALS),ui)
+.PHONY: ui
+ui:
+	@command -v cargo >/dev/null 2>&1 || (echo "cargo not found; install Rust toolchain to build optional paradox-ui" >&2; exit 1)
+	cd ui && RUSTFLAGS="--remap-path-prefix=$$PWD=/paradox-ui --remap-path-prefix=$$HOME=/user --remap-path-prefix=$${CARGO_HOME:-$$HOME/.cargo}=/cargo" cargo build --release
 else
 
 ifeq ($(strip $(PARADOX_BACKEND)),)
@@ -48,7 +53,7 @@ ifeq ($(filter $(PARADOX_VERIFY_VARIANT),register lds),)
   $(error Unsupported PARADOX_VERIFY_VARIANT='$(PARADOX_VERIFY_VARIANT)'. Expected register or lds)
 endif
 
-BUILD_DIR ?= build/v0.6/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
+BUILD_DIR ?= build/v0.7/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
 OBJ_DIR := $(BUILD_DIR)/obj
 LOG_DIR := $(BUILD_DIR)/logs
 TARGET := $(BUILD_DIR)/paradox-run
@@ -63,6 +68,7 @@ COMMON_DEFS := -DPDX_SERVER -DPARADOX_ARCH_STR=\"$(PARADOX_ARCH)\"
 
 BATCH_OBJS := $(patsubst %,$(OBJ_DIR)/batch-%.o,1 2 3 4 5 6 7 8 9)
 OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(OBJ_DIR)/runner.o $(OBJ_DIR)/server.o $(OBJ_DIR)/telemetry.o
+OBJS += $(OBJ_DIR)/encoder_math.o $(OBJ_DIR)/embeddings.o
 PRIMITIVES_OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(OBJ_DIR)/telemetry.o $(OBJ_DIR)/primitive_suite.o
 
 ifeq ($(PARADOX_BACKEND),cuda)
@@ -95,12 +101,21 @@ primitives: $(PRIMITIVES_TARGET)
 $(OBJ_DIR) $(LOG_DIR):
 	@mkdir -p $@
 
+$(OBJ_DIR)/encoder_math.o: csrc/runtime/encoder_math.S csrc/runtime/encoder_math.z | $(OBJ_DIR)
+	$(CXX_HOST) -c $< -o $@
+
+$(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h | $(OBJ_DIR)
+	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
+
+$(OBJ_DIR)/runner.o: csrc/server/server.h
+$(OBJ_DIR)/runner.o: csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc
+$(OBJ_DIR)/runner.o: csrc/runtime/encoder_math.cuh csrc/runtime/encoder_poly.inc
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h
 ifeq ($(PARADOX_BACKEND),hip)
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
 endif
 
-$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h | $(OBJ_DIR)
+$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/telemetry.o: csrc/server/telemetry.cpp csrc/server/telemetry.h | $(OBJ_DIR)

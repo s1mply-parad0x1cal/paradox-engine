@@ -1,0 +1,537 @@
+{
+  "cuda_gtt": "Not exposed by NVML. Dedicated memory measured. No managed allocations or host staging in encoder.",
+  "full_panels": true,
+  "hard_junction_C": 100,
+  "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+  "interactive_start_below_C": 85,
+  "jobs": {
+    "cuda": {
+      "packed": {
+        "active_s": 143.18697566504125,
+        "active_samples": 1727,
+        "alloc": 1,
+        "binary_sha": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4",
+        "bytes": 360681472,
+        "cold": [
+          476053504,
+          0
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "post_init_allocations": 0,
+        "process_gtt_span_B": null,
+        "process_vram_span_B": 0,
+        "request_h2d": 3359272,
+        "requests": 4165,
+        "shared_cooling": false,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1817.6170212765958,
+          "memory_peaks_B": {
+            "anon": 506998784,
+            "file": 608284672,
+            "swap": 0,
+            "total_rss": 1123672064
+          },
+          "min_free_MiB": 7645.4375,
+          "power_w": 125.64542840713055,
+          "router_unchanged": true,
+          "samples": 1739,
+          "scope_memory_peak": 522326016,
+          "temp_C_max": 76.0,
+          "trace_sha": "2151f468c0dbe311e3ccc1bc2e53683a70d7b597e5b2b311dcf540da8bdb5afd",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        },
+        "total_d2h": 28546048,
+        "total_h2d": 184181508
+      },
+      "panel": {
+        "active_s": 3229.486913220957,
+        "active_samples": 38724,
+        "alloc": 1,
+        "binary_sha": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4",
+        "bytes": 360681472,
+        "cold": [
+          476053504,
+          0
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "post_init_allocations": 0,
+        "process_gtt_span_B": null,
+        "process_vram_span_B": 0,
+        "request_h2d": 60506136,
+        "requests": 2001,
+        "shared_cooling": false,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1777.43464904355,
+          "memory_peaks_B": {
+            "anon": 585551872,
+            "file": 667881472,
+            "swap": 0,
+            "total_rss": 1261821952
+          },
+          "min_free_MiB": 7645.4375,
+          "power_w": 133.59300663448383,
+          "router_unchanged": true,
+          "samples": 38737,
+          "scope_memory_peak": 701034496,
+          "temp_C_max": 81.0,
+          "trace_sha": "008a86c69244b3712c70425f60d092e5e26fc0a55b909ea719cb2cdb6a5622c4",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        },
+        "total_d2h": 50331648,
+        "total_h2d": 241328372
+      },
+      "parity": {
+        "active_s": 18.31085485999938,
+        "active_samples": 222,
+        "alloc": 1,
+        "binary_sha": "4c86ae005ebeeb647292bb5e34945ccb34e7bd4be01d0eb9452d48f6bd5d1cb4",
+        "bytes": 360681472,
+        "cold": [
+          476053504,
+          0
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "post_init_allocations": 0,
+        "process_gtt_span_B": null,
+        "process_vram_span_B": 0,
+        "request_h2d": 331568,
+        "requests": 108,
+        "shared_cooling": false,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1810.5299145299145,
+          "memory_peaks_B": {
+            "anon": 506097664,
+            "file": 608702464,
+            "swap": 0,
+            "total_rss": 1123188736
+          },
+          "min_free_MiB": 7645.4375,
+          "power_w": 126.90811965811966,
+          "router_unchanged": true,
+          "samples": 234,
+          "scope_memory_peak": 621350912,
+          "temp_C_max": 70.0,
+          "trace_sha": "50c6ba5333a42d7bd25f57664bda0e5a33641df524d44d3d3ac1ddc505b2ce1c",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        },
+        "total_d2h": 179712,
+        "total_h2d": 181153804
+      }
+    },
+    "hip": {
+      "packed": {
+        "active_s": 167.44672094192356,
+        "active_samples": 2066,
+        "alloc": 1,
+        "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+        "bytes": 360681472,
+        "cold": [
+          510210048,
+          18935808
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "post_init_allocations": 0,
+        "process_gtt_span_B": 0,
+        "process_vram_span_B": 0,
+        "request_h2d": 3359272,
+        "requests": 4165,
+        "shared_cooling": true,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 82.0,
+          "mean_clock_MHz": 1121.6891241578442,
+          "memory_peaks_B": {
+            "anon": 573460480,
+            "file": 545333248,
+            "swap": 0,
+            "total_rss": 1140854784
+          },
+          "min_free_MiB": 14220.42578125,
+          "power_w": 83.39749759384023,
+          "router_unchanged": true,
+          "samples": 2078,
+          "scope_memory_peak": 603336704,
+          "temp_C_max": 51.0,
+          "trace_sha": "c266f82e85ccffd1a047e968ef829672e5941161d22bda42defbdb87f196c6b9",
+          "voltage": "-50mV",
+          "vram_peak_B": 510210048
+        },
+        "total_d2h": 28546048,
+        "total_h2d": 184181508
+      },
+      "panel": {
+        "active_s": 3005.5996864669723,
+        "active_samples": 37087,
+        "alloc": 1,
+        "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+        "bytes": 360681472,
+        "cold": [
+          510210048,
+          18935808
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "post_init_allocations": 0,
+        "process_gtt_span_B": 0,
+        "process_vram_span_B": 0,
+        "request_h2d": 60506136,
+        "requests": 2001,
+        "shared_cooling": true,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 89.0,
+          "mean_clock_MHz": 961.0047440631823,
+          "memory_peaks_B": {
+            "anon": 654614528,
+            "file": 605589504,
+            "swap": 0,
+            "total_rss": 1282269184
+          },
+          "min_free_MiB": 13789.89453125,
+          "power_w": 109.81387638480821,
+          "router_unchanged": true,
+          "samples": 37099,
+          "scope_memory_peak": 784814080,
+          "temp_C_max": 56.0,
+          "trace_sha": "4b5ea888dd70674b283ec983ed78580c5b025a0d29812be4a3564841e32e9927",
+          "voltage": "-50mV",
+          "vram_peak_B": 510210048
+        },
+        "total_d2h": 50331648,
+        "total_h2d": 241328372
+      },
+      "parity": {
+        "active_s": 6.864347374998033,
+        "active_samples": 85,
+        "alloc": 1,
+        "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+        "bytes": 360681472,
+        "cold": [
+          510214144,
+          18935808
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "post_init_allocations": 0,
+        "process_gtt_span_B": 0,
+        "process_vram_span_B": 0,
+        "request_h2d": 331568,
+        "requests": 108,
+        "shared_cooling": false,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 86.0,
+          "mean_clock_MHz": 2121.061855670103,
+          "memory_peaks_B": {
+            "anon": 555778048,
+            "file": 541274112,
+            "swap": 0,
+            "total_rss": 1119117312
+          },
+          "min_free_MiB": 14222.421875,
+          "power_w": 192.1237113402062,
+          "router_unchanged": true,
+          "samples": 97,
+          "scope_memory_peak": 667811840,
+          "temp_C_max": 52.0,
+          "trace_sha": "46acee139d481139728841c3625c79f5ce6e5b9ee7b66d57082b4075ad829019",
+          "voltage": "-50mV",
+          "vram_peak_B": 510214144
+        },
+        "total_d2h": 179712,
+        "total_h2d": 181153804
+      }
+    }
+  },
+  "note": "Projection/trace diagnostics include instrumented D2H reads and are excluded from embedding DMA counts.",
+  "per_request": {
+    "d2h": "4*B*d",
+    "h2d": "4*T + 4*(B+1) + 12",
+    "verified_by": "wrapped calls on every native embed plus independent process totals on exit"
+  },
+  "readback_audit": {
+    "hip_at_most_49152_bytes_per_copy": {
+      "flight": {
+        "active_s": 0.7068866109475493,
+        "active_samples": 9,
+        "alloc": 1,
+        "binary_sha": "9076797852ad513912d3f0db8a763f5530a1e3158229f2dbdd13dd3c3caf90f0",
+        "bytes": 360681472,
+        "cold": [
+          510214144,
+          18935808
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 989,
+        "process_gtt_span_B": 0,
+        "process_vram_span_B": 0,
+        "requests": 96,
+        "shared_cooling": false,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 42.0,
+          "mean_clock_MHz": 1105.0,
+          "memory_peaks_B": {
+            "anon": 555241472,
+            "file": 541425664,
+            "swap": 0,
+            "total_rss": 1118732288
+          },
+          "min_free_MiB": 14222.421875,
+          "power_w": 51.142857142857146,
+          "router_unchanged": true,
+          "samples": 21,
+          "scope_memory_peak": 583802880,
+          "temp_C_max": 36.0,
+          "trace_sha": "d3cebda84a309846f1a454a164e3879d0d83d893d6113e88c244826624749e44",
+          "voltage": "-50mV",
+          "vram_peak_B": 510214144
+        },
+        "total_d2h": 4866048,
+        "total_h2d": 180836444
+      },
+      "gap_s": 0.0,
+      "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+      "length": 0,
+      "transitions": [
+        {
+          "completed": 0,
+          "counters": {
+            "drm-memory-cpu": "0 KiB",
+            "drm-memory-gtt": "18492 KiB",
+            "drm-memory-vram": "498256 KiB",
+            "drm-resident-cpu": "0",
+            "drm-resident-doorbell": "0",
+            "drm-resident-gds": "0",
+            "drm-resident-gtt": "18492 KiB",
+            "drm-resident-gws": "0",
+            "drm-resident-mmioremap": "0",
+            "drm-resident-oa": "0",
+            "drm-resident-vram": "498256 KiB",
+            "drm-shared-cpu": "0",
+            "drm-shared-doorbell": "0",
+            "drm-shared-gds": "0",
+            "drm-shared-gtt": "0",
+            "drm-shared-gws": "0",
+            "drm-shared-mmioremap": "0",
+            "drm-shared-oa": "0",
+            "drm-shared-vram": "0",
+            "drm-total-cpu": "21548 KiB",
+            "drm-total-doorbell": "0",
+            "drm-total-gds": "0",
+            "drm-total-gtt": "18504 KiB",
+            "drm-total-gws": "0",
+            "drm-total-mmioremap": "0",
+            "drm-total-oa": "0",
+            "drm-total-vram": "498256 KiB",
+            "kfd_vram_B": 593645568
+          },
+          "elapsed_s": 0.00048297399189323187
+        }
+      ]
+    },
+    "method": "One-token synthetic input repeated B=1..32 at 768d, three sweeps. Identical request shapes and total output bytes.",
+    "prior_panel": {
+      "data": {
+        "batches": 2001,
+        "input_tokens": 15102146,
+        "items": 16384,
+        "sha": "fef78cf35a51a107bb8e6d0d5cacea67e58a0efd55357a365053cc3faffd0c13",
+        "start": 0
+      },
+      "flight": {
+        "active_s": 1414.115156469983,
+        "active_samples": 17445,
+        "alloc": 1,
+        "binary_sha": "cf16d13a7b9859672bf1b3522f80ed5941826a629681e1d5fd4cb8deb82f69ce",
+        "bytes": 360681472,
+        "cold": [
+          509992960,
+          18935808
+        ],
+        "cooldowns": 4153,
+        "free": 1,
+        "graph_nodes": 749,
+        "process_gtt_span_B": 0,
+        "process_vram_span_B": 12288,
+        "requests": 2001,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 96.0,
+          "mean_clock_MHz": 2041.5111989459815,
+          "memory_peaks_B": {
+            "anon": 629207040,
+            "file": 602906624,
+            "swap": 0,
+            "total_rss": 1254146048
+          },
+          "min_free_MiB": 13528.99609375,
+          "power_w": 201.5406427221172,
+          "router_unchanged": true,
+          "samples": 17457,
+          "scope_memory_peak": 1130299392,
+          "temp_C_max": 61.0,
+          "trace_sha": "1e2aa0db58ecee593a9fc1caedf9432b27ec009086d453a7770009bf68bd52af",
+          "voltage": "-50mV",
+          "vram_peak_B": 510005248
+        },
+        "total_d2h": 50331648,
+        "total_h2d": 241328372
+      },
+      "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f"
+    },
+    "prior_single_copy": {
+      "flight": {
+        "active_s": 3.3820724110119045,
+        "active_samples": 42,
+        "alloc": 1,
+        "binary_sha": "cf16d13a7b9859672bf1b3522f80ed5941826a629681e1d5fd4cb8deb82f69ce",
+        "bytes": 360681472,
+        "cold": [
+          509997056,
+          18935808
+        ],
+        "cooldowns": 0,
+        "free": 1,
+        "graph_nodes": 749,
+        "process_gtt_span_B": 0,
+        "process_vram_span_B": 12288,
+        "requests": 96,
+        "startup_h2d": 180822236,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 43.0,
+          "mean_clock_MHz": 937.6851851851852,
+          "memory_peaks_B": {
+            "anon": 553684992,
+            "file": 542248960,
+            "swap": 0,
+            "total_rss": 1117966336
+          },
+          "min_free_MiB": 13960.16796875,
+          "power_w": 45.5,
+          "router_unchanged": true,
+          "samples": 54,
+          "scope_memory_peak": 582545408,
+          "temp_C_max": 39.0,
+          "trace_sha": "0119edfee426ee6564b0ed2130e3b9d832ccca87ede9ffb33463de8920ce8fa5",
+          "voltage": "-50mV",
+          "vram_peak_B": 510009344
+        },
+        "total_d2h": 4866048,
+        "total_h2d": 180836444
+      },
+      "gap_s": 0.02,
+      "image": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+      "length": 0,
+      "transitions": [
+        {
+          "completed": 0,
+          "counters": {
+            "drm-memory-cpu": "0 KiB",
+            "drm-memory-gtt": "18492 KiB",
+            "drm-memory-vram": "498044 KiB",
+            "drm-resident-cpu": "0",
+            "drm-resident-doorbell": "0",
+            "drm-resident-gds": "0",
+            "drm-resident-gtt": "18492 KiB",
+            "drm-resident-gws": "0",
+            "drm-resident-mmioremap": "0",
+            "drm-resident-oa": "0",
+            "drm-resident-vram": "498044 KiB",
+            "drm-shared-cpu": "0",
+            "drm-shared-doorbell": "0",
+            "drm-shared-gds": "0",
+            "drm-shared-gtt": "0",
+            "drm-shared-gws": "0",
+            "drm-shared-mmioremap": "0",
+            "drm-shared-oa": "0",
+            "drm-shared-vram": "0",
+            "drm-total-cpu": "21516 KiB",
+            "drm-total-doorbell": "0",
+            "drm-total-gds": "0",
+            "drm-total-gtt": "18504 KiB",
+            "drm-total-gws": "0",
+            "drm-total-mmioremap": "0",
+            "drm-total-oa": "0",
+            "drm-total-vram": "498044 KiB",
+            "kfd_vram_B": 593428480
+          },
+          "elapsed_s": 0.00048433407209813595
+        },
+        {
+          "completed": 22,
+          "counters": {
+            "drm-memory-cpu": "0 KiB",
+            "drm-memory-gtt": "18492 KiB",
+            "drm-memory-vram": "498056 KiB",
+            "drm-resident-cpu": "0",
+            "drm-resident-doorbell": "0",
+            "drm-resident-gds": "0",
+            "drm-resident-gtt": "18492 KiB",
+            "drm-resident-gws": "0",
+            "drm-resident-mmioremap": "0",
+            "drm-resident-oa": "0",
+            "drm-resident-vram": "498056 KiB",
+            "drm-shared-cpu": "0",
+            "drm-shared-doorbell": "0",
+            "drm-shared-gds": "0",
+            "drm-shared-gtt": "0",
+            "drm-shared-gws": "0",
+            "drm-shared-mmioremap": "0",
+            "drm-shared-oa": "0",
+            "drm-shared-vram": "0",
+            "drm-total-cpu": "21516 KiB",
+            "drm-total-doorbell": "0",
+            "drm-total-gds": "0",
+            "drm-total-gtt": "18504 KiB",
+            "drm-total-gws": "0",
+            "drm-total-mmioremap": "0",
+            "drm-total-oa": "0",
+            "drm-total-vram": "498056 KiB",
+            "kfd_vram_B": 593428480
+          },
+          "elapsed_s": 0.7207547620637342
+        }
+      ]
+    }
+  },
+  "soft_junction_C": 93
+}

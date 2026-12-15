@@ -1,0 +1,638 @@
+{
+  "abi_mode": "local report-only, no LTS qualification",
+  "devices": {
+    "cuda-sm_61": {
+      "dev_build": {
+        "paradox-primitives": {
+          "arch": "sm_61",
+          "backend": "cuda",
+          "binary_sha256": "d29da6f1b1964b7477e3c0df96c2fbc915efd0b089b98efa4556dff49e20cf2b",
+          "kernel_count": 226,
+          "max_regs": 226,
+          "max_v2_smem_bytes": 16416,
+          "ptx_unmasked_warp_ops": 0,
+          "ptx_warp_sync_ops": 2584,
+          "ptxas_kernel_count": 149,
+          "sass_warp_ops": {
+            "SHFL": 2429,
+            "VOTE": 255,
+            "WARPSYNC": 0
+          },
+          "spills": 0,
+          "status": "PASS"
+        },
+        "paradox-run": {
+          "arch": "sm_61",
+          "backend": "cuda",
+          "binary_sha256": "a951ffb287f409317b178e470b9c7338b1fe917703ad30c4e6d8a5a2da55a9bb",
+          "kernel_count": 310,
+          "max_regs": 226,
+          "max_v2_smem_bytes": 16416,
+          "ptx_unmasked_warp_ops": 0,
+          "ptx_warp_sync_ops": 3408,
+          "ptxas_kernel_count": 149,
+          "sass_warp_ops": {
+            "SHFL": 3180,
+            "VOTE": 271,
+            "WARPSYNC": 0
+          },
+          "spills": 0,
+          "status": "PASS"
+        }
+      },
+      "elf": {
+        "build_host_path_count": 0,
+        "ceilings": {
+          "GLIBC": "2.35",
+          "GLIBCXX": "3.4.30"
+        },
+        "elf_count": 3,
+        "files": [
+          {
+            "abi_violations": {
+              "GLIBC": {
+                "ceiling": "2.35",
+                "required": "2.38"
+              },
+              "GLIBCXX": {
+                "ceiling": "3.4.30",
+                "required": "3.4.32"
+              }
+            },
+            "build_host_paths": [],
+            "dynamic": {
+              "needed": [
+                "libz.so.1",
+                "libstdc++.so.6",
+                "libm.so.6",
+                "libgcc_s.so.1",
+                "libc.so.6",
+                "ld-linux-x86-64.so.2"
+              ],
+              "rpath": [],
+              "runpath": []
+            },
+            "forbidden_needed": [],
+            "path": "cuda-sm_61/paradox-primitives",
+            "required_versions": {
+              "GLIBC": "2.38",
+              "GLIBCXX": "3.4.32"
+            }
+          },
+          {
+            "abi_violations": {
+              "GLIBC": {
+                "ceiling": "2.35",
+                "required": "2.38"
+              },
+              "GLIBCXX": {
+                "ceiling": "3.4.30",
+                "required": "3.4.32"
+              }
+            },
+            "build_host_paths": [],
+            "dynamic": {
+              "needed": [
+                "libz.so.1",
+                "libstdc++.so.6",
+                "libm.so.6",
+                "libgcc_s.so.1",
+                "libc.so.6",
+                "ld-linux-x86-64.so.2"
+              ],
+              "rpath": [],
+              "runpath": []
+            },
+            "forbidden_needed": [],
+            "path": "cuda-sm_61/paradox-run",
+            "required_versions": {
+              "GLIBC": "2.38",
+              "GLIBCXX": "3.4.32"
+            }
+          },
+          {
+            "abi_violations": {
+              "GLIBC": {
+                "ceiling": "2.35",
+                "required": "2.43"
+              }
+            },
+            "build_host_paths": [],
+            "dynamic": {
+              "needed": [
+                "libxkbcommon.so.0",
+                "libgcc_s.so.1",
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": [],
+              "runpath": []
+            },
+            "forbidden_needed": [],
+            "path": "paradox-ui",
+            "required_versions": {
+              "GLIBC": "2.43",
+              "GLIBCXX": null
+            }
+          }
+        ],
+        "files_over_abi_ceiling": 3,
+        "forbidden_needed_count": 0,
+        "max_required": {
+          "GLIBC": "2.43",
+          "GLIBCXX": "3.4.32"
+        },
+        "report_only": true,
+        "schema_version": 1,
+        "status": "PASS"
+      },
+      "files": {
+        "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "NOTICE": "08f739fb5184a4e4bc0526383be1fbe249d04aba5261c7af24d51611210bc6cf",
+        "README.md": "2e03f7469c0ae97ce1ec81acaabe20ffc382c760944d3eed95dcd9c2f2085a08",
+        "bin/cuda-sm_61/paradox-primitives": "56fe34b9692869fdd541ea2ef6d1ece5f41a3f9bc8f8d6bf7260b50762bc957c",
+        "bin/cuda-sm_61/paradox-run": "068830aac9eb6895377a6c47a641d5caeda60438aca4add37b60c3c289f8fb09",
+        "bin/paradox-ui": "735a7fd3f65db77b538df0e4ffd7654471ee8b65b8bba6503893053aec21a977",
+        "manifests/embeddinggemma-2-probe.json": "78064736550665e36da79c081ee78af07236c519ea5a5282e66d615382f737e2",
+        "manifests/models.json": "49a7169bd9ff30c8fb805dfe3bd42810eae2d2df29928a302385f9100a044428",
+        "models/EmbeddingGemma-2-270M-idp-v2-v0.7.pdx": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "models/NOTICE": "47505aa9a1c076b07e4c931a033078c3244bd9f1390a4407754d10f5f8607d25",
+        "models/config_sentence_transformers.json": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+        "models/tokenizer.json": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+        "paradox-probe": "728bcaea036f3c383309419138215103c9472dae6f4456b6b0abc567a74f5790",
+        "profiles/sm_61.json": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+      },
+      "kit_build": {
+        "paradox-primitives": {
+          "arch": "sm_61",
+          "backend": "cuda",
+          "binary_sha256": "56fe34b9692869fdd541ea2ef6d1ece5f41a3f9bc8f8d6bf7260b50762bc957c",
+          "kernel_count": 226,
+          "max_regs": 226,
+          "max_v2_smem_bytes": 16416,
+          "ptx_unmasked_warp_ops": 0,
+          "ptx_warp_sync_ops": 2584,
+          "ptxas_kernel_count": 149,
+          "sass_warp_ops": {
+            "SHFL": 2429,
+            "VOTE": 255,
+            "WARPSYNC": 0
+          },
+          "spills": 0,
+          "status": "PASS"
+        },
+        "paradox-run": {
+          "arch": "sm_61",
+          "backend": "cuda",
+          "binary_sha256": "068830aac9eb6895377a6c47a641d5caeda60438aca4add37b60c3c289f8fb09",
+          "kernel_count": 310,
+          "max_regs": 226,
+          "max_v2_smem_bytes": 16416,
+          "ptx_unmasked_warp_ops": 0,
+          "ptx_warp_sync_ops": 3408,
+          "ptxas_kernel_count": 149,
+          "sass_warp_ops": {
+            "SHFL": 3180,
+            "VOTE": 271,
+            "WARPSYNC": 0
+          },
+          "spills": 0,
+          "status": "PASS"
+        }
+      },
+      "pii_hits": 0,
+      "serve": {
+        "backend": "cuda",
+        "binary_sha": "068830aac9eb6895377a6c47a641d5caeda60438aca4add37b60c3c289f8fb09",
+        "direct_vector_match": true,
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.11356570399948396,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.1872384269954637,
+        "telemetry": {
+          "backend": "cuda",
+          "gtt_peak_B": null,
+          "hotspot_C_max": null,
+          "mean_clock_MHz": 1911.0,
+          "memory_peaks_B": {
+            "anon": 783519744,
+            "file": 453083136,
+            "swap": 0,
+            "total_rss": 1433722880
+          },
+          "min_free_MiB": 7645.6875,
+          "power_w": 39.21941176470588,
+          "router_unchanged": true,
+          "samples": 17,
+          "scope_memory_peak": 1277747200,
+          "temp_C_max": 24.0,
+          "trace_sha": "654c3ae4ce45d5e75c96269e8354a78348d524de661bb11784e9afdb36058b7b",
+          "voltage": null,
+          "vram_peak_B": 476053504
+        }
+      },
+      "stage3_operators": {
+        "artifact_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "exit_traffic": [
+          1,
+          360681472,
+          1
+        ],
+        "q8_scales_dots_fp32_sha256": "03859502f021706a67b26b12fd7b72d0ef125356fc2255efd82bd4fd20f2b797",
+        "returncode": 0,
+        "status": "PASS",
+        "task": "embedding"
+      },
+      "stage4_qualify": {
+        "artifact_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "exit_traffic": [
+          1,
+          360681472,
+          1
+        ],
+        "mrl": {
+          "128": {
+            "max_norm_error": 3.572693962894391e-08,
+            "min_cosine": 0.9999999999999992,
+            "top1_matches": true
+          },
+          "256": {
+            "max_norm_error": 6.65729091853251e-08,
+            "min_cosine": 0.999999999999999,
+            "top1_matches": true
+          },
+          "512": {
+            "max_norm_error": 1.0045217990750643e-07,
+            "min_cosine": 0.9999999999999993,
+            "top1_matches": true
+          },
+          "768": {
+            "max_norm_error": 9.133876133216035e-08,
+            "min_cosine": 0.9999999999999998,
+            "top1_matches": true
+          }
+        },
+        "returncode": 0,
+        "status": "PASS",
+        "task": "embedding"
+      },
+      "stages": {
+        "stage0_inventory.json": "PASS",
+        "stage1_primitives.json": "PASS",
+        "stage2_microbench.json": "PASS",
+        "stage3_operators.json": "PASS",
+        "stage4_qualify.json": "PASS"
+      },
+      "sums_sha": "f38f6da8d8ffaff2424adba5f979d7d29f43b91a78518d719cfdd24ac767fa28",
+      "symlinks": false,
+      "telemetry": {
+        "backend": "cuda",
+        "gtt_peak_B": null,
+        "hotspot_C_max": null,
+        "mean_clock_MHz": 1472.8367346938776,
+        "memory_peaks_B": {
+          "anon": 902217728,
+          "file": 469807104,
+          "swap": 0,
+          "total_rss": 1385639936
+        },
+        "min_free_MiB": 7629.6875,
+        "power_w": 31.42091836734694,
+        "router_unchanged": true,
+        "samples": 49,
+        "scope_memory_peak": 1277747200,
+        "temp_C_max": 24.0,
+        "trace_sha": "a65227b4e59b33059c57f05c42c021ca9c355d7fabba1ca8aa57ee4d3f3d5d3d",
+        "voltage": null,
+        "vram_peak_B": 0
+      },
+      "zip_sha256": "4e2d63b303fe296c99cc09713d837c679d6a09c008a5916cf5eead138d54107c",
+      "zip_verified": 6
+    },
+    "hip-gfx1030": {
+      "dev_build": {
+        "paradox-primitives": {
+          "arch": "gfx1030",
+          "backend": "hip",
+          "binary_sha256": "dbebff35578f914717ba42391c5aa6218e836748086513f13b5f0c0a39ded400",
+          "kernel_count": 398,
+          "max_sgpr": 83,
+          "max_v2_lds_bytes": 0,
+          "max_vgpr": 127,
+          "spills": 0,
+          "status": "PASS",
+          "wavefront_size": 32
+        },
+        "paradox-run": {
+          "arch": "gfx1030",
+          "backend": "hip",
+          "binary_sha256": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+          "kernel_count": 482,
+          "max_sgpr": 83,
+          "max_v2_lds_bytes": 16416,
+          "max_vgpr": 143,
+          "spills": 0,
+          "status": "PASS",
+          "wavefront_size": 32
+        }
+      },
+      "elf": {
+        "build_host_path_count": 0,
+        "ceilings": {
+          "GLIBC": "2.35",
+          "GLIBCXX": "3.4.30"
+        },
+        "elf_count": 3,
+        "files": [
+          {
+            "abi_violations": {
+              "GLIBC": {
+                "ceiling": "2.35",
+                "required": "2.38"
+              },
+              "GLIBCXX": {
+                "ceiling": "3.4.30",
+                "required": "3.4.32"
+              }
+            },
+            "build_host_paths": [],
+            "dynamic": {
+              "needed": [
+                "libz.so.1",
+                "libamdhip64.so.7",
+                "libstdc++.so.6",
+                "libm.so.6",
+                "libgcc_s.so.1",
+                "libc.so.6"
+              ],
+              "rpath": [],
+              "runpath": []
+            },
+            "forbidden_needed": [],
+            "path": "hip-gfx1030/paradox-primitives",
+            "required_versions": {
+              "GLIBC": "2.38",
+              "GLIBCXX": "3.4.32"
+            }
+          },
+          {
+            "abi_violations": {
+              "GLIBC": {
+                "ceiling": "2.35",
+                "required": "2.38"
+              },
+              "GLIBCXX": {
+                "ceiling": "3.4.30",
+                "required": "3.4.32"
+              }
+            },
+            "build_host_paths": [],
+            "dynamic": {
+              "needed": [
+                "libz.so.1",
+                "libamdhip64.so.7",
+                "libstdc++.so.6",
+                "libm.so.6",
+                "libgcc_s.so.1",
+                "libc.so.6",
+                "ld-linux-x86-64.so.2"
+              ],
+              "rpath": [],
+              "runpath": []
+            },
+            "forbidden_needed": [],
+            "path": "hip-gfx1030/paradox-run",
+            "required_versions": {
+              "GLIBC": "2.38",
+              "GLIBCXX": "3.4.32"
+            }
+          },
+          {
+            "abi_violations": {
+              "GLIBC": {
+                "ceiling": "2.35",
+                "required": "2.43"
+              }
+            },
+            "build_host_paths": [],
+            "dynamic": {
+              "needed": [
+                "libxkbcommon.so.0",
+                "libgcc_s.so.1",
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": [],
+              "runpath": []
+            },
+            "forbidden_needed": [],
+            "path": "paradox-ui",
+            "required_versions": {
+              "GLIBC": "2.43",
+              "GLIBCXX": null
+            }
+          }
+        ],
+        "files_over_abi_ceiling": 3,
+        "forbidden_needed_count": 0,
+        "max_required": {
+          "GLIBC": "2.43",
+          "GLIBCXX": "3.4.32"
+        },
+        "report_only": true,
+        "schema_version": 1,
+        "status": "PASS"
+      },
+      "files": {
+        "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "NOTICE": "08f739fb5184a4e4bc0526383be1fbe249d04aba5261c7af24d51611210bc6cf",
+        "README.md": "2e03f7469c0ae97ce1ec81acaabe20ffc382c760944d3eed95dcd9c2f2085a08",
+        "bin/hip-gfx1030/paradox-primitives": "dbebff35578f914717ba42391c5aa6218e836748086513f13b5f0c0a39ded400",
+        "bin/hip-gfx1030/paradox-run": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "bin/paradox-ui": "735a7fd3f65db77b538df0e4ffd7654471ee8b65b8bba6503893053aec21a977",
+        "manifests/embeddinggemma-2-probe.json": "78064736550665e36da79c081ee78af07236c519ea5a5282e66d615382f737e2",
+        "manifests/models.json": "49a7169bd9ff30c8fb805dfe3bd42810eae2d2df29928a302385f9100a044428",
+        "models/EmbeddingGemma-2-270M-idp-v2-v0.7.pdx": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "models/NOTICE": "47505aa9a1c076b07e4c931a033078c3244bd9f1390a4407754d10f5f8607d25",
+        "models/config_sentence_transformers.json": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+        "models/tokenizer.json": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+        "paradox-probe": "728bcaea036f3c383309419138215103c9472dae6f4456b6b0abc567a74f5790",
+        "profiles/gfx1030.json": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600"
+      },
+      "kit_build": {
+        "paradox-primitives": {
+          "arch": "gfx1030",
+          "backend": "hip",
+          "binary_sha256": "dbebff35578f914717ba42391c5aa6218e836748086513f13b5f0c0a39ded400",
+          "kernel_count": 398,
+          "max_sgpr": 83,
+          "max_v2_lds_bytes": 0,
+          "max_vgpr": 127,
+          "spills": 0,
+          "status": "PASS",
+          "wavefront_size": 32
+        },
+        "paradox-run": {
+          "arch": "gfx1030",
+          "backend": "hip",
+          "binary_sha256": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+          "kernel_count": 482,
+          "max_sgpr": 83,
+          "max_v2_lds_bytes": 16416,
+          "max_vgpr": 143,
+          "spills": 0,
+          "status": "PASS",
+          "wavefront_size": 32
+        }
+      },
+      "pii_hits": 0,
+      "serve": {
+        "backend": "hip",
+        "binary_sha": "3d9afe49739e7d0414f00a2519cd7a9eaf747925d88a1303b9f05f86de95bd6b",
+        "direct_vector_match": true,
+        "init": {
+          "arena_bytes": 360681472,
+          "malloc_calls": 1,
+          "ready": true,
+          "topology": "ENCODER"
+        },
+        "models": [
+          {
+            "id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+            "object": "model",
+            "owned_by": "local",
+            "task": "embedding"
+          }
+        ],
+        "released": true,
+        "shutdown": {
+          "deadline_s": 3,
+          "elapsed_s": 0.06347093600197695,
+          "escalated": false,
+          "exit_code": 0,
+          "signal": "SIGTERM"
+        },
+        "startup_s": 1.0327716629981296,
+        "telemetry": {
+          "backend": "hip",
+          "gtt_peak_B": 18935808,
+          "hotspot_C_max": 42.0,
+          "mean_clock_MHz": 254.35714285714286,
+          "memory_peaks_B": {
+            "anon": 810926080,
+            "file": 395628544,
+            "swap": 0,
+            "total_rss": 1408040960
+          },
+          "min_free_MiB": 14429.1640625,
+          "power_w": 37.57142857142857,
+          "router_unchanged": true,
+          "samples": 14,
+          "scope_memory_peak": 1296011264,
+          "temp_C_max": 37.0,
+          "trace_sha": "89029fcdbb8dee2c4d27f2e26a6704c97957be65ddac358ced35dea2c22df733",
+          "voltage": "-50mV",
+          "vram_peak_B": 510210048
+        }
+      },
+      "stage3_operators": {
+        "artifact_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "exit_traffic": [
+          1,
+          360681472,
+          1
+        ],
+        "q8_scales_dots_fp32_sha256": "03859502f021706a67b26b12fd7b72d0ef125356fc2255efd82bd4fd20f2b797",
+        "returncode": 0,
+        "status": "PASS",
+        "task": "embedding"
+      },
+      "stage4_qualify": {
+        "artifact_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "exit_traffic": [
+          1,
+          360681472,
+          1
+        ],
+        "mrl": {
+          "128": {
+            "max_norm_error": 3.572693962894391e-08,
+            "min_cosine": 0.9999999999999992,
+            "top1_matches": true
+          },
+          "256": {
+            "max_norm_error": 6.65729091853251e-08,
+            "min_cosine": 0.999999999999999,
+            "top1_matches": true
+          },
+          "512": {
+            "max_norm_error": 1.0045217990750643e-07,
+            "min_cosine": 0.9999999999999993,
+            "top1_matches": true
+          },
+          "768": {
+            "max_norm_error": 9.133876133216035e-08,
+            "min_cosine": 0.9999999999999998,
+            "top1_matches": true
+          }
+        },
+        "returncode": 0,
+        "status": "PASS",
+        "task": "embedding"
+      },
+      "stages": {
+        "stage0_inventory.json": "PASS",
+        "stage1_primitives.json": "PASS",
+        "stage2_microbench.json": "PASS",
+        "stage3_operators.json": "PASS",
+        "stage4_qualify.json": "PASS"
+      },
+      "sums_sha": "8123807a9d8d8f9edd50c4240d67fab6b9ad6c92b74a124c8a48bd76ee2516fd",
+      "symlinks": false,
+      "telemetry": {
+        "backend": "hip",
+        "gtt_peak_B": 0,
+        "hotspot_C_max": 42.0,
+        "mean_clock_MHz": 296.15555555555557,
+        "memory_peaks_B": {
+          "anon": 877752320,
+          "file": 454803456,
+          "swap": 0,
+          "total_rss": 1354145792
+        },
+        "min_free_MiB": 14391.16796875,
+        "power_w": 38.355555555555554,
+        "router_unchanged": true,
+        "samples": 45,
+        "scope_memory_peak": 1296011264,
+        "temp_C_max": 37.0,
+        "trace_sha": "03186c149ff77cf96e73711365bbc077fb38dcb94b7c33a6e3685d0e60451931",
+        "voltage": "-50mV",
+        "vram_peak_B": 0
+      },
+      "zip_sha256": "d6b24a49d813f2c809aae49e6d2bc627545f5e35662c65f0dd7d84e68ab837a4",
+      "zip_verified": 6
+    }
+  },
+  "probe": "0.2.6",
+  "source": "private offline copies under /tmp"
+}

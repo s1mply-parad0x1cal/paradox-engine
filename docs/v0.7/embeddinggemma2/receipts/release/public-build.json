@@ -1,0 +1,251 @@
+{
+  "scope": "Clean public source snapshot, local ABI and device code checks only",
+  "targets": [
+    "cuda-sm_61",
+    "hip-gfx1030"
+  ],
+  "elf": {
+    "schema_version": 1,
+    "status": "PASS",
+    "report_only": true,
+    "ceilings": {
+      "GLIBC": "2.35",
+      "GLIBCXX": "3.4.30"
+    },
+    "max_required": {
+      "GLIBC": "2.43",
+      "GLIBCXX": "3.4.32"
+    },
+    "elf_count": 5,
+    "forbidden_needed_count": 0,
+    "build_host_path_count": 0,
+    "files_over_abi_ceiling": 5,
+    "files": [
+      {
+        "path": "cuda-sm_61/paradox-primitives",
+        "dynamic": {
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "rpath": [],
+          "runpath": []
+        },
+        "required_versions": {
+          "GLIBC": "2.38",
+          "GLIBCXX": "3.4.32"
+        },
+        "forbidden_needed": [],
+        "build_host_paths": [],
+        "abi_violations": {
+          "GLIBC": {
+            "required": "2.38",
+            "ceiling": "2.35"
+          },
+          "GLIBCXX": {
+            "required": "3.4.32",
+            "ceiling": "3.4.30"
+          }
+        }
+      },
+      {
+        "path": "cuda-sm_61/paradox-run",
+        "dynamic": {
+          "needed": [
+            "libz.so.1",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "rpath": [],
+          "runpath": []
+        },
+        "required_versions": {
+          "GLIBC": "2.38",
+          "GLIBCXX": "3.4.32"
+        },
+        "forbidden_needed": [],
+        "build_host_paths": [],
+        "abi_violations": {
+          "GLIBC": {
+            "required": "2.38",
+            "ceiling": "2.35"
+          },
+          "GLIBCXX": {
+            "required": "3.4.32",
+            "ceiling": "3.4.30"
+          }
+        }
+      },
+      {
+        "path": "hip-gfx1030/paradox-primitives",
+        "dynamic": {
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "rpath": [],
+          "runpath": []
+        },
+        "required_versions": {
+          "GLIBC": "2.38",
+          "GLIBCXX": "3.4.32"
+        },
+        "forbidden_needed": [],
+        "build_host_paths": [],
+        "abi_violations": {
+          "GLIBC": {
+            "required": "2.38",
+            "ceiling": "2.35"
+          },
+          "GLIBCXX": {
+            "required": "3.4.32",
+            "ceiling": "3.4.30"
+          }
+        }
+      },
+      {
+        "path": "hip-gfx1030/paradox-run",
+        "dynamic": {
+          "needed": [
+            "libz.so.1",
+            "libamdhip64.so.7",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ],
+          "rpath": [],
+          "runpath": []
+        },
+        "required_versions": {
+          "GLIBC": "2.38",
+          "GLIBCXX": "3.4.32"
+        },
+        "forbidden_needed": [],
+        "build_host_paths": [],
+        "abi_violations": {
+          "GLIBC": {
+            "required": "2.38",
+            "ceiling": "2.35"
+          },
+          "GLIBCXX": {
+            "required": "3.4.32",
+            "ceiling": "3.4.30"
+          }
+        }
+      },
+      {
+        "path": "release/paradox-ui",
+        "dynamic": {
+          "needed": [
+            "libxkbcommon.so.0",
+            "libgcc_s.so.1",
+            "libm.so.6",
+            "libc.so.6"
+          ],
+          "rpath": [],
+          "runpath": []
+        },
+        "required_versions": {
+          "GLIBC": "2.43",
+          "GLIBCXX": null
+        },
+        "forbidden_needed": [],
+        "build_host_paths": [],
+        "abi_violations": {
+          "GLIBC": {
+            "required": "2.43",
+            "ceiling": "2.35"
+          }
+        }
+      }
+    ]
+  },
+  "kernels": {
+    "hip-gfx1030/paradox-run": {
+      "backend": "hip",
+      "arch": "gfx1030",
+      "status": "PASS",
+      "kernel_count": 482,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_v2_lds_bytes": 16416,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "71218ed208d4836f88de0668d4b48b1f41a149a30ac1d19c877a3b21607a6975",
+      "device_text_matches_qualified": true,
+      "compared_sections": 13
+    },
+    "hip-gfx1030/paradox-primitives": {
+      "backend": "hip",
+      "arch": "gfx1030",
+      "status": "PASS",
+      "kernel_count": 398,
+      "max_vgpr": 127,
+      "max_sgpr": 83,
+      "max_v2_lds_bytes": 0,
+      "spills": 0,
+      "wavefront_size": 32,
+      "binary_sha256": "0e3ed26553ffce3ed36fd8df6d7234916d553b804b63e334ca50b6e8a652af2e",
+      "device_text_matches_qualified": true,
+      "compared_sections": 13
+    },
+    "cuda-sm_61/paradox-run": {
+      "backend": "cuda",
+      "arch": "sm_61",
+      "status": "PASS",
+      "kernel_count": 310,
+      "ptxas_kernel_count": 149,
+      "max_regs": 226,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 3408,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 3180,
+        "VOTE": 271,
+        "WARPSYNC": 0
+      },
+      "binary_sha256": "ec70ab01f832bed78de4c29164341827de1a83454b08ce0697de24b42b74bab6",
+      "device_text_matches_qualified": true,
+      "compared_sections": 310
+    },
+    "cuda-sm_61/paradox-primitives": {
+      "backend": "cuda",
+      "arch": "sm_61",
+      "status": "PASS",
+      "kernel_count": 226,
+      "ptxas_kernel_count": 149,
+      "max_regs": 226,
+      "max_v2_smem_bytes": 16416,
+      "spills": 0,
+      "ptx_warp_sync_ops": 2584,
+      "ptx_unmasked_warp_ops": 0,
+      "sass_warp_ops": {
+        "SHFL": 2429,
+        "VOTE": 255,
+        "WARPSYNC": 0
+      },
+      "binary_sha256": "1414157ad9139f3d85b77d0a51ce8c09f00e07ebe18c2c6a2b8edcaeec9aa125",
+      "device_text_matches_qualified": true,
+      "compared_sections": 226
+    }
+  },
+  "tests": {
+    "rust": 10,
+    "python": 6
+  },
+  "lts_release": false
+}

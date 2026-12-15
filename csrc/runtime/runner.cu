@@ -39,6 +39,33 @@ inline void require(bool condition, const char *message) {
         throw std::runtime_error(message);
 }
 
+#ifdef PDX_SERVER
+using pdx::server::quitting;
+#else
+inline volatile sig_atomic_t quitting = 0;
+#endif
+
+inline void check_stop() {
+    if (quitting)
+        throw std::runtime_error("request interrupted");
+}
+
+// Opt-in for correctness replays only. Never pace timed queries here.
+inline void panel_cooldown(const char *sensor) {
+    if (!sensor)
+        return;
+    auto deadline = Clock::now() + std::chrono::seconds(60);
+    for (int threshold = 88000;; threshold = 70000) {
+        check_stop();
+        int junction = 0;
+        require(bool(std::ifstream(sensor) >> junction) && junction > 0, "missing panel junction sensor");
+        require(junction < 100000 && Clock::now() < deadline, "panel junction stop");
+        if (junction <= threshold)
+            return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
+
 inline void write_inventory_receipt(const string &json, const char *out_path) {
     std::cerr << json << "\n" << std::flush;
     if (out_path != nullptr && out_path[0] != '\0') {
@@ -977,6 +1004,7 @@ struct Runtime {
 #include "runner_v2.inc"
 
     void step(int k, bool hot, int maxpos, bool allow_sync = false) {
+        check_stop();
         if (is_moe_qsa) {
             Verdict v{};
             v2_run_step_eager_or_graphed(k, hot, false, v);
@@ -1065,6 +1093,7 @@ struct Runtime {
     }
 
     void pref(const int *tokens, int m, int pos, bool use_mtp) {
+        check_stop();
         if (is_moe_qsa) {
             v2_pref(tokens, m, pos, use_mtp);
             return;
@@ -1165,6 +1194,7 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
             int m = chunk(row.targets.back() - p, r.coexist.enabled ? r.coexist.prefill_chunk : 512);
             r.pref(row.ids.data() + p, m, p, false);
             while (next < 256 && row.targets[next] - 1 < p + m) {
+                check_stop();
                 int t = row.targets[next] - 1 - p, n = 1;
                 while (n < batch && next + n < 256 && row.targets[next + n] == row.targets[next] + n && t + n < m)
                     n++;
@@ -1231,6 +1261,7 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     auto begin = Clock::now();
     r.coexist.last_sync = begin;
     while (int(tokens.size()) < length) {
+        check_stop();
         Verdict v{};
         if (r.is_moe_qsa) {
             int cur_k = (steps == 0 && pos == 0 && k > 0) ? 0 : k;
@@ -1980,12 +2011,21 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
 
 } // namespace pdx::runtime
 
+#include "encoder.cuh"
+
 #ifdef PDX_SERVER
 #include "../server/session.inc"
 #endif
 
 int main(int argc, char **argv) try {
     using namespace pdx::runtime;
+    struct sigaction action{};
+    action.sa_handler = [](int) { quitting = 1; };
+    sigemptyset(&action.sa_mask);
+    require(sigaction(SIGTERM, &action, nullptr) == 0 && sigaction(SIGINT, &action, nullptr) == 0,
+            "cannot install stop handlers");
+    if (argc >= 2 && string(argv[1]) == "--embed")
+        return pdx::encoder::run(argc, argv);
 #ifdef PDX_SERVER
     if (argc >= 2 && string(argv[1]) == "--serve")
         return serve_main(argc, argv);
@@ -2150,14 +2190,7 @@ int main(int argc, char **argv) try {
     r.coexist.yield_budget_ms = cli_yield_budget_ms;
     r.coexist.yield_us = cli_yield_us;
 #ifdef PDX_SERVER
-    if (cli_coexist) {
-        struct sigaction act{};
-        act.sa_handler = [](int) { pdx::server::quitting = 1; };
-        sigemptyset(&act.sa_mask);
-        sigaction(SIGTERM, &act, nullptr);
-        sigaction(SIGINT, &act, nullptr);
-        r.coexist.poll_interrupt = true;
-    }
+    r.coexist.poll_interrupt = cli_coexist;
 #endif
     if (r.use_replay)
         r.initialize_dispatch(mode == "score" || mode == "perplexity");
@@ -2224,8 +2257,11 @@ int main(int argc, char **argv) try {
             int k = std::stoi(pargv[6]);
             string dm(pargv[7]);
             require(cnt >= 1 && cnt <= int(rows.size()) && (dm == "hot" || dm == "full"), "invalid panel-generate");
-            for (int row = 0; row < cnt; ++row)
+            const char *junction = cli_coexist ? std::getenv("PDX_PANEL_HOTSPOT") : nullptr;
+            for (int row = 0; row < cnt; ++row) {
+                panel_cooldown(junction);
                 generate(r, rows[row].ids, len, k, dm == "hot", true, false);
+            }
         } else if (mode == "perplexity") {
             require(pargc >= 4 && pargc <= 6, "perplexity TOKENS.i32 [CTX_LEN] [STRIDE]");
             size_t n = std::filesystem::file_size(pargv[3]);
@@ -2256,10 +2292,11 @@ int main(int argc, char **argv) try {
             }
         } else
             throw std::runtime_error("unknown command");
+        check_stop();
         if (r.use_replay)
             r.finish_dispatch();
     } catch (const std::exception &e) {
-        if (r.use_replay) {
+        if (r.use_replay && !quitting) {
             std::cerr << "PDX_WORKER_FAILURE " << e.what() << std::endl;
             Runtime::qualify_barrier("PDX_MEASUREMENT_FAILED", "release");
         }

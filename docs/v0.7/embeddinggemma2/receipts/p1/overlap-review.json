@@ -1,0 +1,47 @@
+{
+  "status": "superseded_calibration_overlap",
+  "superseded_commit": "d866df4d14ac",
+  "superseded_artifact_sha256": "5017bb969bbb55704f03e7c6c9753906f087dfc8965b82f01664cd4d392ce6be",
+  "input_sha": "fa77cfd42c2756090a97d3cebd110dcca2a17340818d5fc60809627ab78a9ef8",
+  "matches": {
+    "COIRCodeSearchNetRetrieval": {
+      "identical_raw_strings": 94,
+      "judged_positive_documents": 1,
+      "paired_query_and_positive": 0,
+      "train_queries_to_documents": 70,
+      "validation_queries_to_documents": 24
+    },
+    "CodeSearchNetRetrieval": {
+      "identical_raw_strings": 1,
+      "judged_positive_documents": 0,
+      "paired_query_and_positive": 0,
+      "train_queries_to_queries": 1
+    }
+  },
+  "private_exclusions_sha256": "37cfb7d87fd3aa6c180469f107bbb605322062e207dbcd684f567b78594d5bca",
+  "same_token_inputs": [
+    {
+      "input_token_count": 18,
+      "input_token_sha256": "7440438394cd448c6f37d39370a0c7483d508470c85fae8f6ceb4130b9c4be81",
+      "judged_positive_comparison": [
+        {
+          "character_sequence_ratio": 0.8790814495873699,
+          "exact_body": false,
+          "five_word_jaccard": 0.5469613259668509,
+          "same_named_function": true
+        }
+      ],
+      "pack_zero_based": 63,
+      "role": "CodeRetrieval",
+      "same_rendered_text": true,
+      "split": "train",
+      "subset": "javascript",
+      "task": "CodeSearchNetRetrieval"
+    }
+  ],
+  "scope": "External MTEB Code v1, separate from sealed P0 retrieval",
+  "unique_calibration_items": {
+    "train": 70,
+    "validation": 24
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "documents": 384,
+  "multi_per_language": [
+    4,
+    12
+  ],
+  "per_stratum": [
+    32,
+    96
+  ],
+  "qrels_sha": "8e0698174a9e54a3d9156513272037ab4fea7109b66f2698b4097a17e38db1e8",
+  "queries": 128,
+  "seed": "v7e-p0-pilot-512-v1",
+  "selection": "SHA-256 order, preserve one positive and mined negative per query, fill using same-stratum hash order. Stable full-panel order.",
+  "source_hashes": [
+    "ed80600bf9ca6b952a68aef67ef760782e5cc5d24554cd4990f694500c0c362a",
+    "77f0732f8ecd43c836860492705abecb4ab65612ab5b56008d2bef5ff98fc4b0"
+  ],
+  "subset_ids_sha": "58f62172e41fb6ff9ffc1bc8408e2027398a84a91e53eef85d2f6f4a3ddc004f",
+  "tokens": 444526
+}

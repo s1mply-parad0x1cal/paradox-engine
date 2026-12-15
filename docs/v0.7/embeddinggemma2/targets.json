@@ -1,0 +1,188 @@
+{
+  "status": "proposal_only",
+  "as_of": "2026-12-13",
+  "project": "paradox-engine v0.7.0",
+  "scope": "EmbeddingGemma 2 text and code",
+  "executed_gates": [],
+  "notes": [
+    "Remote file identities come from public Git LFS pointer metadata. Reverify locally at P0.",
+    "All byte estimates exclude alignment, transforms and directory unless explicitly stated. Targets are proposed acceptance rules, never measurements.",
+    "See plan.md for metric definitions, eligibility, exceptions and gate decisions."
+  ],
+  "anchors": {
+    "internal_v070": "9f473f7c2222e8b5e9abe164d98aaf4d771de7a1",
+    "public_stage_checkout": "6303a6d8168032558964bc5ec2c5a7983a39dd7c",
+    "upstream": {
+      "repo": "google/embeddinggemma-2",
+      "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "license": "apache-2.0",
+      "files": {
+        "tokenizer.json": {
+          "bytes": 32170510,
+          "sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4"
+        },
+        "model.safetensors": {
+          "bytes": 1488915288,
+          "sha256": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79"
+        }
+      }
+    },
+    "gguf": {
+      "repo": "ggml-org/embeddinggemma-2-GGUF",
+      "revision": "6ea3e3a309d12a4779cfda98b8c19800d2d5da71",
+      "files": {
+        "embeddinggemma-2-Q8_0.gguf": {
+          "bytes": 309855456,
+          "sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135"
+        },
+        "embeddinggemma-2-BF16.gguf": {
+          "bytes": 557950176,
+          "sha256": "68bae29d62fb8c7d23e98d21fd4662753ddd636e6b62b8a70dfe059a9844f216"
+        }
+      }
+    },
+    "local_llama_cpp": {
+      "control_build": "b12973-09f5f6d-sm61-gfx1030",
+      "hip": {
+        "server_sha256": "47c3800cb2a2164637b05e60d728843595e34227e07ddf3bf6260e3fe144308a",
+        "libllama_sha256": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac"
+      },
+      "mixed": {
+        "server_sha256": "68f941207214e487f7f3bce92ac1e13543f849128a4cb7dd0f6671080820f867",
+        "libllama_sha256": "dc45bc038ca9841efe2d1791d42a648243af804d163ce0abfbac76ef12a93414"
+      },
+      "separately_inspected_source_revisions": {
+        "gfx1030_optimizations": "4e7c7f24d289729c48dbbefcc55077f74c9a9934",
+        "sm61_v3": "e5e44bf95b7646fb5943c78710c10eecd953cd04",
+        "gemma_embedding2_cpp_sha256": "2e9ee20f383566b187d755f1b6379cc47a812e2a3560e74fa53cd87255e85ab4"
+      }
+    }
+  },
+  "profile_proposal": {
+    "pdx_format_version": 2,
+    "task": "embedding",
+    "topology": "embedding_gemma2_text",
+    "max_tokens_per_sequence": 8192,
+    "max_batch_items": 32,
+    "max_packed_tokens": 8192,
+    "dimensions": [
+      768,
+      512,
+      256,
+      128
+    ],
+    "heads": 4,
+    "local": {
+      "layers": 20,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "rope_theta": 10000,
+      "radius_inclusive": 512
+    },
+    "global": {
+      "layers_zero_based": [
+        5,
+        11,
+        17,
+        23
+      ],
+      "kv_heads": 1,
+      "head_dim": 512,
+      "rope_theta": 1000000
+    },
+    "hidden": 512,
+    "ffn": 2048,
+    "vocab": 262144,
+    "ple_width": 512,
+    "mtp_num_hidden_layers": 0
+  },
+  "estimates": {
+    "lookup_weights": 134217728,
+    "attention_weights": 41943040,
+    "ffn_weights": 75497472,
+    "ple_weights": 18874368,
+    "trunk_weights": 136314880,
+    "output_projection_weights": 393216,
+    "rate16_trunk_bytes": 70287360,
+    "q6_lookup_bytes": 102760448,
+    "bf16_projection_bytes": 786432,
+    "subtotal_bytes": 173834240,
+    "alternate_subtotals_bytes": {
+      "all_rate16_with_bf16_projection": 140279808,
+      "hot32k_q6_rest_rate16_with_bf16_projection": 144474112
+    }
+  },
+  "proposed_gates": {
+    "V7E-P0": {
+      "train_packs": 64,
+      "validation_packs": 16,
+      "triples_per_pack": 32,
+      "overlap_after_review_max": 0,
+      "sealed_queries": 4096,
+      "sealed_documents": 12288,
+      "tokenizer_cases_min": 4096,
+      "tokenizer_mismatches_max": 0,
+      "anonymous_rss_cap_bytes": 34359738368,
+      "swap_bytes_max": 0
+    },
+    "V7E-P1": {
+      "image_max_bytes": 184549376,
+      "required_model_bundle_max_bytes": 230686720,
+      "device_arena_max_bytes": 402653184,
+      "word_or_scale_or_transform_or_prologue_mismatches_max": 0,
+      "stage4_scale_ratio": [
+        0.8,
+        1.25
+      ],
+      "fresh_layer_relative_rms_max": 0.00001,
+      "nonfinite_max": 0,
+      "norm_error_max": 0.00001,
+      "cosine_mean_min": 0.99,
+      "cosine_p01_min": 0.96,
+      "ndcg10_macro_drop_max": 0.01,
+      "ndcg10_stratum_drop_max": 0.02,
+      "recall10_macro_drop_max": 0.015,
+      "top10_overlap_mean_min": 0.85,
+      "high_margin_min": 0.05,
+      "high_margin_eligible_min": 500,
+      "high_margin_flip_rate_max": 0.005,
+      "shortened_ndcg10_macro_drop_max": 0.015,
+      "code_v1_max_drop_points": 1.5,
+      "sts_spearman_max_drop": 0.01
+    },
+    "V7E-P2": {
+      "physical_targets": [
+        "cuda-sm_61",
+        "hip-gfx1030"
+      ],
+      "isa_profiles": 10,
+      "spill_bytes_max": 0,
+      "post_init_gpu_allocations_max": 0,
+      "vram_growth_bytes_max": 0,
+      "amdgpu_gtt_growth_bytes_max": 0,
+      "parity_suite_min_cosine": 0.99999,
+      "parity_suite_max_abs_delta": 0.001,
+      "bitwise_replay_mismatches_max": 0,
+      "packed_cross_input_leaks_max": 0,
+      "query_p95_ratio_max": 1.05,
+      "index_throughput_ratio_min": 0.95,
+      "index_joules_per_vector_ratio_max": 1.05,
+      "peak_vram_ratio_max": 1,
+      "require_one_material_win_per_device": {
+        "query_p95_ratio_max": 0.9,
+        "index_throughput_ratio_min": 1.15,
+        "index_joules_per_vector_ratio_max": 0.85,
+        "peak_vram_ratio_max": 0.8
+      }
+    },
+    "V7E-P3": {
+      "valid_requests_per_device": 50,
+      "steady_anon_rss_growth_bytes_max": 0,
+      "release_ms_max": 500,
+      "observer_slowdown_pct_exclusive_max": 1,
+      "idle_commits_in_5s_max": 0,
+      "gtx1070_loaded_idle_w_max": 6,
+      "disconnect_ms_exclusive_max": 10
+    }
+  }
+}

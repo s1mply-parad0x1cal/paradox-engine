@@ -1,0 +1,35 @@
+{
+  "device": "GTX 1070 FE (sm_61)",
+  "active_buffer_commits": 46,
+  "quiescent_5s_commits": 0,
+  "p8_samples": [
+    {
+      "pstate": "P8",
+      "power_w": 5.4,
+      "gr_mhz": 164,
+      "mem_mhz": 405,
+      "vram_mib": 1858.0
+    },
+    {
+      "pstate": "P8",
+      "power_w": 5.11,
+      "gr_mhz": 164,
+      "mem_mhz": 405,
+      "vram_mib": 1858.0
+    },
+    {
+      "pstate": "P8",
+      "power_w": 5.11,
+      "gr_mhz": 139,
+      "mem_mhz": 405,
+      "vram_mib": 1858.0
+    }
+  ],
+  "engine_sigterm_rc": 0,
+  "engine_exit_traffic": {
+    "allocs": 1,
+    "bytes": 1842987008,
+    "frees": 1
+  },
+  "pass": true
+}

@@ -5,3 +5,4 @@ __pycache__/
 /artifacts/*.partial
 build/
 
+ui/target/

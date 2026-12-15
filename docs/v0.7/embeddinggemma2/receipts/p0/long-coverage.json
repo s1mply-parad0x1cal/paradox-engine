@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "across_512_boundary": 212,
+    "anywhere": 705,
+    "both_ends": 526,
+    "first_512": 607,
+    "last_512": 587,
+    "queries": 1024
+  },
+  "scope": "Exact five-token query phrases in the judged positive at formatted positions. Lexical proxy only, no answer-span judgments.",
+  "split_sha": "c7fbd9aa6bbbf81bc5baf4a780f3152416d715eac6fb6060a8f3cc01eebc712d"
+}
