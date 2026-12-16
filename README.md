@@ -1,5 +1,7 @@
 # Paradox Engine (`paradox-inference v0.7.0`)
 
+![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
+
 Paradox Engine serves Qwen chat models and EmbeddingGemma 2 text and code embeddings on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena. The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
 
 ## New in v0.7.0
