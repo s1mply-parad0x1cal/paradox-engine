@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "gate": "V8-P3",
+  "verdict": "GATE_V8_P3_PASS",
+  "ruling": "OPTION_A_FROZEN_LEDGER_APPROVED",
+  "receipts": {
+    "image_fuzz": "docs/v0.8/receipts/p3/image-fuzz.json",
+    "compile_matrix": "docs/v0.8/receipts/p3/compile-matrix.json",
+    "pdxv_encode": "docs/v0.8/receipts/p3/pdxv-encode.json",
+    "multimodal_fidelity": "docs/v0.8/receipts/p3/multimodal-fidelity.json",
+    "co_residency_and_offload": "docs/v0.8/receipts/p3/co-residency-and-offload.json"
+  },
+  "sidecars": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "pdxv_filename": "EmbeddingGemma-2-270M-vision-v0.8.pdxv",
+      "sha256": "883754462bf34927ab21f3b8b643fa5bbfbe5cae781b4b63bd37751bd9e14ac7",
+      "file_bytes": 151007232,
+      "vision_arena_bytes": 218116096
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "pdxv_filename": "Qwen3.5-2B-vision-v0.8.pdxv",
+      "sha256": "af4c6a69caf2452946a440c20aa720b45698cada436b80541ade9518675b9e24",
+      "file_bytes": 261128192,
+      "vision_arena_bytes": 395345920
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "pdxv_filename": "Qwen3.5-9B-vision-v0.8.pdxv",
+      "sha256": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316",
+      "file_bytes": 358699008,
+      "vision_arena_bytes": 492916736
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "pdxv_filename": "Qwen3.5-27B-vision-v0.8.pdxv",
+      "sha256": "966fbd53efd0da3f6c0b75a528e8025c48958fedc2bf9b9db00d200b1579e92b",
+      "file_bytes": 362315776,
+      "vision_arena_bytes": 496533504
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "pdxv_filename": "Qwen4-35B-A3B-vision-v0.8.pdxv",
+      "sha256": "d109adf0ca2d1235cca82ff33929181b138823169f35bb7d35185e284ed5ba95",
+      "file_bytes": 351473664,
+      "vision_arena_bytes": 485691392
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "pdxv_filename": "Muse-Glimmer-30B-vision-v0.8.pdxv",
+      "sha256": "bea3a4b363aa83b1d8bd5697c819f57560dcbf39f5b375b3190f1de847de5a0a",
+      "file_bytes": 1019559936,
+      "vision_arena_bytes": 1187332096
+    }
+  ],
+  "pass": true
+}

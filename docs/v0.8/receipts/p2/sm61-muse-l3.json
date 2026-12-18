@@ -1,0 +1,15 @@
+{
+  "device": "NVIDIA GeForce GTX 1070 (sm_61)",
+  "support_level": "L3",
+  "fixture": "synthetic_2L_muse_dflash_pdx_v2",
+  "arena_bytes": 2140430336,
+  "greedy_matched": 4,
+  "greedy_prompts": 4,
+  "rollback_passed": 9,
+  "rollback_total": 9,
+  "alloc_calls": [
+    1,
+    1
+  ],
+  "pass": true
+}

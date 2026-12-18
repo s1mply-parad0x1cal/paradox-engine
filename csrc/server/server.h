@@ -2,6 +2,7 @@
 #include <csignal>
 #include <cstdint>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include "sampling.h"
@@ -12,27 +13,62 @@ void request_explicit_abort();
 void clear_explicit_abort();
 struct EngineInfo {
     bool encoder = false;
+    bool vision_enabled = false;
+    bool vision_local_arena = false;
+    bool vision_offload = false;
     std::string backend;
     std::string arch;
     std::string device_bdf;
     std::string device_pseudonym;
     std::string model_id;
     std::string engram_mode;
+    std::string vision_operator = "NONE";
+    std::string vision_device_bdf;
+    std::string spec_mode = "NONE";
+    std::string chat_family = "NONE";
     uint64_t arena_bytes = 0;
     uint64_t weight_bytes = 0;
     uint64_t state_bytes = 0;
     uint64_t scratch_bytes = 0;
     uint64_t vram_total_bytes = 0;
     uint64_t engram_bytes = 0;
+    uint64_t vision_arena_bytes = 0;
     int max_ctx = 0;
     int default_spec_k = 6;
     int device_ordinal = 0;
 };
+struct MultimodalImageInput {
+    int span_start = 0;
+    int n_tokens = 0;
+    int grid_h = 0;
+    int grid_w = 0;
+    int raw_width = 0;
+    int raw_height = 0;
+    uint8_t image_sha256[32]{};
+    const uint8_t *rgb_data = nullptr;
+    size_t rgb_bytes = 0;
+};
+struct MultimodalBeginStats {
+    int cached_tokens = 0;
+    int visual_tokens = 0;
+    int images_encoded = 0;
+    int images_cached = 0;
+    double vit_ms = 0.0;
+};
 using PrefillProgressFn = void (*)(void *ctx, int pos, int chunk, int total);
 struct Engine {
     virtual int begin(std::span<const int> prompt, int checkpoint, sampling::Params config, int k) = 0;
+    virtual MultimodalBeginStats begin_multimodal(std::span<const int> prompt, int checkpoint,
+                                                  std::span<const MultimodalImageInput> images,
+                                                  sampling::Params config, int k) {
+        MultimodalBeginStats s{};
+        if (!images.empty())
+            throw std::runtime_error("vision sidecar not loaded (--vision PATH.pdxv required)");
+        s.cached_tokens = begin(prompt, checkpoint, config, k);
+        return s;
+    }
     virtual int next(int *ids) = 0;
-    virtual int next_with_drafts(int *committed_ids, int *draft_ids, int *draft_count_out,
+    virtual int next_with_drafts(int *committed_ids, int * /*draft_ids*/, int *draft_count_out,
                                  size_t *step_h2d_out, bool /*capture_drafts*/) {
         if (draft_count_out)
             *draft_count_out = 0;
@@ -43,6 +79,11 @@ struct Engine {
     virtual void set_prefill_progress(PrefillProgressFn /*fn*/, void * /*ctx*/) {}
     virtual int current_pos() const { return 0; }
     virtual int cached_prefix() const { return 0; }
+    virtual bool has_vision() const { return false; }
+    virtual int vision_image_token_id() const { return -1; }
+    virtual void compute_image_grid(int /*height*/, int /*width*/, int &n_tok, int &gh, int &gw) const {
+        n_tok = gh = gw = 0;
+    }
     virtual EngineInfo info() const { return {}; }
     virtual std::string_view model_id() const = 0;
     virtual int max_context() const = 0;
@@ -54,8 +95,14 @@ struct Options {
     const char *image = nullptr, *tokenizer = nullptr, *profile = nullptr, *pdxe = nullptr;
     const char *pdxe_mode = "host";
     const char *render_chat_override = nullptr;
+    const char *vision = nullptr;
+    const char *vision_device = "same";
+    const char *device_selector = nullptr;
+    const char *self_exe = nullptr;
+    bool allow_pdxv_dev_mismatch = false;
     int port = 0, context = 32768, device = -1;
     int default_spec_k = -1;
+    float spec_p_min = 0.0f;
     size_t vram_reserve_mib = 0;
     bool coexist = false;
     int prefill_chunk = 0;
@@ -68,6 +115,10 @@ struct EmbeddingRequest {
     int fd, tokens, count, width;
     const int *ids, *splits;
     float *output;
+    const MultimodalImageInput *images = nullptr;
+    int image_count = 0;
+    const int *item_image_offsets = nullptr;
+    MultimodalBeginStats *mm_stats = nullptr;
 };
 using EmbedFn = bool (*)(void *, const EmbeddingRequest &);
 void serve_embeddings(int fd, const Options &, const EngineInfo &, void *, EmbedFn);

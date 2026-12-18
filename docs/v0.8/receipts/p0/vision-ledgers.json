@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "sidecars": {
+    "EmbeddingGemma-2-270M": {
+      "pdxv_filename": "EmbeddingGemma-2-270M-vision-v0.8.pdxv",
+      "pdxv_format_version": 1,
+      "vision_operator": "GEMMA4_BIDIR_VIT",
+      "vit_rate": 24,
+      "merger_rate": 24,
+      "file_bytes": 151007232,
+      "file_mib": 144.01,
+      "vision_arena_bytes": 218116096,
+      "vision_arena_mib": 208.01,
+      "vision_arena_gib": 0.203,
+      "slabs": [
+        {
+          "name": "VISION_HEADER",
+          "offset": 0,
+          "bytes": 65536,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SPINE",
+          "offset": 65536,
+          "bytes": 34836480,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_TRUNK",
+          "offset": 34902016,
+          "bytes": 115802112,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_MERGER",
+          "offset": 150704128,
+          "bytes": 303104,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SCRATCH",
+          "offset": 151007232,
+          "bytes": 67108864,
+          "backing": "zero_init"
+        }
+      ]
+    },
+    "Qwen3.5-2B": {
+      "pdxv_filename": "Qwen3.5-2B-vision-v0.8.pdxv",
+      "pdxv_format_version": 1,
+      "vision_operator": "QWEN_MROPE_VIT",
+      "vit_rate": 24,
+      "merger_rate": 24,
+      "file_bytes": 261128192,
+      "file_mib": 249.03,
+      "vision_arena_bytes": 395345920,
+      "vision_arena_mib": 377.03,
+      "vision_arena_gib": 0.368,
+      "slabs": [
+        {
+          "name": "VISION_HEADER",
+          "offset": 0,
+          "bytes": 65536,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SPINE",
+          "offset": 65536,
+          "bytes": 10584064,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_TRUNK",
+          "offset": 10649600,
+          "bytes": 231211008,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_MERGER",
+          "offset": 241860608,
+          "bytes": 19267584,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SCRATCH",
+          "offset": 261128192,
+          "bytes": 134217728,
+          "backing": "zero_init"
+        }
+      ]
+    },
+    "Qwen3.5-9B": {
+      "pdxv_filename": "Qwen3.5-9B-vision-v0.8.pdxv",
+      "pdxv_format_version": 1,
+      "vision_operator": "QWEN_MROPE_VIT",
+      "vit_rate": 24,
+      "merger_rate": 24,
+      "file_bytes": 358699008,
+      "file_mib": 342.08,
+      "vision_arena_bytes": 492916736,
+      "vision_arena_mib": 470.08,
+      "vision_arena_gib": 0.459,
+      "slabs": [
+        {
+          "name": "VISION_HEADER",
+          "offset": 0,
+          "bytes": 65536,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SPINE",
+          "offset": 65536,
+          "bytes": 11743232,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_TRUNK",
+          "offset": 11808768,
+          "bytes": 316182528,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_MERGER",
+          "offset": 327991296,
+          "bytes": 30707712,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SCRATCH",
+          "offset": 358699008,
+          "bytes": 134217728,
+          "backing": "zero_init"
+        }
+      ]
+    },
+    "Qwen3.5-27B": {
+      "pdxv_filename": "Qwen3.5-27B-vision-v0.8.pdxv",
+      "pdxv_format_version": 1,
+      "vision_operator": "QWEN_MROPE_VIT",
+      "vit_rate": 24,
+      "merger_rate": 24,
+      "file_bytes": 362315776,
+      "file_mib": 345.53,
+      "vision_arena_bytes": 496533504,
+      "vision_arena_mib": 473.53,
+      "vision_arena_gib": 0.462,
+      "slabs": [
+        {
+          "name": "VISION_HEADER",
+          "offset": 0,
+          "bytes": 65536,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SPINE",
+          "offset": 65536,
+          "bytes": 11747328,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_TRUNK",
+          "offset": 11812864,
+          "bytes": 316182528,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_MERGER",
+          "offset": 327995392,
+          "bytes": 34320384,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SCRATCH",
+          "offset": 362315776,
+          "bytes": 134217728,
+          "backing": "zero_init"
+        }
+      ]
+    },
+    "Qwen4-35B-A3B": {
+      "pdxv_filename": "Qwen4-35B-A3B-vision-v0.8.pdxv",
+      "pdxv_format_version": 1,
+      "vision_operator": "QWEN_MROPE_VIT",
+      "vit_rate": 24,
+      "merger_rate": 24,
+      "file_bytes": 351473664,
+      "file_mib": 335.19,
+      "vision_arena_bytes": 485691392,
+      "vision_arena_mib": 463.19,
+      "vision_arena_gib": 0.452,
+      "slabs": [
+        {
+          "name": "VISION_HEADER",
+          "offset": 0,
+          "bytes": 65536,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SPINE",
+          "offset": 65536,
+          "bytes": 11743232,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_TRUNK",
+          "offset": 11808768,
+          "bytes": 316182528,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_MERGER",
+          "offset": 327991296,
+          "bytes": 23482368,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SCRATCH",
+          "offset": 351473664,
+          "bytes": 134217728,
+          "backing": "zero_init"
+        }
+      ]
+    },
+    "Muse-Glimmer-30B": {
+      "pdxv_filename": "Muse-Glimmer-30B-vision-v0.8.pdxv",
+      "pdxv_format_version": 1,
+      "vision_operator": "PE_VIT",
+      "vit_rate": 16,
+      "merger_rate": 24,
+      "file_bytes": 1019559936,
+      "file_mib": 972.33,
+      "vision_arena_bytes": 1187332096,
+      "vision_arena_mib": 1132.33,
+      "vision_arena_gib": 1.106,
+      "slabs": [
+        {
+          "name": "VISION_HEADER",
+          "offset": 0,
+          "bytes": 65536,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SPINE",
+          "offset": 65536,
+          "bytes": 13369344,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_TRUNK",
+          "offset": 13434880,
+          "bytes": 953139200,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_MERGER",
+          "offset": 966574080,
+          "bytes": 52985856,
+          "backing": "file"
+        },
+        {
+          "name": "VISION_SCRATCH",
+          "offset": 1019559936,
+          "bytes": 167772160,
+          "backing": "zero_init"
+        }
+      ]
+    }
+  }
+}

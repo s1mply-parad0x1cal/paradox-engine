@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "ssrf_and_admission": {
+    "chat_without_vision": {
+      "image_payload_http_status": 400,
+      "text_payload_http_status": 200,
+      "exit_rc": 0,
+      "exit_traffic": {
+        "allocations": 1,
+        "allocated_bytes": 1842987008,
+        "frees": 1
+      },
+      "pass": true
+    },
+    "embed_without_vision": {
+      "image_payload_http_status": 400,
+      "text_payload_http_status": 200,
+      "exit_rc": 0,
+      "exit_traffic": {
+        "allocations": 1,
+        "allocated_bytes": 360681472,
+        "frees": 1
+      },
+      "pass": true
+    },
+    "ssrf_airgapped": {
+      "chat_statuses": {
+        "http": 400,
+        "https": 400,
+        "file": 400
+      },
+      "embed_statuses": {
+        "http": 400,
+        "https": 400,
+        "file": 400
+      },
+      "outbound_tcp_sockets": 0,
+      "pass": true
+    },
+    "all_pass": true
+  },
+  "runs": [
+    {
+      "name": "Qwen3.5-2B",
+      "backend": "cuda",
+      "requests_ok": 50,
+      "prefix_cache": {
+        "turn1_encoded": 1,
+        "turn1_cached": 0,
+        "turn1_visual_tokens": 64,
+        "turn2_encoded": 0,
+        "turn2_cached": 1,
+        "turn2_cached_tokens": 82,
+        "turn3_encoded": 1,
+        "turn3_cached": 0,
+        "pass": true
+      },
+      "atem": null,
+      "disconnect_abort_ms": 4.146,
+      "post_abort_http": 200,
+      "rss_anon_delta_bytes": 0,
+      "steady_vram_delta_bytes": 0,
+      "steady_gtt_delta_bytes": 0,
+      "exit_rc": 0,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 2238332928,
+        "frees": 2
+      },
+      "arena_released": true,
+      "worker_post_exit_vram_bytes": 0,
+      "worker_post_exit_gtt_bytes": 0,
+      "card_post_exit_vram_delta_bytes": 0,
+      "card_post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    },
+    {
+      "name": "EmbeddingGemma-2-270M",
+      "backend": "cuda",
+      "requests_ok": 50,
+      "max_l2_norm_error": 1.1e-07,
+      "rss_anon_delta_bytes": 0,
+      "steady_vram_delta_bytes": 0,
+      "exit_rc": 0,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2
+      },
+      "pass": true
+    },
+    {
+      "name": "Muse-Glimmer-30B",
+      "backend": "hip",
+      "requests_ok": 50,
+      "prefix_cache": {
+        "turn1_encoded": 1,
+        "turn1_cached": 0,
+        "turn1_visual_tokens": 100,
+        "turn2_encoded": 0,
+        "turn2_cached": 1,
+        "turn2_cached_tokens": 152,
+        "turn3_encoded": 1,
+        "turn3_cached": 0,
+        "pass": true
+      },
+      "atem": {
+        "efforts_http": {
+          "low": 200,
+          "medium": 200,
+          "high": 200,
+          "xhigh": 200
+        },
+        "tool_http": 200,
+        "k_hist_bins": 16,
+        "pass": true
+      },
+      "disconnect_abort_ms": 4.242,
+      "post_abort_http": 200,
+      "rss_anon_delta_bytes": 0,
+      "steady_vram_delta_bytes": 0,
+      "steady_gtt_delta_bytes": 0,
+      "exit_rc": 0,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 14709604352,
+        "frees": 2
+      },
+      "arena_released": true,
+      "worker_post_exit_vram_bytes": 0,
+      "worker_post_exit_gtt_bytes": 0,
+      "card_post_exit_vram_delta_bytes": 68956160,
+      "card_post_exit_gtt_delta_bytes": 154775552,
+      "pass": true
+    },
+    {
+      "name": "Qwen4-35B-A3B",
+      "backend": "hip",
+      "requests_ok": 50,
+      "prefix_cache": {
+        "turn1_encoded": 1,
+        "turn1_cached": 0,
+        "turn1_visual_tokens": 64,
+        "turn2_encoded": 0,
+        "turn2_cached": 1,
+        "turn2_cached_tokens": 95,
+        "turn3_encoded": 1,
+        "turn3_cached": 0,
+        "pass": true
+      },
+      "atem": null,
+      "disconnect_abort_ms": 0.427,
+      "post_abort_http": 200,
+      "rss_anon_delta_bytes": 0,
+      "steady_vram_delta_bytes": 0,
+      "steady_gtt_delta_bytes": 0,
+      "exit_rc": 0,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 14161317888,
+        "frees": 2
+      },
+      "arena_released": true,
+      "worker_post_exit_vram_bytes": 0,
+      "worker_post_exit_gtt_bytes": 0,
+      "card_post_exit_vram_delta_bytes": -10657792,
+      "card_post_exit_gtt_delta_bytes": 35213312,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

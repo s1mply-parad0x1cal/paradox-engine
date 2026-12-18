@@ -1179,7 +1179,8 @@ __global__ void v2_qsa_idx_k_ring_update_k(const float *qk_buf, V2QsaLayerState 
 // Grid: dim3(16 + 4, m), Block: 256 (0..15: Q head, 16..17: K head, 18..19: V head)
 __global__ void v2_qsa_prepare_heads_k(const float *raw, const U16 *qn, const U16 *kn, const pdx::Cursor *cur,
                                        int fixed_pos, int mtp_offset, V2QsaLayerState qs, float *q_out,
-                                       int m, int tent_slot, bool commit_direct, int ring) {
+                                       int m, int tent_slot, bool commit_direct, int ring,
+                                       const int32_t *mrope_thw = nullptr) {
     __shared__ float s_vec[256];
     int h = blockIdx.x;
     int t = blockIdx.y;
@@ -1188,6 +1189,7 @@ __global__ void v2_qsa_prepare_heads_k(const float *raw, const U16 *qn, const U1
         return;
     int base = (fixed_pos >= 0 ? fixed_pos : cur->pos) - mtp_offset;
     int pos = base + t;
+    const int rope_delta = reinterpret_cast<const int32_t *>(cur)[8];
     const float *in = raw + size_t(t) * 9216; // 8192 (q+gate) + 512 (k) + 512 (v)
 
     if (h < 16) {
@@ -1200,9 +1202,14 @@ __global__ void v2_qsa_prepare_heads_k(const float *raw, const U16 *qn, const U1
         float ro = vn;
         if (d < 64) {
             int pair = d & 31;
+            int p_tok = pos + rope_delta;
+            if (mrope_thw) {
+                int comp = (pair % 3 == 1) ? 1 : ((pair % 3 == 2 && pair < 30) ? 2 : 0);
+                p_tok = mrope_thw[comp * m + t];
+            }
             float x0 = s_vec[pair], x1 = s_vec[pair + 32];
             float freq = v2_qsa_inv_freq(pair);
-            float ang = float(pos) * freq;
+            float ang = float(p_tok) * freq;
             float c = 0.0f, s = 0.0f;
         v2_sincos(ang, s, c);
             ro = v2_bf((d < 32) ? (x0 * c - x1 * s) : (x0 * s + x1 * c));
@@ -1223,9 +1230,14 @@ __global__ void v2_qsa_prepare_heads_k(const float *raw, const U16 *qn, const U1
         val = vn;
         if (d < 64) {
             int pair = d & 31;
+            int p_tok = pos + rope_delta;
+            if (mrope_thw) {
+                int comp = (pair % 3 == 1) ? 1 : ((pair % 3 == 2 && pair < 30) ? 2 : 0);
+                p_tok = mrope_thw[comp * m + t];
+            }
             float x0 = s_vec[pair], x1 = s_vec[pair + 32];
             float freq = v2_qsa_inv_freq(pair);
-            float ang = float(pos) * freq;
+            float ang = float(p_tok) * freq;
             float c = 0.0f, s = 0.0f;
         v2_sincos(ang, s, c);
             val = v2_bf((d < 32) ? (x0 * c - x1 * s) : (x0 * s + x1 * c));

@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "gate": "Gate V8-P1",
+  "layout_version": "1.1",
+  "pass": true,
+  "artifact_relpath": "artifacts/Muse-Glimmer-30B-idp-v2-v0.8.pdx",
+  "artifact_sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+  "file_bytes": 12947632128,
+  "arena_bytes": 13522272256,
+  "same_gpu_co_resident_combined_arenas_bytes": 14709604352,
+  "v1_0_to_v1_1_ablation": {
+    "v1_0": {
+      "trunk_mean_bpw": 3.032,
+      "arena_bytes": 12221689856,
+      "mean_kl_bf16_vs_pdx_nats": 0.054468,
+      "median_kl_bf16_vs_pdx_nats": 0.029541,
+      "prose_mean_kl_nats": 0.066658,
+      "atem_code_mean_kl_nats": 0.042278,
+      "high_confidence_flips": 0
+    },
+    "v1_1": {
+      "trunk_mean_bpw": 3.477,
+      "arena_bytes": 13522272256,
+      "mean_kl_bf16_vs_pdx_nats": 0.034142,
+      "median_kl_bf16_vs_pdx_nats": 0.018981,
+      "prose_mean_kl_nats": 0.04574,
+      "atem_code_mean_kl_nats": 0.022544,
+      "high_confidence_flips": 0
+    }
+  },
+  "unpack_audit": {
+    "tensors_checked": 456,
+    "bytes_checked": 12933165056,
+    "mismatches": 0
+  },
+  "dflash_fresh_replay": [
+    {
+      "component": "MTP_DFLASH_16_all_5L",
+      "rel_rms": 0.0
+    }
+  ],
+  "sealed_panel_positions": 16384,
+  "mean_kl_bf16_vs_pdx_nats": 0.034142,
+  "median_kl_bf16_vs_pdx_nats": 0.018981,
+  "prose_mean_kl_nats": 0.04574,
+  "atem_code_mean_kl_nats": 0.022544,
+  "top1_agreement": 0.922363,
+  "high_confidence_p_gt_0_90_total": 6139,
+  "high_confidence_flips": 0,
+  "high_confidence_flip_pct": 0.0,
+  "llamacpp_q4km_same_panel": {
+    "positions": 16384,
+    "vocab": 202048,
+    "total_prompt_tokens": 36720,
+    "elapsed_s": 114.926,
+    "mean_kl": 0.0154735,
+    "median_kl": 0.00893072,
+    "prose_mean_kl": 0.0182464,
+    "atem_code_mean_kl": 0.0127006,
+    "p99_kl": 0.10207,
+    "max_kl": 1.05418,
+    "top1_agreement": 0.943542,
+    "top1_matches": 15459,
+    "high_confidence_total": 6139,
+    "high_confidence_flips": 0,
+    "high_confidence_flip_pct": 0,
+    "peak_drm_vram_bytes": 15973859328,
+    "peak_drm_gtt_bytes": 21061632,
+    "peak_vm_rss_bytes": 5319680000,
+    "peak_vm_hwm_bytes": 17180676096,
+    "peak_rss_anon_bytes": 353923072,
+    "peak_rss_file_bytes": 4652453888,
+    "schema_version": 1,
+    "baseline_gguf": "Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf",
+    "baseline_gguf_sha256": "4cc57c0f51040a226e5a72cc47b7613f7772950e460a665f7083de89f183f60e",
+    "kv_cache_type": "q8_0",
+    "fit_on_16gb_rx6900xt": true,
+    "gguf_cleaned_after_run": true,
+    "total_wall_s": 134.21
+  },
+  "quality_summary": {
+    "mean_kl_vs_bf16_nats": 0.034142,
+    "median_kl_vs_bf16_nats": 0.018981,
+    "high_confidence_flip_pct": 0.0
+  },
+  "dflash_per_slot_characterization": {
+    "prose": {
+      "blocks_evaluated": 32,
+      "on_policy_mean_accepted_prefix_len": 0.1875,
+      "on_policy_per_slot_accuracy_1_15": [
+        0.1875,
+        0.0,
+        0.0312,
+        0.0,
+        0.0312,
+        0.1875,
+        0.125,
+        0.0938,
+        0.0938,
+        0.1875,
+        0.0312,
+        0.0,
+        0.0,
+        0.0312,
+        0.0
+      ],
+      "mean_slot1_top1_prob": 0.16,
+      "per_slot_mean_top1_prob_1_15": [
+        0.16,
+        0.0577,
+        0.0666,
+        0.0513,
+        0.0637,
+        0.0599,
+        0.0553,
+        0.0538,
+        0.0527,
+        0.05,
+        0.0428,
+        0.0464,
+        0.0878,
+        0.0608,
+        0.0745
+      ],
+      "off_policy_panel_mean_accepted_prefix_len": 0.4688,
+      "off_policy_panel_per_slot_accuracy_1_15": [
+        0.4688,
+        0.0312,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0312,
+        0.0,
+        0.0,
+        0.0938,
+        0.125,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tau_calibration": [
+        {
+          "p_min": 0.0,
+          "mean_drafted_slots": 15.0,
+          "mean_accepted_prefix": 0.1875,
+          "mean_wasted_slots": 14.8125
+        },
+        {
+          "p_min": 0.25,
+          "mean_drafted_slots": 0.375,
+          "mean_accepted_prefix": 0.1562,
+          "mean_wasted_slots": 0.2188
+        },
+        {
+          "p_min": 0.4,
+          "mean_drafted_slots": 0.0,
+          "mean_accepted_prefix": 0.0,
+          "mean_wasted_slots": 0.0
+        },
+        {
+          "p_min": 0.55,
+          "mean_drafted_slots": 0.0,
+          "mean_accepted_prefix": 0.0,
+          "mean_wasted_slots": 0.0
+        },
+        {
+          "p_min": 0.7,
+          "mean_drafted_slots": 0.0,
+          "mean_accepted_prefix": 0.0,
+          "mean_wasted_slots": 0.0
+        }
+      ]
+    },
+    "atem_code_tool": {
+      "blocks_evaluated": 32,
+      "on_policy_mean_accepted_prefix_len": 14.0312,
+      "on_policy_per_slot_accuracy_1_15": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9688,
+        0.9375,
+        0.8438,
+        0.8125,
+        0.625
+      ],
+      "mean_slot1_top1_prob": 0.9979,
+      "per_slot_mean_top1_prob_1_15": [
+        0.9979,
+        0.9997,
+        0.9999,
+        0.9999,
+        0.9999,
+        0.9999,
+        0.9998,
+        0.9999,
+        0.9996,
+        0.9977,
+        0.9574,
+        0.9212,
+        0.8478,
+        0.7849,
+        0.6658
+      ],
+      "off_policy_panel_mean_accepted_prefix_len": 14.125,
+      "off_policy_panel_per_slot_accuracy_1_15": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9688,
+        0.9375,
+        0.8438,
+        0.8438,
+        0.6875
+      ],
+      "tau_calibration": [
+        {
+          "p_min": 0.0,
+          "mean_drafted_slots": 15.0,
+          "mean_accepted_prefix": 14.0312,
+          "mean_wasted_slots": 0.9688
+        },
+        {
+          "p_min": 0.25,
+          "mean_drafted_slots": 14.8125,
+          "mean_accepted_prefix": 14.0,
+          "mean_wasted_slots": 0.8125
+        },
+        {
+          "p_min": 0.4,
+          "mean_drafted_slots": 14.4688,
+          "mean_accepted_prefix": 13.875,
+          "mean_wasted_slots": 0.5938
+        },
+        {
+          "p_min": 0.55,
+          "mean_drafted_slots": 14.125,
+          "mean_accepted_prefix": 13.8125,
+          "mean_wasted_slots": 0.3125
+        },
+        {
+          "p_min": 0.7,
+          "mean_drafted_slots": 13.1562,
+          "mean_accepted_prefix": 13.125,
+          "mean_wasted_slots": 0.0312
+        }
+      ]
+    }
+  },
+  "elapsed_s": 896.27,
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-17T22:13:18.938155+00:00",
+    "stage": "v8_p1_qualify",
+    "pid": 369397,
+    "vm_hwm_bytes": 21110738944,
+    "vm_rss_bytes": 8036765696,
+    "rss_anon_bytes": 7383138304,
+    "peak_observed_rss_anon_bytes": 7383138304,
+    "rss_file_pagecache_bytes": 520007680,
+    "rss_shmem_bytes": 133619712,
+    "ru_maxrss_bytes": 21110738944,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "models": {
+    "EmbeddingGemma-2-270M": {
+      "repo": "google/embeddinggemma-2",
+      "hf_revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "vision_operator": "GEMMA4_BIDIR_VIT",
+      "depth": 16,
+      "hidden_size": 768,
+      "intermediate_size": 3072,
+      "num_heads": 12,
+      "head_dim": 64,
+      "patch_size": 16,
+      "pooling_kernel_size": 3,
+      "position_embedding_size": 10240,
+      "max_soft_tokens": 280,
+      "out_hidden_size": 512,
+      "pixel_scaling": "2.0 * (x / 255.0) - 1.0 (do_normalize=false)",
+      "fp32_compute_mandate": "FP32 mandatory for 16L RMSNorm + avg_pool * sqrt(768) before unscaled RMSNorm + clampable projection",
+      "special_tokens": {
+        "boi_token_id": 255999,
+        "image_token_id": 258880,
+        "eoi_token_id": 258882
+      },
+      "vision_tensors": 211,
+      "vision_params": 167757824,
+      "vision_bf16_mib": 319.97,
+      "selective_vision_shards": [
+        "model.safetensors"
+      ],
+      "total_repo_shards": 1,
+      "excludes_audio_tower": true
+    },
+    "Qwen3.5-2B": {
+      "repo": "Qwen/Qwen3.5-2B",
+      "hf_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "vision_operator": "QWEN_MROPE_VIT",
+      "depth": 24,
+      "hidden_size": 1024,
+      "intermediate_size": 4096,
+      "num_heads": 16,
+      "head_dim": 64,
+      "patch_size": 16,
+      "temporal_patch_size": 2,
+      "spatial_merge_size": 2,
+      "num_position_embeddings": 2304,
+      "out_hidden_size": 2048,
+      "dynamic_res_shortest_edge": 65536,
+      "dynamic_res_longest_edge": 16777216,
+      "fp32_compute_mandate": "FP32 mandatory for unbounded pre-LN residual accumulation over 24-27L + GELU_pytorch_tanh",
+      "special_tokens": {
+        "vision_start_token_id": 248053,
+        "vision_end_token_id": 248054,
+        "image_token_id": 248056,
+        "video_token_id": 248057
+      },
+      "vision_tensors": 297,
+      "vision_params": 331416576,
+      "vision_bf16_mib": 632.13,
+      "selective_vision_shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ],
+      "total_repo_shards": 1
+    },
+    "Qwen3.5-9B": {
+      "repo": "Qwen/Qwen3.5-9B",
+      "hf_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "vision_operator": "QWEN_MROPE_VIT",
+      "depth": 27,
+      "hidden_size": 1152,
+      "intermediate_size": 4304,
+      "num_heads": 16,
+      "head_dim": 72,
+      "patch_size": 16,
+      "temporal_patch_size": 2,
+      "spatial_merge_size": 2,
+      "num_position_embeddings": 2304,
+      "out_hidden_size": 4096,
+      "dynamic_res_shortest_edge": 65536,
+      "dynamic_res_longest_edge": 16777216,
+      "fp32_compute_mandate": "FP32 mandatory for unbounded pre-LN residual accumulation over 24-27L + GELU_pytorch_tanh",
+      "special_tokens": {
+        "vision_start_token_id": 248053,
+        "vision_end_token_id": 248054,
+        "image_token_id": 248056,
+        "video_token_id": 248057
+      },
+      "vision_tensors": 333,
+      "vision_params": 456010480,
+      "vision_bf16_mib": 869.77,
+      "selective_vision_shards": [
+        "model.safetensors-00004-of-00004.safetensors"
+      ],
+      "total_repo_shards": 4
+    },
+    "Qwen3.5-27B": {
+      "repo": "Qwen/Qwen3.5-27B",
+      "hf_revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+      "vision_operator": "QWEN_MROPE_VIT",
+      "depth": 27,
+      "hidden_size": 1152,
+      "intermediate_size": 4304,
+      "num_heads": 16,
+      "head_dim": 72,
+      "patch_size": 16,
+      "temporal_patch_size": 2,
+      "spatial_merge_size": 2,
+      "num_position_embeddings": 2304,
+      "out_hidden_size": 5120,
+      "dynamic_res_shortest_edge": 65536,
+      "dynamic_res_longest_edge": 16777216,
+      "fp32_compute_mandate": "FP32 mandatory for unbounded pre-LN residual accumulation over 24-27L + GELU_pytorch_tanh",
+      "special_tokens": {
+        "vision_start_token_id": 248053,
+        "vision_end_token_id": 248054,
+        "image_token_id": 248056,
+        "video_token_id": 248057
+      },
+      "vision_tensors": 333,
+      "vision_params": 460730096,
+      "vision_bf16_mib": 878.77,
+      "selective_vision_shards": [
+        "model.safetensors-00011-of-00011.safetensors"
+      ],
+      "total_repo_shards": 11
+    },
+    "Qwen4-35B-A3B": {
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "hf_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "vision_operator": "QWEN_MROPE_VIT",
+      "depth": 27,
+      "hidden_size": 1152,
+      "intermediate_size": 4304,
+      "num_heads": 16,
+      "head_dim": 72,
+      "patch_size": 16,
+      "temporal_patch_size": 2,
+      "spatial_merge_size": 2,
+      "num_position_embeddings": 2304,
+      "out_hidden_size": 2048,
+      "dynamic_res_shortest_edge": 65536,
+      "dynamic_res_longest_edge": 16777216,
+      "fp32_compute_mandate": "FP32 mandatory for unbounded pre-LN residual accumulation over 24-27L + GELU_pytorch_tanh",
+      "special_tokens": {
+        "vision_start_token_id": 248053,
+        "vision_end_token_id": 248054,
+        "image_token_id": 248056,
+        "video_token_id": 248057
+      },
+      "vision_tensors": 333,
+      "vision_params": 446571248,
+      "vision_bf16_mib": 851.77,
+      "selective_vision_shards": [
+        "model-00011-of-00033.safetensors",
+        "model-00031-of-00033.safetensors",
+        "model-00032-of-00033.safetensors",
+        "model-00033-of-00033.safetensors"
+      ],
+      "total_repo_shards": 33
+    },
+    "Muse-Glimmer-30B": {
+      "repo": "meta-models/Muse-Glimmer-30B",
+      "hf_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "vision_operator": "PE_VIT",
+      "depth": 50,
+      "hidden_size": 1536,
+      "intermediate_size": 8960,
+      "num_heads": 16,
+      "head_dim": 96,
+      "patch_size": 14,
+      "patch_temporal": 2,
+      "merge_size": 2,
+      "max_position_embeddings": 1024,
+      "max_image_tokens": 4096,
+      "out_hidden_size": 6656,
+      "layer_schedule": "window/global 3:1 (layers 0..47) + [window, full] at 48..49",
+      "fp32_compute_mandate": "FP32 mandatory across 50L ViT-G/14 LayerNorm residuals + 8960-D erf-GELU + 3-layer adapter",
+      "special_tokens": {
+        "image_token_id": 200092,
+        "video_token_id": 200091
+      },
+      "vision_tensors": 809,
+      "vision_params": 1921845760,
+      "vision_bf16_mib": 3665.63,
+      "selective_vision_shards": [
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors"
+      ],
+      "total_repo_shards": 2
+    }
+  },
+  "qwen_vit_weight_identity_probe": {
+    "architectural_kernel_family_shared": [
+      "Qwen3.5-9B",
+      "Qwen3.5-27B",
+      "Qwen4-35B-A3B"
+    ],
+    "weights_distinct_per_checkpoint": true,
+    "sample_4k_sha256": {
+      "Qwen3.5-9B": {
+        "model.visual.patch_embed.proj.weight": "7544b7966d3fc62cdff08370e97e89d65daf0f819273a8aa3b541c333931fae2",
+        "model.visual.blocks.0.attn.qkv.weight": "09d1eefa3636f45458751b51417d6919237e21a27ac41182cc2e924abb68fcf4",
+        "model.visual.blocks.26.mlp.linear_fc2.weight": "55234714a5a631702f3645af69b36053cb03d9641dab793a1eb9cfe215ce508e"
+      },
+      "Qwen3.5-27B": {
+        "model.visual.patch_embed.proj.weight": "36a9b533e122ad38965efbabf4f7580accc2d37f5c4adc2e49978980e52ac736",
+        "model.visual.blocks.0.attn.qkv.weight": "9a1dd3814779e1b02258ab86940f85d5a682aa497d4ddbb396b2e5ddd2edb43a",
+        "model.visual.blocks.26.mlp.linear_fc2.weight": "4d6205c436c07b85a0ff44cdc6c5a35f801a89c1da5c898154d2bd19e2b3afa3"
+      },
+      "Qwen4-35B-A3B": {
+        "model.visual.blocks.26.mlp.linear_fc2.weight": "14b3c386b8731289d5bdfab9bd909dfb11ac9ecc936d0bb4fb5d4124744b935b",
+        "model.visual.patch_embed.proj.weight": "99c1c2608e901b6290959f32d4b361d7d204943e52cdfc747f54b8fa6d8952bb",
+        "model.visual.blocks.0.attn.qkv.weight": "394da16958902b3e9f9b3e9969b4ac6280bf26cba996f10943aaa524ac5d9ba1"
+      }
+    }
+  }
+}

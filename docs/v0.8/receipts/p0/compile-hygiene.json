@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "host_gcc_strict_flags": "-O3 -std=c++20 -Wall -Wextra -Wformat-truncation -Warray-bounds -Werror",
+  "host_gcc_warnings": 0,
+  "fuzz_gate": {
+    "sanitizers": [
+      "address",
+      "undefined",
+      "fuzzer"
+    ],
+    "regression_passed": true,
+    "libfuzzer_runs": 250000
+  },
+  "cuda_targets": {
+    "sm_61": {
+      "paradox-run": {
+        "kernels": 310,
+        "max_reg": 226,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 226,
+        "max_reg": 226,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "ptxas_spill_hits": 0
+    },
+    "sm_75": {
+      "paradox-run": {
+        "kernels": 310,
+        "max_reg": 224,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 226,
+        "max_reg": 224,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "ptxas_spill_hits": 0
+    },
+    "sm_86": {
+      "paradox-run": {
+        "kernels": 310,
+        "max_reg": 239,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 226,
+        "max_reg": 239,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "ptxas_spill_hits": 0
+    },
+    "sm_89": {
+      "paradox-run": {
+        "kernels": 310,
+        "max_reg": 239,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 226,
+        "max_reg": 239,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "ptxas_spill_hits": 0
+    },
+    "sm_120": {
+      "paradox-run": {
+        "kernels": 310,
+        "max_reg": 250,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 226,
+        "max_reg": 250,
+        "spills": 0,
+        "unmasked_warp_ops": 0
+      },
+      "ptxas_spill_hits": 0
+    }
+  },
+  "hip_targets": {
+    "gfx1030": {
+      "paradox-run": {
+        "kernels": 482,
+        "wavefront_size": 32,
+        "max_vgpr": 143,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 398,
+        "wavefront_size": 32,
+        "max_vgpr": 127,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      }
+    },
+    "gfx1031": {
+      "paradox-run": {
+        "kernels": 482,
+        "wavefront_size": 32,
+        "max_vgpr": 143,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 398,
+        "wavefront_size": 32,
+        "max_vgpr": 127,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      }
+    },
+    "gfx1100": {
+      "paradox-run": {
+        "kernels": 482,
+        "wavefront_size": 32,
+        "max_vgpr": 147,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 398,
+        "wavefront_size": 32,
+        "max_vgpr": 130,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      }
+    },
+    "gfx1101": {
+      "paradox-run": {
+        "kernels": 482,
+        "wavefront_size": 32,
+        "max_vgpr": 147,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 398,
+        "wavefront_size": 32,
+        "max_vgpr": 130,
+        "max_sgpr": 83,
+        "spills": 0,
+        "scratch_ops": 0
+      }
+    },
+    "gfx1201": {
+      "paradox-run": {
+        "kernels": 482,
+        "wavefront_size": 32,
+        "max_vgpr": 147,
+        "max_sgpr": 85,
+        "spills": 0,
+        "scratch_ops": 0
+      },
+      "paradox-primitives": {
+        "kernels": 398,
+        "wavefront_size": 32,
+        "max_vgpr": 130,
+        "max_sgpr": 85,
+        "spills": 0,
+        "scratch_ops": 0
+      }
+    }
+  },
+  "elf_portability_report": {
+    "status": "PASS",
+    "report_only": true,
+    "elf_count": 202,
+    "forbidden_needed_count": 0,
+    "build_host_path_count": 0,
+    "host_rolling_max_required": {
+      "GLIBC": "2.38",
+      "GLIBCXX": "3.4.32"
+    },
+    "ubuntu_2204_server_check": {
+      "status": "PASS",
+      "elf_count": 4,
+      "ceilings": {
+        "GLIBC": "2.35",
+        "GLIBCXX": "3.4.30"
+      },
+      "max_required": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed_count": 0,
+      "build_host_path_count": 0,
+      "files_over_abi_ceiling": 0
+    }
+  }
+}

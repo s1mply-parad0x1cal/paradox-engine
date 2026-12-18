@@ -17,21 +17,35 @@ limitations under the License.
 Third-Party & Upstream Model Attributions
 --------------------------------------------------------------------------------
 
-Quantized `.pdx` / `.pdxe` model artifacts and model-family support in this
-repository are derived from the following upstream Apache-2.0 open-weight models
-developed by the Qwen Team / Alibaba Cloud:
+Quantized `.pdx` / `.pdxe` / `.pdxv` model artifacts and model-family support in this
+repository are derived from the following upstream Apache-2.0 open-weight models:
 
-1. Qwen/Qwen3.5-9B
+1. Qwen/Qwen3.5-9B (Alibaba Cloud / Qwen Team)
    License: Apache License 2.0
    Source: https://huggingface.co/Qwen/Qwen3.5-9B
 
-2. Qwen/Qwen3.5-27B
+2. Qwen/Qwen3.5-27B (Alibaba Cloud / Qwen Team)
    License: Apache License 2.0
    Source: https://huggingface.co/Qwen/Qwen3.5-27B
 
-3. Qwen/Qwen4-35B-A3B
+3. Qwen/Qwen4-35B-A3B (Alibaba Cloud / Qwen Team)
    License: Apache License 2.0
    Source: https://huggingface.co/Qwen/Qwen4-35B-A3B
+
+4. Qwen/Qwen3.5-2B (Alibaba Cloud / Qwen Team)
+   License: Apache License 2.0
+   Source: https://huggingface.co/Qwen/Qwen3.5-2B
+
+5. google/embeddinggemma-2 (Google LLC)
+   License: Apache License 2.0
+   Source: https://huggingface.co/google/embeddinggemma-2
+
+6. meta-models/Muse-Glimmer-30B & meta-models/Muse-Glimmer-30B-assistant (Meta)
+   License: Apache License 2.0
+   Source: https://huggingface.co/meta-models/Muse-Glimmer-30B
+
+Third-Party C/C++ Components:
+- csrc/common/third_party/stb_image.h (Sean Barrett / contributors): Public Domain or MIT License.
 
 Portions of host-side tokenizers, chat-template logic, and evaluation panels
 reproduce upstream Hugging Face `tokenizer.json` / `chat_template.jinja`

@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "trunk_repo_rev": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "dflash_repo_rev": "c676cce91658f9568aaf264a416211e2782735b7",
+  "layer0_swa_bf16_vs_fp32_rel_rms": 0.003131498582661152,
+  "layer3_global_nope_bf16_vs_fp32_rel_rms": 0.0048695397563278675,
+  "softcap_bound_observed": [
+    -18.03189468383789,
+    19.11185073852539
+  ],
+  "prompt_tokens": 64,
+  "trunk_greedy_16_ids": [
+    328,
+    19669,
+    200023,
+    3668,
+    373,
+    290
+  ],
+  "trunk_greedy_16_text": " to=self<|message|>What is the",
+  "first_step_top5": [
+    {
+      "id": 328,
+      "prob": 1.0,
+      "text": " to"
+    },
+    {
+      "id": 552,
+      "prob": 9.155459168574964e-10,
+      "text": " at"
+    },
+    {
+      "id": 713,
+      "prob": 8.720583699606266e-10,
+      "text": " can"
+    },
+    {
+      "id": 393,
+      "prob": 7.536971602384313e-10,
+      "text": " for"
+    },
+    {
+      "id": 341,
+      "prob": 5.432422844897644e-10,
+      "text": " and"
+    }
+  ],
+  "dflash_variants": {
+    "apply_embd_norm_False": {
+      "preds_all_16": [
+        328,
+        19669,
+        200023,
+        3668,
+        373,
+        290,
+        6318,
+        1133,
+        323,
+        220,
+        1087,
+        492,
+        220,
+        1813,
+        24,
+        341
+      ],
+      "preds_16_text": [
+        " to",
+        "=self",
+        "<|message|>",
+        "What",
+        " is",
+        " the",
+        " exact",
+        " value",
+        " of",
+        " ",
+        "17",
+        " *",
+        " ",
+        "29",
+        ",",
+        " and"
+      ],
+      "dflash_slot1_max_prob": 0.999972,
+      "dflash_slot_max_probs_1_5": [
+        0.999972,
+        0.999999,
+        0.998576,
+        0.998902,
+        0.992787
+      ],
+      "inplace_slot1_prefix": 5,
+      "inplace_matches_of_5": 5,
+      "inplace_matches": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "shifted_slot0_prefix": 0,
+      "shifted_matches_of_5": 0,
+      "shifted_matches": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "apply_embd_norm_True": {
+      "preds_all_16": [
+        220,
+        220,
+        328,
+        14678,
+        14678,
+        328,
+        328,
+        328,
+        328,
+        328,
+        328,
+        328,
+        328,
+        328,
+        328,
+        328
+      ],
+      "preds_16_text": [
+        " ",
+        " ",
+        " to",
+        " theorem",
+        " theorem",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to",
+        " to"
+      ],
+      "dflash_slot1_max_prob": 0.107268,
+      "dflash_slot_max_probs_1_5": [
+        0.107268,
+        0.113558,
+        0.113146,
+        0.099318,
+        0.062363
+      ],
+      "inplace_slot1_prefix": 0,
+      "inplace_matches_of_5": 0,
+      "inplace_matches": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "shifted_slot0_prefix": 0,
+      "shifted_matches_of_5": 0,
+      "shifted_matches": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "selected_dflash_convention": "apply_embd_norm_False",
+  "elapsed_s": 123.91,
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-17T02:38:47.111183+00:00",
+    "stage": "v8_p1_micro_parity",
+    "pid": 160289,
+    "vm_hwm_bytes": 8153948160,
+    "vm_rss_bytes": 7724814336,
+    "rss_anon_bytes": 7059992576,
+    "peak_observed_rss_anon_bytes": 7059992576,
+    "rss_file_pagecache_bytes": 522076160,
+    "rss_shmem_bytes": 142745600,
+    "ru_maxrss_bytes": 8153948160,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

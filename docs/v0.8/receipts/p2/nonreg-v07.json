@@ -1,0 +1,61 @@
+{
+  "models": [
+    {
+      "model": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "arch": "gfx1030",
+      "prompts": 32,
+      "matched": 32,
+      "divergences": 0,
+      "alloc_calls": [
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "model": "Qwen3.5-27B-idp-v2-v0.5.1",
+      "arch": "gfx1030",
+      "prompts": 8,
+      "matched": 8,
+      "divergences": 0,
+      "alloc_calls": [
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "model": "Qwen4-35B-A3B-idp-v2-v0.5",
+      "arch": "gfx1030",
+      "prompts": 8,
+      "matched": 8,
+      "divergences": 0,
+      "alloc_calls": [
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "model": "Qwen3.5-2B-idp-v2-v0.6",
+      "arch": "gfx1030",
+      "prompts": 32,
+      "matched": 32,
+      "divergences": 0,
+      "alloc_calls": [
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "model": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+      "arch": "gfx1030",
+      "mode": "--embed",
+      "dim": 768,
+      "l2_norm": 1.0,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

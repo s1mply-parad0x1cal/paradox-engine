@@ -12,7 +12,7 @@ static Batch select_batch(int m) {
     return m>=1 && m<=9 ? batch[m] : nullptr;
 }
 extern "C" int resources(int m,int r,int threads, Resources *out) {
-    if (m>=64 && out) return run_prefill({},m,r,threads,0,out,nullptr);
+    if (m>=10 && out) return run_prefill({},m,r,threads,0,out,nullptr);
     Batch selected=select_batch(m);
     return selected && out ? selected({},r,threads,0,out,nullptr) : int(cudaErrorInvalidValue);
 }
@@ -27,11 +27,11 @@ extern "C" int auxiliary(int reduce, Resources *out) {
 }
 namespace pdx::sm61 {
 cudaError_t configure(const Projection &p, int m, Geometry &grid) {
-    if ((!select_batch(m) && m<64) || p.sections<1 || p.sections>MAX_SECTIONS ||
+    if (m<=0 || (!select_batch(m) && m<10) || p.sections<1 || p.sections>MAX_SECTIONS ||
         p.blocks<=0 || p.rows<=0 || int64_t(p.blocks)*128*m>INT_MAX ||
         int64_t(p.rows)*m>INT_MAX) return cudaErrorInvalidValue;
-    int threads=p.rows<=1024 || m==64 ? 128 : 256;
-    int rows_per_cta=m>=64 ? 64 : threads, tiles=0, rate=p.section[0].rate;
+    int threads=p.rows<=1024 || m<=64 ? 128 : 256;
+    int rows_per_cta=m>=10 ? 64 : threads, tiles=0, rate=p.section[0].rate;
     int64_t total=0;
     for (int i=0;i<p.sections;++i) {
         const auto &s=p.section[i];
@@ -44,8 +44,8 @@ cudaError_t configure(const Projection &p, int m, Geometry &grid) {
     }
     if (total!=p.rows) return cudaErrorInvalidValue;
     int split=p.split;
-    if (!split) split=m>=64 ? 1 : std::min({4,p.blocks,(30+tiles-1)/tiles});
-    if (split<1 || split>std::min(4,p.blocks) || (m>=64 && split!=1))
+    if (!split) split=m>=10 ? 1 : std::min({4,p.blocks,(30+tiles-1)/tiles});
+    if (split<1 || split>std::min(4,p.blocks) || (m>=10 && split!=1))
         return cudaErrorInvalidValue;
     size_t terms=split>1 ? size_t(m)*p.rows*p.blocks : 0;
     if (terms>INT_MAX) return cudaErrorInvalidValue;
@@ -73,7 +73,7 @@ cudaError_t launch_projection(const Projection &plan,int m,const float *input,
 cudaError_t launch_prepared(Projection p,int m,const Geometry &grid,cudaStream_t stream) {
     p.split=grid.split;
     cudaError_t err;
-    if (m>=64) return static_cast<cudaError_t>(run_prefill(p,m,grid.rate,grid.threads,grid.tiles,nullptr,stream));
+    if (m>=10) return static_cast<cudaError_t>(run_prefill(p,m,grid.rate,grid.threads,grid.tiles,nullptr,stream));
     err=static_cast<cudaError_t>(select_batch(m)(p,grid.rate,grid.threads,grid.tiles,nullptr,stream));
     if (err!=cudaSuccess || p.split==1) return err;
     reduce_blocks<<<dim3((p.rows+127)/128,m),128,0,stream>>>(p,m);

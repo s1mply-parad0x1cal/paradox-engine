@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "trunk_device": "0000:0a:00.0 (hip/gfx1030)",
+  "vision_device": "0000:05:00.0 (cuda/sm_61)",
+  "vision_enabled": true,
+  "vision_offload": true,
+  "vision_arena_bytes": 1187332096,
+  "turn1": {
+    "images_encoded": 1,
+    "visual_tokens": 100,
+    "k_hist": [
+      3,
+      6,
+      1,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reasoning_effort": "medium"
+  },
+  "turn2": {
+    "images_encoded": 0,
+    "images_cached": 1,
+    "cached_tokens": 153
+  },
+  "ui_audit": {
+    "gpu_fds": [],
+    "gpu_fd_count": 0,
+    "gpu_libs_mapped": [],
+    "gpu_lib_count": 0,
+    "rss_anon_bytes": 13062144,
+    "rss_anon_mib": 12.46,
+    "rss_le_64_mib": true,
+    "pass": true
+  },
+  "ui_buffer_commits": 80,
+  "ui_idle_3s_commits": 0,
+  "ui_exit_rc": 0,
+  "trunk_exit_rc": 0,
+  "trunk_exit_traffic": {
+    "allocations": 1,
+    "allocated_bytes": 1187332096,
+    "frees": 1
+  },
+  "arena_released": true,
+  "post_exit_amd_vram_delta_bytes": -143360000,
+  "post_exit_amd_gtt_delta_bytes": 23068672,
+  "all_pass": true
+}

@@ -2,7 +2,9 @@
 __pycache__/
 /artifacts/*.pdx
 /artifacts/*.pdxe
+/artifacts/*.pdxv
 /artifacts/*.partial
 build/
-
 ui/target/
+docs/v0.3/storage-handoff.md
+

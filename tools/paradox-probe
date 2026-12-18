@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paradox-probe v0.2.6: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
+"""paradox-probe v0.2.7: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-PROBE_VERSION = "0.2.6"
+PROBE_VERSION = "0.2.7"
 KIT_DIR = Path(__file__).resolve().parent
 
 COMPUTE_CAP_TO_ARCH = {
@@ -57,6 +57,7 @@ RE_GPU_UUID = re.compile(r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{
 RE_UUID_BARE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
 RE_HOME_USER = re.compile(r"/home/[A-Za-z0-9._-]+")
 RE_EXIT_TRAFFIC = re.compile(r"PDX_EXIT_TRAFFIC\s+(\d+)\s+(\d+)\s+(\d+)")
+RE_ENCODER_EXIT = re.compile(r"ENCODER_EXIT\s+(\d+)\s+(\d+)\s+(\d+)")
 RE_PCI_BDF = re.compile(r"^(?:0000)?([0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F])$")
 
 
@@ -778,6 +779,13 @@ def parse_exit_traffic(stderr: str) -> tuple[int, int, int] | None:
     return int(m.group(1)), int(m.group(2)), int(m.group(3))
 
 
+def parse_encoder_exit_traffic(stderr: str) -> tuple[int, int, int] | None:
+    m = RE_ENCODER_EXIT.search(stderr)
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(3)), int(m.group(2))
+
+
 def resolve_kit_path(explicit: str | None, preferred: Path, fallback: Path | None = None) -> Path:
     if explicit:
         return Path(explicit).resolve()
@@ -1292,6 +1300,8 @@ def model_tag_from_id(model_id: str) -> str:
     low = model_id.lower()
     if low.startswith("embeddinggemma"):
         return "encoder"
+    if "muse" in low:
+        return "muse"
     if "qwen4" in low or "35b" in low:
         return "qwen4"
     if "27b" in low:
@@ -1458,6 +1468,170 @@ def verify_model_artifact(
     return True, pdx_path, None, digest
 
 
+def verify_pdxv_sidecar(
+    entry: dict[str, Any], models_dir: Path, explicit_pdxv: Path | None = None
+) -> tuple[bool, Path | None, dict[str, Any] | None, str]:
+    import zlib
+
+    spec = entry.get("vision_sidecar")
+    if not isinstance(spec, dict) or not spec.get("pdxv_filename"):
+        return False, None, None, "no vision_sidecar in manifest entry"
+    pdxv_path = explicit_pdxv if explicit_pdxv is not None else (models_dir / spec["pdxv_filename"])
+    if not pdxv_path.is_file():
+        return False, pdxv_path, None, f"missing .pdxv sidecar {pdxv_path.name}"
+    sz = pdxv_path.stat().st_size
+    if sz < 65536 or (sz % 4096) != 0:
+        return False, pdxv_path, None, f"invalid .pdxv file size {sz}"
+    if int(spec.get("byte_size", 0)) and sz != int(spec["byte_size"]):
+        return False, pdxv_path, None, f".pdxv byte_size mismatch: got {sz}, expected {spec['byte_size']}"
+    with pdxv_path.open("rb") as f:
+        hdr = f.read(64)
+        magic, hdr_ver, dir_b, file_b, arena_b, dir_sha = struct.unpack("<8sIIQQ32s", hdr)
+        if magic != b"PDXVIS1\x00":
+            return False, pdxv_path, None, f"unsupported .pdxv magic: {magic!r}"
+        if hdr_ver != 1:
+            return False, pdxv_path, None, f"unsupported pdxv_format_version: {hdr_ver}"
+        if file_b != sz:
+            return False, pdxv_path, None, f".pdxv header file_bytes {file_b} != {sz}"
+        if int(spec.get("vision_arena_bytes", 0)) and arena_b != int(spec["vision_arena_bytes"]):
+            return False, pdxv_path, None, f".pdxv vision_arena_bytes mismatch: got {arena_b}"
+        f.seek(4096)
+        zdir = f.read(dir_b)
+    if hashlib.sha256(zdir).digest() != dir_sha:
+        return False, pdxv_path, None, ".pdxv directory_sha256 mismatch"
+    try:
+        meta = json.loads(zlib.decompress(zdir).decode("utf-8"))
+    except Exception as exc:
+        return False, pdxv_path, None, f"corrupt .pdxv directory: {exc}"
+    if int(meta.get("pdxv_format_version", 0)) != 1:
+        return False, pdxv_path, None, "invalid .pdxv metadata pdxv_format_version"
+    if meta.get("parent_pdx_sha256") != entry["sha256"]:
+        return False, pdxv_path, None, "parent_pdx_sha256 mismatch against parent .pdx"
+    digest = sha256_file(pdxv_path)
+    if spec.get("sha256") and digest != spec["sha256"]:
+        return False, pdxv_path, None, f".pdxv sha256 mismatch: got {digest}, expected {spec['sha256']}"
+    return True, pdxv_path, meta, digest
+
+
+def run_vision_sidecar_probe(
+    dev: DeviceInfo,
+    exe: Path,
+    checked: list[str],
+    pdx_path: Path,
+    pdxv_path: Path,
+    pdxv_meta: dict[str, Any],
+    entry: dict[str, Any],
+    prof_path: Path,
+    vram_reserve_mib: int,
+    run_dir: Path,
+    timeout_sec: float,
+    pdxe_path: Path | None = None,
+    eff_pdxe_mode: str = "host",
+) -> dict[str, Any]:
+    w, h = 224, 224
+    rgb = bytearray(w * h * 3)
+    for y in range(h):
+        for x in range(w):
+            idx = (y * w + x) * 3
+            rgb[idx] = (x * 3 + y) & 0xFF
+            rgb[idx + 1] = (y * 5 + 17) & 0xFF
+            rgb[idx + 2] = ((x ^ y) * 7) & 0xFF
+
+    rgb_path = run_dir / "probe_vis_test.rgb"
+    dump_a = run_dir / "probe_vit_a.bin"
+    dump_b = run_dir / "probe_vit_b.bin"
+    tok_path = run_dir / "probe_mm_toks.i32"
+    emb_path = run_dir / "probe_mm_emb.f32"
+    rgb_path.write_bytes(bytes(rgb))
+    img_spec = f"raw:{w}:{h}:{rgb_path}"
+    is_enc = entry.get("task") == "embedding"
+    trunk_arena = model_capacity_bytes(entry)
+    vis_arena = int(pdxv_meta["vision_arena_bytes"])
+    exp_combined = trunk_arena + vis_arena
+    try:
+        def _vit_cmd(out_p: Path) -> list[str]:
+            if is_enc:
+                return [str(exe), "--embed", str(pdx_path), "--device", str(dev.ordinal), "--vision", str(pdxv_path), "vit-dump", img_spec, str(out_p)]
+            c = [str(exe), "--profile", str(prof_path), "--device", str(dev.ordinal), "--vram-reserve-mib", str(vram_reserve_mib), "--expect-sha256", entry["sha256"], "--vision", str(pdxv_path)]
+            if pdxe_path is not None:
+                c.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
+            c.extend([str(pdx_path), "vision-eval", "vit-dump", img_spec, str(out_p)])
+            return c
+
+        res_a = run_child_timed(_vit_cmd(dump_a), run_dir, device_env(dev), timeout_sec, candidates_checked=checked)
+        res_b = run_child_timed(_vit_cmd(dump_b), run_dir, device_env(dev), timeout_sec, candidates_checked=checked)
+        tr_a = parse_encoder_exit_traffic(res_a["stderr"]) if is_enc else parse_exit_traffic(res_a["stderr"])
+        tr_b = parse_encoder_exit_traffic(res_b["stderr"]) if is_enc else parse_exit_traffic(res_b["stderr"])
+        if res_a["returncode"] != 0 or res_b["returncode"] != 0 or not dump_a.is_file() or not dump_b.is_file():
+            return {"status": "FAIL", "error": "vit-dump failed", "stderr_tail": res_a["stderr"][-400:]}
+        raw_a, raw_b = dump_a.read_bytes(), dump_b.read_bytes()
+        n_out, gh, gw, d_model = struct.unpack("<4i", raw_a[:16])
+        bf16_a = raw_a[16:]
+        repeat_0_ulp = (raw_a == raw_b) and (len(bf16_a) == n_out * d_model * 2) and any(b != 0 for b in bf16_a)
+        traffic_ok = (tr_a == (2, exp_combined, 2)) and (tr_b == (2, exp_combined, 2))
+
+        mm_ok = False
+        mm_detail: dict[str, Any] = {}
+        st = pdxv_meta.get("special_tokens") or {}
+        img_id = int(st.get("image_token_id", st.get("image_id", -1)))
+        s_raw = st.get("boi_token_id", st.get("vision_start_token_id", st.get("start_id", None)))
+        e_raw = st.get("vision_end_token_id", st.get("eoi_token_id", st.get("end_id", None)))
+        if is_enc:
+            s_id = int(s_raw) if s_raw is not None and int(s_raw) >= 0 else 255999
+            e_id = int(e_raw) if e_raw is not None and int(e_raw) >= 0 else 258882
+            toks = [2, s_id] + [img_id] * n_out + [e_id, 10, 11, 1]
+            span_s = toks.index(img_id)
+            spec_b = img_spec.encode("utf-8")
+            with tok_path.open("wb") as bf:
+                bf.write(struct.pack("<2i", 1, 768))
+                bf.write(struct.pack("<5i", len(toks), 1, span_s, n_out, len(spec_b)))
+                bf.write(struct.pack(f"<{len(toks)}i", *toks))
+                bf.write(spec_b)
+            res_mm = run_child_timed(
+                [str(exe), "--embed", str(pdx_path), "--device", str(dev.ordinal), "--vision", str(pdxv_path), "vision-embed", str(tok_path), str(emb_path)],
+                run_dir, device_env(dev), timeout_sec, candidates_checked=checked,
+            )
+            tr_mm = parse_encoder_exit_traffic(res_mm["stderr"])
+            if res_mm["returncode"] == 0 and emb_path.is_file() and emb_path.stat().st_size == 768 * 4:
+                vec = struct.unpack("<768f", emb_path.read_bytes())
+                norm = math.sqrt(sum(v * v for v in vec))
+                mm_ok = all(math.isfinite(v) for v in vec) and abs(norm - 1.0) <= 1e-5 and tr_mm == (2, exp_combined, 2)
+                mm_detail = {"l2_norm": norm, "traffic": tr_mm}
+        else:
+            start_id = int(s_raw) if s_raw is not None else -1
+            end_id = int(e_raw) if e_raw is not None else -1
+            toks = [1] + ([start_id] if start_id >= 0 else []) + [img_id] * n_out + ([end_id] if end_id >= 0 else []) + [10, 11, 12]
+            span_s = toks.index(img_id)
+            tok_path.write_bytes(struct.pack(f"<{len(toks)}i", *toks))
+            cmd_g = [str(exe), "--profile", str(prof_path), "--device", str(dev.ordinal), "--vram-reserve-mib", str(vram_reserve_mib), "--expect-sha256", entry["sha256"], "--vision", str(pdxv_path)]
+            if pdxe_path is not None:
+                cmd_g.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
+            cmd_g.extend([str(pdx_path), "vision-eval", "mm-generate", str(tok_path), img_spec, str(span_s), "16", "0", "full"])
+            res_mm = run_child_timed(cmd_g, run_dir, device_env(dev), timeout_sec, candidates_checked=checked)
+            tr_mm = parse_exit_traffic(res_mm["stderr"])
+            gen_lines = [l for l in res_mm["stdout"].splitlines() if l.strip().startswith("{")]
+            if res_mm["returncode"] == 0 and gen_lines and tr_mm == (2, exp_combined, 2):
+                g_rec = json.loads(gen_lines[-1])
+                mm_ok = len(g_rec.get("tokens", [])) == 16
+                mm_detail = {"generated_tokens": len(g_rec.get("tokens", [])), "traffic": tr_mm}
+
+        ok = repeat_0_ulp and traffic_ok and mm_ok
+        return {
+            "status": "PASS" if ok else "FAIL",
+            "pdxv_sha256": entry["vision_sidecar"]["sha256"],
+            "vision_operator": pdxv_meta.get("vision_operator"),
+            "n_out": n_out,
+            "grid": [gh, gw],
+            "combined_arena_bytes": exp_combined,
+            "vit_repeat_0_ulp": repeat_0_ulp,
+            "traffic": tr_a,
+            "mm_check": mm_detail,
+        }
+    finally:
+        for p in (rgb_path, dump_a, dump_b, tok_path, emb_path):
+            p.unlink(missing_ok=True)
+
+
 def encoder_fixture(dev, exe, checked, pdx_path, entry, manifest_path, run_dir,
                     timeout_sec, simulate_timeout, operators):
     """Air-gapped mixed-length retrieval and operator checks. Never log vector payloads."""
@@ -1544,6 +1718,7 @@ def run_stage3_operators(
     model_filter: set[str] | None = None,
     simulate_avail_mib: int | None = None,
     pdxe_mode: str = "host",
+    panel_muse: Path | None = None,
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     prof_path = profiles_dir / f"{dev.arch}.json"
@@ -1602,7 +1777,10 @@ def run_stage3_operators(
             continue
 
         is_qwen4 = (entry.get("chat_template_family") == "qwen4" or tag == "qwen4")
-        if is_qwen4:
+        is_muse = (entry.get("chat_template_family") == "muse_atem" or tag == "muse")
+        if is_muse:
+            panel = panel_muse
+        elif is_qwen4:
             panel = panel_qwen4
         elif tag in ("27b", "2b") and panel_27b.exists():
             panel = panel_27b
@@ -1616,7 +1794,7 @@ def run_stage3_operators(
         pos_records = []
         model_ok = True
         total_rollbacks = 0
-        rb_positions = (511, 2056, 4096) if is_qwen4 else (128, 1024, 4096)
+        rb_positions = (511, 2047, 4095) if is_muse else ((511, 2056, 4096) if is_qwen4 else (128, 1024, 4096))
         for pos in rb_positions:
             wait_for_vram_settle(dev, req_bytes + reserve_bytes)
             cmd = [
@@ -1650,14 +1828,17 @@ def run_stage3_operators(
                 break
             lines = [json.loads(l) for l in res["stdout"].splitlines() if l.strip().startswith("{")]
             traffic = parse_exit_traffic(res["stderr"])
-            diffs_ok = len(lines) == 9 and all(
-                l.get("state_diff_u32") == 0
-                and l.get("conv_diff_u32") == 0
-                and l.get("ple_diff_u32", 0) == 0
-                and l.get("hidden_diff_u32") == 0
-                and l.get("ring_diff_u32") == 0
-                for l in lines
-            )
+            if is_muse:
+                diffs_ok = len(lines) == 9 and all(l.get("ring_diff_u32") == 0 for l in lines)
+            else:
+                diffs_ok = len(lines) == 9 and all(
+                    l.get("state_diff_u32") == 0
+                    and l.get("conv_diff_u32") == 0
+                    and l.get("ple_diff_u32", 0) == 0
+                    and l.get("hidden_diff_u32") == 0
+                    and l.get("ring_diff_u32") == 0
+                    for l in lines
+                )
             traffic_ok = traffic is not None and traffic[0] == 1 and traffic[2] == 1
             if res["returncode"] != 0 or not diffs_ok or not traffic_ok:
                 model_ok = False
@@ -1705,18 +1886,20 @@ def run_stage3_operators(
     }
 
 
-def summarize_bench(records: list[dict[str, Any]], has_pdxe: bool = False) -> dict[str, Any]:
+def summarize_bench(records: list[dict[str, Any]], has_pdxe: bool = False, is_muse: bool = False) -> dict[str, Any]:
     pp512 = [512.0 / r["seconds"] for r in records if r.get("pp") == 512]
     pp2048 = [2048.0 / r["seconds"] for r in records if r.get("pp") == 2048]
+    spec_k = 4 if is_muse else 6
     k0_recs = [r for r in records if r.get("k") == 0 and "tokens" in r]
-    k6_recs = [r for r in records if r.get("k") == 6 and r.get("hot") == 1 and "tokens" in r]
+    kspec_recs = [r for r in records if r.get("k") == spec_k and r.get("hot") == 1 and "tokens" in r]
     k0_tps = [len(r["tokens"]) / r["seconds"] for r in k0_recs]
-    k6_tps = [len(r["tokens"]) / r["seconds"] for r in k6_recs]
+    kspec_tps = [len(r["tokens"]) / r["seconds"] for r in kspec_recs]
 
     k0_ref = k0_recs[0]["tokens"] if k0_recs else []
     divergences = 0
     gen_recs = [r for r in records if "tokens" in r]
     copy_invariant_ok = True
+    verdict_bytes = 68 if is_muse else 40
     for r in gen_recs:
         st = int(r.get("steps", -1))
         kv = int(r.get("k", 0))
@@ -1725,13 +1908,13 @@ def summarize_bench(records: list[dict[str, Any]], has_pdxe: bool = False) -> di
             exp_d2h = st * (40 + 4 * kv)
             if int(r.get("timed_h2d", -1)) != exp_h2d or int(r.get("timed_d2h", -1)) != exp_d2h:
                 copy_invariant_ok = False
-        elif r.get("timed_h2d") != 0 or r.get("timed_d2h") != 40 * st:
+        elif r.get("timed_h2d") != 0 or r.get("timed_d2h") != verdict_bytes * st:
             copy_invariant_ok = False
         if r.get("k") == 0 or r.get("hot") == 1:
             if r["tokens"] != k0_ref:
                 divergences += 1
 
-    return {
+    out: dict[str, Any] = {
         "record_count": len(records),
         "generation_runs": len(gen_recs),
         "k0_vs_hot_k_divergences": divergences,
@@ -1739,8 +1922,11 @@ def summarize_bench(records: list[dict[str, Any]], has_pdxe: bool = False) -> di
         "pp512_tok_s": round(statistics.median(pp512), 2) if pp512 else 0.0,
         "pp2048_tok_s": round(statistics.median(pp2048), 2) if pp2048 else 0.0,
         "k0_tok_s": round(statistics.median(k0_tps), 2) if k0_tps else 0.0,
-        "hot_k6_tok_s": round(statistics.median(k6_tps), 2) if k6_tps else 0.0,
+        "hot_k6_tok_s": round(statistics.median(kspec_tps), 2) if kspec_tps else 0.0,
     }
+    if is_muse:
+        out["hot_k4_tok_s"] = out["hot_k6_tok_s"]
+    return out
 
 
 def run_stage4_qualify(
@@ -1760,6 +1946,9 @@ def run_stage4_qualify(
     model_filter: set[str] | None = None,
     simulate_avail_mib: int | None = None,
     pdxe_mode: str = "host",
+    panel_muse: Path | None = None,
+    with_vision: bool = False,
+    explicit_pdxv: Path | None = None,
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     prof_path = profiles_dir / f"{dev.arch}.json"
@@ -1811,6 +2000,22 @@ def run_stage4_qualify(
             wait_for_vram_settle(dev, req_bytes + reserve_bytes)
             result = encoder_fixture(dev, exe, checked, pdx_path, entry, manifest_path, run_dir,
                                      timeout_sec, simulate_timeout, operators=False)
+            vis_spec = entry.get("vision_sidecar") or {}
+            vis_need = int(vis_spec.get("vision_arena_bytes", 0))
+            if result["status"] == "PASS" and not simulate_timeout and vis_spec and (
+                with_vision or explicit_pdxv is not None or (models_dir / str(vis_spec.get("pdxv_filename", ""))).is_file()
+            ) and (req_bytes + vis_need + reserve_bytes <= dev.vram_total_bytes):
+                ok_v, pdxv_p, vmeta, vmsg = verify_pdxv_sidecar(entry, models_dir, explicit_pdxv=explicit_pdxv)
+                if not ok_v:
+                    result["vision_sidecar"] = {"status": "FAIL", "error": vmsg}
+                    result["status"] = "FAIL"
+                else:
+                    wait_for_vram_settle(dev, req_bytes + vis_need + reserve_bytes)
+                    v_res = run_vision_sidecar_probe(dev, exe, checked, pdx_path, pdxv_p, vmeta, entry, prof_path,
+                                                     vram_reserve_mib, run_dir, timeout_sec)
+                    result["vision_sidecar"] = v_res
+                    if v_res["status"] != "PASS":
+                        result["status"] = "FAIL"
             model_results[mid] = result
             overall_ok &= result["status"] == "PASS"
             any_qualified |= result["status"] == "PASS"
@@ -1818,7 +2023,10 @@ def run_stage4_qualify(
             continue
 
         is_qwen4 = (entry.get("chat_template_family") == "qwen4" or tag == "qwen4")
-        if is_qwen4:
+        is_muse = (entry.get("chat_template_family") == "muse_atem" or tag == "muse")
+        if is_muse and panel_muse is not None:
+            panel = panel_muse
+        elif is_qwen4:
             panel = panel_qwen4
         elif tag in ("27b", "2b") and panel_27b.exists():
             panel = panel_27b
@@ -1879,8 +2087,9 @@ def run_stage4_qualify(
                     "joules_per_generated_token": round(tot_e / toks, 6) if (tot_e is not None and toks > 0) else None,
                 }
 
+            spec_k_target = 4 if is_muse else 6
             e_k0 = agg_gen_energy(lambda r: r.get("k") == 0)
-            e_hk6 = agg_gen_energy(lambda r: r.get("k") == 6 and r.get("hot") == 1)
+            e_hk6 = agg_gen_energy(lambda r, sk=spec_k_target: r.get("k") == sk and r.get("hot") == 1)
             energy_summary = {
                 "sensor_provenance": emon.provenance,
                 "sensor_source": emon.source,
@@ -1892,7 +2101,7 @@ def run_stage4_qualify(
                 else None,
             }
 
-        summary = summarize_bench(records, has_pdxe=(pdxe_path is not None))
+        summary = summarize_bench(records, has_pdxe=(pdxe_path is not None), is_muse=is_muse)
         traffic = parse_exit_traffic(res["stderr"])
         traffic_ok = traffic is not None and traffic[0] == 1 and traffic[2] == 1
 
@@ -1902,7 +2111,7 @@ def run_stage4_qualify(
             samples = res["drm_samples"]
             gen_recs = [r for r in records if "unix_us" in r]
             t0_us = min(r["unix_us"] for r in gen_recs) if gen_recs else 0
-            t1_us = max(r["unix_us"] + int(r["seconds"] * 1e6) for r in gen_recs) if gen_recs else 0
+            t1_us = max(r["unix_us"] + int(float(r["seconds"]) * 1e6) for r in gen_recs) if gen_recs else 0
             timed_gtt = [s[2] for s in samples if t0_us <= s[0] <= t1_us]
             timed_vram = [s[1] for s in samples if t0_us <= s[0] <= t1_us]
             gtt_delta = (max(timed_gtt) - min(timed_gtt)) if timed_gtt else 0
@@ -1917,14 +2126,33 @@ def run_stage4_qualify(
                 "total_samples": len(samples),
             }
 
+        expected_records = 21 if is_muse else 48
         model_ok = (
             res["returncode"] == 0
-            and summary["record_count"] == 48
+            and summary["record_count"] == expected_records
             and summary["k0_vs_hot_k_divergences"] == 0
             and summary["copy_invariant_ok"]
             and traffic_ok
             and gtt_ok
         )
+        vis_res = None
+        vis_spec = entry.get("vision_sidecar") or {}
+        vis_need = int(vis_spec.get("vision_arena_bytes", 0))
+        if model_ok and not simulate_timeout and vis_spec and (
+            with_vision or explicit_pdxv is not None or (models_dir / str(vis_spec.get("pdxv_filename", ""))).is_file()
+        ) and (req_bytes + vis_need + reserve_bytes <= dev.vram_total_bytes):
+            ok_v, pdxv_p, vmeta, vmsg = verify_pdxv_sidecar(entry, models_dir, explicit_pdxv=explicit_pdxv)
+            if not ok_v:
+                vis_res = {"status": "FAIL", "error": vmsg}
+                model_ok = False
+            else:
+                wait_for_vram_settle(dev, req_bytes + vis_need + reserve_bytes)
+                vis_res = run_vision_sidecar_probe(dev, exe, checked, pdx_path, pdxv_p, vmeta, entry, prof_path,
+                                                    vram_reserve_mib, run_dir, timeout_sec,
+                                                    pdxe_path=pdxe_path, eff_pdxe_mode=eff_pdxe_mode)
+                if vis_res["status"] != "PASS":
+                    model_ok = False
+
         if model_ok:
             any_qualified = True
         else:
@@ -1942,6 +2170,7 @@ def run_stage4_qualify(
             "summary": summary,
             "energy": energy_summary,
             "drm": drm_summary,
+            "vision_sidecar": vis_res,
             "stderr_tail": res["stderr"][-1000:] if not model_ok else "",
         }
 
@@ -2187,6 +2416,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--panel-9b", default=None, help="Path to 9B golden prompt panel binary")
     parser.add_argument("--panel-27b", default=None, help="Path to 27B golden prompt panel binary")
     parser.add_argument("--panel-qwen4", default=None, help="Path to Qwen4 golden prompt panel binary")
+    parser.add_argument("--panel-muse", default=None, help="Path to Muse-Glimmer-30B golden prompt panel binary")
+    parser.add_argument("--vision", default=None, help="Optional explicit path override to .pdxv vision sidecar")
+    parser.add_argument("--with-vision", action="store_true", help="Enable .pdxv sidecar verification and multimodal probe checks")
     parser.add_argument("--timeout-sec", type=float, default=600.0, help="Per-child subprocess timeout in seconds")
     parser.add_argument("--simulate-missing-tool", default=None, help="Test hook: treat named tool as missing")
     parser.add_argument("--simulate-timeout-stage", default=None, help="Test hook: force timeout on named stage")
@@ -2202,7 +2434,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if (KIT_DIR.parent / "build/v0.7").exists():
+    if (KIT_DIR.parent / "build/v0.8").exists():
+        bin_fallback = KIT_DIR.parent / "build/v0.8"
+    elif (KIT_DIR.parent / "build/v0.7").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.7"
     elif (KIT_DIR.parent / "build/v0.6").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.6"
@@ -2225,7 +2459,9 @@ def main(argv: list[str] | None = None) -> int:
     panel_9b = resolve_kit_path(args.panel_9b, KIT_DIR / "panels/panel_9b.bin", KIT_DIR.parent / "eval/panel_64x256.bin")
     panel_27b = resolve_kit_path(args.panel_27b, KIT_DIR / "panels/panel_27b.bin", KIT_DIR.parent / "eval/v3_p0/panel_64x256.bin")
     panel_qwen4 = resolve_kit_path(args.panel_qwen4, KIT_DIR / "panels/panel_qwen4.bin", KIT_DIR.parent / ".p0-cache/v0.5/panel_64x256.bin")
+    panel_muse = resolve_kit_path(args.panel_muse, KIT_DIR / "panels/panel_muse.bin", KIT_DIR.parent / ".p0-cache/v0.8/panel_64x256.bin")
     explicit_pdxe = Path(args.pdxe).resolve() if args.pdxe else None
+    explicit_pdxv = Path(args.vision).resolve() if args.vision else None
     model_filter = {m.strip() for m in args.models.split(",") if m.strip()} if args.models else None
 
     redactor = Redactor()
@@ -2326,6 +2562,7 @@ def main(argv: list[str] | None = None) -> int:
                     explicit_pdxe=explicit_pdxe, model_filter=model_filter,
                     simulate_avail_mib=args.simulate_mem_available_mib,
                     pdxe_mode=args.pdxe_mode,
+                    panel_muse=panel_muse,
                 )
             elif stage_name == "stage4_qualify":
                 rec = run_stage4_qualify(
@@ -2334,6 +2571,9 @@ def main(argv: list[str] | None = None) -> int:
                     explicit_pdxe=explicit_pdxe, model_filter=model_filter,
                     simulate_avail_mib=args.simulate_mem_available_mib,
                     pdxe_mode=args.pdxe_mode,
+                    panel_muse=panel_muse,
+                    with_vision=args.with_vision,
+                    explicit_pdxv=explicit_pdxv,
                 )
             elif stage_name == "stage5_profile":
                 rec = run_stage5_profile(dev, bin_dir, run_dir, args.timeout_sec, args.simulate_missing_tool, sim_t)

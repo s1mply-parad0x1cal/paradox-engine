@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "gate": "V8-P3",
+  "script": "tests/fuzz/run_image_fuzz.sh",
+  "sanitizers": ["address", "undefined"],
+  "regression_suite": {
+    "status": "PASS",
+    "summary": "[regression] ALL IMAGE I/O + SSRF + PNG/JPEG/VP8L/VP8 CHECKS PASSED"
+  },
+  "libfuzzer_soak": {
+    "runs": 250000,
+    "duration_seconds": 1213,
+    "average_exec_per_sec": 206,
+    "coverage_edges": 3502,
+    "features": 13740,
+    "corpus_units": 1090,
+    "corpus_bytes": 367616,
+    "peak_rss_mb": 563,
+    "crashes": 0,
+    "leaks": 0,
+    "status": "PASS"
+  },
+  "pass": true
+}

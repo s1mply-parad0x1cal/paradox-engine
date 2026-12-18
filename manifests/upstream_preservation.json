@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "description": "Pinned open-weight preservation roster for Paradox Inference v0.8.0 cold mirroring and selective subcomponent downloads.",
+  "repos": [
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "repo": "meta-models/Muse-Glimmer-30B",
+      "hf_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "v0.8_target",
+      "family": "muse_glimmer",
+      "drafter_repo": "meta-models/Muse-Glimmer-30B-assistant",
+      "subcomponent_prefixes": {
+        "vision": [
+          "model.vision_tower.",
+          "model.vision_adapter.",
+          "model.vision_projection."
+        ]
+      }
+    },
+    {
+      "model_id": "Muse-Glimmer-30B-assistant",
+      "repo": "meta-models/Muse-Glimmer-30B-assistant",
+      "hf_revision": "c676cce91658f9568aaf264a416211e2782735b7",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "drafter",
+      "family": "dflash",
+      "subcomponent_prefixes": {
+        "drafter": [
+          "encoder.",
+          "layers.",
+          "norm."
+        ]
+      }
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "repo": "Qwen/Qwen3.5-2B",
+      "hf_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "v0.8_vision_sidecar",
+      "family": "qwen3_5",
+      "subcomponent_prefixes": {
+        "vision": [
+          "model.visual."
+        ]
+      }
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "repo": "Qwen/Qwen3.5-9B",
+      "hf_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "v0.8_vision_sidecar",
+      "family": "qwen3_5",
+      "subcomponent_prefixes": {
+        "vision": [
+          "model.visual."
+        ]
+      }
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "repo": "Qwen/Qwen3.5-27B",
+      "hf_revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "v0.8_vision_sidecar",
+      "family": "qwen3_5",
+      "subcomponent_prefixes": {
+        "vision": [
+          "model.visual."
+        ]
+      }
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "hf_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "v0.8_vision_sidecar",
+      "family": "qwen4_moe",
+      "subcomponent_prefixes": {
+        "vision": [
+          "model.visual."
+        ],
+        "drafter": [
+          "mtp."
+        ]
+      }
+    },
+    {
+      "model_id": "embeddinggemma-2",
+      "repo": "google/embeddinggemma-2",
+      "hf_revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "v0.8_vision_sidecar",
+      "family": "embedding_gemma2",
+      "subcomponent_prefixes": {
+        "vision": [
+          "vision_tower.",
+          "embed_vision."
+        ]
+      }
+    },
+    {
+      "model_id": "gemma-4-12B",
+      "repo": "google/gemma-4-12B",
+      "hf_revision": "1a2c7729392586f5ecddae8807ee2ef741eabb9a",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "gemma4"
+    },
+    {
+      "model_id": "gemma-4-12B-it",
+      "repo": "google/gemma-4-12B-it",
+      "hf_revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "gemma4"
+    },
+    {
+      "model_id": "gemma-4-26B-A4B-it",
+      "repo": "google/gemma-4-26B-A4B-it",
+      "hf_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "gemma4_moe"
+    },
+    {
+      "model_id": "gemma-4-31B",
+      "repo": "google/gemma-4-31B",
+      "hf_revision": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "gemma4"
+    },
+    {
+      "model_id": "gemma-4-31B-it",
+      "repo": "google/gemma-4-31B-it",
+      "hf_revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "gemma4"
+    },
+    {
+      "model_id": "Inkling-2-Mini",
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "hf_revision": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "inkling2"
+    },
+    {
+      "model_id": "Mellum2.1-12B-A2.5B-Thinking",
+      "repo": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
+      "hf_revision": "92ddae9fc7665e9f801d141d2e5a6b2caf2460c4",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "mellum2_1"
+    },
+    {
+      "model_id": "Mellum2.1-12B-A2.5B-Instruct-MTP",
+      "repo": "JetBrains/Mellum2.1-12B-A2.5B-Instruct-MTP",
+      "hf_revision": "6eab285690cb330c4ee9f10056819cb3ae329b01",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "mellum2_1"
+    },
+    {
+      "model_id": "Ternary-Bonsai-2.5-27B-GGUF",
+      "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "hf_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "preservation",
+      "family": "bonsai"
+    },
+    {
+      "model_id": "LFM2.5-24B-A2B",
+      "repo": "LiquidAI/LFM2.5-24B-A2B",
+      "hf_revision": "3dc4cd09c9a2a99e1e819693e79d3aba5e9bb4f2",
+      "license": "lfm1.0",
+      "apache_2_0": false,
+      "role": "preservation_non_apache",
+      "family": "lfm2_5_moe"
+    },
+    {
+      "model_id": "LFM2.5-8B-A1B",
+      "repo": "LiquidAI/LFM2.5-8B-A1B",
+      "hf_revision": "dd83f5cb02aa2938b66bba9a9998d38d0517c1f3",
+      "license": "lfm1.0",
+      "apache_2_0": false,
+      "role": "preservation_non_apache",
+      "family": "lfm2_5_moe"
+    }
+  ]
+}

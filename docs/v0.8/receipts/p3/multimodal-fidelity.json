@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "vit_dump_python_parity": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "n_out": 25,
+      "grid": [
+        5,
+        5
+      ],
+      "d_model": 512,
+      "mean_cosine_vs_python": 0.9999986886978149,
+      "rel_rms_vs_python": 0.0016330775106325746,
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 578797568
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 2048,
+      "mean_cosine_vs_python": 0.9999986290931702,
+      "rel_rms_vs_python": 0.0016484580701217055,
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 2238332928
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 4096,
+      "mean_cosine_vs_python": 0.9999989867210388,
+      "rel_rms_vs_python": 0.001769950962625444,
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 5662367744
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 5120,
+      "mean_cosine_vs_python": 0.9999995231628418,
+      "rel_rms_vs_python": 0.001577574759721756,
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 14202494976
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 2048,
+      "mean_cosine_vs_python": 0.9999986290931702,
+      "rel_rms_vs_python": 0.00165995501447469,
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 14161317888
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "n_out": 100,
+      "grid": [
+        10,
+        10
+      ],
+      "d_model": 6656,
+      "mean_cosine_vs_python": 0.9999986886978149,
+      "rel_rms_vs_python": 0.001722303917631507,
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 14709604352
+      },
+      "pass": true
+    }
+  ],
+  "embeddinggemma2_mrl_retrieval": {
+    "items": 256,
+    "queries": 128,
+    "docs": 128,
+    "sidecar_mrl": {
+      "768": {
+        "multimodal_query_mean_cosine": 0.9997658729553223,
+        "pdx_bf16vit_ndcg10": 0.994233277399554,
+        "pdx_pdxv_ndcg10": 0.994233277399554,
+        "delta_ndcg10": 0.0,
+        "pass": true
+      },
+      "512": {
+        "multimodal_query_mean_cosine": 0.9997732639312744,
+        "pdx_bf16vit_ndcg10": 0.994233277399554,
+        "pdx_pdxv_ndcg10": 0.994233277399554,
+        "delta_ndcg10": 0.0,
+        "pass": true
+      },
+      "256": {
+        "multimodal_query_mean_cosine": 0.9997978210449219,
+        "pdx_bf16vit_ndcg10": 0.9798164708984392,
+        "pdx_pdxv_ndcg10": 0.984560304799108,
+        "delta_ndcg10": 0.004743833900668903,
+        "pass": true
+      },
+      "128": {
+        "multimodal_query_mean_cosine": 0.9998519420623779,
+        "pdx_bf16vit_ndcg10": 0.9063579920950442,
+        "pdx_pdxv_ndcg10": 0.9071246620105218,
+        "delta_ndcg10": 0.0007666699154775802,
+        "pass": true
+      }
+    },
+    "full_bf16_mrl": {
+      "768": {
+        "all_items_mean_cosine": 0.9941125512123108,
+        "multimodal_query_mean_cosine": 0.9955765604972839,
+        "teacher_ndcg10": 0.994233277399554,
+        "pdx_pdxv_ndcg10": 0.994233277399554,
+        "delta_ndcg10": 0.0
+      },
+      "512": {
+        "all_items_mean_cosine": 0.9942750334739685,
+        "multimodal_query_mean_cosine": 0.995724081993103,
+        "teacher_ndcg10": 0.994233277399554,
+        "pdx_pdxv_ndcg10": 0.994233277399554,
+        "delta_ndcg10": 0.0
+      },
+      "256": {
+        "all_items_mean_cosine": 0.9946622252464294,
+        "multimodal_query_mean_cosine": 0.9961374998092651,
+        "teacher_ndcg10": 0.9701434982979931,
+        "pdx_pdxv_ndcg10": 0.984560304799108,
+        "delta_ndcg10": 0.014416806501114987
+      },
+      "128": {
+        "all_items_mean_cosine": 0.9962433576583862,
+        "multimodal_query_mean_cosine": 0.9970722198486328,
+        "teacher_ndcg10": 0.9051853090179213,
+        "pdx_pdxv_ndcg10": 0.9071246620105218,
+        "delta_ndcg10": 0.001939352992600507
+      }
+    },
+    "pass": true
+  },
+  "vlm_multimodal_kl": [
+    {
+      "model_id": "Qwen3.5-2B",
+      "prompts": 16,
+      "positions": 1024,
+      "pdx_bf16vit_vs_pdx_pdxv_mean_kl": 0.0015159046743065119,
+      "pdx_bf16vit_vs_pdx_pdxv_median_kl": 0.0010246587917208672,
+      "pass_sidecar_kl_0025": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "prompts": 16,
+      "positions": 1024,
+      "pdx_bf16vit_vs_pdx_pdxv_mean_kl": 0.0016721212305128574,
+      "pdx_bf16vit_vs_pdx_pdxv_median_kl": 0.0008851310703903437,
+      "pass_sidecar_kl_0025": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "prompts": 16,
+      "positions": 1024,
+      "pdx_bf16vit_vs_pdx_pdxv_mean_kl": 0.0016348485369235277,
+      "pdx_bf16vit_vs_pdx_pdxv_median_kl": 0.0005726359668187797,
+      "pass_sidecar_kl_0025": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "prompts": 16,
+      "positions": 1024,
+      "pdx_bf16vit_vs_pdx_pdxv_mean_kl": 0.02027592808008194,
+      "pdx_bf16vit_vs_pdx_pdxv_median_kl": 0.012704040855169296,
+      "pass_sidecar_kl_0025": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "prompts": 16,
+      "positions": 1024,
+      "pdx_bf16vit_vs_pdx_pdxv_mean_kl": 0.0077994633466005325,
+      "pdx_bf16vit_vs_pdx_pdxv_median_kl": 0.0042762719094753265,
+      "pass_sidecar_kl_0025": true,
+      "bf16_full_vs_pdx_pdxv_mean_kl": 0.08964680135250092,
+      "bf16_full_vs_pdx_pdxv_median_kl": 0.07520578801631927
+    }
+  ],
+  "all_pass": true
+}

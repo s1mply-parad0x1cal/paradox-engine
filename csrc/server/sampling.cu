@@ -543,9 +543,9 @@ __global__ void k_fast_sort_and_topp(float *probs_out, int rows, const Params *p
 
 // ---------------- Regime 2: Full Sort (arbitrary top_k / top_p) ----------------
 
-__global__ void k_full_clear(float *keys, int *phys) {
+__global__ void k_full_clear(float *keys, int *phys, int total_vocab) {
     int id = blockIdx.x * blockDim.x + threadIdx.x;
-    if (id < vocabulary) {
+    if (id < total_vocab) {
         keys[id] = -INFINITY;
         phys[id] = -1;
     }
@@ -873,40 +873,41 @@ __global__ void k_cdf_pick(const float *probs, int rows, const int *map, const P
 
 // ---------------- Stochastic Speculative Rejection & Residual/Bonus ----------------
 
-__global__ void k_verify_accept(const int *draft_ids, const int *draft_phys, const float *draft_probs, int draft_rows,
-                                const float *target_probs, int k, const Params *params, const int *position,
-                                pdx::Verdict *verdict, pdx::Cursor *cur) {
+__global__ void k_verify_accept_n(const int *draft_ids, const int *draft_phys, const float *draft_probs,
+                                  int draft_rows, const float *target_probs, int target_rows, int k,
+                                  const Params *params, const int *position, int *out_count, int *out_ids,
+                                  pdx::Cursor *cur) {
     int a = 0;
     uint64_t base_pos = uint64_t(*position);
     uint64_t seed = params->seed;
     while (a < k) {
         int jp = draft_phys[a];
         double q = (jp >= 0 && jp < draft_rows) ? double(draft_probs[size_t(a) * draft_rows + jp]) : 0.0;
-        double p = (jp >= 0 && jp < vocabulary) ? double(target_probs[size_t(a) * vocabulary + jp]) : 0.0;
+        double p = (jp >= 0 && jp < target_rows) ? double(target_probs[size_t(a) * target_rows + jp]) : 0.0;
         double u = philox_uniform(seed, base_pos + uint64_t(a), 2u, uint32_t(a));
         if (q > 0.0 && u * q < p) {
-            verdict->ids[a] = draft_ids[a + 1];
+            out_ids[a] = draft_ids[a + 1];
             ++a;
         } else {
             break;
         }
     }
-    verdict->count = a + 1;
+    *out_count = a + 1;
     cur->count = a + 1;
 }
 
-__global__ void k_verify_sums(const float *draft_probs, int draft_rows, const float *target_probs, int k,
-                              const pdx::Cursor *cur, double *ws_res_sums, double *ws_p_sums) {
+__global__ void k_verify_sums_n(const float *draft_probs, int draft_rows, const float *target_probs, int target_rows,
+                                int k, const pdx::Cursor *cur, double *ws_res_sums, double *ws_p_sums) {
     __shared__ double sr[8];
     __shared__ double sp[8];
     int tid = threadIdx.x;
     int a = cur->count - 1;
     bool is_bonus = (a >= k);
-    const float *p_row = target_probs + size_t(a) * vocabulary;
+    const float *p_row = target_probs + size_t(a) * target_rows;
     const float *q_row = is_bonus ? nullptr : (draft_probs + size_t(a) * draft_rows);
 
-    int start = (blockIdx.x * vocabulary) / kReductionBlocks;
-    int end = ((blockIdx.x + 1) * vocabulary) / kReductionBlocks;
+    int start = (blockIdx.x * target_rows) / kReductionBlocks;
+    int end = ((blockIdx.x + 1) * target_rows) / kReductionBlocks;
     double l_res = 0.0, l_p = 0.0;
     for (int j = start + tid; j < end; j += 256) {
         double p = double(p_row[j]);
@@ -937,16 +938,17 @@ __global__ void k_verify_sums(const float *draft_probs, int draft_rows, const fl
     }
 }
 
-__global__ void k_verify_pick(const float *draft_probs, int draft_rows, const float *target_probs, int k,
-                              const int *map, const Params *params, const int *position, const double *ws_res_sums,
-                              const double *ws_p_sums, pdx::Verdict *verdict, const pdx::Cursor *cur) {
+__global__ void k_verify_pick_n(const float *draft_probs, int draft_rows, const float *target_probs, int target_rows,
+                                int k, const int *map, const Params *params, const int *position,
+                                const double *ws_res_sums, const double *ws_p_sums, int *out_ids,
+                                const pdx::Cursor *cur) {
     __shared__ double br[256];
     __shared__ double bp[256];
     __shared__ double cs[256];
     int tid = threadIdx.x;
     int a = cur->count - 1;
     bool is_bonus = (a >= k);
-    const float *p_row = target_probs + size_t(a) * vocabulary;
+    const float *p_row = target_probs + size_t(a) * target_rows;
     const float *q_row = is_bonus ? nullptr : (draft_probs + size_t(a) * draft_rows);
 
     block_scan_2d(ws_res_sums[tid], ws_p_sums[tid], br, bp, cs[0], cs[1]);
@@ -978,12 +980,12 @@ __global__ void k_verify_pick(const float *draft_probs, int draft_rows, const fl
         win_b = wb;
         target_in_blk = ticket - (wb ? bs[wb - 1] : 0.0);
         chosen_j = -1;
-        fallback_j = (wb * vocabulary) / kReductionBlocks;
+        fallback_j = (wb * target_rows) / kReductionBlocks;
     }
     __syncthreads();
 
-    int b_start = (win_b * vocabulary) / kReductionBlocks;
-    int b_end = ((win_b + 1) * vocabulary) / kReductionBlocks;
+    int b_start = (win_b * target_rows) / kReductionBlocks;
+    int b_end = ((win_b + 1) * target_rows) / kReductionBlocks;
     double cum = 0.0;
     for (int base = b_start; base < b_end; base += 256) {
         int cnt = min(256, b_end - base);
@@ -1018,13 +1020,13 @@ __global__ void k_verify_pick(const float *draft_probs, int draft_rows, const fl
     }
     if (tid == 0) {
         int j = (chosen_j >= 0) ? chosen_j : fallback_j;
-        verdict->ids[a] = map ? map[j] : j;
+        out_ids[a] = map ? map[j] : j;
     }
 }
 
 // ---------------- Host Entry Points ----------------
 
-size_t sort_bytes(SamplingStream stream) {
+size_t sort_bytes(SamplingStream stream, int total_vocab) {
     size_t n = 0;
     const float *ko = nullptr;
     float *kd = nullptr;
@@ -1032,17 +1034,17 @@ size_t sort_bytes(SamplingStream stream) {
     int *vd = nullptr;
 #ifdef __HIPCC__
     check_cuda_hip(
-        rocprim::radix_sort_pairs_desc<PdxHipRadixSortConfig>(nullptr, n, ko, kd, vi, vd, vocabulary, 0, 32, stream),
+        rocprim::radix_sort_pairs_desc<PdxHipRadixSortConfig>(nullptr, n, ko, kd, vi, vd, total_vocab, 0, 32, stream),
         "radix workspace query failed");
 #else
-    check_cuda_hip(radix::DeviceRadixSort::SortPairsDescending(nullptr, n, ko, kd, vi, vd, vocabulary, 0, 32, stream),
+    check_cuda_hip(radix::DeviceRadixSort::SortPairsDescending(nullptr, n, ko, kd, vi, vd, total_vocab, 0, 32, stream),
                    "radix workspace query failed");
 #endif
     return (4ull << 20) + n;
 }
 
 void finalize_probs(const float *logits, float *probs_out, int rows, int m, const int *map, const Params *params,
-                    void *workspace, size_t bytes, Regime regime, SamplingStream stream) {
+                    void *workspace, size_t bytes, Regime regime, SamplingStream stream, int total_vocab) {
     if (m <= 0)
         return;
 
@@ -1104,17 +1106,17 @@ void finalize_probs(const float *logits, float *probs_out, int rows, int m, cons
     for (int r = 0; r < m; ++r) {
         const float *in_r = logits + size_t(r) * rows;
         float *out_r = probs_out + size_t(r) * rows;
-        if (rows < vocabulary)
-            k_full_clear<<<(vocabulary + 255) / 256, 256, 0, stream>>>(keys_in, phys_in);
+        if (rows < total_vocab)
+            k_full_clear<<<(total_vocab + 255) / 256, 256, 0, stream>>>(keys_in, phys_in, total_vocab);
         k_full_scatter_canonical<<<(rows + 255) / 256, 256, 0, stream>>>(in_r, rows, map, keys_in, phys_in);
         size_t tmp_sz = cub_bytes;
 #ifdef __HIPCC__
         check_cuda_hip(rocprim::radix_sort_pairs_desc<PdxHipRadixSortConfig>(
-                           cub_tmp, tmp_sz, keys_in, keys_out, phys_in, phys_out, vocabulary, 0, 32, stream),
+                           cub_tmp, tmp_sz, keys_in, keys_out, phys_in, phys_out, total_vocab, 0, 32, stream),
                        "device logit sort failed");
 #else
         check_cuda_hip(radix::DeviceRadixSort::SortPairsDescending(cub_tmp, tmp_sz, keys_in, keys_out, phys_in,
-                                                                  phys_out, vocabulary, 0, 32, stream),
+                                                                  phys_out, total_vocab, 0, 32, stream),
                        "device logit sort failed");
 #endif
         k_full_exp_blocks<<<kReductionBlocks, 256, 0, stream>>>(keys_out, rows, params, exp_buf, block_sums);
@@ -1134,19 +1136,28 @@ void sample_from_probs(const float *probs, int rows, const int *map, const Param
                                       out_phys);
 }
 
-void verify_stochastic(const int *draft_ids, const int *draft_phys, const float *draft_probs, int draft_rows,
-                       const float *target_probs, int k, const int *map, const Params *params, const int *position,
-                       void *verdict_ptr, void *cursor_ptr, void *workspace, size_t bytes, SamplingStream stream) {
+void verify_stochastic_n(const int *draft_ids, const int *draft_phys, const float *draft_probs, int draft_rows,
+                         const float *target_probs, int target_rows, int k, const int *map, const Params *params,
+                         const int *position, int *out_count, int *out_ids, void *cursor_ptr, void *workspace,
+                         size_t bytes, SamplingStream stream) {
     (void)bytes;
-    auto *verdict = static_cast<pdx::Verdict *>(verdict_ptr);
     auto *cur = static_cast<pdx::Cursor *>(cursor_ptr);
     double *ws_res = static_cast<double *>(workspace);
     double *ws_p = ws_res + kReductionBlocks;
-    k_verify_accept<<<1, 1, 0, stream>>>(draft_ids, draft_phys, draft_probs, draft_rows, target_probs, k, params,
-                                         position, verdict, cur);
-    k_verify_sums<<<kReductionBlocks, 256, 0, stream>>>(draft_probs, draft_rows, target_probs, k, cur, ws_res, ws_p);
-    k_verify_pick<<<1, 256, 0, stream>>>(draft_probs, draft_rows, target_probs, k, map, params, position, ws_res, ws_p,
-                                         verdict, cur);
+    k_verify_accept_n<<<1, 1, 0, stream>>>(draft_ids, draft_phys, draft_probs, draft_rows, target_probs, target_rows, k,
+                                           params, position, out_count, out_ids, cur);
+    k_verify_sums_n<<<kReductionBlocks, 256, 0, stream>>>(draft_probs, draft_rows, target_probs, target_rows, k, cur,
+                                                         ws_res, ws_p);
+    k_verify_pick_n<<<1, 256, 0, stream>>>(draft_probs, draft_rows, target_probs, target_rows, k, map, params, position,
+                                           ws_res, ws_p, out_ids, cur);
+}
+
+void verify_stochastic(const int *draft_ids, const int *draft_phys, const float *draft_probs, int draft_rows,
+                       const float *target_probs, int k, const int *map, const Params *params, const int *position,
+                       void *verdict_ptr, void *cursor_ptr, void *workspace, size_t bytes, SamplingStream stream) {
+    auto *verdict = static_cast<pdx::Verdict *>(verdict_ptr);
+    verify_stochastic_n(draft_ids, draft_phys, draft_probs, draft_rows, target_probs, vocabulary, k, map, params,
+                        position, &verdict->count, verdict->ids, cursor_ptr, workspace, bytes, stream);
 }
 
 void sample(float *logits, const int *map, const Params *params, const int *position, int *output, void *workspace,

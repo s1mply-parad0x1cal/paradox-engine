@@ -72,12 +72,17 @@ PDX_SAMP_HD inline double philox_uniform(uint64_t seed, uint64_t pos, uint32_t s
 void count(int *hist, const int *ids, int n, const int *accepted, SamplingStream stream);
 void adjust(float *values, int rows, int m, const int *map, const int *hist, const int *inputs, int offset,
             const Params *params, SamplingStream stream);
-size_t sort_bytes(SamplingStream stream);
+size_t sort_bytes(SamplingStream stream, int total_vocab = vocabulary);
 void finalize_probs(const float *logits, float *probs_out, int rows, int m, const int *map, const Params *params,
-                    void *workspace, size_t bytes, Regime regime, SamplingStream stream);
+                    void *workspace, size_t bytes, Regime regime, SamplingStream stream,
+                    int total_vocab = vocabulary);
 void sample_from_probs(const float *probs, int rows, const int *map, const Params *params, const int *position,
                        uint32_t step_tag, uint32_t sub_tag, int *out_token, int *out_phys, void *workspace,
                        size_t bytes, SamplingStream stream);
+void verify_stochastic_n(const int *draft_ids, const int *draft_phys, const float *draft_probs, int draft_rows,
+                         const float *target_probs, int target_rows, int k, const int *map, const Params *params,
+                         const int *position, int *out_count, int *out_ids, void *cursor_ptr, void *workspace,
+                         size_t bytes, SamplingStream stream);
 void verify_stochastic(const int *draft_ids, const int *draft_phys, const float *draft_probs, int draft_rows,
                        const float *target_probs, int k, const int *map, const Params *params, const int *position,
                        void *verdict_ptr, void *cursor_ptr, void *workspace, size_t bytes, SamplingStream stream);

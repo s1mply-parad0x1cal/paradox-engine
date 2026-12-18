@@ -329,11 +329,11 @@ impl Renderer {
         self.label(pm, effort, &effort_text, 12., Strong, BODY, 0);
         hits.actions.push((effort, Action::Effort(pid)));
         if menu {
-            let list = area(effort.x - 12, effort.y - 140, effort.w + 24, 136);
+            let list = area(effort.x - 12, effort.y - 172, effort.w + 24, 168);
             self.rounded(pm, list, 7, SEAM_RGBA);
             self.rounded(pm, list.inset(1), 6, RAISED);
             use ReasoningEffort::*;
-            for (n, level) in [Off, Low, High, XHigh].into_iter().enumerate() {
+            for (n, level) in [Off, Low, Medium, High, XHigh].into_iter().enumerate() {
                 self.button(
                     pm,
                     hits,

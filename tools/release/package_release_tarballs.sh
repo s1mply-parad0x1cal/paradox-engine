@@ -16,9 +16,14 @@ case "$backend" in
         vendor=rocm
         architectures=(gfx1030 gfx1031 gfx1100 gfx1101 gfx1201)
         sdk=/opt/rocm-sdk/_rocm_sdk_devel
-        export ROCM_PATH="$sdk" HIP_PATH="$sdk" HIP_CLANG_PATH="$sdk/lib/llvm/bin"
+        bitcode="$sdk/lib/llvm/amdgcn/bitcode"
+        if [[ ! -d $bitcode && -d "$sdk/amdgcn/bitcode" ]]; then
+            bitcode="$sdk/amdgcn/bitcode"
+        fi
+        export ROCM_PATH="$sdk" HIP_PATH="$sdk" HIP_CLANG_PATH="$sdk/lib/llvm/bin" HIP_DEVICE_LIB_PATH="$bitcode"
+        export CPATH="$sdk/include${CPATH:+:$CPATH}"
         export LD_LIBRARY_PATH="/opt/rocm-sdk/_rocm_sdk_core/lib:/opt/rocm-sdk/_rocm_sdk_core/lib/llvm/lib"
-        export HIPCC_COMPILE_FLAGS_APPEND="--rocm-path=$sdk --rocm-device-lib-path=$sdk/lib/llvm/amdgcn/bitcode"
+        export HIPCC_COMPILE_FLAGS_APPEND="--rocm-path=$sdk --rocm-device-lib-path=$bitcode"
         export HIPCC_LINK_FLAGS_APPEND="--rocm-path=$sdk"
         "$sdk/bin/hipcc" --version | grep -F 'HIP version: 7.17.'
         compiler=("ROCM_ROOT=$sdk")
@@ -52,11 +57,15 @@ for tree in "$engine" "$probe"; do
     install -m644 profiles/*.json "$stage/$tree/profiles/"
 done
 install -Dm644 tools/llama_swap_pdx.py "$stage/$engine/tools/llama_swap_pdx.py"
+install -Dm755 tools/cold_mirror.py "$stage/$engine/tools/cold_mirror.py"
+install -Dm644 manifests/upstream_preservation.json "$stage/$engine/manifests/upstream_preservation.json"
 install -Dm644 manifests/embeddinggemma-2-probe.json "$stage/$probe/manifests/embeddinggemma-2-probe.json"
+install -Dm644 manifests/upstream_preservation.json "$stage/$probe/manifests/upstream_preservation.json"
 install -Dm755 tools/paradox-probe "$stage/$probe/paradox-probe"
 install -Dm644 eval/panel_64x256.bin "$stage/$probe/panels/panel_9b.bin"
 install -Dm644 eval/v3_p0/panel_64x256.bin "$stage/$probe/panels/panel_27b.bin"
 install -Dm644 /inputs/panel_qwen4.bin "$stage/$probe/panels/panel_qwen4.bin"
+install -Dm644 /inputs/panel_muse.bin "$stage/$probe/panels/panel_muse.bin"
 
 for tree in "$engine" "$probe"; do
     receipt="$stage/$tree/elf-portability.json"

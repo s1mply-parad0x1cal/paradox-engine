@@ -22,10 +22,16 @@ pub(super) fn values(i: &InstanceState) -> (String, String, String) {
     (rate, power, cost)
 }
 
-fn speculation(i: &InstanceState) -> (usize, String) {
+fn speculation(i: &InstanceState) -> (usize, String, bool) {
     let last = i.turns.last();
-    let k =
-        i.active_turn.as_ref().map(|a| a.spec_k).or_else(|| last.map(|t| t.spec_k)).unwrap_or(i.beacon.spec_k).min(8);
+    let dflash = i.beacon.spec_mode == "MTP_DFLASH_16";
+    let k = i
+        .active_turn
+        .as_ref()
+        .map(|a| a.spec_k)
+        .or_else(|| last.map(|t| t.spec_k))
+        .unwrap_or(i.beacon.spec_k)
+        .min(15);
     let samples = &i.recent_drafts;
     let (accepted, count) = if !samples.is_empty() {
         (samples.iter().map(|&n| n as u64).sum::<u64>(), samples.len() as u64)
@@ -44,7 +50,7 @@ fn speculation(i: &InstanceState) -> (usize, String) {
     } else {
         format!("{:.1} / {k}", accepted as f64 / count as f64)
     };
-    (k as usize, mean)
+    (k as usize, mean, dflash)
 }
 
 impl Renderer {
@@ -153,9 +159,10 @@ impl Renderer {
                 self.fact(pm, area(x, y + 78, w, 20), "Duration", &format!("{:.2} ms", t.ms));
             }
         } else {
-            let (k, mean) = speculation(i);
+            let (k, mean, dflash) = speculation(i);
             self.label(pm, area(x, y, w, 18), "SPECULATION", 12., Mono, CYAN_RGBA, -1);
-            self.label(pm, area(x, y, w, 18), &format!("Hot K={k}"), 12., Mono, SLATE_RGBA, 1);
+            let k_lbl = if dflash { format!("DFlash K={k}") } else { format!("Hot K={k}") };
+            self.label(pm, area(x, y, w, 18), &k_lbl, 12., Mono, SLATE_RGBA, 1);
             if i.recent_drafts.is_empty() || k == 0 {
                 self.label(
                     pm,
@@ -169,20 +176,29 @@ impl Renderer {
             } else {
                 self.grid(pm, area(x, y + 28, w, 43), i, k);
             }
-            self.fact(pm, area(x, y + 80, w, 20), "Drafts accepted", &mean);
+            self.fact(pm, area(x, y + 80, w, 20), if dflash { "Block accepted" } else { "Drafts accepted" }, &mean);
         }
-        let extra = i.beacon.engram_bytes > 0 && a.h >= 490;
+        let extra = (i.beacon.engram_bytes > 0 || i.beacon.vision_enabled) && a.h >= 490;
         y = second + (a.y + a.h - second - if extra { 143 } else { 107 }) / 2;
         self.label(pm, area(x, y, w, 18), "MEMORY", 12., Mono, CYAN_RGBA, -1);
         self.memories(pm, area(x, y + 27, w, 80), i, false);
         if extra {
-            self.fact(pm, area(x, y + 118, w, 20), "Engram H2D", &format!("{} B", i.pdxe_pulse_bytes));
+            if i.beacon.vision_enabled {
+                let vis_val = if i.beacon.vision_offload {
+                    format!("Offload {:.2} GiB", i.beacon.vision_arena_bytes as f64 / GIB)
+                } else {
+                    format!("{:.2} GiB", i.beacon.vision_arena_bytes as f64 / GIB)
+                };
+                self.fact(pm, area(x, y + 118, w, 20), "Vision (.pdxv)", &vis_val);
+            } else {
+                self.fact(pm, area(x, y + 118, w, 20), "Engram H2D", &format!("{} B", i.pdxe_pulse_bytes));
+            }
         }
     }
 
     pub(super) fn overview(&mut self, pm: &mut PixmapMut<'_>, a: Area, i: &InstanceState, show_device: bool) {
         let (rate, power, cost) = values(i);
-        let (k, mean) = speculation(i);
+        let (k, mean, dflash) = speculation(i);
         self.rect(pm, area(a.x, a.y, a.w, 1), SEAM_RGBA);
         self.rect(pm, area(a.x, a.y + a.h - 1, a.w, 1), SEAM_RGBA);
         let y = a.y + (a.h - 102) / 2;
@@ -219,10 +235,11 @@ impl Renderer {
         self.grid(pm, area(a.x + a.w - grid_w, y + 5, grid_w, 27), i, k);
         self.label(pm, area(a.x, y + 39, 98, 18), &power, 12., Mono, SLATE_RGBA, -1);
         self.label(pm, area(a.x + a.w / 3, y + 39, 112, 18), &cost, 12., Mono, SLATE_RGBA, -1);
+        let spec_lbl = if dflash { format!("DFlash K={k}   ·   {mean}") } else { format!("Hot K={k}   ·   {mean}") };
         self.label(
             pm,
             area(a.x + 216, y + 39, a.w - 216, 18),
-            &format!("Hot K={k}   ·   {mean}"),
+            &spec_lbl,
             12.,
             Mono,
             SLATE_RGBA,

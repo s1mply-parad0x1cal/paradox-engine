@@ -1,5 +1,6 @@
 #include "server.h"
 #include "http_parse.h"
+#include "image_io.h"
 #include "paradox_tap.h"
 #include "telemetry.h"
 #include "tokenizer.h"
@@ -24,6 +25,7 @@ namespace pdx::server {
 using namespace std::literals;
 volatile sig_atomic_t quitting = 0;
 static constexpr int kMaxServerContext = 65536;
+static constexpr size_t kMaxHttpWireBytes = 16u << 20;
 using Time = std::chrono::steady_clock;
 static void terminate(int) { quitting = 1; }
 static int integer(View v) {
@@ -32,6 +34,16 @@ static int integer(View v) {
     demand(ec == std::errc{} && p == v.end(), "invalid integer");
     return n;
 }
+static void append_k_hist_json(std::string &out, const ParadoxEventRing::TurnReceipt &tr, bool dflash_mode = false) {
+    const int n = (dflash_mode || tr.spec_k > 8) ? 16 : 9;
+    out += "\"k_hist\":[";
+    for (int i = 0; i < n; ++i) {
+        if (i)
+            out.push_back(',');
+        out += std::to_string(tr.k_hist[i]);
+    }
+    out.push_back(']');
+}
 static uint64_t parse_u64_safe(View v, uint64_t fallback = 0) {
     uint64_t n = fallback;
     auto [p, ec] = std::from_chars(v.data(), v.data() + v.size(), n);
@@ -39,6 +51,7 @@ static uint64_t parse_u64_safe(View v, uint64_t fallback = 0) {
 }
 Options options(int argc, char **argv) {
     Options o;
+    o.self_exe = argv[0];
     for (int i = 2; i < argc; ++i) {
         View key = argv[i];
         if (key == "--coexist") {
@@ -51,6 +64,10 @@ Options options(int argc, char **argv) {
         }
         if (key == "--pdxe-demand-paged") {
             o.pdxe_mode = "demand-paged";
+            continue;
+        }
+        if (key == "--allow-pdxv-dev-mismatch") {
+            o.allow_pdxv_dev_mismatch = true;
             continue;
         }
         demand(i + 1 < argc, "missing serve option");
@@ -69,6 +86,10 @@ Options options(int argc, char **argv) {
             o.profile = argv[i];
         else if (key == "--pdxe")
             o.pdxe = argv[i];
+        else if (key == "--vision")
+            o.vision = argv[i];
+        else if (key == "--vision-device")
+            o.vision_device = argv[i];
         else if (key == "--pdxe-mode") {
             demand(value == "host" || value == "demand-paged" || value == "demand_paged" || value == "vram" ||
                        value == "device" || value == "auto",
@@ -78,8 +99,14 @@ Options options(int argc, char **argv) {
             if (value == "auto")
                 o.device = -1;
             else {
-                o.device = integer(value);
-                demand(o.device >= 0, "invalid device index");
+                bool all_digits = !value.empty() &&
+                                  std::all_of(value.begin(), value.end(), [](unsigned char ch) { return std::isdigit(ch) != 0; });
+                if (all_digits) {
+                    o.device = integer(value);
+                    demand(o.device >= 0, "invalid device index");
+                } else {
+                    o.device_selector = argv[i];
+                }
             }
         } else if (key == "--vram-reserve-mib") {
             int mib = integer(value);
@@ -93,10 +120,14 @@ Options options(int argc, char **argv) {
             o.coexist_yield_us = integer(value);
         } else if (key == "--spec-k") {
             o.default_spec_k = integer(value);
-            demand(o.default_spec_k >= 0 && o.default_spec_k <= 8, "spec-k must be 0..8");
+            demand(o.default_spec_k >= 0 && o.default_spec_k <= 15, "spec-k must be 0..15");
+        } else if (key == "--spec-p-min") {
+            o.spec_p_min = std::stof(std::string(value));
+            demand(std::isfinite(o.spec_p_min) && o.spec_p_min >= 0.0f && o.spec_p_min <= 1.0f,
+                   "spec-p-min must be in 0..1");
         } else if (key == "--render-chat") {
-            demand(value == "auto" || value == "qwen35" || value == "qwen4",
-                   "render-chat mode must be auto, qwen35, or qwen4");
+            demand(value == "auto" || value == "qwen35" || value == "qwen4" || value == "muse_atem",
+                   "render-chat mode must be auto, qwen35, qwen4, or muse_atem");
             o.render_chat_override = argv[i];
         } else
             throw std::runtime_error("unknown serve option");
@@ -127,6 +158,10 @@ int listen_local(int port) {
     sigaction(SIGINT, &action, nullptr);
     signal(SIGPIPE, SIG_IGN);
     int fd = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (fd >= 0 && port > 0) {
+        int one = 1;
+        (void)setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+    }
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
@@ -179,7 +214,7 @@ static bool reply(int fd, const char *status, View body) {
         header, sizeof(header),
         "HTTP/1.1 %s\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: %zu\r\n\r\n",
         status, body.size());
-    return send_all(fd, {header, size_t(n)}) && send_all(fd, body);
+    return send_all(fd, bounded_snprintf_view(header, sizeof(header), n)) && send_all(fd, body);
 }
 static Request read_request(int fd, std::vector<char> &buf) {
     auto deadline = Time::now() + 5s;
@@ -210,9 +245,15 @@ struct Handler {
     Tokenizer tokenizer;
     int context;
     Json json{131072};
-    std::vector<char> wire = std::vector<char>(max_input_bytes + 16384);
-    std::string prompt, content, reasoning, pending, packet, response, tap_buf, step_text, draft_text, tool_capture;
-    std::vector<int> tokens;
+    std::vector<char> wire = std::vector<char>(kMaxHttpWireBytes + 16384);
+    std::string prompt, content, reasoning, pending, packet, response, tap_buf, step_text, draft_text, tool_capture,
+        preview_tmp;
+    std::vector<int> tokens, raw_tokens;
+    std::vector<uint8_t> encoded_img_buf;
+    std::vector<pdx::image::RgbImage> decoded_images;
+    size_t decoded_images_used = 0;
+    std::vector<MultimodalImageInput> req_images;
+    bool is_dflash_model = false;
     std::array<View, 32> stops{};
     std::array<int, 32> stop_ids{};
     int ns = 0, ni = 0;
@@ -229,6 +270,7 @@ struct Handler {
           chat_family((o.render_chat_override && View(o.render_chat_override) != "auto")
                           ? std::string(o.render_chat_override)
                           : std::string(e.chat_template_family())),
+          is_dflash_model(e.info().spec_mode == "MTP_DFLASH_16"),
           ring(r), power(pw) {
         warm(prompt, max_input_bytes);
         warm(content, 4 * max_input_bytes);
@@ -240,7 +282,20 @@ struct Handler {
         warm(step_text, 4096);
         warm(draft_text, 4096);
         warm(tool_capture, 4 * max_input_bytes);
+        warm(preview_tmp, 1024);
         prefault(tokens, context + 1024);
+        prefault(raw_tokens, context + 1024);
+        decoded_images.reserve(16);
+        req_images.reserve(16);
+        if (engine.has_vision()) {
+            prefault(encoded_img_buf, 4u << 20);
+            encoded_img_buf.clear();
+            decoded_images.resize(4);
+            for (auto &slot : decoded_images) {
+                prefault(slot.rgb, 4u << 20);
+                slot.rgb.clear();
+            }
+        }
         auto *wp = reinterpret_cast<volatile unsigned char *>(wire.data());
         for (size_t i = 0; i < wire.size(); i += 4096)
             wp[i] = 0;
@@ -381,14 +436,14 @@ struct Handler {
                 ctx->self->ring.last_pstate = ps.pstate;
             ctx->self->ring.last_active_tp = now;
         }
-        char buf[256];
+        char buf[ParadoxEventRing::kSlotBytes];
         int n = snprintf(buf, sizeof(buf),
                          "{\"type\":\"prefill_chunk\",\"turn_id\":%llu,\"pos\":%d,\"chunk\":%d,"
                          "\"total\":%d,\"power_w\":%.2f,\"pstate\":%d}",
                          (unsigned long long)ctx->turn_id, pos, chunk_len, total,
                          ps.valid ? ps.watts : 0.0, ps.pstate);
         if (n > 0)
-            ctx->self->ring.publish({buf, size_t(n)});
+            ctx->self->ring.publish(bounded_snprintf_view(buf, sizeof(buf), n));
     }
 
     void extract_last_user_preview(char *dst, size_t cap) {
@@ -402,8 +457,29 @@ struct Handler {
                 continue;
             int r = json.field(m, "role");
             int c = json.field(m, "content");
-            if (r >= 0 && json[r].type == '"' && json[r].text == "user" && c >= 0 && json[c].type == '"')
-                last_user = json.str(c);
+            if (r >= 0 && json[r].type == '"' && json[r].text == "user" && c >= 0) {
+                if (json[c].type == '"') {
+                    last_user = json.str(c);
+                } else if (json[c].type == '[') {
+                    preview_tmp.clear();
+                    for (int a = c + 1; a < json[c].end && preview_tmp.size() < cap; a = json[a].end) {
+                        if (json[a].type == '"') {
+                            preview_tmp += json[a].text;
+                        } else if (json[a].type == '{') {
+                            int tp = json.field(a, "type");
+                            View pt = (tp >= 0 && json[tp].type == '"') ? json[tp].text : View{};
+                            if (pt == "text") {
+                                int tf = json.field(a, "text");
+                                if (tf >= 0 && json[tf].type == '"')
+                                    preview_tmp += json[tf].text;
+                            } else if (pt == "image" || pt == "image_url") {
+                                preview_tmp += "[image] ";
+                            }
+                        }
+                    }
+                    last_user = preview_tmp;
+                }
+            }
         }
         copy_preview(dst, cap, last_user);
     }
@@ -419,20 +495,30 @@ struct Handler {
         auto field = [&](View name) { return json.field(0, name); };
         int requested = field("model");
         demand(requested < 0 || json.str(requested) == engine.model_id(), "unknown model");
+        const bool is_atem = (chat_family == "muse_atem");
         sampling::Params cfg;
         cfg.presence = json.number(field("presence_penalty"), 0.f);
         cfg.frequency = json.number(field("frequency_penalty"), 0.f);
         cfg.repetition = json.number(field("repetition_penalty"), 1.f);
-        cfg.temperature = json.number(field("temperature"), 0.f);
-        cfg.top_p = json.number(field("top_p"), 1.f);
-        cfg.top_k = json.number(field("top_k"), 0);
+        int temp_field = field("temperature");
+        bool temp_omitted = (temp_field < 0 || json[temp_field].type == 'n');
+        if (temp_omitted && is_atem) {
+            cfg.temperature = 0.6f;
+            cfg.top_p = json.number(field("top_p"), 0.95f);
+            cfg.top_k = json.number(field("top_k"), 64);
+        } else {
+            cfg.temperature = json.number(temp_field, 0.f);
+            cfg.top_p = json.number(field("top_p"), 1.f);
+            cfg.top_k = json.number(field("top_k"), 0);
+        }
         cfg.seed = json.number<uint64_t>(field("seed"), uint64_t(Time::now().time_since_epoch().count()));
         demand(std::abs(cfg.presence) <= 2 && std::abs(cfg.frequency) <= 2 && cfg.repetition > 0 &&
                    cfg.temperature >= 0 && cfg.top_k >= 0 && cfg.top_k <= 248320 && cfg.top_p > 0 &&
                    cfg.top_p <= 1,
                "invalid sampling parameter");
+        const int max_spec_k = is_atem ? 15 : 8;
         int k = json.number(field("speculative_k"), default_spec_k);
-        demand(k >= 0 && k <= 8, "speculative_k must be in 0..8");
+        demand(k >= 0 && k <= max_spec_k, "speculative_k out of range");
         bool stream = (!detached) && json.boolean(field("stream"), false);
         int so = field("stream_options");
         bool include_usage = (!detached) && (so >= 0 && json[so].type == '{')
@@ -486,6 +572,9 @@ struct Handler {
         read_stops();
         if (chat_family == "qwen4") {
             render_chat_qwen4(json, field("messages"), thinking, prompt, response, true);
+        } else if (is_atem) {
+            render_chat_muse_atem(json, field("messages"), prompt, response, true);
+            thinking = false;
         } else if (chat_family == "qwen35") {
             int et = field("enable_thinking");
             int ctk = field("chat_template_kwargs");
@@ -523,12 +612,103 @@ struct Handler {
 
         tr = ParadoxEventRing::TurnReceipt{};
         extract_last_user_preview(tr.user_preview, sizeof(tr.user_preview));
+        {
+            int ctk = field("chat_template_kwargs");
+            int re_idx = field("reasoning_effort");
+            if (re_idx < 0 && ctk >= 0 && json[ctk].type == '{')
+                re_idx = json.field(ctk, "reasoning_effort");
+            if (re_idx >= 0 && json[re_idx].type == '"') {
+                size_t len = std::min(json[re_idx].text.size(), sizeof(tr.reasoning_effort) - 1);
+                std::memcpy(tr.reasoning_effort, json[re_idx].text.data(), len);
+                tr.reasoning_effort[len] = '\0';
+            } else if (is_atem) {
+                std::snprintf(tr.reasoning_effort, sizeof(tr.reasoning_effort), "medium");
+            }
+        }
+
+        decoded_images_used = 0;
+        req_images.clear();
+        {
+            int msgs = field("messages");
+            for (int m = msgs + 1; m < json[msgs].end; m = json[m].end) {
+                if (json[m].type != '{')
+                    continue;
+                int c = json.field(m, "content");
+                if (c < 0 || json[c].type != '[')
+                    continue;
+                for (int a = c + 1; a < json[c].end; a = json[a].end) {
+                    if (json[a].type != '{')
+                        continue;
+                    int tp = json.field(a, "type");
+                    View pt = (tp >= 0 && json[tp].type == '"') ? json[tp].text : View{};
+                    if (pt != "image" && pt != "image_url")
+                        continue;
+                    demand(engine.has_vision(), "vision sidecar not loaded (--vision PATH.pdxv required)");
+                    int iu = json.field(a, "image_url");
+                    if (iu < 0)
+                        iu = json.field(a, "image");
+                    demand(iu >= 0, "missing image_url payload");
+                    View uri;
+                    if (json[iu].type == '{') {
+                        int uf = json.field(iu, "url");
+                        demand(uf >= 0 && json[uf].type == '"', "image_url.url must be string");
+                        uri = json.str(uf);
+                    } else if (json[iu].type == '"') {
+                        uri = json.str(iu);
+                    } else {
+                        demand(false, "invalid image_url field");
+                    }
+                    pdx::image::decode_data_image_uri_into(uri, encoded_img_buf);
+                    if (decoded_images_used >= decoded_images.size())
+                        decoded_images.emplace_back();
+                    auto &slot = decoded_images[decoded_images_used++];
+                    pdx::image::decode_image_rgb_into(encoded_img_buf.data(), encoded_img_buf.size(), slot);
+                    int n_vis = 0, gh = 0, gw = 0;
+                    engine.compute_image_grid(slot.height, slot.width, n_vis, gh, gw);
+                    demand(n_vis > 0, "invalid image grid");
+                    MultimodalImageInput inp{};
+                    inp.n_tokens = n_vis;
+                    inp.grid_h = gh;
+                    inp.grid_w = gw;
+                    inp.raw_width = slot.width;
+                    inp.raw_height = slot.height;
+                    std::memcpy(inp.image_sha256, slot.sha256.data(), 32);
+                    req_images.push_back(inp);
+                }
+            }
+            for (size_t i = 0; i < req_images.size(); ++i) {
+                req_images[i].rgb_data = decoded_images[i].rgb.data();
+                req_images[i].rgb_bytes = decoded_images[i].rgb.size();
+            }
+        }
 
         tokens.clear();
-        tokenizer.encode(prompt, tokens);
+        const int img_tok_id = engine.vision_image_token_id();
+        if (!req_images.empty()) {
+            demand(img_tok_id >= 0, "vision image_token_id unavailable");
+            raw_tokens.clear();
+            tokenizer.encode(prompt, raw_tokens);
+            size_t img_idx = 0;
+            for (int tid : raw_tokens) {
+                if (tid == img_tok_id) {
+                    demand(img_idx < req_images.size(), "unexpected extra image placeholder token");
+                    auto &inp = req_images[img_idx++];
+                    inp.span_start = int(tokens.size());
+                    tokens.insert(tokens.end(), size_t(inp.n_tokens), img_tok_id);
+                } else {
+                    tokens.push_back(tid);
+                }
+            }
+            demand(img_idx == req_images.size(), "image placeholder count mismatch");
+        } else {
+            tokenizer.encode(prompt, tokens);
+            if (img_tok_id >= 0)
+                demand(std::find(tokens.begin(), tokens.end(), img_tok_id) == tokens.end(),
+                       "unexpected image placeholder token without image payload");
+        }
         demand(tokens.size() < size_t(context), "context limit exceeded");
         maximum = std::min<int>(maximum, context - int(tokens.size()));
-        auto last = std::find(tokens.rbegin(), tokens.rend(), 248045);
+        auto last = std::find(tokens.rbegin(), tokens.rend(), is_atem ? 200022 : 248045);
         demand(last != tokens.rend(), "missing chat boundary");
         int boundary = int(last.base() - tokens.begin());
 
@@ -553,6 +733,15 @@ struct Handler {
         tap_buf += std::to_string(k);
         tap_buf += ",\"thinking\":";
         tap_buf += thinking ? "true" : "false";
+        tap_buf += ",\"visual_tokens\":";
+        {
+            int vt = 0;
+            for (const auto &im : req_images)
+                vt += im.n_tokens;
+            tap_buf += std::to_string(vt);
+        }
+        tap_buf += ",\"reasoning_effort\":";
+        json_append_escaped(tap_buf, tr.reasoning_effort);
         tap_buf += ",\"user_preview\":";
         json_append_escaped(tap_buf, tr.user_preview);
         tap_buf += '}';
@@ -568,9 +757,12 @@ struct Handler {
         PrefillTapCtx pctx{this, turn, turn_t0, &total_joules};
         engine.set_prefill_progress(&Handler::on_prefill_chunk, &pctx);
         int cached = 0;
+        MultimodalBeginStats mm{};
         bool aborted_prefill = false;
+        auto pw_before_mm = !req_images.empty() ? power.sample_active() : GpuPowerReader::Sample{};
         try {
-            cached = engine.begin(tokens, boundary, cfg, k);
+            mm = engine.begin_multimodal(tokens, boundary, req_images, cfg, k);
+            cached = mm.cached_tokens;
         } catch (const std::exception &e) {
             engine.set_prefill_progress(nullptr, nullptr);
             if (View(e.what()) == "request interrupted") {
@@ -592,19 +784,35 @@ struct Handler {
         tr.cached_tokens = cached;
         tr.prefix_reuse_pct = tokens.empty() ? 0.0 : (100.0 * double(cached) / double(tokens.size()));
         tr.pp_tok_s = (prefilled > 0) ? (double(prefilled) / prefill_s) : 0.0;
+        tr.visual_tokens = mm.visual_tokens;
+        tr.images_encoded = mm.images_encoded;
+        tr.images_cached = mm.images_cached;
+        tr.vit_ms = mm.vit_ms;
+        if (mm.images_encoded > 0 && mm.vit_ms > 0.0) {
+            auto pw_after_mm = power.sample_active();
+            double avg_w = 0.0;
+            if (pw_before_mm.valid && pw_after_mm.valid)
+                avg_w = 0.5 * (pw_before_mm.watts + pw_after_mm.watts);
+            else if (pw_after_mm.valid)
+                avg_w = pw_after_mm.watts;
+            else if (pw_before_mm.valid)
+                avg_w = pw_before_mm.watts;
+            if (avg_w > 0.0)
+                tr.j_per_image = (avg_w * (mm.vit_ms / 1000.0)) / double(mm.images_encoded);
+        }
 
         if (aborted_prefill) {
             tr.aborted = true;
             std::strncpy(tr.finish_reason, "aborted", sizeof(tr.finish_reason) - 1);
             tr.ring_pos = engine.current_pos();
             tr.total_joules = total_joules;
-            char abuf[256];
+            char abuf[ParadoxEventRing::kSlotBytes];
             int an = snprintf(abuf, sizeof(abuf),
                               "{\"type\":\"turn_receipt\",\"turn_id\":%llu,\"aborted\":true,\"finish_reason\":\"aborted\","
                               "\"prompt_tokens\":%d,\"cached_tokens\":%d,\"completion_tokens\":0,\"steps\":0}",
                               (unsigned long long)turn, tr.prompt_tokens, cached);
             if (an > 0)
-                tr.end_seq = ring.publish({abuf, size_t(an)});
+                tr.end_seq = ring.publish(bounded_snprintf_view(abuf, sizeof(abuf), an));
             ring.record_receipt(tr);
             {
                 std::lock_guard<std::mutex> lk(ring.mu);
@@ -637,9 +845,31 @@ struct Handler {
         tool_capture.clear();
         std::vector<ParsedToolCall> parsed_tool_calls;
         bool in_tool_capture = false;
+        bool atem_in_header = is_atem;
+        std::string atem_header;
+        std::string atem_recipient;
         int generated = 0, steps = 0;
         bool stopped = false, disconnected = false, aborted = false;
         uint64_t pdxe_h2d_total = 0;
+
+        auto drain_atem_capture = [&]() {
+            if (tool_capture.empty())
+                return;
+            const size_t prev_n = parsed_tool_calls.size();
+            if (parse_atem_tool_calls(tool_capture, atem_recipient, tool_rules, turn, parsed_tool_calls)) {
+                for (size_t idx = prev_n; idx < parsed_tool_calls.size(); ++idx) {
+                    if (stream && !tool_call_event(fd, int(idx), parsed_tool_calls[idx])) {
+                        disconnected = true;
+                        break;
+                    }
+                }
+            } else {
+                content += tool_capture;
+                if (stream && !event(fd, "content", tool_capture))
+                    disconnected = true;
+            }
+            tool_capture.clear();
+        };
 
         auto drain_tool_capture = [&](bool final_drain) {
             constexpr View open_tag = "<tool_call>";
@@ -688,7 +918,7 @@ struct Handler {
                         if (View(pending).ends_with(stops[i].substr(0, len)))
                             keep = std::max(keep, len);
             }
-            if (!final && !stopped && has_tools && !thinking && !in_tool_capture) {
+            if (!final && !stopped && has_tools && !thinking && !in_tool_capture && !is_atem) {
                 for (size_t len = 1; len < tc_open.size() && len <= pending.size(); ++len)
                     if (View(pending).ends_with(tc_open.substr(0, len)))
                         keep = std::max(keep, len);
@@ -720,7 +950,7 @@ struct Handler {
                 valid += 3;
             }
             View piece(pending.data(), valid);
-            if (has_tools && !thinking) {
+            if ((has_tools && !thinking && !is_atem) || (is_atem && in_tool_capture)) {
                 if (!in_tool_capture) {
                     auto at = piece.find(tc_open);
                     if (at != View::npos) {
@@ -746,7 +976,8 @@ struct Handler {
                     pending.erase(0, valid);
                     if (stopped)
                         pending.clear();
-                    drain_tool_capture(final || stopped);
+                    if (!is_atem)
+                        drain_tool_capture(final || stopped);
                     return;
                 }
             }
@@ -775,8 +1006,8 @@ struct Handler {
                 disconnected = true;
                 break;
             }
-            int ids[9]{};
-            int draft_ids[9]{};
+            int ids[16]{};
+            int draft_ids[16]{};
             int draft_n = 0;
             size_t step_h2d = 0;
             const bool want_drafts = (ring.active_observers.load(std::memory_order_relaxed) > 0);
@@ -794,7 +1025,7 @@ struct Handler {
             }
             pdxe_h2d_total += step_h2d;
             ++steps;
-            int acc_drafts = std::max(0, std::min(8, n - 1));
+            int acc_drafts = std::max(0, std::min(15, n - 1));
             tr.k_hist[acc_drafts]++;
 
             // Collect committed step text for observer event without affecting main UTF-8 stream
@@ -805,6 +1036,76 @@ struct Handler {
                 int id = ids[i];
                 ++generated;
                 ++step_committed;
+                if (is_atem) {
+                    if (id == 200001 || id == 200008 ||
+                        std::find(stop_ids.begin(), stop_ids.begin() + ni, id) != stop_ids.begin() + ni) {
+                        flush(true);
+                        if (in_tool_capture) {
+                            drain_atem_capture();
+                            in_tool_capture = false;
+                        }
+                        stopped = true;
+                        break;
+                    }
+                    if (id == 200022) { // <|start|>
+                        flush(true);
+                        if (in_tool_capture) {
+                            drain_atem_capture();
+                            in_tool_capture = false;
+                        }
+                        atem_in_header = true;
+                        atem_header.clear();
+                        continue;
+                    }
+                    if (id == 200007) { // <|eom|>
+                        flush(true);
+                        if (in_tool_capture) {
+                            drain_atem_capture();
+                            in_tool_capture = false;
+                        }
+                        atem_in_header = true;
+                        atem_header.clear();
+                        continue;
+                    }
+                    if (atem_in_header) {
+                        if (id == 200023) { // <|message|>
+                            View hv = trim(atem_header);
+                            if (hv.starts_with("assistant"))
+                                hv = trim(hv.substr(9));
+                            atem_recipient.clear();
+                            if (hv == "thought") {
+                                atem_recipient = "self";
+                            } else if (hv.starts_with("to=")) {
+                                atem_recipient = std::string(trim(hv.substr(3)));
+                            }
+                            if (atem_recipient == "self") {
+                                thinking = true;
+                                in_tool_capture = false;
+                            } else if (atem_recipient.empty() || atem_recipient == "user") {
+                                thinking = false;
+                                in_tool_capture = false;
+                            } else {
+                                thinking = false;
+                                in_tool_capture = true;
+                                tool_capture.clear();
+                            }
+                            step_thinking = thinking;
+                            atem_in_header = false;
+                            atem_header.clear();
+                        } else {
+                            View hp = tokenizer.piece(id);
+                            if (atem_header.size() + hp.size() <= 4096)
+                                atem_header.append(hp.data(), hp.size());
+                        }
+                        continue;
+                    }
+                    View piece = tokenizer.piece(id);
+                    pending += piece;
+                    if (!in_tool_capture)
+                        step_text.append(piece.data(), piece.size());
+                    flush(false);
+                    continue;
+                }
                 if (id == 248044 || id == 248046 ||
                     std::find(stop_ids.begin(), stop_ids.begin() + ni, id) != stop_ids.begin() + ni) {
                     flush(true);
@@ -828,9 +1129,10 @@ struct Handler {
 
             // Build draft lookahead text (only when drafts were captured for active observers)
             draft_text.clear();
-            for (int di = 0; di < draft_n && di < 8; ++di) {
+            for (int di = 0; di < draft_n && di < 15; ++di) {
                 int did = draft_ids[di];
-                if (did >= 0 && did < 248320 && did != 248044 && did != 248046) {
+                if (did >= 0 && did < 248320 && did != 248044 && did != 248046 &&
+                    !(is_atem && (did == 200001 || did == 200007 || did == 200008 || did == 200022 || did == 200023))) {
                     View dp = tokenizer.piece(did);
                     if (dp != "<think>" && dp != "</think>")
                         draft_text.append(dp.data(), dp.size());
@@ -871,7 +1173,7 @@ struct Handler {
                               "\"pstate\":%d,\"pdxe_h2d_bytes\":%zu}",
                               inst_tps, inst_jpt, last_pw.valid ? last_pw.watts : 0.0, last_pw.pstate, step_h2d);
             if (nn > 0)
-                tap_buf.append(numbuf, size_t(nn));
+                tap_buf.append(bounded_snprintf_view(numbuf, sizeof(numbuf), nn));
             {
                 std::lock_guard<std::mutex> lk(ring.mu);
                 ring.ring_pos = engine.current_pos();
@@ -888,8 +1190,14 @@ struct Handler {
 
         if (!stopped && !disconnected && !aborted)
             flush(true);
-        if (in_tool_capture && !disconnected && !aborted)
-            drain_tool_capture(true);
+        if (in_tool_capture && !disconnected && !aborted) {
+            if (is_atem) {
+                drain_atem_capture();
+                in_tool_capture = false;
+            } else {
+                drain_tool_capture(true);
+            }
+        }
         const char *finish = aborted ? "aborted" : (!parsed_tool_calls.empty() ? "tool_calls" : (stopped ? "stop" : "length"));
         if (!detached && !disconnected && !quitting && !aborted) {
             if (stream) {
@@ -924,11 +1232,11 @@ struct Handler {
                 response += "},\"finish_reason\":";
                 quote(response, finish);
                 char tail[256];
-                snprintf(tail, sizeof(tail),
-                         "}],\"usage\":{\"prompt_tokens\":%zu,\"completion_tokens\":%d,\"total_tokens\":%zu,"
-                         "\"prompt_tokens_details\":{\"cached_tokens\":%d}}}",
-                         tokens.size(), generated, tokens.size() + generated, cached);
-                response += tail;
+                int tln = snprintf(tail, sizeof(tail),
+                                   "}],\"usage\":{\"prompt_tokens\":%zu,\"completion_tokens\":%d,\"total_tokens\":%zu,"
+                                   "\"prompt_tokens_details\":{\"cached_tokens\":%d}}}",
+                                   tokens.size(), generated, tokens.size() + generated, cached);
+                response += bounded_snprintf_view(tail, sizeof(tail), tln);
                 reply(fd, "200 OK", response);
             }
         }
@@ -944,26 +1252,41 @@ struct Handler {
         tr.j_per_tok = (generated > 0 && decode_joules > 0.0) ? (decode_joules / double(generated)) : 0.0;
         tr.pdxe_h2d_bytes = pdxe_h2d_total;
         tr.aborted = aborted || disconnected;
+        tr.atem_to_self = !reasoning.empty();
+        tr.tool_calls_count = int(parsed_tool_calls.size());
+        if (!parsed_tool_calls.empty()) {
+            size_t ln = std::min(parsed_tool_calls.back().name.size(), sizeof(tr.last_tool_name) - 1);
+            std::memcpy(tr.last_tool_name, parsed_tool_calls.back().name.data(), ln);
+            tr.last_tool_name[ln] = '\0';
+        }
         std::strncpy(tr.finish_reason, finish, sizeof(tr.finish_reason) - 1);
         copy_preview(tr.content_preview, sizeof(tr.content_preview), content);
         copy_preview(tr.reasoning_preview, sizeof(tr.reasoning_preview), reasoning);
 
         tap_buf.clear();
-        char rbuf[512];
+        char rbuf[ParadoxEventRing::kSlotBytes];
         int rn = snprintf(
             rbuf, sizeof(rbuf),
             "{\"type\":\"turn_receipt\",\"turn_id\":%llu,\"prompt_tokens\":%d,\"cached_tokens\":%d,"
             "\"completion_tokens\":%d,\"steps\":%d,\"spec_k\":%d,\"ring_pos\":%d,"
             "\"pp_tok_s\":%.2f,\"tg_tok_s\":%.2f,\"total_joules\":%.4f,\"j_per_tok\":%.4f,"
-            "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"aborted\":%s,\"finish_reason\":\"%s\","
-            "\"k_hist\":[%u,%u,%u,%u,%u,%u,%u,%u,%u]}",
+            "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"visual_tokens\":%d,"
+            "\"images_encoded\":%d,\"images_cached\":%d,\"vit_ms\":%.3f,\"j_per_image\":%.4f,"
+            "\"reasoning_effort\":\"%s\",\"atem_to_self\":%s,\"tool_calls_count\":%d,"
+            "\"last_tool_name\":\"%s\",\"aborted\":%s,\"finish_reason\":\"%s\",",
             (unsigned long long)tr.turn_id, tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens,
             tr.steps, tr.spec_k, tr.ring_pos, tr.pp_tok_s, tr.tg_tok_s, tr.total_joules, tr.j_per_tok,
-            tr.prefix_reuse_pct, (unsigned long long)tr.pdxe_h2d_bytes, tr.aborted ? "true" : "false",
-            tr.finish_reason, tr.k_hist[0], tr.k_hist[1], tr.k_hist[2], tr.k_hist[3], tr.k_hist[4],
-            tr.k_hist[5], tr.k_hist[6], tr.k_hist[7], tr.k_hist[8]);
-        if (rn > 0)
-            tr.end_seq = ring.publish({rbuf, size_t(rn)});
+            tr.prefix_reuse_pct, (unsigned long long)tr.pdxe_h2d_bytes, tr.visual_tokens,
+            tr.images_encoded, tr.images_cached, tr.vit_ms, tr.j_per_image,
+            tr.reasoning_effort, tr.atem_to_self ? "true" : "false", tr.tool_calls_count,
+            tr.last_tool_name, tr.aborted ? "true" : "false", tr.finish_reason);
+        if (rn > 0) {
+            tap_buf.append(bounded_snprintf_view(rbuf, sizeof(rbuf), rn));
+            append_k_hist_json(tap_buf, tr, is_dflash_model);
+            tap_buf.push_back('}');
+            if (tap_buf.size() < ParadoxEventRing::kSlotBytes)
+                tr.end_seq = ring.publish(tap_buf);
+        }
         ring.record_receipt(tr);
 
         {
@@ -1060,6 +1383,22 @@ static void build_state_json(std::string &out,
     json_append_escaped(out, info.model_id);
     out += ",\"engram_mode\":";
     json_append_escaped(out, info.engram_mode);
+    out += ",\"vision_enabled\":";
+    out += info.vision_enabled ? "true" : "false";
+    out += ",\"vision_local_arena\":";
+    out += info.vision_local_arena ? "true" : "false";
+    out += ",\"vision_offload\":";
+    out += info.vision_offload ? "true" : "false";
+    out += ",\"vision_operator\":";
+    json_append_escaped(out, info.vision_operator);
+    out += ",\"vision_device_bdf\":";
+    json_append_escaped(out, info.vision_device_bdf);
+    out += ",\"vision_arena_bytes\":";
+    out += std::to_string(info.vision_arena_bytes);
+    out += ",\"spec_mode\":";
+    json_append_escaped(out, info.spec_mode);
+    out += ",\"chat_family\":";
+    json_append_escaped(out, info.chat_family);
     char num[512];
     int n = snprintf(
         num, sizeof(num),
@@ -1072,27 +1411,34 @@ static void build_state_json(std::string &out,
         (unsigned long long)info.vram_total_bytes, (unsigned long long)info.engram_bytes,
         active_ctx, spec_k, busy ? "true" : "false", (unsigned long long)active_tid,
         (unsigned long long)active_sseq, (unsigned long long)latest_seq, rpos, cpref, lwatts, lpstate, idle_s);
-    out.append(num, size_t(n));
+    out.append(bounded_snprintf_view(num, sizeof(num), n));
 
     for (size_t i = 0; i < n_rec; ++i) {
         if (i)
             out.push_back(',');
         const auto &tr = copy_rec[i];
-        char tb[512];
+        char tb[1024];
         int tn = snprintf(
             tb, sizeof(tb),
             "{\"turn_id\":%llu,\"start_seq\":%llu,\"end_seq\":%llu,\"prompt_tokens\":%d,\"cached_tokens\":%d,"
             "\"completion_tokens\":%d,\"steps\":%d,\"spec_k\":%d,\"ring_pos\":%d,"
             "\"pp_tok_s\":%.2f,\"tg_tok_s\":%.2f,\"total_joules\":%.4f,\"j_per_tok\":%.4f,"
-            "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"aborted\":%s,\"detached\":%s,"
-            "\"finish_reason\":\"%s\",\"k_hist\":[%u,%u,%u,%u,%u,%u,%u,%u,%u],\"user_preview\":",
+            "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"visual_tokens\":%d,"
+            "\"images_encoded\":%d,\"images_cached\":%d,\"vit_ms\":%.3f,\"j_per_image\":%.4f,"
+            "\"reasoning_effort\":\"%s\",\"atem_to_self\":%s,\"tool_calls_count\":%d,"
+            "\"last_tool_name\":\"%s\",\"aborted\":%s,\"detached\":%s,"
+            "\"finish_reason\":\"%s\",",
             (unsigned long long)tr.turn_id, (unsigned long long)tr.start_seq, (unsigned long long)tr.end_seq,
             tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens, tr.steps, tr.spec_k, tr.ring_pos,
             tr.pp_tok_s, tr.tg_tok_s, tr.total_joules, tr.j_per_tok, tr.prefix_reuse_pct,
-            (unsigned long long)tr.pdxe_h2d_bytes, tr.aborted ? "true" : "false", tr.detached ? "true" : "false",
-            tr.finish_reason, tr.k_hist[0], tr.k_hist[1], tr.k_hist[2], tr.k_hist[3], tr.k_hist[4],
-            tr.k_hist[5], tr.k_hist[6], tr.k_hist[7], tr.k_hist[8]);
-        out.append(tb, size_t(tn));
+            (unsigned long long)tr.pdxe_h2d_bytes, tr.visual_tokens,
+            tr.images_encoded, tr.images_cached, tr.vit_ms, tr.j_per_image,
+            tr.reasoning_effort, tr.atem_to_self ? "true" : "false", tr.tool_calls_count,
+            tr.last_tool_name, tr.aborted ? "true" : "false", tr.detached ? "true" : "false",
+            tr.finish_reason);
+        out.append(bounded_snprintf_view(tb, sizeof(tb), tn));
+        append_k_hist_json(out, tr, info.spec_mode == "MTP_DFLASH_16");
+        out += ",\"user_preview\":";
         json_append_escaped(out, tr.user_preview);
         out += ",\"content\":";
         json_append_escaped(out, tr.content_preview);
@@ -1125,7 +1471,7 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
     std::mutex work_mu;
     std::condition_variable work_cv;
     TurnWorkItem work;
-    work.body_buf.resize(max_input_bytes + 16384);
+    work.body_buf.resize(kMaxHttpWireBytes + 16384);
     {
         volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(work.body_buf.data());
         for (size_t i = 0; i < work.body_buf.size(); i += 4096)
@@ -1145,6 +1491,12 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
         try {
             engine.reset(load(opts));
             demand(opts.context <= engine->max_context(), "ctx-size exceeds loaded model context");
+            {
+                std::string fam = opts.render_chat_override ? std::string(opts.render_chat_override)
+                                                            : std::string(engine->chat_template_family());
+                int max_k = (fam == "muse_atem") ? 15 : 8;
+                demand(opts.default_spec_k < 0 || opts.default_spec_k <= max_k, "spec-k out of range for model");
+            }
             cached_info = engine->info();
             cached_info.device_pseudonym =
                 compute_device_pseudonym(cached_info.backend, cached_info.arch, cached_info.device_bdf);
@@ -1239,7 +1591,7 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
             (unsigned long long)init.allocations, (unsigned long long)init.allocated_bytes);
 
     // Pre-allocated HTTP request buffer, state JSON buffer & 16-slot observer array (0 heap allocations in steady state)
-    std::vector<char> http_buf(max_input_bytes + 16384);
+    std::vector<char> http_buf(kMaxHttpWireBytes + 16384);
     {
         volatile unsigned char *p = reinterpret_cast<volatile unsigned char *>(http_buf.data());
         for (size_t i = 0; i < http_buf.size(); i += 4096)
@@ -1446,7 +1798,7 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
                             int an = snprintf(abody, sizeof(abody),
                                               "{\"turn_id\":%llu,\"start_seq\":%llu,\"status\":\"accepted\"}",
                                               (unsigned long long)tid, (unsigned long long)sseq);
-                            reply(cfd, "202 Accepted", {abody, size_t(an)});
+                            reply(cfd, "202 Accepted", bounded_snprintf_view(abody, sizeof(abody), an));
                         }
                         close(cfd);
                     } else if (req.line == "POST /v1/chat/completions HTTP/1.1") {
@@ -1495,7 +1847,9 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
         close(listener.fd);
         listener.fd = -1;
     }
-    fprintf(stderr, "{\"arena_released\":%s}\n", traffic().frees == 1 ? "true" : "false");
+    const auto end_tr = traffic();
+    fprintf(stderr, "{\"arena_released\":%s}\n",
+            (end_tr.allocations >= 1 && end_tr.frees == end_tr.allocations) ? "true" : "false");
     report_exit_traffic();
     fflush(nullptr);
     std::_Exit(0);
@@ -1510,11 +1864,13 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
         demand(j[0].type == '{', "expected object");
         Tokenizer tok(tokenizer_path, 65536);
         View eff_mode = View(mode);
-        demand(eff_mode == "auto" || eff_mode == "qwen35" || eff_mode == "qwen4",
-               "render-chat mode must be auto, qwen35, or qwen4");
+        demand(eff_mode == "auto" || eff_mode == "qwen35" || eff_mode == "qwen4" || eff_mode == "muse_atem",
+               "render-chat mode must be auto, qwen35, qwen4, or muse_atem");
         if (eff_mode == "auto") {
             if (family_override && *family_override)
                 eff_mode = View(family_override);
+            else if (tok.piece(200022) == "<|start|>")
+                eff_mode = "muse_atem";
             else
                 eff_mode = tok.has_nfc_normalizer() ? "qwen35" : "qwen4";
         }
@@ -1522,6 +1878,9 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
         bool thinking = true;
         if (eff_mode == "qwen4") {
             render_chat_qwen4(j, j.field(0, "messages"), thinking, prompt, buffer);
+        } else if (eff_mode == "muse_atem") {
+            render_chat_muse_atem(j, j.field(0, "messages"), prompt, buffer);
+            thinking = false;
         } else if (eff_mode == "qwen35") {
             int et = j.field(0, "enable_thinking");
             int ctk_et = j.field(j.field(0, "chat_template_kwargs"), "enable_thinking");
@@ -1529,7 +1888,7 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
             thinking = (et >= 0 && j[et].type != 'n') ? j.boolean(et, dflt) : dflt;
             render_chat(j, j.field(0, "messages"), thinking, prompt, buffer);
         } else {
-            demand(false, "render-chat mode must be auto, qwen35, or qwen4");
+            demand(false, "render-chat mode must be auto, qwen35, qwen4, or muse_atem");
         }
         std::vector<int> ids;
         tok.encode(prompt, ids);

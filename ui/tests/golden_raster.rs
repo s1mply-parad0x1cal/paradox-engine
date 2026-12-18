@@ -25,6 +25,7 @@ fn sample_instance() -> InstanceState {
         engram_bytes: 16_640_376_832,
         max_ctx: 65536,
         spec_k: 6,
+        ..BeaconInfo::default()
     };
     let mut inst = InstanceState::from_beacon(beacon);
     inst.ring_pos = 16384;
@@ -49,7 +50,7 @@ fn sample_instance() -> InstanceState {
         prefix_reuse_pct: 93.75,
         pdxe_h2d_bytes: 917504,
         finish_reason: "stop".to_string(),
-        k_hist: [1, 2, 4, 6, 8, 5, 6, 0, 0],
+        k_hist: vec![1, 2, 4, 6, 8, 5, 6, 0, 0],
         user_preview: "Explain static arena invariants.".to_string(),
         content: "A single contiguous static VRAM allocation eliminates fragmentation and GTT spills.".to_string(),
         reasoning: "Checking single-arena invariants.".to_string(),
@@ -353,4 +354,76 @@ fn encoder_receipts_and_dual_lane() {
     let both = renderer.render_workbench(&mut pm, &state, 1);
     assert_eq!(both.at(1220., 750.), Some(Action::Stop(4242)));
     assert_eq!(both.at(580., 750.), Some(Action::Focus(4243)));
+}
+
+#[test]
+fn multimodal_pdxv_and_dflash_atem_receipts() {
+    let mut renderer = Renderer::new();
+    let mut state = AppState::new(true, true);
+    state.global_invert = true;
+    let beacon = BeaconInfo {
+        schema_version: 1,
+        topology: "DECODER".into(),
+        pid: 8080,
+        listen_addr: "127.0.0.1:19998".to_string(),
+        backend: "hip".to_string(),
+        arch: "gfx1030".to_string(),
+        device_bdf: "0000:0a:00.0".to_string(),
+        device_pseudonym: "muse1234abcd".to_string(),
+        model_id: "Muse-Glimmer-30B-idp-v2-v0.8".to_string(),
+        engram_mode: "NONE".to_string(),
+        vision_enabled: true,
+        vision_local_arena: false,
+        vision_offload: true,
+        vision_operator: "PE_VIT".to_string(),
+        vision_device_bdf: "0000:05:00.0".to_string(),
+        vision_arena_bytes: 1_187_332_096,
+        spec_mode: "MTP_DFLASH_16".to_string(),
+        chat_family: "muse_atem".to_string(),
+        arena_bytes: 13_522_272_256,
+        weight_bytes: 12_947_632_128,
+        state_bytes: 500_000_000,
+        scratch_bytes: 74_640_128,
+        vram_total_bytes: 17_163_091_968,
+        engram_bytes: 0,
+        max_ctx: 65536,
+        spec_k: 4,
+    };
+    let mut inst = InstanceState::from_beacon(beacon);
+    inst.turns.push(TurnReceipt {
+        turn_id: 1,
+        prompt_tokens: 256,
+        cached_tokens: 0,
+        completion_tokens: 64,
+        steps: 18,
+        spec_k: 4,
+        ring_pos: 320,
+        pp_tok_s: 150.0,
+        tg_tok_s: 28.0,
+        total_joules: 450.0,
+        j_per_tok: 7.03,
+        prefix_reuse_pct: 0.0,
+        visual_tokens: 100,
+        images_encoded: 1,
+        vit_ms: 42.5,
+        j_per_image: 1.85,
+        reasoning_effort: "xhigh".to_string(),
+        atem_to_self: true,
+        finish_reason: "stop".to_string(),
+        k_hist: vec![1, 3, 5, 4, 5],
+        user_preview: "[image] Analyze chart.".to_string(),
+        content: "Chart peak observed.".to_string(),
+        inverted: true,
+        ..TurnReceipt::default()
+    });
+    state.instances.push(inst);
+    let mut pm = Pixmap::new(1920, 1080).unwrap();
+    let t0 = Instant::now();
+    let _hits = renderer.render_workbench(&mut pm, &state, 1);
+    let ms = t0.elapsed().as_secs_f64() * 1000.0;
+    assert!(ms < 250.0, "cold 1080p render unexpectedly slow: {ms:.2}ms");
+    let t1 = Instant::now();
+    let _hits2 = renderer.render_workbench(&mut pm, &state, 1);
+    let warm_ms = t1.elapsed().as_secs_f64() * 1000.0;
+    assert!(warm_ms < 4.0, "warm 1080p render exceeded 4.0ms budget: {warm_ms:.2}ms");
 }

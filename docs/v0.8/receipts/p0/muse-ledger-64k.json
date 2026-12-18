@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "layout_version": "1.1",
+  "model_id": "Muse-Glimmer-30B-idp-v2-v0.8",
+  "context_tokens": 65536,
+  "parent_v1_0_file_bytes": 11647049728,
+  "parent_v1_0_arena_bytes": 12221689856,
+  "parent_v1_0_trunk_mean_bpw": 3.032,
+  "text_64k_dflash_arena_ceiling_bytes": 13529146982,
+  "text_64k_dflash_arena_ceiling_gib": 12.6,
+  "same_gpu_co_resident_ceiling_bytes": 14763950080,
+  "same_gpu_co_resident_ceiling_gib": 13.75,
+  "target_envelope_bytes": 13797582438,
+  "strict_27b_envelope_bytes": 13705961472,
+  "file_bytes": 12947632128,
+  "file_gib": 12.0584,
+  "arena_bytes": 13522272256,
+  "arena_gib": 12.5936,
+  "pe_vit_vision_arena_bytes": 1187332096,
+  "pe_vit_vision_arena_mib": 1132.33,
+  "same_gpu_co_resident_combined_arenas_bytes": 14709604352,
+  "same_gpu_co_resident_combined_arenas_gib": 13.6994,
+  "headroom_vs_12_60_gib": 0.0064,
+  "headroom_vs_13_75_co_resident_gib": 0.0506,
+  "headroom_vs_27b_envelope_gib": 0.1711,
+  "trunk_mean_bpw": 3.477,
+  "dflash_mean_bpw": 2.452,
+  "dflash_vocab_aliased_to_banded_head": true,
+  "state_64k_breakdown": {
+    "global_13L_64k_q8_bytes": 231735296,
+    "swa_39L_4k_ring_q8_bytes": 43450368,
+    "dflash_5L_4k_ring_q8_bytes": 22282240,
+    "checkpoints_and_tentative_verify_bytes": 8736768,
+    "total_hybrid_state_bytes": 306204672
+  },
+  "slabs": [
+    {
+      "name": "HEADER_AND_DIR",
+      "offset": 0,
+      "bytes": 262144,
+      "backing": "file"
+    },
+    {
+      "name": "SPINE",
+      "offset": 262144,
+      "bytes": 12582912,
+      "backing": "file"
+    },
+    {
+      "name": "BANDED_HEAD",
+      "offset": 12845056,
+      "bytes": 1215860736,
+      "backing": "file"
+    },
+    {
+      "name": "TRELLIS_TRUNK",
+      "offset": 1228705792,
+      "bytes": 10935648256,
+      "backing": "file"
+    },
+    {
+      "name": "MTP_DFLASH_16",
+      "offset": 12164354048,
+      "bytes": 783278080,
+      "backing": "file"
+    },
+    {
+      "name": "HYBRID_STATE",
+      "offset": 12947632128,
+      "bytes": 306204672,
+      "backing": "zero_init"
+    },
+    {
+      "name": "SCRATCHPAD",
+      "offset": 13253836800,
+      "bytes": 268435456,
+      "backing": "zero_init"
+    }
+  ]
+}

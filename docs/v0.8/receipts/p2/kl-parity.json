@@ -1,0 +1,15 @@
+{
+  "positions": 16384,
+  "vocab_size": 202048,
+  "p1_mean_kl_nats": 0.034142,
+  "runtime_gfx1030_mean_kl_nats": 0.03406858,
+  "delta_vs_p1_nats": -7.342e-05,
+  "top1_agreement": 0.92321777,
+  "high_confidence_flips": 0,
+  "high_confidence_positions": 6139,
+  "arena_malloc_calls": 1,
+  "arena_bytes": 13522272256,
+  "peak_vram_bytes": 13678116864,
+  "gtt_delta_bytes": 0,
+  "pass": true
+}

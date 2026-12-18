@@ -1,7 +1,9 @@
 #include "../backends/backend.h"
 #include "../server/telemetry.h"
 #include "pdx_v2_kernels.cuh"
+#include "muse_kernels.cuh"
 #include "pdxe_host.h"
+#include "vision.cuh"
 
 #include <algorithm>
 #include <atomic>
@@ -171,6 +173,24 @@ struct V2Layer {
     V2ExpertBankDesc exp_gu{}, exp_dn{};
 };
 
+__global__ void vis_scatter_bf16_to_f32_k(float *dst, const uint16_t *src_bf16, int start_idx, int count, int H) {
+    size_t idx = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    size_t tot = size_t(count) * size_t(H);
+    if (idx < tot) {
+        uint32_t u = uint32_t(src_bf16[idx]) << 16;
+        float f;
+        memcpy(&f, &u, sizeof(f));
+        dst[size_t(start_idx) * size_t(H) + idx] = f;
+    }
+}
+
+__global__ void vis_scatter_bf16_to_bf16_k(U16 *dst_bf16, const uint16_t *src_bf16, int start_idx, int count, int H) {
+    size_t idx = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    size_t tot = size_t(count) * size_t(H);
+    if (idx < tot)
+        dst_bf16[size_t(start_idx) * size_t(H) + idx] = src_bf16[idx];
+}
+
 struct Runtime {
     ArchProfile profile{};
     DeviceInventory inventory{};
@@ -184,6 +204,15 @@ struct Runtime {
     int query_width = 4096, kv_width = 1024, gated_qkv = 10240;
     size_t state_size = 32 * 128 * 128, conv_size = 3 * 8192;
     bool use_replay = false;
+    pdx::vision::VisionEngine vision_engine{};
+    bool has_vision = false;
+    const int32_t *active_mrope_thw = nullptr;
+    struct ChunkVisSlice {
+        int offset = 0;
+        int count = 0;
+        const uint16_t *dev_ptr = nullptr;
+    };
+    std::vector<ChunkVisSlice> chunk_vis_slices;
     string model_id;
     uint64_t image_bytes = 0;
     uint64_t arena_bytes = 0;
@@ -237,6 +266,8 @@ struct Runtime {
 
     // .pdx v2 pipeline & metadata
     bool is_moe_qsa = false;
+    bool is_muse_dflash = false;
+    float spec_p_min = 0.0f;
     std::string chat_template_family;
     std::string tokenizer_normalizer;
     std::string engram_mode;
@@ -287,12 +318,12 @@ struct Runtime {
 #ifdef PDX_SERVER
     sampling::Params config{};
     size_t sort_size = 0;
-    int *hist() const { return is_moe_qsa ? v2_hist_ptr : (use_replay ? scratch<int>(1, 0, sampling::vocabulary * 4) : scratch<int>(5, 96 << 20, sampling::vocabulary * 4)); }
-    sampling::Params *params() const { return is_moe_qsa ? reinterpret_cast<sampling::Params *>(v2_params_ptr) : (use_replay ? scratch<sampling::Params>(6, 39 << 20) : scratch<sampling::Params>(5, 97 << 20)); }
-    int *count_staging(size_t bytes) const { return is_moe_qsa ? scratch<int>(0, v2_shared_off, bytes) : (use_replay ? scratch<int>(6, 36 << 20, bytes) : scratch<int>(5, 113 << 20, bytes)); }
-    char *sort_workspace() const { return is_moe_qsa ? v2_sort_ws_ptr : (use_replay ? scratch<char>(7, 128 << 20, sort_size) : scratch<char>(5, 98 << 20, sort_size)); }
-    float *draft_probs() const { return is_moe_qsa ? v2_draft_probs_ptr : (use_replay ? scratch<float>(7, 144 << 20, 8ull * sampling::hot_vocabulary * sizeof(float)) : scratch<float>(5, 40 << 20, 8ull * sampling::hot_vocabulary * sizeof(float))); }
-    int *draft_phys() const { return is_moe_qsa ? v2_draft_phys_ptr : (use_replay ? scratch<int>(7, (144 << 20) + (1 << 20), 64) : scratch<int>(5, (40 << 20) + (1 << 20), 64)); }
+    int *hist() const { return (is_moe_qsa || is_muse_dflash) ? v2_hist_ptr : (use_replay ? scratch<int>(1, 0, sampling::vocabulary * 4) : scratch<int>(5, 96 << 20, sampling::vocabulary * 4)); }
+    sampling::Params *params() const { return (is_moe_qsa || is_muse_dflash) ? reinterpret_cast<sampling::Params *>(v2_params_ptr) : (use_replay ? scratch<sampling::Params>(6, 39 << 20) : scratch<sampling::Params>(5, 97 << 20)); }
+    int *count_staging(size_t bytes) const { return is_muse_dflash ? muse_count_staging_ptr : (is_moe_qsa ? scratch<int>(0, v2_shared_off, bytes) : (use_replay ? scratch<int>(6, 36 << 20, bytes) : scratch<int>(5, 113 << 20, bytes))); }
+    char *sort_workspace() const { return (is_moe_qsa || is_muse_dflash) ? v2_sort_ws_ptr : (use_replay ? scratch<char>(7, 128 << 20, sort_size) : scratch<char>(5, 98 << 20, sort_size)); }
+    float *draft_probs() const { return (is_moe_qsa || is_muse_dflash) ? v2_draft_probs_ptr : (use_replay ? scratch<float>(7, 144 << 20, 8ull * sampling::hot_vocabulary * sizeof(float)) : scratch<float>(5, 40 << 20, 8ull * sampling::hot_vocabulary * sizeof(float))); }
+    int *draft_phys() const { return (is_moe_qsa || is_muse_dflash) ? v2_draft_phys_ptr : (use_replay ? scratch<int>(7, (144 << 20) + (1 << 20), 64) : scratch<int>(5, (40 << 20) + (1 << 20), 64)); }
     void configure_sampler(sampling::Params value) {
         config = value;
         CU(pdx::backend::memcpy_h2d_async(params(), &config, sizeof(config), stream));
@@ -367,7 +398,11 @@ struct Runtime {
 #endif
         reset();
         auto traffic = pdx::server::traffic();
-        require(traffic.allocations == 1 && traffic.allocated_bytes == arena_bytes && traffic.frees == 0,
+        size_t exp_allocs = 1 + (vision_engine.has_local_arena() ? 1 : 0) + (pdxe.vram_active ? 1 : 0);
+        size_t exp_bytes = arena_bytes + (vision_engine.has_local_arena() ? vision_engine.arena_bytes() : 0);
+        require(traffic.allocations == exp_allocs &&
+                    (pdxe.vram_active ? (traffic.allocated_bytes >= exp_bytes) : (traffic.allocated_bytes == exp_bytes)) &&
+                    traffic.frees == 0,
                 "static arena allocation mismatch");
         std::cerr << "PDX_MEASURE_CALLS " << traffic.allocations << " " << traffic.allocated_bytes << std::endl;
         qualify_barrier("PDX_READY_FOR_MEASUREMENT", "measure");
@@ -375,7 +410,8 @@ struct Runtime {
     void finish_dispatch() {
         CU(pdx::backend::stream_sync(stream));
         auto traffic = pdx::server::traffic();
-        require(traffic.allocations == 1 && traffic.frees == 0, "post-init device allocation or free");
+        size_t exp_allocs = 1 + (vision_engine.has_local_arena() ? 1 : 0) + (pdxe.vram_active ? 1 : 0);
+        require(traffic.allocations == exp_allocs && traffic.frees == 0, "post-init device allocation or free");
         std::cerr << "PDX_FINAL_CALLS " << traffic.allocations << " " << traffic.frees << std::endl;
         qualify_barrier("PDX_MEASUREMENT_COMPLETE", "release");
     }
@@ -386,6 +422,7 @@ struct Runtime {
             bool verify_pdxe_sha = false, long long simulate_avail_mib = -1,
             pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host) {
         MappedPdxImage image(fname, expected_sha);
+        is_muse_dflash = image.meta.is_muse_dflash;
         is_moe_qsa = image.meta.is_moe_qsa;
         chat_template_family = image.meta.chat_template_family;
         tokenizer_normalizer = image.meta.tokenizer_normalizer;
@@ -470,12 +507,19 @@ struct Runtime {
             string decision;
             require(bool(std::getline(std::cin, decision)) && decision == "allocate", "desktop headroom deferral");
         }
-        if (!is_moe_qsa && !use_replay)
+        if (!is_moe_qsa && !use_replay && !is_muse_dflash)
             require(3 * size_t(G) * state_size * 2 <= hybrid_state.at(1).bytes, "gdn fp32 shadow extent");
         storage = std::make_unique<pdx::backend::StaticArena>(arena_bytes);
         base = storage->base;
-        storage->load(image, use_replay || is_moe_qsa);
+        storage->load(image, use_replay || is_moe_qsa || is_muse_dflash);
 
+        if (is_muse_dflash) {
+            init_muse(image);
+            reset();
+            std::cerr << "{\"arena_malloc_calls\":1,\"arena_bytes\":" << arena_bytes
+                      << ",\"image_bytes\":" << image_bytes << "}\n";
+            return;
+        }
         if (is_moe_qsa) {
             init_v2(image, fname, cli_pdxe, verify_pdxe_sha, eff_pdxe_mode, pdxe_probe, pdxe_vram_off);
             reset();
@@ -580,6 +624,7 @@ struct Runtime {
                 if (ex)
                     (void)pdx::backend::graph_exec_destroy(ex);
         pdxe.cleanup();
+        vision_engine.reset();
         if (stream)
             (void)pdx::backend::stream_destroy(stream);
         storage.reset();
@@ -609,6 +654,10 @@ struct Runtime {
     }
 
     void reset() {
+        if (is_muse_dflash) {
+            muse_reset();
+            return;
+        }
         if (is_moe_qsa) {
             v2_reset();
             return;
@@ -647,21 +696,21 @@ struct Runtime {
     float *normalized() const { return use_replay ? scratch<float>(4, 2 * hidden_plane(), hidden_plane()) : scratch<float>(4, 8 << 20); }
     int *q8() const { return use_replay ? scratch<int>(5, 0, 512ull * S.intermediate) : scratch<int>(3); }
     float *dx() const { return use_replay ? scratch<float>(5, 512ull * S.intermediate, 512ull * S.intermediate / 128 * 4) : scratch<float>(3, 6 << 20); }
-    float *target_h() const { return is_moe_qsa ? v2_target_h : (use_replay ? scratch<float>(6, 0, hidden_plane()) : scratch<float>(4, 16 << 20)); }
+    float *target_h() const { return (is_moe_qsa || is_muse_dflash) ? v2_target_h : (use_replay ? scratch<float>(6, 0, hidden_plane()) : scratch<float>(4, 16 << 20)); }
     float *shifted_h() const { return use_replay ? scratch<float>(6, hidden_plane(), hidden_plane()) : scratch<float>(4, 25 << 20); }
-    float *last() const { return is_moe_qsa ? v2_target_h : (use_replay ? (hybrid<float>(4) + 1024) : scratch<float>(9)); }
-    float *draft_h() const { return is_moe_qsa ? v2_draft_h : (use_replay ? (hybrid<float>(4) + 1024 + H) : scratch<float>(9, 1 << 20)); }
-    Cursor *cursor() const { return is_moe_qsa ? v2_cursor : (use_replay ? hybrid<Cursor>(4) : hybrid<Cursor>(3)); }
-    int *ids() const { return is_moe_qsa ? v2_ids : (use_replay ? (hybrid<int>(4) + 128) : (hybrid<int>(3) + 128)); }
-    int *top() const { return is_moe_qsa ? v2_top : (use_replay ? (hybrid<int>(4) + 768) : (hybrid<int>(3) + 768)); }
+    float *last() const { return (is_moe_qsa || is_muse_dflash) ? v2_target_h : (use_replay ? (hybrid<float>(4) + 1024) : scratch<float>(9)); }
+    float *draft_h() const { return (is_moe_qsa || is_muse_dflash) ? v2_draft_h : (use_replay ? (hybrid<float>(4) + 1024 + H) : scratch<float>(9, 1 << 20)); }
+    Cursor *cursor() const { return (is_moe_qsa || is_muse_dflash) ? v2_cursor : (use_replay ? hybrid<Cursor>(4) : hybrid<Cursor>(3)); }
+    int *ids() const { return (is_moe_qsa || is_muse_dflash) ? v2_ids : (use_replay ? (hybrid<int>(4) + 128) : (hybrid<int>(3) + 128)); }
+    int *top() const { return (is_moe_qsa || is_muse_dflash) ? v2_top : (use_replay ? (hybrid<int>(4) + 768) : (hybrid<int>(3) + 768)); }
     Verdict *vote() const { return is_moe_qsa ? v2_vote : (use_replay ? reinterpret_cast<Verdict *>(hybrid<int>(4) + 1000) : (hybrid<Verdict>(3) + 100)); }
     float *logit_buffer() const { return is_moe_qsa ? v2_logit_buf_ptr : (use_replay ? scratch<float>(6, 2 * hidden_plane(), 9ull * 248320 * 4) : scratch<float>(8)); }
-    Best *best_tiles() const { return is_moe_qsa ? reinterpret_cast<Best *>(v2_best_tiles_ptr) : (use_replay ? scratch<Best>(6, 30 * MiB) : scratch<Best>(9, 3 << 20)); }
+    Best *best_tiles() const { return (is_moe_qsa || is_muse_dflash) ? reinterpret_cast<Best *>(v2_best_tiles_ptr) : (use_replay ? scratch<Best>(6, 30 * MiB) : scratch<Best>(9, 3 << 20)); }
     float *layer_raw() const { return use_replay ? scratch<float>(7, 0, 512ull * qkvz * 4) : scratch<float>(1); }
     float *att_out() const { return use_replay ? scratch<float>(7, 32 * MiB, 512ull * value_width * 4) : scratch<float>(1, 24 << 20); }
     float *gate_up() const { return use_replay ? scratch<float>(7, 0, 512ull * S.intermediate * 8) : scratch<float>(2); }
     float *joined_input() const { return use_replay ? scratch<float>(7, 0, 2 * hidden_plane()) : scratch<float>(2); }
-    int *bench_ids() const { return is_moe_qsa ? v2_bench_ids_ptr : (use_replay ? (hybrid<int>(4) + 32768) : scratch<int>(9, 600 << 10)); }
+    int *bench_ids() const { return (is_moe_qsa || is_muse_dflash) ? v2_bench_ids_ptr : (use_replay ? (hybrid<int>(4) + 32768) : scratch<int>(9, 600 << 10)); }
     ReplayLayer *replay_layers() const { return reinterpret_cast<ReplayLayer *>(hybrid<uint8_t>(4) + 192 * 1024); }
     Replay journal(int layer) const {
         size_t n = 9ull * conv_width, gates = 9ull * S.value_heads * 2;
@@ -781,6 +830,10 @@ struct Runtime {
     }
 
     void project(Group g, int m, float *out, const float *raw = nullptr) {
+        if (is_muse_dflash) {
+            muse_project(g, m, out, raw, muse_stage_off);
+            return;
+        }
         if (is_moe_qsa) {
             v2_project(g, m, out, raw, v2_stage_off, v2_ckpt_off);
             return;
@@ -830,7 +883,7 @@ struct Runtime {
     void attention(const Layer &l, float *raw, float *out, int m, int offset, int maxpos, bool large, bool keys_only = false) {
         Kv kv = cache(l.attention, large);
         auto q = use_replay ? scratch<Query>(7, 44 * MiB, size_t(m) * S.query_heads * sizeof(Query)) : scratch<Query>(4);
-        ops.prepare_heads(raw, l.qn, l.kn, cursor(), offset, kv, q, m, attn(), stream);
+        ops.prepare_heads(raw, l.qn, l.kn, cursor(), offset, kv, q, m, attn(), stream, active_mrope_thw);
         if (!keys_only) {
             size_t bytes = large ? pdx::backend::prefill_workspace_bytes(maxpos, m, attn())
                                  : size_t(m) * S.query_heads * attention_splits(maxpos + offset + m) * sizeof(Partial);
@@ -871,8 +924,14 @@ struct Runtime {
     void target(int m, int maxpos, bool prefill, int layer_from = 0, int layer_to = -1, bool allow_sync = true) {
         if (layer_to < 0)
             layer_to = L;
-        if (layer_from == 0)
+        if (layer_from == 0) {
             embeddings(ids(), m, res());
+            for (const auto &vs : chunk_vis_slices) {
+                size_t tot = size_t(vs.count) * size_t(H);
+                vis_scatter_bf16_to_f32_k<<<(tot + 255) / 256, 256, 0, stream>>>(
+                    res(), vs.dev_ptr, vs.offset, vs.count, H);
+            }
+        }
         for (int l = layer_from; l < layer_to; l++) {
             layer(layers[l], m, 0, maxpos, prefill, false, l ? add() : nullptr);
             if (allow_sync && (l + 1 < layer_to)) {
@@ -900,6 +959,10 @@ struct Runtime {
     }
 
     void logits(float *hidden, int m, bool hot, bool canonical, int *result, int tentative_offset = 0) {
+        if (is_muse_dflash) {
+            muse_logits(hidden, m, hot, canonical, result, tentative_offset);
+            return;
+        }
         auto g = head;
         if (hot) {
             g.p.sections = 1;
@@ -1002,9 +1065,15 @@ struct Runtime {
     }
 
 #include "runner_v2.inc"
+#include "runner_muse.inc"
 
     void step(int k, bool hot, int maxpos, bool allow_sync = false) {
         check_stop();
+        if (is_muse_dflash) {
+            MuseVerdict mv{};
+            muse_run_step(k, hot, mv);
+            return;
+        }
         if (is_moe_qsa) {
             Verdict v{};
             v2_run_step_eager_or_graphed(k, hot, false, v);
@@ -1094,6 +1163,10 @@ struct Runtime {
 
     void pref(const int *tokens, int m, int pos, bool use_mtp) {
         check_stop();
+        if (is_muse_dflash) {
+            muse_pref(tokens, m, pos, use_mtp);
+            return;
+        }
         if (is_moe_qsa) {
             v2_pref(tokens, m, pos, use_mtp);
             return;
@@ -1128,6 +1201,351 @@ struct Runtime {
     }
 
     void set_count(int m) { ops.fixed_count(cursor(), m, stream); }
+
+    struct VisualSpan {
+        int start_pos = 0;
+        int n_tokens = 0;
+        int grid_h = 0;
+        int grid_w = 0;
+        std::vector<uint16_t> bf16;
+    };
+
+    std::vector<int32_t> host_mrope_stage;
+    std::vector<uint16_t> host_vis_stage;
+
+    void init_vision(const char *pdxv_path, const char *vision_device, bool allow_dev_mismatch, const char *self_exe) {
+        vision_engine.init(pdxv_path, vision_device ? vision_device : "same", image_sha, allow_dev_mismatch, stream,
+                           self_exe ? self_exe : "");
+        host_mrope_stage.assign(3 * 512, 0);
+        host_vis_stage.assign(size_t(512) * size_t(std::max(1, H)), 0);
+        has_vision = true;
+    }
+
+    void set_rope_delta(int32_t delta) {
+        CU(pdx::backend::memcpy_h2d_async(reinterpret_cast<int32_t *>(cursor()) + 8, &delta, sizeof(int32_t), stream));
+        h2d += sizeof(int32_t);
+    }
+
+    void prefill_multimodal(const std::vector<int> &tokens, const std::vector<VisualSpan> &spans, bool use_mtp,
+                            std::vector<float> *out_logits = nullptr, int collect_last_n = 0) {
+        reset();
+        const int N = int(tokens.size());
+        if (N == 0)
+            return;
+        const bool use_mrope = !is_muse_dflash && !spans.empty();
+        std::vector<int32_t> t_coords, h_coords, w_coords;
+        int32_t cur_pos = 0;
+        if (use_mrope) {
+            t_coords.resize(N);
+            h_coords.resize(N);
+            w_coords.resize(N);
+            int i = 0;
+            while (i < N) {
+                const VisualSpan *hit = nullptr;
+                for (const auto &sp : spans) {
+                    if (sp.start_pos == i) {
+                        hit = &sp;
+                        break;
+                    }
+                }
+                if (hit) {
+                    const int ny = std::max(1, hit->grid_h);
+                    const int nx = std::max(1, hit->grid_w);
+                    for (int k = 0; k < hit->n_tokens && (i + k) < N; ++k) {
+                        t_coords[i + k] = cur_pos;
+                        h_coords[i + k] = cur_pos + (k / nx);
+                        w_coords[i + k] = cur_pos + (k % nx);
+                    }
+                    cur_pos += std::max(nx, ny);
+                    i += hit->n_tokens;
+                } else {
+                    t_coords[i] = cur_pos;
+                    h_coords[i] = cur_pos;
+                    w_coords[i] = cur_pos;
+                    cur_pos += 1;
+                    i += 1;
+                }
+            }
+        }
+
+        int limit = is_muse_dflash ? 64 : (coexist.enabled ? coexist.prefill_chunk : 512);
+        const int eval_start = (out_logits && collect_last_n > 0) ? std::max(0, N - collect_last_n) : N;
+        if (out_logits && collect_last_n > 0)
+            out_logits->clear();
+
+        uint8_t *stage_base = nullptr;
+        size_t stage_cap = 0;
+        if (vision_engine.has_local_arena()) {
+            stage_base = vision_engine.scratch_ptr();
+            stage_cap = vision_engine.scratch_bytes();
+        } else if (is_muse_dflash) {
+            stage_base = base + muse_tail_base_off + muse_ckpt_off;
+            stage_cap = muse_ckpt_bytes;
+            limit = std::min(limit, std::max(1, int(stage_cap / (size_t(H) * sizeof(uint16_t)))));
+        } else {
+            stage_base = reinterpret_cast<uint8_t *>(logit_buffer());
+            stage_cap = 9ull * 248320 * sizeof(float);
+        }
+        const size_t mrope_bytes =
+            use_mrope ? ((size_t(3) * size_t(limit) * sizeof(int32_t) + 255ull) & ~255ull) : 0ull;
+        int32_t *mrope_stage = reinterpret_cast<int32_t *>(stage_base);
+        uint16_t *vis_stage = reinterpret_cast<uint16_t *>(stage_base + mrope_bytes);
+
+        for (int p = 0; p < N;) {
+            int sub = std::min(limit, N - p);
+            if (!is_muse_dflash) {
+                if (sub >= 64 && sub != 64 && sub != 128 && sub != 256 && sub != 512) {
+                    if (sub > 256)
+                        sub = 256;
+                    else if (sub > 128)
+                        sub = 128;
+                    else if (sub > 64)
+                        sub = 64;
+                } else if (sub < 64 && sub > 9) {
+                    sub = 9;
+                }
+            }
+            if (use_mrope) {
+                require(mrope_bytes <= stage_cap, "vision mrope stage capacity exceeded");
+                const size_t need_mrope = size_t(3) * size_t(sub);
+                if (need_mrope > host_mrope_stage.size())
+                    host_mrope_stage.assign(need_mrope, 0);
+                std::copy(t_coords.begin() + p, t_coords.begin() + p + sub, host_mrope_stage.begin());
+                std::copy(h_coords.begin() + p, h_coords.begin() + p + sub, host_mrope_stage.begin() + sub);
+                std::copy(w_coords.begin() + p, w_coords.begin() + p + sub, host_mrope_stage.begin() + 2 * sub);
+                CU(pdx::backend::memcpy_h2d_async(mrope_stage, host_mrope_stage.data(), need_mrope * sizeof(int32_t), stream));
+                h2d += need_mrope * sizeof(int32_t);
+                active_mrope_thw = mrope_stage;
+            } else {
+                active_mrope_thw = nullptr;
+            }
+
+            chunk_vis_slices.clear();
+            size_t need_vis_elems = 0;
+            struct OvSpan {
+                const VisualSpan *sp;
+                int lo;
+                int hi;
+            };
+            std::vector<OvSpan> ovs;
+            ovs.reserve(16);
+            for (const auto &sp : spans) {
+                int lo = std::max(p, sp.start_pos);
+                int hi = std::min(p + sub, sp.start_pos + sp.n_tokens);
+                if (lo < hi) {
+                    ovs.push_back({&sp, lo, hi});
+                    need_vis_elems += size_t(hi - lo) * size_t(H);
+                }
+            }
+            if (need_vis_elems > 0) {
+                require(mrope_bytes + need_vis_elems * sizeof(uint16_t) <= stage_cap,
+                        "vision token stage capacity exceeded");
+                if (need_vis_elems > host_vis_stage.size())
+                    host_vis_stage.assign(need_vis_elems, 0);
+                size_t dev_off = 0;
+                for (const auto &ov : ovs) {
+                    int cnt = ov.hi - ov.lo;
+                    size_t src_off = size_t(ov.lo - ov.sp->start_pos) * size_t(H);
+                    size_t elems = size_t(cnt) * size_t(H);
+                    std::memcpy(host_vis_stage.data() + dev_off, ov.sp->bf16.data() + src_off,
+                                elems * sizeof(uint16_t));
+                    chunk_vis_slices.push_back({ov.lo - p, cnt, vis_stage + dev_off});
+                    dev_off += elems;
+                }
+                CU(pdx::backend::memcpy_h2d_async(vis_stage, host_vis_stage.data(),
+                                                  need_vis_elems * sizeof(uint16_t), stream));
+                h2d += need_vis_elems * sizeof(uint16_t);
+            }
+
+            pref(tokens.data() + p, sub, p, use_mtp);
+
+            if (out_logits && collect_last_n > 0) {
+                int ov_lo = std::max(p, eval_start);
+                int ov_hi = p + sub;
+                if (ov_lo < ov_hi) {
+                    const int batch = is_muse_dflash ? 16 : (use_replay ? score_rows : 9);
+                    const int mv = S.vocab_size;
+                    for (int t = ov_lo - p; t < ov_hi - p;) {
+                        int n = std::min(batch, (ov_hi - p) - t);
+                        size_t old_sz = out_logits->size();
+                        out_logits->resize(old_sz + size_t(n) * size_t(mv));
+                        size_t bytes = size_t(n) * size_t(mv) * sizeof(float);
+                        if (is_muse_dflash) {
+                            size_t off = muse_stage_off;
+                            float *l_dev = muse_ws<float>(off, size_t(n) * size_t(mv));
+                            muse_logits_into(target_h() + size_t(t) * size_t(H), n, false, true, l_dev, nullptr, 0, off);
+                            CU(pdx::backend::memcpy_d2h_async(out_logits->data() + old_sz, l_dev, bytes, stream));
+                        } else {
+                            logits(target_h() + size_t(t) * size_t(H), n, false, true, nullptr);
+                            CU(pdx::backend::memcpy_d2h_async(out_logits->data() + old_sz, logit_buffer(), bytes, stream));
+                        }
+                        CU(pdx::backend::stream_sync(stream));
+                        d2h += bytes;
+                        t += n;
+                    }
+                }
+            }
+            p += sub;
+        }
+        active_mrope_thw = nullptr;
+        chunk_vis_slices.clear();
+        if (use_mrope)
+            set_rope_delta(cur_pos - N);
+        CU(pdx::backend::stream_sync(stream));
+    }
+
+    void prefill_multimodal_range(const int *tokens, int start_pos, int end_pos, int root_pos,
+                                  std::span<const VisualSpan> spans, bool use_mtp,
+                                  server::PrefillProgressFn progress_cb = nullptr, void *progress_ctx = nullptr,
+                                  bool poll_interrupt = false) {
+        if (start_pos >= end_pos)
+            return;
+        const bool use_mrope = !is_muse_dflash && !spans.empty();
+        std::vector<int32_t> t_coords, h_coords, w_coords;
+        int32_t cur_pos = 0;
+        if (use_mrope) {
+            t_coords.resize(end_pos);
+            h_coords.resize(end_pos);
+            w_coords.resize(end_pos);
+            int i = 0;
+            while (i < end_pos) {
+                const VisualSpan *hit = nullptr;
+                for (const auto &sp : spans) {
+                    if (sp.start_pos == i) {
+                        hit = &sp;
+                        break;
+                    }
+                }
+                if (hit) {
+                    const int ny = std::max(1, hit->grid_h);
+                    const int nx = std::max(1, hit->grid_w);
+                    for (int k = 0; k < hit->n_tokens && (i + k) < end_pos; ++k) {
+                        t_coords[i + k] = cur_pos;
+                        h_coords[i + k] = cur_pos + (k / nx);
+                        w_coords[i + k] = cur_pos + (k % nx);
+                    }
+                    cur_pos += std::max(nx, ny);
+                    i += hit->n_tokens;
+                } else {
+                    t_coords[i] = cur_pos;
+                    h_coords[i] = cur_pos;
+                    w_coords[i] = cur_pos;
+                    cur_pos += 1;
+                    i += 1;
+                }
+            }
+        }
+
+        int limit = is_muse_dflash ? 64 : (coexist.enabled ? coexist.prefill_chunk : 512);
+        uint8_t *stage_base = nullptr;
+        size_t stage_cap = 0;
+        if (vision_engine.has_local_arena()) {
+            stage_base = vision_engine.scratch_ptr();
+            stage_cap = vision_engine.scratch_bytes();
+        } else if (is_muse_dflash) {
+            stage_base = base + muse_tail_base_off + muse_ckpt_off;
+            stage_cap = muse_ckpt_bytes;
+            limit = std::min(limit, std::max(1, int(stage_cap / (size_t(H) * sizeof(uint16_t)))));
+        } else {
+            stage_base = reinterpret_cast<uint8_t *>(logit_buffer());
+            stage_cap = 9ull * 248320 * sizeof(float);
+        }
+        const size_t mrope_bytes =
+            use_mrope ? ((size_t(3) * size_t(limit) * sizeof(int32_t) + 255ull) & ~255ull) : 0ull;
+        int32_t *mrope_stage = reinterpret_cast<int32_t *>(stage_base);
+        uint16_t *vis_stage = reinterpret_cast<uint16_t *>(stage_base + mrope_bytes);
+        struct MropeCleanup {
+            Runtime &rt;
+            ~MropeCleanup() {
+                rt.active_mrope_thw = nullptr;
+                rt.chunk_vis_slices.clear();
+            }
+        } cleanup_guard{*this};
+
+        for (int p = start_pos; p < end_pos;) {
+            if (poll_interrupt)
+                require(!server::interrupted(), "request interrupted");
+            int sub = std::min(limit, end_pos - p);
+            if (!is_muse_dflash) {
+                if (!coexist.enabled && sub > 64 && sub != 64 && sub != 128 && sub != 256 && sub != 512)
+                    sub = std::min(64, sub);
+                if (sub >= 64 && sub != 64 && sub != 128 && sub != 256 && sub != 512) {
+                    if (sub > 256)
+                        sub = 256;
+                    else if (sub > 128)
+                        sub = 128;
+                    else if (sub > 64)
+                        sub = 64;
+                }
+            }
+            if (sub < 64 && sub > 9) {
+                sub = 9;
+            }
+            if (use_mrope) {
+                require(mrope_bytes <= stage_cap, "vision mrope stage capacity exceeded");
+                const size_t need_mrope = size_t(3) * size_t(sub);
+                if (need_mrope > host_mrope_stage.size())
+                    host_mrope_stage.assign(need_mrope, 0);
+                std::copy(t_coords.begin() + p, t_coords.begin() + p + sub, host_mrope_stage.begin());
+                std::copy(h_coords.begin() + p, h_coords.begin() + p + sub, host_mrope_stage.begin() + sub);
+                std::copy(w_coords.begin() + p, w_coords.begin() + p + sub, host_mrope_stage.begin() + 2 * sub);
+                CU(pdx::backend::memcpy_h2d_async(mrope_stage, host_mrope_stage.data(), need_mrope * sizeof(int32_t), stream));
+                h2d += need_mrope * sizeof(int32_t);
+                active_mrope_thw = mrope_stage;
+            } else {
+                active_mrope_thw = nullptr;
+            }
+
+            chunk_vis_slices.clear();
+            size_t need_vis_elems = 0;
+            struct OvSpan {
+                const VisualSpan *sp;
+                int lo;
+                int hi;
+            };
+            std::vector<OvSpan> ovs;
+            ovs.reserve(16);
+            for (const auto &sp : spans) {
+                if (sp.bf16.empty())
+                    continue;
+                int lo = std::max(p, sp.start_pos);
+                int hi = std::min(p + sub, sp.start_pos + sp.n_tokens);
+                if (lo < hi) {
+                    ovs.push_back({&sp, lo, hi});
+                    need_vis_elems += size_t(hi - lo) * size_t(H);
+                }
+            }
+            if (need_vis_elems > 0) {
+                require(mrope_bytes + need_vis_elems * sizeof(uint16_t) <= stage_cap,
+                        "vision token stage capacity exceeded");
+                if (need_vis_elems > host_vis_stage.size())
+                    host_vis_stage.assign(need_vis_elems, 0);
+                size_t dev_off = 0;
+                for (const auto &ov : ovs) {
+                    int cnt = ov.hi - ov.lo;
+                    size_t src_off = size_t(ov.lo - ov.sp->start_pos) * size_t(H);
+                    size_t elems = size_t(cnt) * size_t(H);
+                    std::memcpy(host_vis_stage.data() + dev_off, ov.sp->bf16.data() + src_off,
+                                elems * sizeof(uint16_t));
+                    chunk_vis_slices.push_back({ov.lo - p, cnt, vis_stage + dev_off});
+                    dev_off += elems;
+                }
+                CU(pdx::backend::memcpy_h2d_async(vis_stage, host_vis_stage.data(),
+                                                  need_vis_elems * sizeof(uint16_t), stream));
+                h2d += need_vis_elems * sizeof(uint16_t);
+            }
+
+            pref(tokens + p, sub, p, use_mtp);
+            p += sub;
+            if (progress_cb)
+                progress_cb(progress_ctx, p, sub, root_pos);
+            sync_slice(true, coexist.enabled);
+        }
+        active_mrope_thw = nullptr;
+        chunk_vis_slices.clear();
+        if (use_mrope && end_pos == root_pos)
+            set_rope_delta(cur_pos - root_pos);
+    }
 };
 
 constexpr int vocab = 248320;
@@ -1136,14 +1554,14 @@ struct Row {
     Tokens ids, targets;
 };
 
-std::vector<Row> panel(const string &path) {
+std::vector<Row> panel(const string &path, int expected_vocab = vocab) {
     std::ifstream in(path, std::ios::binary);
     in.exceptions(std::ios::badbit | std::ios::failbit);
     char magic[8];
     int sizes[3];
     in.read(magic, 8);
     in.read(reinterpret_cast<char *>(sizes), 12);
-    require(!memcmp(magic, "PDXPAN01", 8) && sizes[0] == 64 && sizes[1] == 256 && sizes[2] == vocab, "panel header");
+    require(!memcmp(magic, "PDXPAN01", 8) && sizes[0] == 64 && sizes[1] == 256 && sizes[2] == expected_vocab, "panel header");
     std::vector<Row> rows(64);
     for (auto &r : rows) {
         int n;
@@ -1154,7 +1572,7 @@ std::vector<Row> panel(const string &path) {
         in.read(reinterpret_cast<char *>(r.ids.data()), 4 * n);
         in.read(reinterpret_cast<char *>(r.targets.data()), 1024);
         for (int id : r.ids)
-            require(id >= 0 && id < vocab, "invalid token");
+            require(id >= 0 && id < expected_vocab, "invalid token");
         for (int p : r.targets)
             require(p >= 1 && p < n, "invalid target");
         require(std::is_sorted(r.targets.begin(), r.targets.end()), "unordered targets");
@@ -1169,38 +1587,50 @@ void fill(Runtime &r, const Tokens &tokens, int end, bool mtp) {
     r.coexist.last_sync = Clock::now();
     for (int p = 0; p < end;) {
         int m = chunk(end - p, limit);
-        r.pref(tokens.data() + p, m, p, mtp);
+        bool chunk_mtp = mtp && (!r.is_muse_dflash || (p + m > end - muse::kSwaWindow));
+        r.pref(tokens.data() + p, m, p, chunk_mtp);
         if (r.coexist.enabled || r.coexist.poll_interrupt)
             r.sync_slice(true, r.coexist.enabled);
+        else if (r.is_muse_dflash && (((p + m) & 2047) == 0))
+            CU(pdx::backend::stream_sync(r.stream));
         p += m;
     }
     CU(pdx::backend::stream_sync(r.stream));
 }
 
 void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, int until) {
+    const int mv = r.S.vocab_size;
     std::ofstream f(out, std::ios::binary | (from ? std::ios::app : std::ios::trunc));
     f.exceptions(std::ios::failbit | std::ios::badbit);
-    require(!from || std::filesystem::file_size(out) == size_t(from) * 256 * vocab * 4, "invalid score resume");
-    const int batch = r.use_replay ? Runtime::score_rows : 9;
+    require(!from || std::filesystem::file_size(out) == size_t(from) * 256 * mv * 4, "invalid score resume");
+    const int batch = r.is_muse_dflash ? 16 : (r.use_replay ? Runtime::score_rows : 9);
     std::vector<float> fallback_buf;
-    if (!r.use_replay)
-        fallback_buf.resize(size_t(batch) * vocab);
-    auto &buf = r.use_replay ? r.score_buffer : fallback_buf;
+    if (!r.use_replay || r.is_muse_dflash)
+        fallback_buf.resize(size_t(batch) * mv);
+    auto &buf = (r.use_replay && !r.is_muse_dflash) ? r.score_buffer : fallback_buf;
     for (int i = from; i < until; i++) {
         const auto &row = rows.at(i);
         r.reset();
         int next = 0;
         for (int p = 0; p < row.targets.back();) {
-            int m = chunk(row.targets.back() - p, r.coexist.enabled ? r.coexist.prefill_chunk : 512);
+            int limit = r.is_muse_dflash ? 64 : (r.coexist.enabled ? r.coexist.prefill_chunk : 512);
+            int m = chunk(row.targets.back() - p, limit);
             r.pref(row.ids.data() + p, m, p, false);
             while (next < 256 && row.targets[next] - 1 < p + m) {
                 check_stop();
                 int t = row.targets[next] - 1 - p, n = 1;
                 while (n < batch && next + n < 256 && row.targets[next + n] == row.targets[next] + n && t + n < m)
                     n++;
-                r.logits(r.target_h() + t * r.H, n, false, true, nullptr);
-                size_t bytes = size_t(n) * vocab * 4;
-                CU(pdx::backend::memcpy_d2h_async(buf.data(), r.logit_buffer(), bytes, r.stream));
+                size_t bytes = size_t(n) * mv * 4;
+                if (r.is_muse_dflash) {
+                    size_t off = r.muse_stage_off;
+                    float *l_dev = r.muse_ws<float>(off, size_t(n) * mv);
+                    r.muse_logits_into(r.target_h() + size_t(t) * r.H, n, false, true, l_dev, nullptr, 0, off);
+                    CU(pdx::backend::memcpy_d2h_async(buf.data(), l_dev, bytes, r.stream));
+                } else {
+                    r.logits(r.target_h() + t * r.H, n, false, true, nullptr);
+                    CU(pdx::backend::memcpy_d2h_async(buf.data(), r.logit_buffer(), bytes, r.stream));
+                }
                 CU(pdx::backend::stream_sync(r.stream));
                 f.write(reinterpret_cast<char *>(buf.data()), bytes);
                 next += n;
@@ -1214,7 +1644,8 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
 }
 
 Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared = false) {
-    require(!prompt.empty() && length > 0 && k >= 0 && k <= 8, "invalid generation shape");
+    const int max_k = r.is_muse_dflash ? 15 : 8;
+    require(!prompt.empty() && length > 0 && k >= 0 && k <= max_k, "invalid generation shape");
     int pos = prompt.size() - 1;
     r.coexist.reset_metrics();
     if (!prepared) {
@@ -1224,14 +1655,14 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
         r.upload(r.ids(), prompt.data() + pos, 1);
         CU(pdx::backend::stream_sync(r.stream));
     }
-    require(int64_t(pos) + length + 9 <= INT_MAX, "absolute position overflow");
+    require(int64_t(pos) + length + 16 <= INT_MAX, "absolute position overflow");
     int bound = std::min(r.RING + KEY_SEG, pos + length + 9);
     const Runtime::SegmentedGraph *seg = nullptr;
     pdx::backend::GraphExec exec = nullptr;
     int kernel_nodes = 0;
     pdx::server::Traffic traffic_before{};
     size_t expected_v2_h2d = 0, expected_v2_d2h = 0;
-    if (r.is_moe_qsa) {
+    if (r.is_moe_qsa || r.is_muse_dflash) {
         traffic_before = pdx::server::traffic();
     } else if (r.use_replay) {
         graphs = graphs && !r.coexist.enabled && k == 0 && attention_splits(bound) == attention_splits(r.RING + KEY_SEG);
@@ -1262,6 +1693,22 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     r.coexist.last_sync = begin;
     while (int(tokens.size()) < length) {
         check_stop();
+        if (r.is_muse_dflash) {
+            MuseVerdict mv{};
+            bool cur_hot = (k != 0) && hot;
+            r.muse_run_step(k, cur_hot, mv);
+            if (r.coexist.enabled) {
+                double ms = std::chrono::duration<double, std::milli>(Clock::now() - r.coexist.last_sync).count();
+                r.coexist.max_decode_slice_ms = std::max(r.coexist.max_decode_slice_ms, ms);
+                r.coexist.max_slice_ms = std::max(r.coexist.max_slice_ms, ms);
+            }
+            r.coexist.last_sync = Clock::now();
+            for (int j = 0; j < mv.count && int(tokens.size()) < length; j++)
+                tokens.push_back(mv.ids[j]);
+            total += mv.count;
+            steps++;
+            continue;
+        }
         Verdict v{};
         if (r.is_moe_qsa) {
             int cur_k = (steps == 0 && pos == 0 && k > 0) ? 0 : k;
@@ -1303,7 +1750,10 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
         steps++;
     }
     double sec = std::chrono::duration<double>(Clock::now() - begin).count();
-    if (r.is_moe_qsa) {
+    if (r.is_muse_dflash) {
+        auto traffic_after = pdx::server::traffic();
+        require(traffic_after.h2d - traffic_before.h2d == 0, "unexpected Muse timed H2D copy");
+    } else if (r.is_moe_qsa) {
         auto traffic_after = pdx::server::traffic();
         require(traffic_after.h2d - traffic_before.h2d == expected_v2_h2d &&
                     traffic_after.d2h - traffic_before.d2h == expected_v2_d2h,
@@ -1340,7 +1790,77 @@ struct Prefix {
     int32_t saved_prev1 = -1;
     int32_t saved_prev2 = -1;
     int32_t saved_last_tok = -1;
-    Prefix(Runtime &runtime, int pos) : r(runtime), position(pos) { copy(true); }
+    bool saved_df_synced = false;
+    bool full_bench_backup = false;
+    std::vector<uint8_t> muse_ext_host;
+    Prefix(Runtime &runtime, int pos, bool full_backup = false)
+        : r(runtime), position(pos), full_bench_backup(full_backup) {
+        if (r.is_muse_dflash && full_bench_backup) {
+            const size_t ext_bytes = size_t(r.L) * 128 * 2 * sizeof(muse::MuseKvRow2) +
+                                     size_t(muse::kDflashLayers) * 128 * 2 * sizeof(muse::MuseKvRow8);
+            muse_ext_host.assign(ext_bytes, 0);
+        }
+        copy(true);
+    }
+    void copy_muse(bool save) {
+        size_t at = r.muse_ckpt_off;
+        auto transfer = [&](void *live, size_t n) {
+            void *saved_ptr = r.base + r.muse_tail_base_off + at;
+            require(at + n <= r.muse_ckpt_off + r.muse_ckpt_bytes, "Muse checkpoint overflow");
+            CU(pdx::backend::memcpy_d2d_async(save ? saved_ptr : live, save ? live : saved_ptr, n, r.stream));
+            at += n;
+        };
+        if (save)
+            saved_df_synced = r.muse_df_ctx_synced;
+        else
+            r.muse_df_ctx_synced = saved_df_synced;
+        transfer(r.v2_cursor, 64);
+        transfer(r.v2_ids, 64);
+        for (int l = 0; l < r.L; ++l) {
+            const auto &st = r.muse_attn_host[l];
+            for (int j = 0; j < 16; ++j) {
+                int slot = (position + j) % st.ring_cap;
+                transfer(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
+                transfer(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
+            }
+        }
+        for (int il = 0; il < muse::kDflashLayers; ++il) {
+            const auto &df = r.muse_df_host[il];
+            for (int j = 0; j < 16; ++j) {
+                int slot = (position + j) % muse::kSwaWindow;
+                transfer(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
+                transfer(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
+            }
+        }
+        if (full_bench_backup) {
+            size_t h_off = 0;
+            auto transfer_host = [&](void *live, size_t n) {
+                require(h_off + n <= muse_ext_host.size(), "Muse host checkpoint overflow");
+                if (save)
+                    CU(pdx::backend::memcpy_d2h_async(muse_ext_host.data() + h_off, live, n, r.stream));
+                else
+                    CU(pdx::backend::memcpy_h2d_async(live, muse_ext_host.data() + h_off, n, r.stream));
+                h_off += n;
+            };
+            for (int l = 0; l < r.L; ++l) {
+                const auto &st = r.muse_attn_host[l];
+                for (int j = 16; j < 144; ++j) {
+                    int slot = (position + j) % st.ring_cap;
+                    transfer_host(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
+                    transfer_host(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
+                }
+            }
+            for (int il = 0; il < muse::kDflashLayers; ++il) {
+                const auto &df = r.muse_df_host[il];
+                for (int j = 16; j < 144; ++j) {
+                    int slot = (position + j) % muse::kSwaWindow;
+                    transfer_host(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
+                    transfer_host(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
+                }
+            }
+        }
+        CU(pdx::backend::stream_sync(r.stream));
+    }
     void copy_v2(bool save) {
         size_t at = r.v2_ckpt_off;
         auto transfer = [&](void *live, size_t n) {
@@ -1392,6 +1912,10 @@ struct Prefix {
             r.host_prev1 = saved_prev1;
             r.host_prev2 = saved_prev2;
             r.host_last_tok = saved_last_tok;
+        }
+        if (r.is_muse_dflash) {
+            copy_muse(save);
+            return;
         }
         if (r.is_moe_qsa) {
             copy_v2(save);
@@ -1573,7 +2097,100 @@ void check_rollback_v2(Runtime &r, const Tokens &tokens, int pos) {
     }
 }
 
+void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos) {
+    require(pos >= 0 && pos < int(tokens.size()) && pos <= r.RING + KEY_SEG, "invalid Muse rollback prefix");
+    r.reset();
+    fill(r, tokens, pos, true);
+    r.upload(r.ids(), tokens.data() + pos, 1);
+    CU(pdx::backend::stream_sync(r.stream));
+    Prefix snapshot(r, pos);
+
+    int roots[10] = {tokens[pos]};
+    for (int j = 0; j < 9; ++j) {
+        MuseVerdict v{};
+        r.muse_run_step(0, false, v, true);
+        require(v.count == 1, "Muse greedy count");
+        roots[j + 1] = v.ids[0];
+    }
+
+    const size_t snap_bytes = size_t(r.L) * 16 * 2 * sizeof(muse::MuseKvRow2) +
+                              size_t(muse::kDflashLayers) * 16 * 2 * sizeof(muse::MuseKvRow8);
+    std::vector<uint8_t> expected_host(snap_bytes), actual_host(snap_bytes);
+    auto pack_rings = [&](std::vector<uint8_t> &dst) {
+        size_t at = 0;
+        for (int l = 0; l < r.L; ++l) {
+            const auto &st = r.muse_attn_host[l];
+            for (int j = 0; j < 16; ++j) {
+                int slot = (pos + j) % st.ring_cap;
+                CU(pdx::backend::memcpy_d2h_async(dst.data() + at, st.kv_ring_k + slot, sizeof(muse::MuseKvRow2), r.stream));
+                at += sizeof(muse::MuseKvRow2);
+                CU(pdx::backend::memcpy_d2h_async(dst.data() + at, st.kv_ring_v + slot, sizeof(muse::MuseKvRow2), r.stream));
+                at += sizeof(muse::MuseKvRow2);
+            }
+        }
+        for (int il = 0; il < muse::kDflashLayers; ++il) {
+            const auto &df = r.muse_df_host[il];
+            for (int j = 0; j < 16; ++j) {
+                int slot = (pos + j) % muse::kSwaWindow;
+                CU(pdx::backend::memcpy_d2h_async(dst.data() + at, df.kv_ring_k + slot, sizeof(muse::MuseKvRow8), r.stream));
+                at += sizeof(muse::MuseKvRow8);
+                CU(pdx::backend::memcpy_d2h_async(dst.data() + at, df.kv_ring_v + slot, sizeof(muse::MuseKvRow8), r.stream));
+                at += sizeof(muse::MuseKvRow8);
+            }
+        }
+        CU(pdx::backend::stream_sync(r.stream));
+    };
+
+    for (int count = 1; count <= 9; ++count) {
+        snapshot.copy(false);
+        for (int j = 0; j < count; ++j) {
+            MuseVerdict v{};
+            r.muse_run_step(0, false, v, true);
+        }
+        pack_rings(expected_host);
+
+        snapshot.copy(false);
+        int proposed[9];
+        std::copy(roots, roots + 9, proposed);
+        for (int j = count; j < 9; ++j)
+            proposed[j] = (roots[j] + 71 + j) % r.S.vocab_size;
+        r.upload(r.ids(), proposed, 9);
+        r.muse_trunk_forward(r.v2_ids, 9, -1, true, true, false);
+        size_t l_off = r.muse_stage_off;
+        float *tl = r.muse_ws<float>(l_off, 9ull * r.S.vocab_size);
+        r.muse_logits_into(r.v2_target_h, 9, false, false, tl, r.v2_top, 0, l_off);
+        muse::muse_verify_greedy_k<<<1, 1, 0, r.stream>>>(r.v2_ids, r.v2_top, 8, r.muse_vote_ptr, r.v2_cursor);
+        muse::muse_commit_trunk_kv_k<<<dim3(9, r.L), 128, 0, r.stream>>>(
+            r.muse_attn_dev, r.muse_tent_k, r.muse_tent_v, r.v2_cursor, -1, -1, 16);
+        MuseVerdict vote{};
+        CU(pdx::backend::memcpy_d2h_async(&vote, r.muse_vote_ptr, sizeof(MuseVerdict), r.stream));
+        CU(pdx::backend::stream_sync(r.stream));
+        if (vote.count > 0)
+            r.muse_df_commit_taps(r.muse_taps_bf16, vote.count, -1);
+        muse::muse_finish_step_k<<<1, 256, 0, r.stream>>>(r.v2_cursor, r.muse_vote_ptr, r.v2_ids);
+        pack_rings(actual_host);
+
+        unsigned r_diff = 0;
+        for (size_t off = 0; off < snap_bytes; off += 4) {
+            uint32_t va = 0, vb = 0;
+            std::memcpy(&va, expected_host.data() + off, 4);
+            std::memcpy(&vb, actual_host.data() + off, 4);
+            if (va != vb)
+                ++r_diff;
+        }
+        std::cout << "{\"pos\":" << pos << ",\"accepted_drafts\":" << count - 1
+                  << ",\"vote_count\":" << vote.count << ",\"ring_diff_u32\":" << r_diff << "}\n"
+                  << std::flush;
+        require(vote.count == count && std::equal(roots + 1, roots + count + 1, vote.ids), "Muse verifier index mismatch");
+        require(r_diff == 0, "Muse rollback state mismatch");
+    }
+}
+
 void check_rollback(Runtime &r, const Tokens &tokens, int pos) {
+    if (r.is_muse_dflash) {
+        check_rollback_muse(r, tokens, pos);
+        return;
+    }
     if (r.is_moe_qsa) {
         check_rollback_v2(r, tokens, pos);
         return;
@@ -1680,7 +2297,7 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     Tokens corpus;
     for (auto &row : rows) {
         corpus.insert(corpus.end(), row.ids.begin(), row.ids.end());
-        corpus.push_back(248044);
+        corpus.push_back(r.S.vocab_size > 240000 ? 248044 : 200008);
         corpus.push_back(198);
     }
     if (depth <= r.RING && depth > int(corpus.size())) {
@@ -1694,7 +2311,10 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     auto extend = [&](int end, bool mtp) {
         for (; pos < end;) {
             int m = chunk(end - pos);
-            r.pref(corpus.data() + pos, m, pos, mtp);
+            bool chunk_mtp = mtp && (!r.is_muse_dflash || (pos + m > end - muse::kSwaWindow));
+            r.pref(corpus.data() + pos, m, pos, chunk_mtp);
+            if (r.is_muse_dflash && (((pos + m) & 2047) == 0))
+                CU(pdx::backend::stream_sync(r.stream));
             pos += m;
         }
         CU(pdx::backend::stream_sync(r.stream));
@@ -1702,7 +2322,10 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     for (int window : {2048, 512, 128}) {
         extend(depth - window, true);
         r.upload(r.ids(), corpus.data() + pos, 1);
-        Prefix snapshot(r, pos);
+        r.host_last_tok = corpus[pos];
+        if (r.is_muse_dflash)
+            r.muse_df_ctx_synced = false;
+        Prefix snapshot(r, pos, true);
         if (window != 128) {
             for (int rep = 0; rep < 3; rep++) {
                 r.coexist.reset_metrics();
@@ -1715,8 +2338,15 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
                     if (r.coexist.enabled)
                         r.sync_slice(true, true);
                     p += pm;
-                    if (p >= end || !r.coexist.enabled)
-                        r.logits(r.is_moe_qsa ? r.target_h() + (pm - 1) * r.H : r.last(), 1, false, false, r.top());
+                    if (p >= end || !r.coexist.enabled) {
+                        if (r.is_muse_dflash) {
+                            size_t lo = r.muse_stage_off;
+                            float *tl = r.muse_ws<float>(lo, r.S.vocab_size);
+                            r.muse_logits_into(r.v2_target_h + size_t(pm - 1) * r.H, 1, false, false, tl, r.v2_top, 0, lo);
+                        } else {
+                            r.logits(r.is_moe_qsa ? r.target_h() + (pm - 1) * r.H : r.last(), 1, false, false, r.top());
+                        }
+                    }
                 }
                 CU(pdx::backend::stream_sync(r.stream));
                 double seconds = std::chrono::duration<double>(Clock::now() - start).count();
@@ -1730,6 +2360,18 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
             continue;
         }
         Tokens prompt(corpus.begin(), corpus.begin() + pos + 1), proposal;
+        if (r.is_muse_dflash) {
+            for (int k : {0, 3, 4, 7, 15})
+                for (int hot = int(k != 0); hot <= int(k != 0); hot++) {
+                    for (int rep = 0; rep < 3; rep++) {
+                        snapshot.copy(false);
+                        auto result = generate(r, prompt, 128, k, hot, true, true);
+                        if (k == 0)
+                            proposal = result;
+                    }
+                }
+            return;
+        }
         for (int k : {0, 1, 2, 4, 6, 8})
             for (int hot = 0; hot <= int(k != 0); hot++) {
                 for (int rep = 0; rep < 3; rep++) {
@@ -1785,7 +2427,7 @@ void stochastic_bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     Tokens corpus;
     for (auto &row : rows) {
         corpus.insert(corpus.end(), row.ids.begin(), row.ids.end());
-        corpus.push_back(248044);
+        corpus.push_back(r.S.vocab_size > 240000 ? 248044 : 200008);
         corpus.push_back(198);
     }
     if (depth <= r.RING && depth > int(corpus.size())) {
@@ -1799,14 +2441,21 @@ void stochastic_bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     int end = depth - 128;
     for (; pos < end;) {
         int m = chunk(end - pos);
-        r.pref(corpus.data() + pos, m, pos, true);
+        bool chunk_mtp = !r.is_muse_dflash || (pos + m > end - muse::kSwaWindow);
+        r.pref(corpus.data() + pos, m, pos, chunk_mtp);
+        if (r.is_muse_dflash && (((pos + m) & 2047) == 0))
+            CU(pdx::backend::stream_sync(r.stream));
         pos += m;
     }
     CU(pdx::backend::stream_sync(r.stream));
     r.upload(r.ids(), corpus.data() + pos, 1);
+    r.host_last_tok = corpus[pos];
+    if (r.is_muse_dflash)
+        r.muse_df_ctx_synced = false;
     Prefix snapshot(r, pos);
     Tokens prompt(corpus.begin(), corpus.begin() + pos + 1);
-    for (int k : {0, 6}) {
+    std::vector<int> k_list = r.is_muse_dflash ? std::vector<int>{0, 3, 4, 7, 15} : std::vector<int>{0, 6};
+    for (int k : k_list) {
         int hot = (k != 0);
         for (int rep = 0; rep < 3; ++rep) {
             snapshot.copy(false);
@@ -1820,14 +2469,15 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
     require(stride > 0 && stride <= ctx_len, "invalid perplexity stride");
     require(int(tokens.size()) >= ctx_len, "token corpus shorter than ctx_len");
 
-    const int batch = r.use_replay ? Runtime::score_rows : 9;
+    const int mv = r.S.vocab_size;
+    const int batch = r.is_muse_dflash ? 16 : (r.use_replay ? Runtime::score_rows : 9);
     std::vector<float> fallback_buf;
-    if (!r.use_replay)
-        fallback_buf.resize(size_t(batch) * vocab);
-    auto &buf = r.use_replay ? r.score_buffer : fallback_buf;
+    if (!r.use_replay || r.is_muse_dflash)
+        fallback_buf.resize(size_t(batch) * mv);
+    auto &buf = (r.use_replay && !r.is_muse_dflash) ? r.score_buffer : fallback_buf;
 
     const int first_target = (stride == ctx_len) ? (ctx_len / 2) : (ctx_len - stride);
-    const int limit = r.coexist.enabled ? r.coexist.prefill_chunk : 512;
+    const int limit = r.is_muse_dflash ? 64 : (r.coexist.enabled ? r.coexist.prefill_chunk : 512);
 
     struct SliceOut {
         double max_l;
@@ -1851,9 +2501,9 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
     auto eval_slice = [&](int task_id) {
         const int b = task_id / kSlices;
         const int s = task_id % kSlices;
-        const int v0 = (vocab * s) / kSlices;
-        const int v1 = (vocab * (s + 1)) / kSlices;
-        const float *row_l = cur_logits + size_t(b) * vocab;
+        const int v0 = (mv * s) / kSlices;
+        const int v1 = (mv * (s + 1)) / kSlices;
+        const float *row_l = cur_logits + size_t(b) * mv;
         float max_f = row_l[v0];
         int arg = v0;
         for (int v = v0 + 1; v < v1; ++v) {
@@ -1930,9 +2580,16 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
             int win_hi = std::min(p + m, ctx_len - 1);
             for (int q = win_lo; q < win_hi;) {
                 int n = std::min(batch, win_hi - q);
-                r.logits(r.target_h() + size_t(q - p) * r.H, n, false, true, nullptr);
-                size_t bytes = size_t(n) * vocab * 4;
-                CU(pdx::backend::memcpy_d2h_async(buf.data(), r.logit_buffer(), bytes, r.stream));
+                size_t bytes = size_t(n) * mv * 4;
+                if (r.is_muse_dflash) {
+                    size_t off = r.muse_stage_off;
+                    float *l_dev = r.muse_ws<float>(off, size_t(n) * mv);
+                    r.muse_logits_into(r.target_h() + size_t(q - p) * r.H, n, false, true, l_dev, nullptr, 0, off);
+                    CU(pdx::backend::memcpy_d2h_async(buf.data(), l_dev, bytes, r.stream));
+                } else {
+                    r.logits(r.target_h() + size_t(q - p) * r.H, n, false, true, nullptr);
+                    CU(pdx::backend::memcpy_d2h_async(buf.data(), r.logit_buffer(), bytes, r.stream));
+                }
                 CU(pdx::backend::stream_sync(r.stream));
 
                 cur_logits = buf.data();
@@ -1960,7 +2617,7 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
                 for (int b = 0; b < n; ++b) {
                     const int pred_pos = q + b;
                     const int target_id = tokens[w0 + pred_pos + 1];
-                    const float *row_l = buf.data() + size_t(b) * vocab;
+                    const float *row_l = buf.data() + size_t(b) * mv;
                     double max_l = slice_out[b * kSlices].max_l;
                     int argmax_id = slice_out[b * kSlices].argmax;
                     for (int s = 1; s < kSlices; ++s) {
@@ -2009,6 +2666,128 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
               << std::flush;
 }
 
+static pdx::image::RgbImage load_image_or_raw(const string &spec) {
+    if (spec.rfind("raw:", 0) == 0) {
+        size_t p1 = spec.find(':', 4);
+        size_t p2 = (p1 != string::npos) ? spec.find(':', p1 + 1) : string::npos;
+        require(p1 != string::npos && p2 != string::npos, "invalid raw:W:H:PATH image spec");
+        int w = std::stoi(spec.substr(4, p1 - 4));
+        int h = std::stoi(spec.substr(p1 + 1, p2 - p1 - 1));
+        string path = spec.substr(p2 + 1);
+        std::ifstream in(path, std::ios::binary);
+        require(bool(in), "cannot open raw RGB image");
+        pdx::image::RgbImage img{w, h, std::vector<uint8_t>(size_t(w) * size_t(h) * 3)};
+        require(bool(in.read(reinterpret_cast<char *>(img.rgb.data()), img.rgb.size())), "truncated raw RGB image");
+        return img;
+    }
+    if (spec.rfind("data:image/", 0) == 0) {
+        auto bytes = pdx::image::decode_data_image_uri(spec);
+        return pdx::image::decode_image_rgb(bytes.data(), bytes.size());
+    }
+    std::ifstream in(spec, std::ios::binary | std::ios::ate);
+    require(bool(in), "cannot open image file");
+    size_t sz = size_t(in.tellg());
+    in.seekg(0);
+    std::vector<uint8_t> raw(sz);
+    require(bool(in.read(reinterpret_cast<char *>(raw.data()), sz)), "cannot read image file");
+    return pdx::image::decode_image_rgb(raw.data(), raw.size());
+}
+
+static Tokens read_i32_tokens(const string &path, int vocab_size) {
+    size_t n = std::filesystem::file_size(path);
+    require(n && n % 4 == 0, "invalid token file");
+    Tokens tokens(n / 4);
+    std::ifstream in(path, std::ios::binary);
+    require(bool(in.read(reinterpret_cast<char *>(tokens.data()), n)), "read tokens");
+    for (int t : tokens)
+        require(t >= 0 && t < vocab_size, "invalid token id");
+    return tokens;
+}
+
+static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
+    require(r.has_vision, "vision-eval requires --vision PATH.pdxv");
+    require(pargc >= 4, "vision-eval requires subcommand (vit-dump|mm-score|mm-generate)");
+    string sub = pargv[3];
+    if (sub == "vit-dump") {
+        require(pargc == 6, "vision-eval vit-dump IMAGE_SPEC OUT_BF16.bin");
+        auto img = load_image_or_raw(pargv[4]);
+        int n_out = 0, gh = 0, gw = 0;
+        auto bf16 = r.vision_engine.encode_rgb_bf16(img, n_out, &gh, &gw);
+        std::ofstream out(pargv[5], std::ios::binary | std::ios::trunc);
+        require(bool(out), "cannot open vit-dump output");
+        int32_t hdr[4]{n_out, gh, gw, r.H};
+        out.write(reinterpret_cast<const char *>(hdr), sizeof(hdr));
+        out.write(reinterpret_cast<const char *>(bf16.data()), bf16.size() * sizeof(uint16_t));
+        require(bool(out), "failed writing vit-dump output");
+        std::cout << "{\"n_out\":" << n_out << ",\"grid_h\":" << gh << ",\"grid_w\":" << gw
+                  << ",\"d_model\":" << r.H << "}\n";
+    } else if (sub == "mm-score") {
+        require(pargc == 9 || pargc == 10, "vision-eval mm-score TOKENS.i32 IMAGE_SPEC SPAN_START SPAN_COUNT OUT_LOGITS.f32 [LAST_N]");
+        Tokens tokens = read_i32_tokens(pargv[4], r.S.vocab_size);
+        string img_spec(pargv[5]);
+        int span_start = std::stoi(pargv[6]);
+        int span_count = std::stoi(pargv[7]);
+        int last_n = (pargc == 10) ? std::stoi(pargv[9]) : int(tokens.size());
+        int n_out = 0, gh = 0, gw = 0;
+        std::vector<uint16_t> bf16;
+        if (img_spec.rfind("bf16:", 0) == 0) {
+            size_t p1 = img_spec.find(':', 5);
+            size_t p2 = (p1 != string::npos) ? img_spec.find(':', p1 + 1) : string::npos;
+            size_t p3 = (p2 != string::npos) ? img_spec.find(':', p2 + 1) : string::npos;
+            require(p1 != string::npos && p2 != string::npos && p3 != string::npos, "invalid bf16:N:GH:GW:PATH spec");
+            n_out = std::stoi(img_spec.substr(5, p1 - 5));
+            gh = std::stoi(img_spec.substr(p1 + 1, p2 - p1 - 1));
+            gw = std::stoi(img_spec.substr(p2 + 1, p3 - p2 - 1));
+            string path = img_spec.substr(p3 + 1);
+            bf16.resize(size_t(n_out) * size_t(r.H));
+            std::ifstream bin(path, std::ios::binary);
+            require(bool(bin.read(reinterpret_cast<char *>(bf16.data()), bf16.size() * sizeof(uint16_t))), "read bf16 spec");
+        } else {
+            auto img = load_image_or_raw(img_spec);
+            bf16 = r.vision_engine.encode_rgb_bf16(img, n_out, &gh, &gw);
+        }
+        require(span_count == 0 || span_count == n_out, "vision token span_count mismatch");
+        require(span_start >= 0 && span_start + n_out <= int(tokens.size()), "vision span out of range");
+        std::vector<float> logits_out;
+        r.h2d = r.d2h = 0;
+        r.prefill_multimodal(tokens, {{span_start, n_out, gh, gw, std::move(bf16)}}, false, &logits_out, last_n);
+        std::ofstream out(pargv[8], std::ios::binary | std::ios::trunc);
+        require(bool(out), "cannot open mm-score output");
+        out.write(reinterpret_cast<const char *>(logits_out.data()), logits_out.size() * sizeof(float));
+        require(bool(out), "failed writing mm-score output");
+        auto inv_now = pdx::backend::query_device_inventory(r.inventory.device_index);
+        std::cout << "{\"n_out\":" << n_out << ",\"grid_h\":" << gh << ",\"grid_w\":" << gw
+                  << ",\"eval_rows\":" << (logits_out.size() / size_t(r.S.vocab_size))
+                  << ",\"h2d_bytes\":" << r.h2d << ",\"d2h_bytes\":" << r.d2h
+                  << ",\"free_vram_bytes\":" << inv_now.free_vram_bytes << "}\n";
+    } else if (sub == "mm-generate") {
+        require(pargc == 10, "vision-eval mm-generate TOKENS.i32 IMAGE_SPEC SPAN_START LENGTH K full|hot");
+        Tokens tokens = read_i32_tokens(pargv[4], r.S.vocab_size);
+        auto img = load_image_or_raw(pargv[5]);
+        int span_start = std::stoi(pargv[6]);
+        int length = std::stoi(pargv[7]);
+        int k = std::stoi(pargv[8]);
+        string dm(pargv[9]);
+        require(dm == "hot" || dm == "full", "unknown draft mode");
+        int n_out = 0, gh = 0, gw = 0;
+        auto bf16 = r.vision_engine.encode_rgb_bf16(img, n_out, &gh, &gw);
+        int pos = int(tokens.size()) - 1;
+        require(pos >= span_start + n_out, "prompt too short for visual span");
+        Tokens pref_toks(tokens.begin(), tokens.begin() + pos);
+        r.prefill_multimodal(pref_toks, {{span_start, n_out, gh, gw, std::move(bf16)}}, k > 0);
+        r.fp32_state_pos = -1;
+        r.upload((r.is_moe_qsa || r.is_muse_dflash) ? r.v2_ids : r.ids(), tokens.data() + pos, 1);
+        r.host_last_tok = tokens[pos];
+        r.host_prev1 = tokens[pos];
+        if (r.is_muse_dflash)
+            r.muse_df_ctx_synced = false;
+        CU(pdx::backend::stream_sync(r.stream));
+        generate(r, tokens, length, k, dm == "hot", false, true);
+    } else {
+        require(false, "unknown vision-eval subcommand");
+    }
+}
+
 } // namespace pdx::runtime
 
 #include "encoder.cuh"
@@ -2024,6 +2803,26 @@ int main(int argc, char **argv) try {
     sigemptyset(&action.sa_mask);
     require(sigaction(SIGTERM, &action, nullptr) == 0 && sigaction(SIGINT, &action, nullptr) == 0,
             "cannot install stop handlers");
+    if (argc >= 2 && string(argv[1]) == "--vision-worker") {
+        const char *w_pdxv = nullptr;
+        const char *w_dev = "auto";
+        for (int i = 2; i < argc; ++i) {
+            string a(argv[i]);
+            if (a == "--vision" && i + 1 < argc)
+                w_pdxv = argv[++i];
+            else if (a == "--device" && i + 1 < argc)
+                w_dev = argv[++i];
+        }
+        require(w_pdxv != nullptr, "--vision-worker requires --vision PATH.pdxv");
+        int dev_idx = pdx::backend::resolve_device_selector(w_dev);
+        (void)pdx::backend::query_device_inventory(dev_idx);
+        pdx::backend::Stream ws{};
+        CU(pdx::backend::stream_create_nonblocking(&ws));
+        pdx::vision::VisionEngine ve{};
+        int rc = ve.run_worker_loop(w_pdxv, ws);
+        (void)pdx::backend::stream_destroy(ws);
+        return rc;
+    }
     if (argc >= 2 && string(argv[1]) == "--embed")
         return pdx::encoder::run(argc, argv);
 #ifdef PDX_SERVER
@@ -2040,7 +2839,7 @@ int main(int argc, char **argv) try {
             resolved_family = pdx::MappedPdxImage::read_chat_template_family(argv[4]);
             return pdx::server::render_chat_cli(argv[2], argv[5], resolved_family.c_str());
         }
-        require(false, "usage: paradox-run --render-chat auto|qwen35|qwen4 [--model IMAGE.pdx] TOKENIZER.json");
+        require(false, "usage: paradox-run --render-chat auto|qwen35|qwen4|muse_atem [--model IMAGE.pdx] TOKENIZER.json");
     }
 #endif
     pdx::backend::profiler_init_roi();
@@ -2049,6 +2848,9 @@ int main(int argc, char **argv) try {
     const char *expect_sha = "";
     const char *inventory_out = nullptr;
     const char *cli_pdxe = nullptr;
+    const char *cli_vision = nullptr;
+    const char *cli_vision_device = "same";
+    bool allow_pdxv_dev_mismatch = false;
     pdx::PdxeResidency cli_pdxe_mode = pdx::PdxeResidency::Host;
     size_t vram_reserve_mib = 0;
     int requested_device = -1;
@@ -2063,6 +2865,7 @@ int main(int argc, char **argv) try {
     int cli_prefill_chunk = 0;
     int cli_yield_budget_ms = 0;
     int cli_yield_us = 0;
+    float cli_spec_p_min = 0.0f;
     std::vector<char *> pos_args;
     pos_args.push_back(argv[0]);
 
@@ -2085,14 +2888,16 @@ int main(int argc, char **argv) try {
             require(i + 1 < argc, "--inventory-out requires path");
             inventory_out = argv[++i];
         } else if (a == "--device") {
-            require(i + 1 < argc, "--device requires auto or integer index");
-            string v(argv[++i]);
-            if (v == "auto")
-                requested_device = -1;
-            else {
-                requested_device = std::stoi(v);
-                require(requested_device >= 0, "invalid --device index");
-            }
+            require(i + 1 < argc, "--device requires auto|ordinal|backend:ordinal|PCI_BDF");
+            requested_device = pdx::backend::resolve_device_selector(argv[++i]);
+        } else if (a == "--vision") {
+            require(i + 1 < argc, "--vision requires path");
+            cli_vision = argv[++i];
+        } else if (a == "--vision-device") {
+            require(i + 1 < argc, "--vision-device requires device selector");
+            cli_vision_device = argv[++i];
+        } else if (a == "--allow-pdxv-dev-mismatch") {
+            allow_pdxv_dev_mismatch = true;
         } else if (a == "--pdxe") {
             require(i + 1 < argc, "--pdxe requires path");
             cli_pdxe = argv[++i];
@@ -2120,6 +2925,10 @@ int main(int argc, char **argv) try {
         } else if (a == "--coexist-yield-us") {
             require(i + 1 < argc, "--coexist-yield-us requires integer");
             cli_yield_us = std::stoi(argv[++i]);
+        } else if (a == "--spec-p-min") {
+            require(i + 1 < argc, "--spec-p-min requires float");
+            cli_spec_p_min = std::stof(argv[++i]);
+            require(cli_spec_p_min >= 0.f && cli_spec_p_min <= 1.f, "invalid --spec-p-min");
 #ifdef PDX_SERVER
         } else if (a == "--temperature") {
             require(i + 1 < argc, "--temperature requires float");
@@ -2183,18 +2992,22 @@ int main(int argc, char **argv) try {
     require(pargc >= 3,
             "usage: paradox-run [--profile P.json] [--vram-reserve-mib N] [--device auto|N] [--pdxe FILE] IMAGE init | score PANEL LOGITS [FROM UNTIL] | generate TOKENS.i32 LENGTH K full|hot [eager]");
     string mode = pargv[2];
-    Runtime r(pargv[1], profile_path, vram_reserve_mib, expect_sha, inventory_out,
-              requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode);
-    r.coexist.enabled = cli_coexist;
-    r.coexist.prefill_chunk = cli_prefill_chunk ? cli_prefill_chunk : 512;
-    r.coexist.yield_budget_ms = cli_yield_budget_ms;
-    r.coexist.yield_us = cli_yield_us;
+    {
+        Runtime r(pargv[1], profile_path, vram_reserve_mib, expect_sha, inventory_out,
+                  requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode);
+        r.spec_p_min = cli_spec_p_min;
+        r.coexist.enabled = cli_coexist;
+        r.coexist.prefill_chunk = cli_prefill_chunk ? cli_prefill_chunk : 512;
+        r.coexist.yield_budget_ms = cli_yield_budget_ms;
+        r.coexist.yield_us = cli_yield_us;
 #ifdef PDX_SERVER
-    r.coexist.poll_interrupt = cli_coexist;
+        r.coexist.poll_interrupt = cli_coexist;
 #endif
-    if (r.use_replay)
-        r.initialize_dispatch(mode == "score" || mode == "perplexity");
-    try {
+        if (r.use_replay)
+            r.initialize_dispatch(mode == "score" || mode == "perplexity");
+        if (cli_vision != nullptr)
+            r.init_vision(cli_vision, cli_vision_device, allow_pdxv_dev_mismatch, argv[0]);
+        try {
         if (cli_coexist && mode != "init")
             r.warmup_coexist();
 #ifdef PDX_SERVER
@@ -2205,17 +3018,19 @@ int main(int argc, char **argv) try {
         else
 #endif
         if (mode == "init") {
+        } else if (mode == "vision-eval") {
+            run_vision_eval(r, pargc, pargv);
         } else if (mode == "score") {
             require(pargc == 5 || pargc == 7, "score PANEL LOGITS [FROM UNTIL]");
             int from = pargc == 7 ? std::stoi(pargv[5]) : 0, end = pargc == 7 ? std::stoi(pargv[6]) : 64;
             require(from >= 0 && from < end && end <= 64, "invalid panel range");
-            score(r, panel(pargv[3]), pargv[4], from, end);
+            score(r, panel(pargv[3], r.S.vocab_size), pargv[4], from, end);
         } else if (mode == "rollback") {
             require(pargc == 5, "rollback PANEL POSITION");
             Tokens tokens;
-            for (auto &row : panel(pargv[3])) {
+            for (auto &row : panel(pargv[3], r.S.vocab_size)) {
                 tokens.insert(tokens.end(), row.ids.begin(), row.ids.end());
-                tokens.push_back(248044);
+                tokens.push_back(r.S.vocab_size > 240000 ? 248044 : 200008);
                 tokens.push_back(198);
             }
             int pos = std::stoi(pargv[4]);
@@ -2228,9 +3043,9 @@ int main(int argc, char **argv) try {
         } else if (mode == "profile-prefill") {
             require(pargc == 5, "profile-prefill PANEL DEPTH");
             Tokens tokens;
-            for (auto &row : panel(pargv[3])) {
+            for (auto &row : panel(pargv[3], r.S.vocab_size)) {
                 tokens.insert(tokens.end(), row.ids.begin(), row.ids.end());
-                tokens.push_back(248044);
+                tokens.push_back(r.S.vocab_size > 240000 ? 248044 : 200008);
                 tokens.push_back(198);
             }
             int depth = std::stoi(pargv[4]), pos = depth - 512;
@@ -2239,19 +3054,19 @@ int main(int argc, char **argv) try {
             pdx::backend::profiler_start();
             auto begin = Clock::now();
             r.pref(tokens.data() + pos, 512, pos, false);
-            r.logits(r.is_moe_qsa ? r.target_h() + 511 * r.H : r.last(), 1, false, false, r.top());
+            r.logits(r.is_moe_qsa || r.is_muse_dflash ? r.target_h() + (r.is_muse_dflash ? 63 : 511) * r.H : r.last(), 1, false, false, r.top());
             CU(pdx::backend::stream_sync(r.stream));
             std::cout << std::chrono::duration<double>(Clock::now() - begin).count() << " seconds\n";
             pdx::backend::profiler_stop();
         } else if (mode == "bench") {
             require(pargc == 5, "bench PANEL DEPTH");
-            bench(r, panel(pargv[3]), std::stoi(pargv[4]));
+            bench(r, panel(pargv[3], r.S.vocab_size), std::stoi(pargv[4]));
         } else if (mode == "stochastic-bench") {
             require(pargc == 5, "stochastic-bench PANEL DEPTH");
-            stochastic_bench(r, panel(pargv[3]), std::stoi(pargv[4]));
+            stochastic_bench(r, panel(pargv[3], r.S.vocab_size), std::stoi(pargv[4]));
         } else if (mode == "panel-generate") {
             require(pargc == 8, "panel-generate PANEL COUNT LENGTH K full|hot");
-            auto rows = panel(pargv[3]);
+            auto rows = panel(pargv[3], r.S.vocab_size);
             int cnt = std::stoi(pargv[4]);
             int len = std::stoi(pargv[5]);
             int k = std::stoi(pargv[6]);
@@ -2270,7 +3085,7 @@ int main(int argc, char **argv) try {
             std::ifstream in(pargv[3], std::ios::binary);
             require(bool(in.read(reinterpret_cast<char *>(tokens.data()), n)), "read corpus tokens");
             for (int t : tokens)
-                require(t >= 0 && t < vocab, "invalid corpus token");
+                require(t >= 0 && t < r.S.vocab_size, "invalid corpus token");
             int ctx_len = (pargc >= 5) ? std::stoi(pargv[4]) : 512;
             int stride = (pargc == 6) ? std::stoi(pargv[5]) : ctx_len;
             perplexity(r, tokens, ctx_len, stride);
@@ -2283,7 +3098,7 @@ int main(int argc, char **argv) try {
             std::ifstream in(pargv[3], std::ios::binary);
             require(bool(in.read(reinterpret_cast<char *>(tokens.data()), n)), "read prompt");
             for (int t : tokens)
-                require(t >= 0 && t < vocab, "invalid prompt token");
+                require(t >= 0 && t < r.S.vocab_size, "invalid prompt token");
             if (mode == "suite")
                 suite(r, tokens, std::stoi(pargv[4]));
             else {
@@ -2301,6 +3116,7 @@ int main(int argc, char **argv) try {
             Runtime::qualify_barrier("PDX_MEASUREMENT_FAILED", "release");
         }
         throw;
+    }
     }
     return 0;
 } catch (const pdx::runtime::PreflightFailure &e) {

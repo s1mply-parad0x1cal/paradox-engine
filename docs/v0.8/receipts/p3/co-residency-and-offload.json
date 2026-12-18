@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "text_only_zero_overhead": [
+    {
+      "model_id": "Qwen3.5-9B",
+      "traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 5169451008
+      },
+      "zero_overhead": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "zero_overhead": true
+    }
+  ],
+  "same_gpu_rx6900xt": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 578797568
+      },
+      "combined_arena_gib": 0.539,
+      "post_exit_vram_delta_bytes": 0,
+      "post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 2238332928
+      },
+      "combined_arena_gib": 2.0846,
+      "post_exit_vram_delta_bytes": 0,
+      "post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 5662367744
+      },
+      "combined_arena_gib": 5.2735,
+      "post_exit_vram_delta_bytes": 0,
+      "post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 14202494976
+      },
+      "combined_arena_gib": 13.2271,
+      "post_exit_vram_delta_bytes": 84983808,
+      "post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 14161317888
+      },
+      "combined_arena_gib": 13.1888,
+      "post_exit_vram_delta_bytes": 0,
+      "post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 14709604352
+      },
+      "combined_arena_gib": 13.6994,
+      "post_exit_vram_delta_bytes": 0,
+      "post_exit_gtt_delta_bytes": 0,
+      "pass": true
+    }
+  ],
+  "same_gpu_gtx1070": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "device": "NVIDIA GeForce GTX 1070 (sm_61)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 578797568
+      },
+      "combined_arena_gib": 0.539,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "device": "NVIDIA GeForce GTX 1070 (sm_61)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 2238332928
+      },
+      "combined_arena_gib": 2.0846,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "device": "NVIDIA GeForce GTX 1070 (sm_61)",
+      "traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 5662367744
+      },
+      "combined_arena_gib": 5.2735,
+      "pass": true
+    }
+  ],
+  "cross_gpu_offload": [
+    {
+      "model_id": "Qwen3.5-9B",
+      "trunk_device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "vision_device": "NVIDIA GeForce GTX 1070 (sm_61)",
+      "trunk_gpu_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 5169451008
+      },
+      "visual_token_mean_cosine": 1.0,
+      "visual_token_rel_rms": 0.0,
+      "visual_token_max_bf16_ulp_diff": 0,
+      "generated_tokens_count": 32,
+      "greedy_32tok_exact_match": true,
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "trunk_device": "AMD Radeon RX 6900 XT (gfx1030)",
+      "vision_device": "NVIDIA GeForce GTX 1070 (sm_61)",
+      "trunk_gpu_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "visual_token_mean_cosine": 1.0,
+      "visual_token_rel_rms": 0.0,
+      "visual_token_max_bf16_ulp_diff": 0,
+      "generated_tokens_count": 32,
+      "greedy_32tok_exact_match": true,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

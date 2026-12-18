@@ -6,8 +6,9 @@ void penalty_suite(Runtime &r, int argc, char **argv) {
     Tokens prompt(bytes / 4);
     std::ifstream f(argv[3], std::ios::binary);
     require(bool(f.read(reinterpret_cast<char *>(prompt.data()), bytes)), "read prompt");
+    const int eff_vocab = (r.S.vocab_size > 0) ? r.S.vocab_size : vocab;
     for (int id : prompt)
-        require(id >= 0 && id < vocab, "invalid prompt ID");
+        require(id >= 0 && id < eff_vocab, "invalid prompt ID");
     int length = std::stoi(argv[4]), pos = prompt.size() - 1;
     std::vector<float> pres_list = r.use_replay ? std::vector<float>{0.6f} : std::vector<float>{0.f, 0.6f};
     for (float presence : pres_list) {
@@ -17,20 +18,33 @@ void penalty_suite(Runtime &r, int argc, char **argv) {
         r.reset();
         fill(r, prompt, pos, true);
         r.upload(r.ids(), prompt.data() + pos, 1);
-        Prefix prefix(r, pos);
-        auto backup = r.count_staging(vocab * 4);
-        PDX_CHECK(pdx::backend::memcpy_d2d_async(backup, r.hist(), vocab * 4, r.stream));
+        r.host_last_tok = prompt[pos];
+        if (r.is_muse_dflash)
+            r.muse_df_ctx_synced = false;
+        Prefix prefix(r, pos, true);
+        auto backup = r.count_staging(size_t(eff_vocab) * 4);
+        PDX_CHECK(pdx::backend::memcpy_d2d_async(backup, r.hist(), size_t(eff_vocab) * 4, r.stream));
         for (int k : {0, 6}) {
             prefix.copy(false);
-            PDX_CHECK(pdx::backend::memcpy_d2d_async(r.hist(), backup, vocab * 4, r.stream));
+            PDX_CHECK(pdx::backend::memcpy_d2d_async(r.hist(), backup, size_t(eff_vocab) * 4, r.stream));
             PDX_CHECK(pdx::backend::stream_sync(r.stream));
             generate(r, prompt, length, k, k != 0, true, true);
         }
     }
 }
 class ServingEngine final : public server::Engine {
+    struct CachedVisualSpan {
+        int start_pos = 0;
+        int n_tokens = 0;
+        int grid_h = 0;
+        int grid_w = 0;
+        std::array<uint8_t, 32> key{};
+    };
     Runtime r;
     Tokens saved;
+    std::vector<CachedVisualSpan> saved_visuals;
+    std::vector<CachedVisualSpan> req_keys_buf;
+    std::vector<Runtime::VisualSpan> spans_buf;
     Prefix checkpoint;
     bool valid = false;
     server::Options serve_opts;
@@ -42,13 +56,26 @@ class ServingEngine final : public server::Engine {
     pdx::backend::GraphExec exec{};
     const Runtime::SegmentedGraph *seg_exec = nullptr;
 
+    std::array<uint8_t, 32> visual_cache_key(const server::MultimodalImageInput &im) const {
+        pdx::Sha256 h;
+        h.update(im.image_sha256, 32);
+        if (const uint8_t *hdr = r.vision_engine.header_sha256())
+            h.update(hdr, 32);
+        return h.finalize();
+    }
+
   public:
     std::string_view model_id() const override { return r.model_id; }
     int max_context() const override { return r.RING; }
     std::string_view chat_template_family() const override { return r.chat_template_family; }
-    int default_speculative_k() const override { return (!r.is_moe_qsa && r.H <= 2048) ? 4 : 6; }
+    int default_speculative_k() const override { return r.is_muse_dflash ? 4 : ((!r.is_moe_qsa && r.H <= 2048) ? 4 : 6); }
     int current_pos() const override { return cur_ring_pos; }
     int cached_prefix() const override { return cached_prefix_len; }
+    bool has_vision() const override { return r.has_vision; }
+    int vision_image_token_id() const override { return r.vision_engine.image_token_id(); }
+    void compute_image_grid(int height, int width, int &n_tok, int &gh, int &gw) const override {
+        r.vision_engine.compute_image_grid(height, width, n_tok, gh, gw);
+    }
     void set_prefill_progress(server::PrefillProgressFn fn, void *ctx) override {
         prefill_cb = fn;
         prefill_cb_ctx = ctx;
@@ -71,6 +98,16 @@ class ServingEngine final : public server::Engine {
         inf.scratch_bytes = sc_b;
         inf.vram_total_bytes = r.inventory.total_vram_bytes;
         inf.engram_bytes = (r.pdxe.active || r.pdxe.vram_active) ? uint64_t(r.pdxe.file_size) : 0;
+        inf.vision_enabled = r.has_vision;
+        if (r.has_vision) {
+            inf.vision_local_arena = r.vision_engine.has_local_arena();
+            inf.vision_offload = r.vision_engine.is_cross_device();
+            inf.vision_operator = r.vision_engine.vision_operator();
+            inf.vision_device_bdf = r.vision_engine.is_cross_device() ? r.vision_engine.device_bdf() : r.inventory.pci_bdf;
+            inf.vision_arena_bytes = r.vision_engine.arena_bytes();
+        }
+        inf.spec_mode = r.is_muse_dflash ? "MTP_DFLASH_16" : "MTP";
+        inf.chat_family = r.chat_template_family;
         inf.max_ctx = r.RING;
         inf.default_spec_k = default_speculative_k();
         inf.device_ordinal = r.inventory.device_index;
@@ -78,16 +115,88 @@ class ServingEngine final : public server::Engine {
     }
 
     explicit ServingEngine(const server::Options &opts)
-        : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr, opts.device, opts.pdxe, false, -1,
+        : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr,
+            opts.device_selector ? backend::resolve_device_selector(opts.device_selector) : opts.device,
+            opts.pdxe, false, -1,
             pdx::parse_pdxe_residency(opts.pdxe_mode ? opts.pdxe_mode : "host")),
           checkpoint(r, 0), serve_opts(opts) {
         server::prefault(saved, r.RING);
+        saved_visuals.reserve(16);
+        req_keys_buf.reserve(16);
+        if (opts.vision != nullptr)
+            r.init_vision(opts.vision, opts.vision_device ? opts.vision_device : "same",
+                          opts.allow_pdxv_dev_mismatch, opts.self_exe);
+        if (r.has_vision) {
+            spans_buf.resize(4);
+            const size_t max_vis_el =
+                size_t(std::max(2048, r.vision_engine.meta().max_image_tokens)) * size_t(r.H);
+            for (auto &sp : spans_buf) {
+                server::prefault(sp.bf16, max_vis_el);
+                sp.bf16.clear();
+            }
+        }
+        r.spec_p_min = opts.spec_p_min;
         r.coexist.enabled = opts.coexist;
         r.coexist.prefill_chunk = opts.prefill_chunk ? opts.prefill_chunk : (opts.coexist ? Runtime::default_coexist_chunk : 512);
         r.coexist.yield_budget_ms = opts.yield_budget_ms;
         r.coexist.yield_us = opts.coexist_yield_us;
         r.coexist.poll_interrupt = true;
-        if (r.is_moe_qsa) {
+        if (r.is_muse_dflash) {
+            if (opts.coexist)
+                r.warmup_coexist();
+            int warm_prompt[64]{};
+            int warm_pos = 0;
+            for (int wm : {64, 17, 16, 1, 2, 3, 4, 5, 6, 7, 8, 9}) {
+                r.pref(warm_prompt, wm, warm_pos, true);
+                warm_pos += wm;
+            }
+            r.reset();
+            if (r.has_vision && r.vision_engine.has_local_arena()) {
+                std::vector<uint8_t> warm_rgb(256 * 256 * 3, 128);
+                int wn = 0, wgh = 0, wgw = 0;
+                r.vision_engine.encode_rgb_bf16_view_into(
+                    {256, 256, warm_rgb.data(), warm_rgb.size()}, spans_buf[0].bf16, wn, &wgh, &wgw);
+                spans_buf[0].bf16.clear();
+            }
+            for (int wm : {1, 2, 3, 4, 5, 6, 7, 8, 9}) {
+                size_t l_off = r.muse_stage_off;
+                float *full_l = r.muse_ws<float>(l_off, size_t(wm) * size_t(r.S.vocab_size));
+                r.muse_logits_into(r.v2_target_h, wm, false, false, full_l, r.v2_top, 0, l_off, true);
+                l_off = r.muse_stage_off;
+                int hot_rows = r.head.p.section[0].rows;
+                float *hot_l = r.muse_ws<float>(l_off, size_t(wm) * size_t(hot_rows));
+                r.muse_logits_into(r.v2_target_h, wm, true, false, hot_l, r.v2_top, 0, l_off, false);
+            }
+            PDX_CHECK(pdx::backend::stream_sync(r.stream));
+            r.spec_p_min = 0.0f;
+            for (float presence : {0.f, 0.6f})
+                for (int k : {0, 1, 2, 3, 4}) {
+                    struct { float temp; int tk; float tp; } modes[] = {
+                        {0.f, 0, 1.f},
+                        {0.6f, 20, 0.95f},
+                        {0.6f, 0, 0.90f},
+                        {1.0f, 20, 0.95f},
+                        {1.0f, 0, 1.0f},
+                    };
+                    for (auto m : modes) {
+                        sampling::Params p;
+                        p.presence = presence;
+                        p.temperature = m.temp;
+                        p.top_k = m.tk;
+                        p.top_p = m.tp;
+                        r.configure_sampler(p);
+                        r.reset();
+                        r.pref(warm_prompt, 1, 0, true);
+                        r.upload(r.ids(), warm_prompt, 1);
+                        MuseVerdict mv{};
+                        r.muse_run_step(k, k != 0, mv);
+                    }
+                }
+            r.spec_p_min = opts.spec_p_min;
+            r.reset();
+            r.configure_sampler({});
+            PDX_CHECK(pdx::backend::stream_sync(r.stream));
+        } else if (r.is_moe_qsa) {
             if (opts.coexist)
                 r.warmup_coexist();
             int warm_prompt[64]{};
@@ -169,57 +278,147 @@ class ServingEngine final : public server::Engine {
         }
     }
     int begin(std::span<const int> prompt, int boundary, sampling::Params p, int k) override {
+        return begin_multimodal(prompt, boundary, {}, p, k).cached_tokens;
+    }
+
+    server::MultimodalBeginStats begin_multimodal(std::span<const int> prompt, int boundary,
+                                                  std::span<const server::MultimodalImageInput> images,
+                                                  sampling::Params p, int k) override {
+        server::MultimodalBeginStats stats{};
         int root = int(prompt.size()) - 1;
         require(root >= 0 && boundary >= 0 && boundary <= root, "invalid prefix checkpoint");
+        if (!images.empty())
+            require(r.has_vision, "vision sidecar not loaded (--vision PATH.pdxv required)");
         r.configure_sampler(p);
         r.coexist.reset_metrics();
+
+        req_keys_buf.clear();
+        for (const auto &im : images) {
+            stats.visual_tokens += im.n_tokens;
+            req_keys_buf.push_back({im.span_start, im.n_tokens, im.grid_h, im.grid_w, visual_cache_key(im)});
+        }
+
+        auto visuals_prefix_match = [&](int cached_len) -> bool {
+            size_t si = 0, ri = 0;
+            while (si < saved_visuals.size() && saved_visuals[si].start_pos + saved_visuals[si].n_tokens <= cached_len) {
+                if (ri >= req_keys_buf.size())
+                    return false;
+                const auto &sv = saved_visuals[si];
+                const auto &rv = req_keys_buf[ri];
+                if (sv.start_pos != rv.start_pos || sv.n_tokens != rv.n_tokens ||
+                    sv.grid_h != rv.grid_h || sv.grid_w != rv.grid_w || sv.key != rv.key)
+                    return false;
+                ++si;
+                ++ri;
+            }
+            if (si < saved_visuals.size())
+                return false;
+            if (ri < req_keys_buf.size() && req_keys_buf[ri].start_pos < cached_len)
+                return false;
+            return true;
+        };
+
         int cached = 0;
-        if (valid && int(saved.size()) <= boundary &&
-            std::equal(saved.begin(), saved.end(), prompt.begin())) {
+        const bool swa_ok = !r.is_muse_dflash || (cur_ring_pos <= muse::kSwaWindow) || (cur_ring_pos - checkpoint.position <= 16);
+        if (valid && swa_ok && int(saved.size()) <= boundary &&
+            std::equal(saved.begin(), saved.end(), prompt.begin()) &&
+            visuals_prefix_match(int(saved.size()))) {
             checkpoint.copy(false);
-            cached = saved.size();
+            cached = int(saved.size());
         } else {
             valid = false;
+            saved_visuals.clear();
             r.reset();
         }
         // Count from immutable token IDs so changing penalty settings across turns
         // never reuses a frequency table from a different decode.
-        PDX_CHECK(pdx::backend::memset_async(r.hist(), 0, vocab * 4, r.stream));
+        const int eff_vocab = (r.S.vocab_size > 0) ? r.S.vocab_size : vocab;
+        PDX_CHECK(pdx::backend::memset_async(r.hist(), 0, size_t(eff_vocab) * 4, r.stream));
         if (cached && p.penalties()) {
             auto staged = r.count_staging(4 * cached);
             r.upload(staged, prompt.data(), cached);
             sampling::count(r.hist(), staged, cached, nullptr, r.stream);
         }
-        int pos = cached;
-        int limit = serve_opts.prefill_chunk ? serve_opts.prefill_chunk
-                                             : (serve_opts.coexist ? Runtime::default_coexist_chunk : 512);
-        auto extend = [&](int end) {
-            while (pos < end) {
-                require(!server::interrupted(), "request interrupted");
-                int m = chunk(end - pos, limit);
-                if (!r.use_replay && !serve_opts.prefill_chunk && !serve_opts.coexist)
-                    m = std::min(64, m);
-                r.pref(prompt.data() + pos, m, pos, true);
-                pos += m;
-                cur_ring_pos = pos;
-                if (prefill_cb)
-                    prefill_cb(prefill_cb_ctx, pos, m, root);
-                r.sync_slice(true, r.coexist.enabled);
+
+        if (spans_buf.size() < images.size())
+            spans_buf.resize(images.size());
+        auto vit_t0 = std::chrono::steady_clock::now();
+        for (size_t i = 0; i < images.size(); ++i) {
+            const auto &im = images[i];
+            auto &sp = spans_buf[i];
+            sp.start_pos = im.span_start;
+            sp.n_tokens = im.n_tokens;
+            sp.grid_h = im.grid_h;
+            sp.grid_w = im.grid_w;
+            sp.bf16.clear();
+            if (im.span_start + im.n_tokens <= cached) {
+                ++stats.images_cached;
+            } else {
+                int enc_n = 0, enc_gh = 0, enc_gw = 0;
+                r.vision_engine.encode_rgb_bf16_view_into(
+                    {im.raw_width, im.raw_height, im.rgb_data, im.rgb_bytes},
+                    sp.bf16, enc_n, &enc_gh, &enc_gw);
+                require(enc_n == im.n_tokens && enc_gh == im.grid_h && enc_gw == im.grid_w,
+                        "visual grid mismatch after ViT encode");
+                ++stats.images_encoded;
             }
-        };
-        extend(boundary);
-        checkpoint.position = pos;
-        checkpoint.copy(true);
-        valid = true;
-        saved.assign(prompt.begin(), prompt.begin() + pos);
-        cached_prefix_len = int(saved.size());
-        extend(root);
+        }
+        if (stats.images_encoded > 0) {
+            stats.vit_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - vit_t0).count();
+        }
+
+        int pos = cached;
+        if (images.empty()) {
+            int limit = serve_opts.prefill_chunk ? serve_opts.prefill_chunk
+                                                 : (serve_opts.coexist ? Runtime::default_coexist_chunk : 512);
+            auto extend = [&](int end) {
+                while (pos < end) {
+                    require(!server::interrupted(), "request interrupted");
+                    int m = chunk(end - pos, limit);
+                    if (!r.use_replay && !serve_opts.prefill_chunk && !serve_opts.coexist)
+                        m = std::min(64, m);
+                    r.pref(prompt.data() + pos, m, pos, true);
+                    pos += m;
+                    cur_ring_pos = pos;
+                    if (prefill_cb)
+                        prefill_cb(prefill_cb_ctx, pos, m, root);
+                    r.sync_slice(true, r.coexist.enabled);
+                }
+            };
+            extend(boundary);
+            checkpoint.position = pos;
+            checkpoint.copy(true);
+            valid = true;
+            saved.assign(prompt.begin(), prompt.begin() + pos);
+            saved_visuals.clear();
+            cached_prefix_len = int(saved.size());
+            extend(root);
+        } else {
+            std::span<const Runtime::VisualSpan> active_spans(spans_buf.data(), images.size());
+            r.prefill_multimodal_range(prompt.data(), pos, boundary, root, active_spans, true, prefill_cb, prefill_cb_ctx, true);
+            pos = boundary;
+            cur_ring_pos = pos;
+            checkpoint.position = pos;
+            checkpoint.copy(true);
+            valid = true;
+            saved.assign(prompt.begin(), prompt.begin() + pos);
+            saved_visuals.clear();
+            for (const auto &rk : req_keys_buf) {
+                if (rk.start_pos + rk.n_tokens <= pos)
+                    saved_visuals.push_back(rk);
+            }
+            cached_prefix_len = int(saved.size());
+            r.prefill_multimodal_range(prompt.data(), pos, root, root, active_spans, true, prefill_cb, prefill_cb_ctx, true);
+        }
         cur_ring_pos = root;
         if (!r.use_replay)
             r.fp32_state_pos = -1;
         r.upload(r.ids(), prompt.data() + root, 1);
+        r.host_last_tok = prompt[root];
+        if (r.is_muse_dflash)
+            r.muse_df_ctx_synced = false;
         PDX_CHECK(pdx::backend::stream_sync(r.stream));
-        if (r.is_moe_qsa || r.use_replay) {
+        if (r.is_moe_qsa || r.is_muse_dflash || r.use_replay) {
             draft_count = k;
         } else {
             if (r.coexist.enabled) {
@@ -232,7 +431,8 @@ class ServingEngine final : public server::Engine {
         }
         r.h2d = r.d2h = 0;
         r.coexist.last_sync = Clock::now();
-        return cached;
+        stats.cached_tokens = cached;
+        return stats;
     }
     int next(int *ids) override {
         return next_with_drafts(ids, nullptr, nullptr, nullptr, false);
@@ -242,6 +442,29 @@ class ServingEngine final : public server::Engine {
         const size_t h2d_before = r.h2d;
         if (draft_count_out)
             *draft_count_out = 0;
+        if (r.is_muse_dflash) {
+            MuseVerdict mv{};
+            r.muse_run_step(draft_count, draft_count != 0, mv);
+            const int actual_k = r.muse_last_draft_k;
+            if (capture_drafts && draft_ids && actual_k > 0) {
+                PDX_CHECK(pdx::backend::memcpy_d2h_async(draft_ids, r.ids() + 1, size_t(actual_k) * sizeof(int), r.stream));
+                PDX_CHECK(pdx::backend::stream_sync(r.stream));
+                if (draft_count_out)
+                    *draft_count_out = actual_k;
+            }
+            if (r.coexist.enabled) {
+                double ms = std::chrono::duration<double, std::milli>(Clock::now() - r.coexist.last_sync).count();
+                r.coexist.max_decode_slice_ms = std::max(r.coexist.max_decode_slice_ms, ms);
+                r.coexist.max_slice_ms = std::max(r.coexist.max_slice_ms, ms);
+            }
+            r.coexist.last_sync = Clock::now();
+            require(mv.count >= 1 && mv.count <= 16, "invalid muse serve verdict");
+            std::copy_n(mv.ids, mv.count, ids);
+            cur_ring_pos += mv.count;
+            if (step_h2d_out)
+                *step_h2d_out = (r.h2d >= h2d_before) ? (r.h2d - h2d_before) : 0;
+            return mv.count;
+        }
         if (r.is_moe_qsa) {
             Verdict v{};
             int cur_k = (r.host_prev1 < 0 && draft_count > 0) ? 0 : draft_count;
@@ -321,9 +544,15 @@ int serve_main(int argc, char **argv) {
                 "decoder options on an encoder");
         MappedPdxImage image(opts.image, encoder::model_sha);
         DeviceInventory inv;
-        validate_preflight(opts.profile, nullptr, inv, false, opts.device);
-        require(inv.free_vram_bytes >= encoder::arena_bytes + (opts.vram_reserve_mib << 20),
-                "insufficient encoder VRAM");
+        int req_dev = opts.device_selector ? backend::resolve_device_selector(opts.device_selector) : opts.device;
+        validate_preflight(opts.profile, nullptr, inv, false, req_dev);
+        encoder::Engine engine(image);
+        vision::VisionEngine ve{};
+        if (opts.vision != nullptr)
+            ve.init(opts.vision, opts.vision_device ? opts.vision_device : "same", encoder::model_sha,
+                    opts.allow_pdxv_dev_mismatch, engine.encoder_stream(), opts.self_exe ? opts.self_exe : "");
+        size_t need_vram = encoder::arena_bytes + (ve.has_local_arena() ? ve.arena_bytes() : 0) + (opts.vram_reserve_mib << 20);
+        require(inv.free_vram_bytes >= need_vram, "insufficient encoder VRAM");
         server::EngineInfo info;
         info.encoder = true;
         info.backend = inv.backend;
@@ -336,14 +565,23 @@ int serve_main(int argc, char **argv) {
         info.weight_bytes = encoder::image_bytes;
         info.scratch_bytes = encoder::arena_bytes - encoder::image_bytes;
         info.vram_total_bytes = inv.total_vram_bytes;
+        info.vision_enabled = ve.is_active();
+        if (ve.is_active()) {
+            info.vision_local_arena = ve.has_local_arena();
+            info.vision_offload = ve.is_cross_device();
+            info.vision_operator = ve.vision_operator();
+            info.vision_device_bdf = ve.is_cross_device() ? ve.device_bdf() : inv.pci_bdf;
+            info.vision_arena_bytes = ve.arena_bytes();
+        }
+        info.spec_mode = "NONE";
+        info.chat_family = "NONE";
         info.max_ctx = std::min(opts.context, encoder::max_tokens);
         info.default_spec_k = 0;
-        encoder::Engine engine(image);
-        struct Worker { encoder::Engine &engine; const server::Options &opts; } worker{engine, opts};
+        struct Worker { encoder::Engine &engine; vision::VisionEngine *ve; const server::Options &opts; } worker{engine, ve.is_active() ? &ve : nullptr, opts};
         server::serve_embeddings(server::listen_local(opts.port), opts, info, &worker,
             [](void *ctx, const server::EmbeddingRequest &r) {
                 auto &w = *static_cast<Worker *>(ctx);
-                return w.engine.serve_batch(r, w.opts);
+                return w.engine.serve_batch(r, w.opts, w.ve);
             });
         return 0;
     }

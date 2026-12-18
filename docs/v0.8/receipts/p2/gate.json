@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "gate": "V8-P2",
+  "elapsed_s": 5863.36,
+  "optimal_k": 4,
+  "checks": {
+    "compile_matrix_10_targets_zero_spill": true,
+    "v07_non_regression_5_models": true,
+    "sm61_synthetic_2L_muse_l3": true,
+    "runtime_kl_delta_le_0_00020": true,
+    "greedy_40960_zero_divergences": true,
+    "rollbacks_ge_27_bit_exact": true,
+    "stochastic_mc_tvd_and_temps": true,
+    "bench_64k_zero_gtt_spill": true,
+    "atem_http_streaming_and_release": true
+  },
+  "verdict": "GATE_V8_P2_PASS"
+}

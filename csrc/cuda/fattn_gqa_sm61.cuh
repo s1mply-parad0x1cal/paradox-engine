@@ -32,7 +32,8 @@ struct Kv {
 };
 struct Query {int code[64];float scale[8];};
 __global__ void prepare_heads(const float *raw,const U16 *qn,const U16 *kn,
-                              const Cursor *cur,int offset,Kv kv,Query *query,AttnShape s) {
+                              const Cursor *cur,int offset,Kv kv,Query *query,AttnShape s,
+                              const int32_t *mrope_thw = nullptr) {
     __shared__ float val[256];
     int t=blockIdx.y,h=blockIdx.x,d=threadIdx.x;
     const int nq=s.query_heads,nkv=s.kv_heads,qw=s.query_width(),kvw=s.kv_width(),gq=s.gated_qkv();
@@ -43,7 +44,13 @@ __global__ void prepare_heads(const float *raw,const U16 *qn,const U16 *kn,
         x=bf(x*pdx::portable_rsqrt(block_sum<256>(x*x)/256+1e-6f)*(1.f+from_bf(gain[d])));
         val[d]=x;__syncthreads();
         if(d<64) {
-            double ang=double(cur->pos+offset+t)*pdx::kRopeFreq1e7[d%32];
+            const int pair=d&31;
+            int p_tok=cur->pos+offset+t+reinterpret_cast<const int32_t *>(cur)[8];
+            if(mrope_thw) {
+                const int comp=(pair%3==1)?1:((pair%3==2&&pair<30)?2:0);
+                p_tok=mrope_thw[comp*gridDim.y+t];
+            }
+            double ang=double(p_tok)*pdx::kRopeFreq1e7[pair];
             float sn, cs;
             pdx::portable_sincos(ang, sn, cs);
             x=bf(bf(x*bf(cs))+bf((d<32?-1.f:1.f)*val[d^32]*bf(sn)));

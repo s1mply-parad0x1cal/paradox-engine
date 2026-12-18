@@ -6,26 +6,28 @@ digest-pinned Ubuntu 22.04 images, a signed Ubuntu package snapshot, CUDA
 The compiler containers run with networking disabled and the source mounted
 read-only. They cross-compile the five CUDA and five HIP targets without GPUs.
 
-Extract the three panels from the published v0.5.3 probe kit. Pass the panel
-directory as the third argument. The script checks all three pinned SHA-256
-digests before building.
-
 ```sh
-gh release download v0.5.3 --repo s1mply-parad0x1cal/paradox-engine \
-  --pattern paradox-probe-v0.2.2-v0.5.3-linux-x86_64-rocm.tar.gz --pattern SHA256SUMS
-sha256sum --ignore-missing --strict -c SHA256SUMS
-mkdir -p release-inputs
-tar -xzf paradox-probe-v0.2.2-v0.5.3-linux-x86_64-rocm.tar.gz \
-  -C release-inputs --strip-components=2 \
-  paradox-probe-v0.2.2-rocm/panels/panel_9b.bin \
-  paradox-probe-v0.2.2-rocm/panels/panel_27b.bin \
-  paradox-probe-v0.2.2-rocm/panels/panel_qwen4.bin
-RELEASE_JOBS=4 tools/release/build_release_tarballs.sh v0.5.3 build/lts-release release-inputs
+RELEASE_JOBS=4 tools/release/build_release_tarballs.sh v0.5.3 build/lts-release
 (cd build/lts-release && sha256sum --strict -c SHA256SUMS)
 ```
 
+The Qwen4 panel defaults to `.p0-cache/v0.5/panel_64x256.bin` and the Muse-Glimmer-30B
+panel defaults to `.p0-cache/v0.8/panel_64x256.bin`. A fresh checkout can extract
+the same panels from the published probe kit and supply them as the third and
+fourth arguments. The script checks both pinned SHA-256 digests before building.
+
+```sh
+gh release download v0.8.0 --repo s1mply-parad0x1cal/paradox-engine \
+  --pattern paradox-probe-v0.2.7-v0.8.0-linux-x86_64-rocm.tar.gz
+tar -xOf paradox-probe-v0.2.7-v0.8.0-linux-x86_64-rocm.tar.gz \
+  paradox-probe-v0.2.7-rocm/panels/panel_qwen4.bin > panel_qwen4.bin
+tar -xOf paradox-probe-v0.2.7-v0.8.0-linux-x86_64-rocm.tar.gz \
+  paradox-probe-v0.2.7-rocm/panels/panel_muse.bin > panel_muse.bin
+tools/release/build_release_tarballs.sh v0.8.0 build/lts-release panel_qwen4.bin panel_muse.bin
+```
+
 The engine archives retain `bin/<backend>-<arch>/paradox-run`. Probe kits also
-include `paradox-primitives`, the probe CLI and the three panels. Each staged
+include `paradox-primitives`, the probe CLI and the four panels. Each staged
 tree must pass the ELF audit before packaging. Its `elf-portability.json`
 lists the dynamic dependencies and symbol versions for every ELF. Release mode
 enforces `GLIBC_2.35` and `GLIBCXX_3.4.30`. The Radeon executables require a
@@ -33,7 +35,7 @@ compatible host-provided HIP runtime exposing `libamdhip64.so.7`.
 
 CUDA compilation uses stable intermediate filenames and a stable seed per
 object. Archive order, ownership and timestamps are normalized. `SOURCE_DATE_EPOCH`
-defaults to the checkout's HEAD commit time. Use the same source tree, panels,
+defaults to the checkout's HEAD commit time. Use the same source tree, panel,
 and epoch to reproduce an archive. The output includes per-archive
 `.tar.gz.SHA256SUMS` files and a combined `SHA256SUMS`.
 

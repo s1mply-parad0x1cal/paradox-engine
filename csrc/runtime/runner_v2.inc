@@ -422,7 +422,8 @@ void v2_qsa(const V2Layer &vl, const float *mixed_in, float *out, int m, int fix
         v2_project(vl.in, m, raw, nullptr, in_off, ws_limit, in_q8, in_dx);
     }
     v2::v2_qsa_prepare_heads_k<<<dim3(20, m), 256, 0, stream>>>(
-        raw, vl.qn, vl.kn, v2_cursor, fixed_pos, mtp_offset, qs, q_out, m, tent_slot, commit_direct, RING);
+        raw, vl.qn, vl.kn, v2_cursor, fixed_pos, mtp_offset, qs, q_out, m, tent_slot, commit_direct, RING,
+        active_mrope_thw);
 
     int max_new_blks = (tent_slot + m + 3) / 4 + 1;
     v2::v2_qsa_idx_q_k<<<dim3(5 + max_new_blks, m), 128, 0, stream>>>(
@@ -598,6 +599,11 @@ void v2_embed_into_res(const int *tokens, int m) {
     size_t off = (m <= 9) ? v2_stage_off : v2_shared_off;
     float *emb = v2_ws<float>(off, size_t(m) * H, v2_ckpt_off);
     embeddings(tokens, m, emb);
+    for (const auto &vs : chunk_vis_slices) {
+        size_t tot = size_t(vs.count) * size_t(H);
+        vis_scatter_bf16_to_f32_k<<<(tot + 255) / 256, 256, 0, stream>>>(
+            emb, vs.dev_ptr, vs.offset, vs.count, H);
+    }
     v2::v2_broadcast_streams_k<<<(size_t(m) * H + 255) / 256, 256, 0, stream>>>(emb, v2_res_hc, m, H);
 }
 

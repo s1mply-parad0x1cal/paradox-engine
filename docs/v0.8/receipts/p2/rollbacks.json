@@ -1,0 +1,27 @@
+{
+  "passed": 36,
+  "total": 36,
+  "by_pos": {
+    "511": {
+      "passed": 9,
+      "total": 9,
+      "gtt_delta_bytes": 0
+    },
+    "2047": {
+      "passed": 9,
+      "total": 9,
+      "gtt_delta_bytes": 0
+    },
+    "4095": {
+      "passed": 9,
+      "total": 9,
+      "gtt_delta_bytes": 0
+    },
+    "65532": {
+      "passed": 9,
+      "total": 9,
+      "gtt_delta_bytes": 0
+    }
+  },
+  "pass": true
+}

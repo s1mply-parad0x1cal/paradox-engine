@@ -1,0 +1,13 @@
+{
+  "sse_events": 98,
+  "stream_has_reasoning_or_content": true,
+  "has_reasoning_channel": true,
+  "has_content_channel": true,
+  "turn2_tool_calls": 1,
+  "turn2_finish_reason": "tool_calls",
+  "turn2_cached_tokens": 0,
+  "turn2_prefix_reuse_pct": 0.0,
+  "state_turns_recorded": 2,
+  "arena_released": true,
+  "pass": true
+}

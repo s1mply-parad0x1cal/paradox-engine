@@ -100,6 +100,60 @@ class TestEncoderProbe(unittest.TestCase):
                 "import sys;sys.stderr.write('undefined symbol: test');sys.exit(1)", raw
             )
 
+    def test_verify_pdxv_sidecar_integrity(self):
+        import hashlib, tempfile, zlib
+
+        def _make_pdxv(path: Path, magic: bytes, parent_sha: str, dir_sha_override: bytes | None = None) -> tuple[int, int, str]:
+            zdir = zlib.compress(json.dumps({
+                "pdxv_format_version": 1,
+                "parent_pdx_sha256": parent_sha,
+                "vision_operator": "GEMMA4_BIDIR_VIT",
+                "vision_arena_bytes": 4096 * 16,
+            }).encode("utf-8"))
+            file_bytes = 65536
+            arena_bytes = 4096 * 16
+            dsha = dir_sha_override if dir_sha_override is not None else hashlib.sha256(zdir).digest()
+            hdr = struct.pack("<8sIIQQ32s", magic, 1, len(zdir), file_bytes, arena_bytes, dsha)
+            buf = bytearray(file_bytes)
+            buf[:64] = hdr
+            buf[4096:4096 + len(zdir)] = zdir
+            path.write_bytes(bytes(buf))
+            return file_bytes, arena_bytes, hashlib.sha256(bytes(buf)).hexdigest()
+
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            p_ok = tdp / "ok.pdxv"
+            fb, ab, fsha = _make_pdxv(p_ok, b"PDXVIS1\x00", self.entry["sha256"])
+            fake_entry = {
+                "sha256": self.entry["sha256"],
+                "vision_sidecar": {
+                    "pdxv_filename": "ok.pdxv",
+                    "byte_size": fb,
+                    "vision_arena_bytes": ab,
+                    "sha256": fsha,
+                },
+            }
+            ok, _p, _m, _d = probe.verify_pdxv_sidecar(fake_entry, tdp)
+            self.assertTrue(ok)
+
+            # Tampered parent_pdx_sha256 fails closed
+            p_bad_parent = tdp / "bad_parent.pdxv"
+            fb2, ab2, fsha2 = _make_pdxv(p_bad_parent, b"PDXVIS1\x00", "0" * 64)
+            bad_e = dict(fake_entry, vision_sidecar={"pdxv_filename": "bad_parent.pdxv", "byte_size": fb2, "vision_arena_bytes": ab2, "sha256": fsha2})
+            self.assertFalse(probe.verify_pdxv_sidecar(bad_e, tdp)[0])
+
+            # Bad magic fails closed
+            p_bad_magic = tdp / "bad_magic.pdxv"
+            fb3, ab3, fsha3 = _make_pdxv(p_bad_magic, b"BADMAG1\x00", self.entry["sha256"])
+            bad_m = dict(fake_entry, vision_sidecar={"pdxv_filename": "bad_magic.pdxv", "byte_size": fb3, "vision_arena_bytes": ab3, "sha256": fsha3})
+            self.assertFalse(probe.verify_pdxv_sidecar(bad_m, tdp)[0])
+
+            # Bad directory_sha256 fails closed
+            p_bad_dsha = tdp / "bad_dsha.pdxv"
+            fb4, ab4, fsha4 = _make_pdxv(p_bad_dsha, b"PDXVIS1\x00", self.entry["sha256"], dir_sha_override=b"\xff" * 32)
+            bad_d = dict(fake_entry, vision_sidecar={"pdxv_filename": "bad_dsha.pdxv", "byte_size": fb4, "vision_arena_bytes": ab4, "sha256": fsha4})
+            self.assertFalse(probe.verify_pdxv_sidecar(bad_d, tdp)[0])
+
 
 if __name__ == "__main__":
     unittest.main()

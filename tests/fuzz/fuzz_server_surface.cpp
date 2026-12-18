@@ -88,7 +88,13 @@ std::string write_synthetic_tokenizer_json(bool with_nfc) {
     j += "{\"id\":248047,\"content\":\"<tool_call>\"},";
     j += "{\"id\":248048,\"content\":\"</tool_call>\"},";
     j += "{\"id\":248049,\"content\":\"<tts_text_bos>\"},";
-    j += "{\"id\":248050,\"content\":\"<tts_text_bos_single>\"}";
+    j += "{\"id\":248050,\"content\":\"<tts_text_bos_single>\"},";
+    j += "{\"id\":200000,\"content\":\"<|begin_of_text|>\"},";
+    j += "{\"id\":200001,\"content\":\"<|end_of_text|>\"},";
+    j += "{\"id\":200007,\"content\":\"<|eom|>\"},";
+    j += "{\"id\":200008,\"content\":\"<|eot|>\"},";
+    j += "{\"id\":200022,\"content\":\"<|start|>\"},";
+    j += "{\"id\":200023,\"content\":\"<|message|>\"}";
     j += "]}";
 
     char tmpl[] = "/tmp/pdx-fuzz-tok-XXXXXX.json";
@@ -214,12 +220,18 @@ void exercise_input(const uint8_t *data, size_t size) {
                         e.tok_raw->encode(e.prompt, e.ids);
                     } catch (const std::exception &) {
                     }
+                    try {
+                        render_chat_muse_atem(e.json, e.json.field(0, "messages"), e.prompt, e.scratch, wire);
+                        e.ids.clear();
+                        e.tok_raw->encode(e.prompt, e.ids);
+                    } catch (const std::exception &) {
+                    }
                 }
             }
         }
     }
 
-    // 3. Tool-call XML / JSON parser invariant: never throws, and any accepted tool call has valid JSON arguments
+    // 3. Tool-call XML / JSON / ATEM parser invariant: never throws, accepted tool calls have valid JSON arguments
     {
         static const std::vector<ToolParamRule> rules = {
             {"bash", "command", "string"},
@@ -235,6 +247,17 @@ void exercise_input(const uint8_t *data, size_t size) {
             Json aj(4096);
             aj.parse(args_copy.data(), args_copy.size());
             assert(aj[0].type == '{');
+        }
+        std::vector<ParsedToolCall> atem_calls;
+        if (parse_atem_tool_calls(raw, "bash", rules, 1, atem_calls)) {
+            assert(!atem_calls.empty());
+            for (const auto &atc : atem_calls) {
+                assert(!atc.name.empty());
+                std::string args_copy = atc.arguments;
+                Json aj(4096);
+                aj.parse(args_copy.data(), args_copy.size());
+                assert(aj[0].type == '{');
+            }
         }
     }
 
@@ -377,6 +400,27 @@ int main() {
         assert(parse_tool_call_block(good_tc, {{"bash", "command", "string"}, {"bash", "timeout", "integer"}}, 7, 2, tc));
         assert(tc.name == "bash");
         assert(tc.arguments == "{\"command\":\"echo café\",\"timeout\":15}");
+
+        // ATEM tool parsing + template boundary regression
+        std::vector<ParsedToolCall> atem_calls;
+        std::string atem_raw = "<atem:function_calls>\n<atem:invoke name=\"bash\">\n<atem:parameter name=\"command\">ls -la</atem:parameter>\n<atem:parameter name=\"timeout\">10</atem:parameter>\n</atem:invoke>\n</atem:function_calls>";
+        assert(parse_atem_tool_calls(atem_raw, "bash", {{"bash", "command", "string"}, {"bash", "timeout", "integer"}}, 3, atem_calls));
+        assert(atem_calls.size() == 1 && atem_calls[0].name == "bash");
+        assert(atem_calls[0].arguments == "{\"command\":\"ls -la\",\"timeout\":10}");
+
+        std::string atem_bad = "<atem:function_calls><atem:invoke name=\"bash\"><atem:parameter name=\"command\">bad \xff</atem:parameter></atem:invoke></atem:function_calls>";
+        std::vector<ParsedToolCall> bad_atem_calls;
+        assert(!parse_atem_tool_calls(atem_bad, "bash", {{"bash", "command", "string"}}, 3, bad_atem_calls));
+
+        // ATEM multimodal image framing regression (<|image_start|><|patch|><|image_end|>)
+        {
+            std::string mm_req = "{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,AA==\"}},{\"type\":\"text\",\"text\":\"Inspect\"}]}]}";
+            Json mm_json(1024);
+            mm_json.parse(mm_req.data(), mm_req.size());
+            std::string mm_prompt, mm_scratch;
+            render_chat_muse_atem(mm_json, mm_json.field(0, "messages"), mm_prompt, mm_scratch, true);
+            assert(mm_prompt.find("<|image_start|><|patch|><|image_end|>") != std::string::npos);
+        }
     }
 
     std::fprintf(stderr, "[regression] ALL SERVER PARSER & TOKENIZER HARDENING CHECKS PASSED\n");

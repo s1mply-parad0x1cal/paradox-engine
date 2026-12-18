@@ -285,12 +285,12 @@ class Tokenizer {
     }
 
   public:
-    enum class Family { Qwen, EmbeddingGemma };
+    enum class Family { Qwen, EmbeddingGemma, Muse };
     explicit Tokenizer(const char *path, size_t context = 32768, Family family = Family::Qwen)
-        : context_limit(context), pieces(family == Family::Qwen ? 248320 : 262144) {
+        : context_limit(context), pieces(family == Family::EmbeddingGemma ? 262144 : 248320) {
         std::ifstream f(path, std::ios::binary | std::ios::ate);
         auto sz = f.tellg();
-        demand(sz > 0 && sz < (32 << 20), "invalid tokenizer file");
+        demand(sz > 0 && sz < (48 << 20), "invalid tokenizer file");
         std::string data(sz, 0);
         f.seekg(0);
         f.read(data.data(), sz);
@@ -298,10 +298,11 @@ class Tokenizer {
             load_gemma(data);
             return;
         }
-        Json j(600000);
+        const size_t json_cap = (family == Family::Muse || sz > (15 << 20)) ? 2600000u : 600000u;
+        Json j(json_cap);
         j.parse(data.data(), data.size());
         int model = j.field(0, "model"), vocab = j.field(model, "vocab"), merges = j.field(model, "merges");
-        demand(vocab >= 0 && merges >= 0, "expected Qwen BPE tokenizer");
+        demand(vocab >= 0 && merges >= 0, "expected BPE tokenizer");
         std::array<int, 512> bytes;
         bytes.fill(-1);
         int extra = 256;
@@ -311,7 +312,7 @@ class Tokenizer {
         ids.reserve(250000);
         for (int i = vocab + 1; i < j[vocab].end; i = j[i].end) {
             int id = j.number(i, -1);
-            demand(id >= 0 && id < 248320, "invalid vocab ID");
+            demand(id >= 0 && id < int(pieces.size()), "invalid vocab ID");
             ids.emplace(j[i].key, id);
             View key = j[i].key;
             auto &piece = pieces[id];
@@ -323,13 +324,20 @@ class Tokenizer {
             if (piece.size() == 1)
                 byte_id[(unsigned char)piece[0]] = id;
         }
-        pairs.reserve(250000);
+        pairs.reserve(family == Family::Muse ? 500000 : 250000);
         std::string joined;
         for (int i = merges + 1; i < j[merges].end; i = j[i].end) {
-            View s = j.str(i);
-            size_t cut = s.find(' ');
-            demand(cut != View::npos, "invalid merge");
-            View a = s.substr(0, cut), b = s.substr(cut + 1);
+            View a, b;
+            if (j[i].type == '[') {
+                a = j.str(i + 1);
+                b = j.str(i + 2);
+            } else {
+                View s = j.str(i);
+                size_t cut = s.find(' ');
+                demand(cut != View::npos, "invalid merge");
+                a = s.substr(0, cut);
+                b = s.substr(cut + 1);
+            }
             joined.assign(a);
             joined.append(b);
             pairs.emplace(pair(ids.at(a), ids.at(b)), Merge{i, ids.at(joined)});

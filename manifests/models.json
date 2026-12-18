@@ -15,7 +15,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.8.0",
+      "compatible_engine_range": ">=0.5.1,<0.9.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.12,
         "panel_positions": 16384,
@@ -98,7 +98,25 @@
           "zero_gtt_spill": true,
           "receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
         }
-      ]
+      ],
+      "vision_sidecar": {
+        "pdxv_filename": "Qwen3.5-9B-vision-v0.8.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 358699008,
+        "sha256": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316",
+        "parent_pdx_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+        "vision_operator": "QWEN_MROPE_VIT",
+        "vision_arena_bytes": 492916736,
+        "d_model": 4096,
+        "max_image_tokens": 4096,
+        "unpack_mismatches": 0,
+        "vit_mean_cosine": 0.9988040492126027,
+        "vit_pooled_mean_cosine": 0.9997777733951807,
+        "receipt_path": "docs/v0.8/receipts/p3/gate.json",
+        "multimodal_mean_kl_nats": 0.0016721212305128574,
+        "hf_repo": "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+        "hf_revision": "6f5cf1e894f36f761311abe2b890ac7235939b49"
+      }
     },
     {
       "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
@@ -114,7 +132,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.8.0",
+      "compatible_engine_range": ">=0.5.1,<0.9.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.11,
         "panel_positions": 16384,
@@ -182,7 +200,25 @@
           "hot_k6_tok_s": 63.33278906717729
         }
       ],
-      "cold_load_receipt_path": "docs/benchmarks/qualified-silicon-summary.json"
+      "cold_load_receipt_path": "docs/benchmarks/qualified-silicon-summary.json",
+      "vision_sidecar": {
+        "pdxv_filename": "Qwen3.5-27B-vision-v0.8.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 362315776,
+        "sha256": "966fbd53efd0da3f6c0b75a528e8025c48958fedc2bf9b9db00d200b1579e92b",
+        "parent_pdx_sha256": "f90c94ca25e07c62b734837fa7988c28959db4858f423d2744274283c1502e0a",
+        "vision_operator": "QWEN_MROPE_VIT",
+        "vision_arena_bytes": 496533504,
+        "d_model": 5120,
+        "max_image_tokens": 4096,
+        "unpack_mismatches": 0,
+        "vit_mean_cosine": 0.9998593324197913,
+        "vit_pooled_mean_cosine": 0.9999865563586354,
+        "receipt_path": "docs/v0.8/receipts/p3/gate.json",
+        "multimodal_mean_kl_nats": 0.0016348485369235277,
+        "hf_repo": "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+        "hf_revision": "6f5cf1e894f36f761311abe2b890ac7235939b49"
+      }
     },
     {
       "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
@@ -204,7 +240,7 @@
         "vram",
         "auto"
       ],
-      "compatible_engine_range": ">=0.5.0,<0.8.0",
+      "compatible_engine_range": ">=0.5.0,<0.9.0",
       "min_host_mem_available_bytes": 19864223744,
       "sealed_panel_bf16_quality": {
         "mean_bpw": 2.77,
@@ -309,7 +345,25 @@
           "hot_k6_tok_s": 148.89,
           "hot_k6_joules_per_tok": 1.3398
         }
-      ]
+      ],
+      "vision_sidecar": {
+        "pdxv_filename": "Qwen4-35B-A3B-vision-v0.8.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 351473664,
+        "sha256": "d109adf0ca2d1235cca82ff33929181b138823169f35bb7d35185e284ed5ba95",
+        "parent_pdx_sha256": "c8d9b704f7998dad8cfce4835912b637b32658a17242b3652620369360fcfb61",
+        "vision_operator": "QWEN_MROPE_VIT",
+        "vision_arena_bytes": 485691392,
+        "d_model": 2048,
+        "max_image_tokens": 4096,
+        "unpack_mismatches": 0,
+        "vit_mean_cosine": 0.9992203531212777,
+        "vit_pooled_mean_cosine": 0.9998706318438053,
+        "receipt_path": "docs/v0.8/receipts/p3/gate.json",
+        "multimodal_mean_kl_nats": 0.02027592808008194,
+        "hf_repo": "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+        "hf_revision": "6f5cf1e894f36f761311abe2b890ac7235939b49"
+      }
     },
     {
       "model_id": "Qwen3.5-2B-idp-v2-v0.6",
@@ -326,7 +380,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.6.0,<0.8.0",
+      "compatible_engine_range": ">=0.6.0,<0.9.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 4.1373,
         "panel_positions": 16384,
@@ -445,7 +499,25 @@
           "hot_k4_tok_s": 371.3,
           "hot_k4_joules_per_tok": 0.5846
         }
-      ]
+      ],
+      "vision_sidecar": {
+        "pdxv_filename": "Qwen3.5-2B-vision-v0.8.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 261128192,
+        "sha256": "af4c6a69caf2452946a440c20aa720b45698cada436b80541ade9518675b9e24",
+        "parent_pdx_sha256": "e740c60dd133be6cca5716d8947779268e04d8c98d91fbd9eacaba80d619f8e6",
+        "vision_operator": "QWEN_MROPE_VIT",
+        "vision_arena_bytes": 395345920,
+        "d_model": 2048,
+        "max_image_tokens": 4096,
+        "unpack_mismatches": 0,
+        "vit_mean_cosine": 0.9974149180002182,
+        "vit_pooled_mean_cosine": 0.9999136840924621,
+        "receipt_path": "docs/v0.8/receipts/p3/gate.json",
+        "multimodal_mean_kl_nats": 0.0015159046743065119,
+        "hf_repo": "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+        "hf_revision": "6f5cf1e894f36f761311abe2b890ac7235939b49"
+      }
     },
     {
       "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
@@ -475,7 +547,7 @@
       "pdx_format_version": 2,
       "arena_bytes": 360681472,
       "chat_template_family": "NONE",
-      "compatible_engine_range": ">=0.7.0,<0.8.0",
+      "compatible_engine_range": ">=0.7.0,<0.9.0",
       "qualified_matrix": [
         {
           "arch": "sm_61",
@@ -497,7 +569,134 @@
           "zero_gtt_spill": true,
           "receipt_path": "docs/v0.7/embeddinggemma2/receipts/p3/api-stress.json"
         }
-      ]
+      ],
+      "vision_sidecar": {
+        "pdxv_filename": "EmbeddingGemma-2-270M-vision-v0.8.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 151007232,
+        "sha256": "883754462bf34927ab21f3b8b643fa5bbfbe5cae781b4b63bd37751bd9e14ac7",
+        "parent_pdx_sha256": "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435e8932116de955f",
+        "vision_operator": "GEMMA4_BIDIR_VIT",
+        "vision_arena_bytes": 218116096,
+        "d_model": 512,
+        "max_image_tokens": 280,
+        "unpack_mismatches": 0,
+        "vit_mean_cosine": 0.9971343236369979,
+        "vit_pooled_mean_cosine": 0.9994083866477013,
+        "receipt_path": "docs/v0.8/receipts/p3/gate.json",
+        "mrl_min_cosine": 0.9997658729553223,
+        "max_delta_ndcg10": 0.004743833900668903,
+        "hf_repo": "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+        "hf_revision": "6f5cf1e894f36f761311abe2b890ac7235939b49"
+      }
+    },
+    {
+      "model_id": "Muse-Glimmer-30B-idp-v2-v0.8",
+      "base_model": "meta-models/Muse-Glimmer-30B",
+      "license": "apache-2.0",
+      "hf_repo": "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
+      "hf_revision": "6cd7c7cbe421c743ec76d174705d320ca0eece09",
+      "pdx_filename": "Muse-Glimmer-30B-idp-v2-v0.8.pdx",
+      "byte_size": 12947632128,
+      "sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+      "tokenizer_sha256": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+      "pdx_format_version": 2,
+      "chat_template_family": "muse_atem",
+      "speculative_architecture": "MTP_DFLASH_16",
+      "engram_mode": "NONE",
+      "compatible_engine_range": ">=0.8.0,<0.9.0",
+      "sealed_panel_bf16_quality": {
+        "mean_bpw": 3.477,
+        "panel_positions": 16384,
+        "vocab_size": 202048,
+        "mean_kl_vs_bf16_nats": 0.034142,
+        "runtime_gfx1030_mean_kl_nats": 0.03406858,
+        "median_kl_vs_bf16_nats": 0.018981,
+        "top1_agreement": 0.922363,
+        "high_confidence_positions_p_gt_0_90": 6139,
+        "high_confidence_flips": 0,
+        "quality_report_path": "docs/v0.8/p1-results.md"
+      },
+      "engine_capabilities": {
+        "lossless_stochastic_mtp_min_version": "0.8.0",
+        "desktop_coexist_min_version": "0.8.0",
+        "energy_telemetry_probe_min_version": "0.2.7",
+        "max_speculative_k": 15,
+        "default_speculative_k": 4,
+        "supports_temperature_gt_zero_mtp": true,
+        "supports_mid_prefill_cancellation": true,
+        "supports_reasoning_effort": [
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ]
+      },
+      "qualified_matrix": [
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 4096,
+          "arena_bytes": 13522272256,
+          "measured_peak_vram_mib": 13047.4102,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.8/receipts/p2/bench-64k.json",
+          "pp512_tok_s": 149.94,
+          "pp2048_tok_s": 155.44,
+          "greedy_tok_s": 17.36,
+          "hot_k4_tok_s": 28.24,
+          "hot_k4_joules_per_tok": 7.1786
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 32768,
+          "arena_bytes": 13522272256,
+          "measured_peak_vram_mib": 13047.4062,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.8/receipts/p2/bench-64k.json",
+          "pp512_tok_s": 64.14,
+          "pp2048_tok_s": 65.14,
+          "greedy_tok_s": 9.66,
+          "hot_k4_tok_s": 13.59,
+          "hot_k4_joules_per_tok": 14.3868
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 65536,
+          "arena_bytes": 13522272256,
+          "measured_peak_vram_mib": 13047.3555,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.8/receipts/p2/bench-64k.json",
+          "pp512_tok_s": 38.73,
+          "pp2048_tok_s": 39.1,
+          "greedy_tok_s": 6.42,
+          "hot_k4_tok_s": 12.64,
+          "hot_k4_joules_per_tok": 15.4188
+        }
+      ],
+      "vision_sidecar": {
+        "pdxv_filename": "Muse-Glimmer-30B-vision-v0.8.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 1019559936,
+        "sha256": "bea3a4b363aa83b1d8bd5697c819f57560dcbf39f5b375b3190f1de847de5a0a",
+        "parent_pdx_sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+        "vision_operator": "PE_VIT",
+        "vision_arena_bytes": 1187332096,
+        "d_model": 6656,
+        "max_image_tokens": 4096,
+        "unpack_mismatches": 0,
+        "vit_mean_cosine": 0.9936292904686118,
+        "vit_pooled_mean_cosine": 0.99973014742136,
+        "receipt_path": "docs/v0.8/receipts/p3/gate.json",
+        "multimodal_mean_kl_nats": 0.0077994633466005325,
+        "hf_repo": "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
+        "hf_revision": "6cd7c7cbe421c743ec76d174705d320ca0eece09"
+      }
     }
   ]
 }

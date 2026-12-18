@@ -50,6 +50,11 @@ struct Verdict {
 };
 static_assert(sizeof(Verdict) == 40);
 
+struct MuseVerdict {
+    int count, ids[16];
+};
+static_assert(sizeof(MuseVerdict) == 68);
+
 struct Slice {
     size_t offset, bytes;
 };
@@ -86,6 +91,22 @@ struct ModelShape {
     int qsa_topk_blocks = 0;
     int vocab_size = 248320;
     bool tie_word_embeddings = false;
+    int sliding_window = 0;
+    double rope_theta = 0.0;
+    float qk_scale_factor = 1.0f;
+    float input_embd_rms_eps = 0.0f;
+    float pre_norm_eps = 1e-6f;
+    float post_norm_eps = 1e-6f;
+    bool zero_centered_layer_norms = false;
+    float output_multiplier = 1.0f;
+    float final_logit_softcapping = 0.0f;
+    int dflash_layers = 0;
+    int dflash_block_size = 0;
+    int dflash_mask_token_id = 0;
+    int dflash_nq = 0;
+    int dflash_nkv = 0;
+    int dflash_tap_count = 0;
+    int dflash_taps[8]{};
 
     PDX_HD constexpr int key_width() const { return key_heads * 128; }
     PDX_HD constexpr int value_width() const { return value_heads * 128; }

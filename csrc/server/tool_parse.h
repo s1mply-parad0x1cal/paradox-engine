@@ -198,4 +198,129 @@ inline bool parse_tool_call_block(View raw_inner, const std::vector<ToolParamRul
     return false;
 }
 
+// Extract attr="value" inside an XML opening tag slice (supports double or single quotes).
+inline View xml_attr_value(View tag_attrs, View attr_name) {
+    size_t pos = 0;
+    while (pos < tag_attrs.size()) {
+        auto found = tag_attrs.find(attr_name, pos);
+        if (found == View::npos)
+            return {};
+        size_t after = found + attr_name.size();
+        while (after < tag_attrs.size() && (tag_attrs[after] == ' ' || tag_attrs[after] == '\t'))
+            ++after;
+        if (after >= tag_attrs.size() || tag_attrs[after] != '=') {
+            pos = found + 1;
+            continue;
+        }
+        ++after;
+        while (after < tag_attrs.size() && (tag_attrs[after] == ' ' || tag_attrs[after] == '\t'))
+            ++after;
+        if (after >= tag_attrs.size())
+            return {};
+        char qch = tag_attrs[after];
+        if (qch != '"' && qch != '\'') {
+            pos = found + 1;
+            continue;
+        }
+        size_t vstart = after + 1;
+        auto vend = tag_attrs.find(qch, vstart);
+        if (vend == View::npos)
+            return {};
+        return tag_attrs.substr(vstart, vend - vstart);
+    }
+    return {};
+}
+
+// Parse one or more ATEM XML tool calls (<atem:function_calls><atem:invoke name="..."><atem:parameter name="...">...)
+// or fallback JSON/Qwen blocks into ParsedToolCall records.
+inline bool parse_atem_tool_calls(View raw_block, View header_tool_name, const std::vector<ToolParamRule> &rules,
+                                  uint64_t turn, std::vector<ParsedToolCall> &out) {
+    try {
+        for (size_t i = 0; i < raw_block.size();) {
+            if (static_cast<unsigned char>(raw_block[i]) < 128)
+                ++i;
+            else
+                (void)codepoint(raw_block, i);
+        }
+        View inner = trim(raw_block);
+        size_t added = 0;
+        size_t cur = 0;
+        while (cur < inner.size()) {
+            size_t inv_pos = inner.find("<atem:invoke", cur);
+            bool atem_ns = true;
+            if (inv_pos == View::npos) {
+                inv_pos = inner.find("<invoke", cur);
+                atem_ns = false;
+            }
+            if (inv_pos == View::npos)
+                break;
+            size_t tag_start = inv_pos + (atem_ns ? 12 : 7);
+            auto tag_end = inner.find('>', tag_start);
+            if (tag_end == View::npos)
+                break;
+            View fname = trim(xml_attr_value(inner.substr(tag_start, tag_end - tag_start), "name"));
+            if (fname.empty())
+                fname = trim(header_tool_name);
+            View close_tag = atem_ns ? View("</atem:invoke>") : View("</invoke>");
+            size_t body_start = tag_end + 1;
+            auto close_pos = inner.find(close_tag, body_start);
+            size_t body_end = (close_pos != View::npos) ? close_pos : inner.size();
+            View body = inner.substr(body_start, body_end - body_start);
+
+            std::string args_json = "{";
+            bool first = true;
+            size_t pcur = 0;
+            while (pcur < body.size()) {
+                size_t p_open = body.find("<atem:parameter", pcur);
+                bool p_ns = true;
+                if (p_open == View::npos) {
+                    p_open = body.find("<parameter", pcur);
+                    p_ns = false;
+                }
+                if (p_open == View::npos)
+                    break;
+                size_t pk_start = p_open + (p_ns ? 15 : 10);
+                auto pk_end = body.find('>', pk_start);
+                if (pk_end == View::npos)
+                    break;
+                View pname = trim(xml_attr_value(body.substr(pk_start, pk_end - pk_start), "name"));
+                View pclose_tag = p_ns ? View("</atem:parameter>") : View("</parameter>");
+                size_t val_start = pk_end + 1;
+                auto p_close = body.find(pclose_tag, val_start);
+                size_t val_end = (p_close != View::npos) ? p_close : body.size();
+                View pval = body.substr(val_start, val_end - val_start);
+                if (!pname.empty()) {
+                    if (!first)
+                        args_json += ',';
+                    first = false;
+                    quote(args_json, pname);
+                    args_json += ':';
+                    coerce_param_value(pval, lookup_param_type(rules, fname, pname), args_json);
+                }
+                pcur = (p_close != View::npos) ? (p_close + pclose_tag.size()) : body.size();
+            }
+            args_json += '}';
+            if (!fname.empty()) {
+                ParsedToolCall tc;
+                tc.id = "call_" + std::to_string(turn) + "_" + std::to_string(out.size());
+                tc.name = std::string(fname);
+                tc.arguments = std::move(args_json);
+                out.push_back(std::move(tc));
+                ++added;
+            }
+            cur = (close_pos != View::npos) ? (close_pos + close_tag.size()) : inner.size();
+        }
+        if (added > 0)
+            return true;
+        ParsedToolCall fallback;
+        if (parse_tool_call_block(inner, rules, turn, int(out.size()), fallback)) {
+            out.push_back(std::move(fallback));
+            return true;
+        }
+    } catch (...) {
+        return false;
+    }
+    return false;
+}
+
 } // namespace pdx::server

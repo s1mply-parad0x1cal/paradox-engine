@@ -4,9 +4,28 @@ use paradox_ui::tap::{resolve_runtime_dir, send_ctl_command};
 use paradox_ui::wayland::{run, HudAnchor, RunConfig};
 use std::process::ExitCode;
 
+fn sanitize_inherited_fds() {
+    let keep_wl_fd = std::env::var("WAYLAND_SOCKET").ok().and_then(|s| s.parse::<i32>().ok());
+    let mut fds = Vec::new();
+    if let Ok(entries) = std::fs::read_dir("/proc/self/fd") {
+        for ent in entries.flatten() {
+            if let Some(fd) = ent.file_name().to_str().and_then(|s| s.parse::<i32>().ok()) {
+                if fd >= 3 && Some(fd) != keep_wl_fd {
+                    fds.push(fd);
+                }
+            }
+        }
+    }
+    for fd in fds {
+        unsafe {
+            libc::close(fd);
+        }
+    }
+}
+
 fn usage() {
     eprintln!(
-        "paradox-ui v0.7.0 — Zero-VRAM Native Wayland Aperture HUD & Bistable Workbench\n\
+        "paradox-ui v0.8.0 — Zero-VRAM Native Wayland Aperture HUD & Bistable Workbench\n\
          Usage:\n\
            paradox-ui [--hud | --client | --both] [--anchor top|bottom] [--runtime-dir DIR]\n\
            paradox-ui ctl <ping|toggle-hud|toggle-client|invert|abort|quit> [--runtime-dir DIR]"
@@ -14,13 +33,14 @@ fn usage() {
 }
 
 fn main() -> ExitCode {
+    sanitize_inherited_fds();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args.iter().any(|a| a == "-h" || a == "--help") {
         usage();
         return ExitCode::SUCCESS;
     }
     if args.iter().any(|a| a == "-V" || a == "--version") {
-        println!("paradox-ui 0.7.0");
+        println!("paradox-ui 0.8.0");
         return ExitCode::SUCCESS;
     }
 

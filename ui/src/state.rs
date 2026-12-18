@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, VecDeque};
 pub enum ReasoningEffort {
     Off,
     Low,
+    Medium,
     High,
     XHigh,
 }
@@ -16,6 +17,7 @@ impl ReasoningEffort {
         match self {
             Self::Off => "off",
             Self::Low => "low",
+            Self::Medium => "medium",
             Self::High => "high",
             Self::XHigh => "xhigh",
         }
@@ -25,13 +27,14 @@ impl ReasoningEffort {
         match self {
             Self::Off => "Effort off",
             Self::Low => "Low",
+            Self::Medium => "Medium",
             Self::High => "High",
             Self::XHigh => "Extra high",
         }
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Default)]
 pub struct BeaconInfo {
     pub schema_version: u32,
     #[serde(default)]
@@ -52,6 +55,22 @@ pub struct BeaconInfo {
     pub vram_total_bytes: u64,
     #[serde(default)]
     pub engram_bytes: u64,
+    #[serde(default)]
+    pub vision_enabled: bool,
+    #[serde(default)]
+    pub vision_local_arena: bool,
+    #[serde(default)]
+    pub vision_offload: bool,
+    #[serde(default)]
+    pub vision_operator: String,
+    #[serde(default)]
+    pub vision_device_bdf: String,
+    #[serde(default)]
+    pub vision_arena_bytes: u64,
+    #[serde(default)]
+    pub spec_mode: String,
+    #[serde(default)]
+    pub chat_family: String,
     pub max_ctx: u32,
     pub spec_k: u32,
 }
@@ -103,13 +122,31 @@ pub struct TurnReceipt {
     #[serde(default)]
     pub pdxe_h2d_bytes: u64,
     #[serde(default)]
+    pub visual_tokens: u32,
+    #[serde(default)]
+    pub images_encoded: u32,
+    #[serde(default)]
+    pub images_cached: u32,
+    #[serde(default)]
+    pub vit_ms: f64,
+    #[serde(default)]
+    pub j_per_image: f64,
+    #[serde(default)]
+    pub reasoning_effort: String,
+    #[serde(default)]
+    pub atem_to_self: bool,
+    #[serde(default)]
+    pub tool_calls_count: u32,
+    #[serde(default)]
+    pub last_tool_name: String,
+    #[serde(default)]
     pub aborted: bool,
     #[serde(default)]
     pub detached: bool,
     #[serde(default)]
     pub finish_reason: String,
     #[serde(default)]
-    pub k_hist: [u32; 9],
+    pub k_hist: Vec<u32>,
     #[serde(default)]
     pub user_preview: String,
     #[serde(default)]
@@ -138,6 +175,22 @@ pub struct ParadoxStateSnapshot {
     pub vram_total_bytes: u64,
     #[serde(default)]
     pub engram_bytes: u64,
+    #[serde(default)]
+    pub vision_enabled: bool,
+    #[serde(default)]
+    pub vision_local_arena: bool,
+    #[serde(default)]
+    pub vision_offload: bool,
+    #[serde(default)]
+    pub vision_operator: String,
+    #[serde(default)]
+    pub vision_device_bdf: String,
+    #[serde(default)]
+    pub vision_arena_bytes: u64,
+    #[serde(default)]
+    pub spec_mode: String,
+    #[serde(default)]
+    pub chat_family: String,
     pub max_ctx: u32,
     pub spec_k: u32,
     pub busy: bool,
@@ -175,9 +228,11 @@ pub struct ActiveTurn {
     pub accepted_last: u32,
     pub steps: u32,
     pub committed_tokens: u32,
-    pub k_hist: [u32; 9],
+    pub k_hist: Vec<u32>,
     pub pdxe_h2d_total: u64,
     pub spec_k: u32,
+    pub visual_tokens: u32,
+    pub reasoning_effort: String,
 }
 
 #[derive(Debug, Clone)]
@@ -367,7 +422,7 @@ impl InstanceState {
                 if self.recent_drafts.len() == 24 {
                     self.recent_drafts.pop_front();
                 }
-                self.recent_drafts.push_back(acc.min(8) as u8);
+                self.recent_drafts.push_back(acc.min(15) as u8);
                 if pw > 0.0 {
                     self.power_w = pw;
                 }
@@ -381,8 +436,12 @@ impl InstanceState {
                 at.steps += 1;
                 at.committed_tokens += comm_n;
                 at.pdxe_h2d_total += h2d;
-                if (acc as usize) < at.k_hist.len() {
-                    at.k_hist[acc as usize] += 1;
+                let idx = acc as usize;
+                if idx < 16 {
+                    if at.k_hist.len() <= idx {
+                        at.k_hist.resize(idx + 1, 0);
+                    }
+                    at.k_hist[idx] += 1;
                 }
                 if thinking {
                     at.committed_reasoning.push_str(comm_txt);
@@ -415,14 +474,21 @@ impl InstanceState {
                     j_per_tok: v.get("j_per_tok").and_then(|x| x.as_f64()).unwrap_or(0.0),
                     prefix_reuse_pct: v.get("prefix_reuse_pct").and_then(|x| x.as_f64()).unwrap_or(0.0),
                     pdxe_h2d_bytes: v.get("pdxe_h2d_bytes").and_then(|x| x.as_u64()).unwrap_or(0),
+                    visual_tokens: v.get("visual_tokens").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
+                    images_encoded: v.get("images_encoded").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
+                    images_cached: v.get("images_cached").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
+                    vit_ms: v.get("vit_ms").and_then(|x| x.as_f64()).unwrap_or(0.0),
+                    j_per_image: v.get("j_per_image").and_then(|x| x.as_f64()).unwrap_or(0.0),
+                    reasoning_effort: v.get("reasoning_effort").and_then(|x| x.as_str()).unwrap_or("").to_string(),
+                    atem_to_self: v.get("atem_to_self").and_then(|x| x.as_bool()).unwrap_or(false),
+                    tool_calls_count: v.get("tool_calls_count").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
+                    last_tool_name: v.get("last_tool_name").and_then(|x| x.as_str()).unwrap_or("").to_string(),
                     aborted: v.get("aborted").and_then(|x| x.as_bool()).unwrap_or(false),
                     finish_reason: v.get("finish_reason").and_then(|x| x.as_str()).unwrap_or("stop").to_string(),
                     ..TurnReceipt::default()
                 };
                 if let Some(arr) = v.get("k_hist").and_then(|x| x.as_array()) {
-                    for (i, item) in arr.iter().take(9).enumerate() {
-                        tr.k_hist[i] = item.as_u64().unwrap_or(0) as u32;
-                    }
+                    tr.k_hist = arr.iter().take(16).map(|item| item.as_u64().unwrap_or(0) as u32).collect();
                 }
                 if let Some(at) = self.active_turn.take() {
                     tr.user_preview = at.user_preview;

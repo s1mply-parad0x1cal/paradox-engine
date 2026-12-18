@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "gpu": "NVIDIA GeForce GTX 1070 (sm_61)",
+  "model": "Qwen3.5-2B-idp-v2-v0.6",
+  "settled_pstate": "P8",
+  "settled_energy_power_w": 4.889,
+  "settled_clocks_mhz": {
+    "gr": 139,
+    "mem": 405
+  },
+  "cold_wakes_exact": 10,
+  "cold_wakes_total": 10,
+  "wakes": [
+    {
+      "cycle": 1,
+      "mode": "fresh_image",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 4.78,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 841.36
+    },
+    {
+      "cycle": 2,
+      "mode": "cached_prefix",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 4.78,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 253.78
+    },
+    {
+      "cycle": 3,
+      "mode": "fresh_image",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.02,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 863.19
+    },
+    {
+      "cycle": 4,
+      "mode": "cached_prefix",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.21,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 253.88
+    },
+    {
+      "cycle": 5,
+      "mode": "fresh_image",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.3,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 854.38
+    },
+    {
+      "cycle": 6,
+      "mode": "cached_prefix",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.45,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 249.46
+    },
+    {
+      "cycle": 7,
+      "mode": "fresh_image",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.45,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 852.82
+    },
+    {
+      "cycle": 8,
+      "mode": "cached_prefix",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.35,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 258.34
+    },
+    {
+      "cycle": 9,
+      "mode": "fresh_image",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.35,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 848.3
+    },
+    {
+      "cycle": 10,
+      "mode": "cached_prefix",
+      "pre_wake_pstate": "P8",
+      "pre_wake_power_w": 5.59,
+      "http_status": 200,
+      "exact_match": true,
+      "wake_latency_ms": 251.51
+    }
+  ],
+  "exit_rc": 0,
+  "exit_traffic": {
+    "allocations": 2,
+    "allocated_bytes": 2238332928,
+    "frees": 2
+  },
+  "arena_released": true,
+  "all_pass": true
+}

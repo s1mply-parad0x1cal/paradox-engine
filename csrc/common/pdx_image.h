@@ -66,6 +66,7 @@ struct PdxImageMetadata {
     std::string tokenizer_normalizer;
     std::string engram_mode;
     bool is_moe_qsa = false;
+    bool is_muse_dflash = false;
     ModelShape shape{};
     bool use_replay = false;
     std::vector<Slice> hybrid_state;
@@ -282,6 +283,28 @@ class MappedPdxImage {
 
         bool saw_moe = false;
         bool saw_qsa = false;
+        bool saw_dflash = false;
+        meta.shape.sliding_window = json.number<int>(json.field(desc, "sliding_window"), 0);
+        meta.shape.rope_theta = json.number<double>(json.field(desc, "rope_theta"), 0.0);
+        meta.shape.qk_scale_factor = float(json.number<double>(json.field(desc, "qk_scale_factor"), 1.0));
+        meta.shape.input_embd_rms_eps = float(json.number<double>(json.field(desc, "input_embd_rms_eps"), 0.0));
+        meta.shape.pre_norm_eps = float(json.number<double>(json.field(desc, "pre_norm_eps"), 1e-6));
+        meta.shape.post_norm_eps = float(json.number<double>(json.field(desc, "post_norm_eps"), 1e-6));
+        meta.shape.zero_centered_layer_norms = json.boolean(json.field(desc, "zero_centered_layer_norms"), false);
+        meta.shape.output_multiplier = float(json.number<double>(json.field(desc, "output_multiplier"), 1.0));
+        meta.shape.final_logit_softcapping = float(json.number<double>(json.field(desc, "final_logit_softcapping"), 0.0));
+        meta.shape.dflash_layers = json.number<int>(json.field(desc, "dflash_num_hidden_layers"), 0);
+        meta.shape.dflash_block_size = json.number<int>(json.field(desc, "dflash_block_size"), 0);
+        meta.shape.dflash_mask_token_id = json.number<int>(json.field(desc, "dflash_mask_token_id"), 0);
+        meta.shape.dflash_nq = json.number<int>(json.field(desc, "dflash_nq"), 0);
+        meta.shape.dflash_nkv = json.number<int>(json.field(desc, "dflash_nkv"), 0);
+        {
+            int tf = json.field(desc, "dflash_target_layer_ids");
+            if (tf >= 0 && json[tf].type == '[') {
+                for (int tj = tf + 1; tj < json[tf].end && meta.shape.dflash_tap_count < 8; tj = json[tj].end)
+                    meta.shape.dflash_taps[meta.shape.dflash_tap_count++] = json.number<int>(tj, 0);
+            }
+        }
         int dl = json.field(desc, "layers");
         if (dl >= 0 && json[dl].type == '[') {
             for (int li = dl + 1; li < json[dl].end; li = json[li].end) {
@@ -326,6 +349,20 @@ class MappedPdxImage {
                         meta.shape.top_k = json.number<int>(json.field(params, "topk"), 8);
                         meta.shape.moe_intermediate = json.number<int>(json.field(params, "inter_dim"), meta.shape.moe_intermediate);
                         meta.shape.shared_intermediate = json.number<int>(json.field(params, "shared_inter_dim"), meta.shape.shared_intermediate);
+                    } else if (opc == "MUSE_SWA_GATED_32_2" || opc == "MUSE_GLOBAL_NOPE_GATED_32_2") {
+                        meta.shape.query_heads = json.number<int>(json.field(params, "nq"), meta.shape.query_heads);
+                        meta.shape.kv_heads = json.number<int>(json.field(params, "nkv"), meta.shape.kv_heads);
+                        meta.shape.head_dim = json.number<int>(json.field(params, "head_dim"), meta.shape.head_dim);
+                        meta.shape.qk_scale_factor = float(json.number<double>(json.field(params, "qk_scale"), meta.shape.qk_scale_factor));
+                    } else if (opc == "FFN_DENSE_SWIGLU_POSTNORM") {
+                        meta.shape.intermediate = json.number<int>(json.field(params, "inter_dim"), meta.shape.intermediate);
+                    } else if (opc == "MTP_DFLASH_16") {
+                        saw_dflash = true;
+                        meta.shape.dflash_layers = json.number<int>(json.field(params, "num_layers"), meta.shape.dflash_layers);
+                        meta.shape.dflash_block_size = json.number<int>(json.field(params, "block_size"), meta.shape.dflash_block_size);
+                        meta.shape.dflash_mask_token_id = json.number<int>(json.field(params, "mask_token_id"), meta.shape.dflash_mask_token_id);
+                        meta.shape.dflash_nq = json.number<int>(json.field(params, "nq"), meta.shape.dflash_nq);
+                        meta.shape.dflash_nkv = json.number<int>(json.field(params, "nkv"), meta.shape.dflash_nkv);
                     } else if (opc == "ENGRAM_8B_8T") {
                         meta.engram.ple_layer = json.number<int>(json.field(params, "layer_id"), layer_num);
                         meta.engram.eos_token_id = json.number<int>(json.field(params, "eos_token_id"), 248044);
@@ -343,7 +380,8 @@ class MappedPdxImage {
                 }
             }
         }
-        meta.is_moe_qsa = saw_moe || saw_qsa || (meta.shape.hc_streams > 1);
+        meta.is_muse_dflash = saw_dflash;
+        meta.is_moe_qsa = !meta.is_muse_dflash && (saw_moe || saw_qsa || (meta.shape.hc_streams > 1));
         int ep = json.field(0, "execution_plan");
         if (ep >= 0 && json[ep].type == '{') {
             meta.use_replay = json.boolean(json.field(ep, "use_replay"), false);
@@ -362,10 +400,10 @@ class MappedPdxImage {
 
         meta.chat_template_family = opt_str(0, "chat_template_family");
         if (meta.chat_template_family.empty())
-            meta.chat_template_family = meta.is_moe_qsa ? "qwen4" : "qwen35";
+            meta.chat_template_family = meta.is_muse_dflash ? "muse_atem" : (meta.is_moe_qsa ? "qwen4" : "qwen35");
         meta.tokenizer_normalizer = opt_str(0, "tokenizer_normalizer");
         if (meta.tokenizer_normalizer.empty())
-            meta.tokenizer_normalizer = meta.is_moe_qsa ? "NONE" : "NFC";
+            meta.tokenizer_normalizer = (meta.is_moe_qsa || meta.is_muse_dflash) ? "NONE" : "NFC";
 
         int slabs_f = json.field(0, "slabs");
         if (slabs_f < 0 || json[slabs_f].type != '[')

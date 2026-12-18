@@ -1,0 +1,52 @@
+{
+  "device": "AMD Radeon RX 6900 XT (gfx1030)",
+  "optimal_k": 4,
+  "depths": {
+    "4096": {
+      "arena_malloc_calls": 1,
+      "arena_bytes": 13522272256,
+      "peak_vram_bytes": 13681201152,
+      "gtt_delta_bytes": 0,
+      "pp512_tok_s": 149.94,
+      "pp2048_tok_s": 155.44,
+      "k0_t0_tok_s": 17.36,
+      "hot_k_star_t0_tok_s": 28.24,
+      "k0_t0_6_tok_s": 17.33,
+      "hot_k_star_t0_6_tok_s": 19.05,
+      "avg_power_w": 202.72,
+      "k0_joules_per_tok": 11.6748,
+      "hot_k_star_joules_per_tok": 7.1786
+    },
+    "32768": {
+      "arena_malloc_calls": 1,
+      "arena_bytes": 13522272256,
+      "peak_vram_bytes": 13681197056,
+      "gtt_delta_bytes": 0,
+      "pp512_tok_s": 64.14,
+      "pp2048_tok_s": 65.14,
+      "k0_t0_tok_s": 9.66,
+      "hot_k_star_t0_tok_s": 13.59,
+      "k0_t0_6_tok_s": 9.65,
+      "hot_k_star_t0_6_tok_s": 15.41,
+      "avg_power_w": 195.45,
+      "k0_joules_per_tok": 20.2273,
+      "hot_k_star_joules_per_tok": 14.3868
+    },
+    "65536": {
+      "arena_malloc_calls": 1,
+      "arena_bytes": 13522272256,
+      "peak_vram_bytes": 13681143808,
+      "gtt_delta_bytes": 0,
+      "pp512_tok_s": 38.73,
+      "pp2048_tok_s": 39.1,
+      "k0_t0_tok_s": 6.42,
+      "hot_k_star_t0_tok_s": 12.64,
+      "k0_t0_6_tok_s": 6.41,
+      "hot_k_star_t0_6_tok_s": 9.93,
+      "avg_power_w": 194.85,
+      "k0_joules_per_tok": 30.3688,
+      "hot_k_star_joules_per_tok": 15.4188
+    }
+  },
+  "pass": true
+}

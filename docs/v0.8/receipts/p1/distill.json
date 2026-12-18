@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "parent_stage4a_sha256": "54124e887a4ddaf55057076b16e30f5736710aabf2156cda241e42696fd828d5",
+  "trunk_distillation": {
+    "best_epoch": 2,
+    "baseline_mode": "stage4a",
+    "history": [
+      {
+        "epoch": 0,
+        "kl": 0.026329384330892935,
+        "flips": 54,
+        "positions": 1536,
+        "baseline_mode": "stage4a",
+        "stage4a": {
+          "kl": 0.026329384330892935,
+          "flips": 54,
+          "positions": 1536
+        },
+        "pure_viterbi": {
+          "kl": 0.02673647421761416,
+          "flips": 55,
+          "positions": 1536
+        }
+      },
+      {
+        "epoch": 1,
+        "kl": 0.025994297189754434,
+        "flips": 53,
+        "positions": 1536
+      },
+      {
+        "epoch": 2,
+        "kl": 0.0257859246848966,
+        "flips": 50,
+        "positions": 1536
+      }
+    ]
+  },
+  "dflash_alignment": {
+    "best_epoch": 2,
+    "history": [
+      {
+        "val_kl": 0.05807049017676036,
+        "val_teacher_slot_acc": 0.8416666666666667,
+        "val_teacher_mean_prefix": 9.75,
+        "val_token_mean_prefix": 1.59375
+      },
+      {
+        "val_kl": 0.057741577373235486,
+        "val_teacher_slot_acc": 0.8458333333333333,
+        "val_teacher_mean_prefix": 9.6875,
+        "val_token_mean_prefix": 1.59375
+      },
+      {
+        "val_kl": 0.05648409961577272,
+        "val_teacher_slot_acc": 0.8458333333333333,
+        "val_teacher_mean_prefix": 9.6875,
+        "val_token_mean_prefix": 1.59375
+      },
+      {
+        "val_kl": 0.05893685239061597,
+        "val_teacher_slot_acc": 0.8458333333333333,
+        "val_teacher_mean_prefix": 9.9375,
+        "val_token_mean_prefix": 1.59375
+      },
+      {
+        "val_kl": 0.0589296489742992,
+        "val_teacher_slot_acc": 0.8395833333333333,
+        "val_teacher_mean_prefix": 9.71875,
+        "val_token_mean_prefix": 1.59375
+      }
+    ],
+    "unpack_audit_all": {
+      "tensors_checked": 456,
+      "bytes_checked": 12933165056,
+      "mismatches": 0
+    },
+    "final_sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+    "final_bytes": 12947632128
+  },
+  "artifact_relpath": "artifacts/Muse-Glimmer-30B-idp-v2-v0.8.pdx",
+  "artifact_sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+  "artifact_bytes": 12947632128,
+  "elapsed_s": 2059.4,
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-17T21:58:09.874340+00:00",
+    "stage": "v8_p1_distill",
+    "pid": 364302,
+    "vm_hwm_bytes": 34290319360,
+    "vm_rss_bytes": 11451928576,
+    "rss_anon_bytes": 10565177344,
+    "peak_observed_rss_anon_bytes": 10565177344,
+    "rss_file_pagecache_bytes": 658309120,
+    "rss_shmem_bytes": 228442112,
+    "ru_maxrss_bytes": 34290319360,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

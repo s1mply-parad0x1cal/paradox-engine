@@ -197,13 +197,23 @@ impl Renderer {
             if let Turn::Done(t) = turn {
                 if inst.encoder() {
                     if invert {
-                        let values = [
+                        let mut values = vec![
                             ("Input", format!("{} tokens", t.prompt_tokens)),
                             ("Duration", format!("{:.2} ms", t.ms)),
                             ("Latency p95", format!("{:.2} ms", t.p95_ms)),
                             ("Throughput", format!("{:.2} vectors/s", t.vectors_s)),
                             ("Energy", if t.metered && !aborted { format!("{:.4} J/vec", t.j_per_vec) } else { "—".into() }),
                         ];
+                        if t.visual_tokens > 0 {
+                            values[0] = (
+                                "Input / N_vis",
+                                format!("{} tok  ·  N_vis {}", t.prompt_tokens, t.visual_tokens),
+                            );
+                            values[4] = (
+                                "ViT / Energy",
+                                format!("{:.1} ms  ·  {:.3} J/img", t.vit_ms, t.j_per_image),
+                            );
+                        }
                         for (n, (name, value)) in values.iter().enumerate() {
                             let row = area(x, text_y + 42 + 27 * n as i32, width, 26);
                             self.label(pm, row, name, 13., Sans, INVERT_SLATE_RGBA, -1);
@@ -260,23 +270,51 @@ impl Renderer {
     }
 
     fn receipt(&mut self, pm: &mut PixmapMut<'_>, a: Area, turn: Turn<'_>, inst: &InstanceState) {
-        let (prompt, prefix, output, energy, info, hist, k) = match turn {
-            Turn::Done(t) => (
-                format!("{} tokens  ·  {:.0} t/s", t.prompt_tokens, t.pp_tok_s),
-                format!("{} cached  ·  {:.1}%", t.cached_tokens, t.prefix_reuse_pct),
-                format!("{} steps  ·  {}", t.steps, t.finish_reason),
-                format!("{:.1} J  ·  {:.2} J/tok", t.total_joules, t.j_per_tok),
-                format!("{}  ·  {} B", t.ring_pos, t.pdxe_h2d_bytes),
-                t.k_hist,
-                t.spec_k,
-            ),
+        let (prompt, prefix, output, energy, row5_name, row5_val, hist, k) = match turn {
+            Turn::Done(t) => {
+                let r5 = if t.visual_tokens > 0 {
+                    let vit_info = if t.images_encoded > 0 {
+                        format!("N_vis {} · {:.1} ms · {:.2} J/img", t.visual_tokens, t.vit_ms, t.j_per_image)
+                    } else {
+                        format!("N_vis {} · cached ({})", t.visual_tokens, t.images_cached)
+                    };
+                    ("Vision (.pdxv)", vit_info)
+                } else if inst.beacon.chat_family == "muse_atem" {
+                    let ch = if !t.last_tool_name.is_empty() {
+                        format!("to={}", t.last_tool_name)
+                    } else if t.atem_to_self {
+                        "to=self".to_string()
+                    } else {
+                        "to=user".to_string()
+                    };
+                    let eff = if t.reasoning_effort.is_empty() { "medium" } else { t.reasoning_effort.as_str() };
+                    ("ATEM / Ring", format!("{eff} · {ch} · {}", t.ring_pos))
+                } else {
+                    ("Ring  /  Engram H2D", format!("{}  ·  {} B", t.ring_pos, t.pdxe_h2d_bytes))
+                };
+                (
+                    format!("{} tokens  ·  {:.0} t/s", t.prompt_tokens, t.pp_tok_s),
+                    format!("{} cached  ·  {:.1}%", t.cached_tokens, t.prefix_reuse_pct),
+                    format!("{} steps  ·  {}", t.steps, t.finish_reason),
+                    format!("{:.1} J  ·  {:.2} J/tok", t.total_joules, t.j_per_tok),
+                    r5.0,
+                    r5.1,
+                    t.k_hist.as_slice(),
+                    t.spec_k,
+                )
+            }
             Turn::Live(t) => (
                 format!("{} tokens", t.prompt_tokens),
                 "Pending".into(),
                 format!("{} steps", t.steps),
                 format!("{:.2} J/tok", inst.inst_j_per_tok),
-                format!("{}  ·  {} B", inst.ring_pos, t.pdxe_h2d_total),
-                t.k_hist,
+                if t.visual_tokens > 0 { "Vision (.pdxv)" } else { "Ring  /  Engram H2D" },
+                if t.visual_tokens > 0 {
+                    format!("N_vis {} · {}", t.visual_tokens, inst.ring_pos)
+                } else {
+                    format!("{}  ·  {} B", inst.ring_pos, t.pdxe_h2d_total)
+                },
+                t.k_hist.as_slice(),
                 t.spec_k,
             ),
         };
@@ -286,7 +324,7 @@ impl Renderer {
             ("Prefix reused", prefix),
             ("Output", output),
             ("Energy", energy),
-            ("Ring  /  Engram H2D", info),
+            (row5_name, row5_val),
         ]
         .into_iter()
         .enumerate()
@@ -300,17 +338,23 @@ impl Renderer {
         }
         if w != a.w {
             let x = a.x + w + 26;
-            self.label(pm, area(x, a.y, 170, 24), "Drafts per step", 12., Sans, INVERT_SLATE_RGBA, -1);
+            let bins = (k as usize + 1).min(16).max(hist.len().min(16));
+            let hdr_txt = if inst.beacon.spec_mode == "MTP_DFLASH_16" {
+                "DFlash block accept"
+            } else {
+                "Drafts per step"
+            };
+            self.label(pm, area(x, a.y, 170, 24), hdr_txt, 12., Sans, INVERT_SLATE_RGBA, -1);
             let max = hist.iter().max().copied().unwrap_or(0).max(1);
-            let step = 168 / (k.min(8) + 1) as i32;
-            for (n, value) in hist.iter().take(k.min(8) as usize + 1).enumerate() {
+            let step = (168 / bins.max(1) as i32).max(9);
+            for (n, value) in hist.iter().take(bins).enumerate() {
                 let h = (*value as f32 / max as f32 * 74.) as i32;
-                self.rect(pm, area(x + n as i32 * step, a.y + 107 - h, step - 3, h), INVERT_CYAN_RGBA);
+                self.rect(pm, area(x + n as i32 * step, a.y + 107 - h, (step - 2).max(2), h), INVERT_CYAN_RGBA);
                 self.label(
                     pm,
-                    area(x + n as i32 * step, a.y + 110, step - 3, 18),
+                    area(x + n as i32 * step, a.y + 110, (step - 2).max(8), 18),
                     &n.to_string(),
-                    11.,
+                    if bins > 10 { 9. } else { 11. },
                     Mono,
                     INVERT_SLATE_RGBA,
                     0,

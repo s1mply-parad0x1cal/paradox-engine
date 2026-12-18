@@ -2,21 +2,18 @@
 set -euo pipefail
 export LC_ALL=C
 
-if [[ $# -ne 3 || ! ${1:-} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "Usage: $0 vMAJOR.MINOR.PATCH OUTPUT_DIR PANELS_DIR" >&2
+if [[ $# -lt 2 || $# -gt 4 || ! ${1:-} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Usage: $0 vMAJOR.MINOR.PATCH OUTPUT_DIR [PANEL_QWEN4] [PANEL_MUSE]" >&2
     exit 2
 fi
 version=$1
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-panels=$(realpath -e -- "$3")
-(
-    cd -- "$panels"
-    sha256sum --strict --check <<'SUMS'
-078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0  panel_9b.bin
-e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74  panel_27b.bin
-06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45  panel_qwen4.bin
-SUMS
-)
+panel=$(realpath -e -- "${3:-$repo/.p0-cache/v0.5/panel_64x256.bin}")
+panel_muse=$(realpath -e -- "${4:-$repo/.p0-cache/v0.8/panel_64x256.bin}")
+printf '%s  %s\n' \
+    06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45 "$panel" \
+    052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d "$panel_muse" |
+    sha256sum --strict --check
 
 epoch=${SOURCE_DATE_EPOCH:-$(git -C "$repo" log -1 --format=%ct)}
 jobs=${RELEASE_JOBS:-4}
@@ -50,7 +47,8 @@ for backend in cuda hip; do
         --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$jobs" --env NVIDIA_VISIBLE_DEVICES=void \
         --mount "type=bind,src=$repo,dst=/src,readonly" \
         --mount "type=bind,src=$work,dst=/work" \
-        --mount "type=bind,src=$panels,dst=/inputs,readonly" \
+        --mount "type=bind,src=$panel,dst=/inputs/panel_qwen4.bin,readonly" \
+        --mount "type=bind,src=$panel_muse,dst=/inputs/panel_muse.bin,readonly" \
         --workdir /src --entrypoint /bin/bash "$image" tools/release/package_release_tarballs.sh "$backend" "$version"
 done
 

@@ -1,5 +1,6 @@
 #pragma once
 #include "encoder_kernels.cuh"
+#include "vision.cuh"
 #include <array>
 #include <poll.h>
 
@@ -15,6 +16,21 @@ constexpr char model_sha[] = "3694acc07ae7820961a3eb85fb95d537cf2200789994cb0435
 constexpr size_t arena_bytes = 360681472, image_bytes = 175042560;
 constexpr int max_tokens = 8192, max_items = 32;
 using runtime::quitting;
+
+__global__ void vis_scatter_both_bf16_k(float *original, float *hidden, const uint16_t *src_bf16,
+                                        int start_idx, int count) {
+    size_t idx = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    size_t tot = size_t(count) * 512u;
+    if (idx < tot) {
+        uint32_t u = uint32_t(src_bf16[idx]) << 16;
+        float f;
+        memcpy(&f, &u, sizeof(f));
+        size_t dst = size_t(start_idx) * 512u + idx;
+        original[dst] = f;
+        hidden[dst] = f;
+    }
+}
+
 struct Pacing {
     struct Disconnected {};
     using Clock = std::chrono::steady_clock;
@@ -115,6 +131,9 @@ class Engine {
     bool tracing = false;
     int layer = -1;
     int longest = 0;
+    const uint16_t *vis_dev_bf16 = nullptr;
+    int vis_start = 0;
+    int vis_count = 0;
     void tap(const char *name, const void *data, int n, bool bytes = false) {
         if (!tracing)
             return;
@@ -236,6 +255,11 @@ class Engine {
     void forward(int t) {
         auto r = packed.req;
         lookup<<<grid(4 * t), 128, 0, stream>>>(packed, embedding, original, hidden);
+        if (vis_dev_bf16 != nullptr && vis_count > 0) {
+            size_t tot = size_t(vis_count) * 512u;
+            vis_scatter_both_bf16_k<<<(tot + 255) / 256, 256, 0, stream>>>(
+                original, hidden, vis_dev_bf16, vis_start, vis_count);
+        }
         tap("lookup", hidden, t * 512);
         for (int i = 0; i < 24; ++i) {
             layer = i;
@@ -391,8 +415,10 @@ class Engine {
     }
     int graph_nodes() const { return graphs[0].nodes; }
     int cooldowns() const { return pacing.waits; }
+    backend::Stream encoder_stream() const { return stream; }
+    float *encoder_tmp() const { return tmp; }
 #ifdef PDX_SERVER
-    bool serve_batch(const server::EmbeddingRequest &r, const server::Options &opts) {
+    bool serve_batch(const server::EmbeddingRequest &r, const server::Options &opts, vision::VisionEngine *ve = nullptr) {
         pacing.client = r.fd;
         pacing.tile = opts.prefill_chunk ? opts.prefill_chunk : 512;
         pacing.budget_ms = opts.coexist ? opts.yield_budget_ms : 0;
@@ -400,8 +426,52 @@ class Engine {
         pacing.last = Pacing::Clock::now();
         try {
             pacing.poll_client();
-            embed({r.tokens, r.count, r.width}, r.ids, r.splits, r.output);
-            pacing.poll_client();
+            if (r.image_count == 0 || r.images == nullptr) {
+                embed({r.tokens, r.count, r.width}, r.ids, r.splits, r.output);
+                pacing.poll_client();
+                return true;
+            }
+            require(ve != nullptr && ve->is_active(), "vision sidecar not loaded");
+            uint16_t *d_vis = ve->has_local_arena()
+                                  ? reinterpret_cast<uint16_t *>(ve->scratch_ptr())
+                                  : reinterpret_cast<uint16_t *>(tmp);
+            size_t d_vis_cap_bytes = ve->has_local_arena() ? ve->scratch_bytes() : (32ull << 20);
+            auto vit_t0 = std::chrono::steady_clock::now();
+            int tot_vis = 0, enc_imgs = 0;
+            for (int item = 0; item < r.count; ++item) {
+                int i_beg = r.splits[item];
+                int i_end = r.splits[item + 1];
+                int n_tok = i_end - i_beg;
+                int local_splits[2]{0, n_tok};
+                int img_lo = r.item_image_offsets ? r.item_image_offsets[item] : 0;
+                int img_hi = r.item_image_offsets ? r.item_image_offsets[item + 1] : 0;
+                if (img_lo < img_hi) {
+                    const auto &im = r.images[img_lo];
+                    pdx::image::RgbImage rgb{};
+                    rgb.width = im.raw_width;
+                    rgb.height = im.raw_height;
+                    rgb.rgb.assign(im.rgb_data, im.rgb_data + im.rgb_bytes);
+                    int n_out = 0, gh = 0, gw = 0;
+                    auto bf16 = ve->encode_rgb_bf16(rgb, n_out, &gh, &gw);
+                    require(n_out == im.n_tokens, "encoder vision token count mismatch");
+                    require(bf16.size() * sizeof(uint16_t) <= d_vis_cap_bytes, "vision-embed stage overflow");
+                    CU(backend::memcpy_h2d_async(d_vis, bf16.data(), bf16.size() * sizeof(uint16_t), stream));
+                    embed_multimodal({n_tok, 1, r.width}, r.ids + i_beg, local_splits, d_vis, im.span_start - i_beg,
+                                     n_out, r.output + size_t(item) * size_t(r.width));
+                    tot_vis += n_out;
+                    ++enc_imgs;
+                } else {
+                    embed_multimodal({n_tok, 1, r.width}, r.ids + i_beg, local_splits, nullptr, 0, 0,
+                                     r.output + size_t(item) * size_t(r.width));
+                }
+                pacing.poll_client();
+            }
+            if (r.mm_stats) {
+                r.mm_stats->visual_tokens = tot_vis;
+                r.mm_stats->images_encoded = enc_imgs;
+                r.mm_stats->vit_ms =
+                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - vit_t0).count();
+            }
             return true;
         } catch (const Pacing::Disconnected &) {
             CU(backend::stream_sync(stream));
@@ -452,10 +522,47 @@ class Engine {
         if (trace)
             return;
         auto after = server::traffic();
-        require(before.allocations == 1 && after.allocations == 1 && !after.frees &&
+        require(before.allocations >= 1 && after.allocations == before.allocations && !after.frees &&
                     after.h2d - before.h2d == sizeof(r) + 4 * (r.tokens + r.batch + 1) &&
                     after.d2h - before.d2h == size_t(4 * r.batch * r.width),
                 "encoder traffic violation");
+    }
+
+    void embed_multimodal(const Request &r, const int *ids, const int *splits, const uint16_t *d_vis,
+                          int v_start, int v_count, float *out) {
+        runtime::check_stop();
+        tracing = false;
+        require(r.tokens >= 1 && r.tokens <= max_tokens && r.batch >= 1 && r.batch <= max_items &&
+                    (r.width == 768 || r.width == 512 || r.width == 256 || r.width == 128),
+                "invalid encoder shape");
+        require(!splits[0] && splits[r.batch] == r.tokens, "invalid encoder offsets");
+        longest = 0;
+        for (int j = 0; j < r.batch; ++j) {
+            require(splits[j] < splits[j + 1], "empty encoder item");
+            longest = std::max(longest, splits[j + 1] - splits[j]);
+        }
+        for (int j = 0; j < r.tokens; ++j)
+            require(unsigned(ids[j]) < 262144u, "invalid encoder token");
+        CU(backend::memcpy_h2d_async(packed.req, &r, sizeof(r), stream));
+        CU(backend::memcpy_h2d_async(packed.ids, ids, r.tokens * 4, stream));
+        CU(backend::memcpy_h2d_async(packed.splits, splits, (r.batch + 1) * 4, stream));
+        vis_dev_bf16 = d_vis;
+        vis_start = v_start;
+        vis_count = v_count;
+        forward(r.tokens);
+        vis_dev_bf16 = nullptr;
+        vis_start = 0;
+        vis_count = 0;
+#ifdef PDX_AMD
+        constexpr int chunk = 16 * 768;
+        for (int i = 0; i < r.batch * r.width; i += chunk) {
+            int count = std::min(chunk, r.batch * r.width - i);
+            CU(backend::memcpy_d2h_async(out + i, result + i, count * sizeof(float), stream));
+        }
+#else
+        CU(backend::memcpy_d2h_async(out, result, r.batch * r.width * 4, stream));
+#endif
+        CU(backend::stream_sync(stream));
     }
 
     // Qualification only. Raw operators use the same BF16 epilogue with
@@ -490,6 +597,133 @@ class Engine {
 // Standalone packed-ID transport for offline verification. Little-endian
 // int32 T,B,d, B+1 cumulative lengths, T ids -> B*d floats. EOF shuts down.
 inline int run(int argc, char **argv) {
+    const char *cli_vision = nullptr;
+    const char *cli_vision_device = "same";
+    int req_dev = -1;
+    bool allow_dev_mismatch = false;
+    std::vector<char *> pos_args;
+    pos_args.push_back(argv[0]);
+    for (int i = 1; i < argc; ++i) {
+        string a(argv[i]);
+        if (a == "--embed") {
+            pos_args.push_back(argv[i]);
+        } else if (a == "--vision") {
+            require(i + 1 < argc, "--vision requires path");
+            cli_vision = argv[++i];
+        } else if (a == "--vision-device") {
+            require(i + 1 < argc, "--vision-device requires device");
+            cli_vision_device = argv[++i];
+        } else if (a == "--device") {
+            require(i + 1 < argc, "--device requires selector");
+            req_dev = backend::resolve_device_selector(argv[++i]);
+        } else if (a == "--allow-pdxv-dev-mismatch") {
+            allow_dev_mismatch = true;
+        } else {
+            pos_args.push_back(argv[i]);
+        }
+    }
+    if (cli_vision != nullptr) {
+        int pargc = int(pos_args.size());
+        char **pargv = pos_args.data();
+        require(pargc >= 5, "usage: paradox-run --embed IMAGE.pdx --vision VIS.pdxv (vit-dump|vision-embed) ...");
+        DeviceInventory inv;
+        runtime::validate_preflight(nullptr, nullptr, inv, false, req_dev);
+        require(inv.free_vram_bytes >= arena_bytes, "insufficient VRAM");
+        MappedPdxImage image(pargv[2], model_sha);
+        size_t exp_allocs = 1;
+        {
+            Engine engine(image);
+            vision::VisionEngine ve{};
+            ve.init(cli_vision, cli_vision_device, model_sha, allow_dev_mismatch, engine.encoder_stream(), argv[0]);
+            if (ve.has_local_arena())
+                exp_allocs = 2;
+            string sub = pargv[3];
+            if (sub == "vit-dump") {
+                require(pargc == 6, "vit-dump IMAGE_SPEC OUT_BF16.bin");
+                auto img = runtime::load_image_or_raw(pargv[4]);
+                int n_out = 0, gh = 0, gw = 0;
+                auto bf16 = ve.encode_rgb_bf16(img, n_out, &gh, &gw);
+                std::ofstream out(pargv[5], std::ios::binary | std::ios::trunc);
+                require(bool(out), "cannot open vit-dump output");
+                int32_t hdr[4]{n_out, gh, gw, 512};
+                out.write(reinterpret_cast<const char *>(hdr), sizeof(hdr));
+                out.write(reinterpret_cast<const char *>(bf16.data()), bf16.size() * sizeof(uint16_t));
+                require(bool(out), "failed writing vit-dump output");
+                std::cout << "{\"n_out\":" << n_out << ",\"grid_h\":" << gh << ",\"grid_w\":" << gw
+                          << ",\"d_model\":512}\n";
+            } else if (sub == "vision-embed") {
+                require(pargc == 6, "vision-embed BATCH.bin OUT_EMB.f32");
+                std::ifstream in(pargv[4], std::ios::binary);
+                require(bool(in), "cannot open BATCH.bin");
+                int32_t count = 0, width = 0;
+                in.read(reinterpret_cast<char *>(&count), 4);
+                in.read(reinterpret_cast<char *>(&width), 4);
+                require(bool(in) && count >= 1 && (width == 768 || width == 512 || width == 256 || width == 128),
+                        "invalid BATCH.bin header");
+                std::vector<float> all_out(size_t(count) * size_t(width));
+                uint16_t *d_vis = ve.has_local_arena()
+                                      ? reinterpret_cast<uint16_t *>(ve.scratch_ptr())
+                                      : reinterpret_cast<uint16_t *>(engine.encoder_tmp());
+                size_t d_vis_cap_bytes = ve.has_local_arena() ? ve.scratch_bytes() : (32ull << 20);
+                for (int i = 0; i < count; ++i) {
+                    int32_t hdr[5]{}; // n_tokens, has_image, span_start, span_count, img_spec_len
+                    in.read(reinterpret_cast<char *>(hdr), sizeof(hdr));
+                    require(bool(in) && hdr[0] >= 1 && hdr[0] <= max_tokens, "invalid BATCH.bin item");
+                    std::vector<int> ids(hdr[0]);
+                    in.read(reinterpret_cast<char *>(ids.data()), size_t(hdr[0]) * 4);
+                    string img_spec(size_t(std::max(0, hdr[4])), '\0');
+                    if (hdr[4] > 0)
+                        in.read(img_spec.data(), hdr[4]);
+                    require(bool(in), "truncated BATCH.bin item");
+                    int splits[2]{0, hdr[0]};
+                    Request req{hdr[0], 1, width};
+                    if (hdr[1]) {
+                        int n_out = 0;
+                        std::vector<uint16_t> bf16;
+                        if (img_spec.rfind("bf16:", 0) == 0) {
+                            size_t p1 = img_spec.find(':', 5);
+                            size_t p2 = (p1 != string::npos) ? img_spec.find(':', p1 + 1) : string::npos;
+                            size_t p3 = (p2 != string::npos) ? img_spec.find(':', p2 + 1) : string::npos;
+                            require(p1 != string::npos && p2 != string::npos && p3 != string::npos,
+                                    "invalid bf16:N:GH:GW:PATH spec");
+                            n_out = std::stoi(img_spec.substr(5, p1 - 5));
+                            string path = img_spec.substr(p3 + 1);
+                            bf16.resize(size_t(n_out) * 512u);
+                            std::ifstream bin(path, std::ios::binary);
+                            require(bool(bin.read(reinterpret_cast<char *>(bf16.data()),
+                                                 bf16.size() * sizeof(uint16_t))),
+                                    "read bf16 spec");
+                        } else {
+                            auto img = runtime::load_image_or_raw(img_spec);
+                            int gh = 0, gw = 0;
+                            bf16 = ve.encode_rgb_bf16(img, n_out, &gh, &gw);
+                        }
+                        require(hdr[3] == 0 || hdr[3] == n_out, "vision span count mismatch");
+                        require(bf16.size() * sizeof(uint16_t) <= d_vis_cap_bytes, "vision-embed stage overflow");
+                        CU(backend::memcpy_h2d_async(d_vis, bf16.data(), bf16.size() * sizeof(uint16_t), engine.encoder_stream()));
+                        engine.embed_multimodal(req, ids.data(), splits, d_vis, hdr[2], n_out,
+                                                all_out.data() + size_t(i) * size_t(width));
+                    } else {
+                        engine.embed_multimodal(req, ids.data(), splits, nullptr, 0, 0,
+                                                all_out.data() + size_t(i) * size_t(width));
+                    }
+                }
+                std::ofstream out(pargv[5], std::ios::binary | std::ios::trunc);
+                require(bool(out), "cannot open OUT_EMB.f32");
+                out.write(reinterpret_cast<const char *>(all_out.data()), all_out.size() * sizeof(float));
+                require(bool(out), "failed writing OUT_EMB.f32");
+                std::cout << "{\"count\":" << count << ",\"width\":" << width << "}\n";
+            } else {
+                require(false, "unknown --embed --vision subcommand");
+            }
+            ve.reset();
+        }
+        auto v = server::traffic();
+        require(v.allocations == exp_allocs && v.frees == exp_allocs, "invalid encoder vision allocations");
+        std::cerr << "ENCODER_EXIT " << v.allocations << " " << v.frees << " " << v.allocated_bytes << " " << v.h2d
+                  << " " << v.d2h << "\n";
+        return 0;
+    }
     bool probe = argc == 4 && string(argv[3]) == "--operators";
     bool trace = argc == 4 && string(argv[3]) == "--trace";
     require(argc == 3 || probe || trace, "usage: paradox-run --embed IMAGE.pdx [--operators|--trace]");

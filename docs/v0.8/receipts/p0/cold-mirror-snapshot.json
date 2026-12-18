@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "mode": "pull",
+  "metadata_only": true,
+  "subcomponent": "all",
+  "apache_only": false,
+  "disk_budget": {
+    "dest_probe_root": "<HOME>/Projects/paradox-engine",
+    "free_bytes": 943270727680,
+    "free_gib": 878.489,
+    "needed_bytes": 166390872,
+    "needed_mib": 158.683,
+    "reserve_bytes": 34359738368,
+    "reserve_gib": 32.0,
+    "ok": true
+  },
+  "total_downloaded_bytes": 166390872,
+  "total_downloaded_mib": 158.683,
+  "entries": [
+    {
+      "schema_version": 1,
+      "model_id": "Muse-Glimmer-30B",
+      "repo": "meta-models/Muse-Glimmer-30B",
+      "hf_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 10,
+      "downloaded_bytes": 28393377,
+      "remote_lfs_shard_count": 3,
+      "remote_all_bytes": 59581831504,
+      "notes": [],
+      "slug": "meta-models__Muse-Glimmer-30B@1297fd7dfeac"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Muse-Glimmer-30B-assistant",
+      "repo": "meta-models/Muse-Glimmer-30B-assistant",
+      "hf_revision": "c676cce91658f9568aaf264a416211e2782735b7",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 4,
+      "downloaded_bytes": 35198,
+      "remote_lfs_shard_count": 1,
+      "remote_all_bytes": 5112013325,
+      "notes": [],
+      "slug": "meta-models__Muse-Glimmer-30B-assistant@c676cce91658"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Qwen3.5-2B",
+      "repo": "Qwen/Qwen3.5-2B",
+      "hf_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 11,
+      "downloaded_bytes": 23050965,
+      "remote_lfs_shard_count": 2,
+      "remote_all_bytes": 4571274023,
+      "notes": [],
+      "slug": "Qwen__Qwen3.5-2B@15852e8c1636"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Qwen3.5-9B",
+      "repo": "Qwen/Qwen3.5-9B",
+      "hf_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 11,
+      "downloaded_bytes": 23081211,
+      "remote_lfs_shard_count": 5,
+      "remote_all_bytes": 19329393661,
+      "notes": [],
+      "slug": "Qwen__Qwen3.5-9B@c20223623576"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Qwen3.5-27B",
+      "repo": "Qwen/Qwen3.5-27B",
+      "hf_revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 12,
+      "downloaded_bytes": 23144010,
+      "remote_lfs_shard_count": 12,
+      "remote_all_bytes": 55586168012,
+      "notes": [],
+      "slug": "Qwen__Qwen3.5-27B@81a287ca484a"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Qwen4-35B-A3B",
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "hf_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 21,
+      "downloaded_bytes": 29009270,
+      "remote_lfs_shard_count": 35,
+      "remote_all_bytes": 113675734170,
+      "notes": [],
+      "slug": "Qwen__Qwen4-35B-A3B@c93e56b88723"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "embeddinggemma-2",
+      "repo": "google/embeddinggemma-2",
+      "hf_revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 13,
+      "downloaded_bytes": 36894038,
+      "remote_lfs_shard_count": 3,
+      "remote_all_bytes": 1525810627,
+      "notes": [],
+      "slug": "google__embeddinggemma-2@f9972ac22e69"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "gemma-4-12B",
+      "repo": "google/gemma-4-12B",
+      "hf_revision": "1a2c7729392586f5ecddae8807ee2ef741eabb9a",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 5,
+      "downloaded_bytes": 35226,
+      "remote_lfs_shard_count": 2,
+      "remote_all_bytes": 23951743915,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "google__gemma-4-12B@1a2c77293925"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "gemma-4-12B-it",
+      "repo": "google/gemma-4-12B-it",
+      "hf_revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 6,
+      "downloaded_bytes": 56321,
+      "remote_lfs_shard_count": 2,
+      "remote_all_bytes": 23951764514,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "google__gemma-4-12B-it@43c9d014b231"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "gemma-4-26B-A4B-it",
+      "repo": "google/gemma-4-26B-A4B-it",
+      "hf_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 7,
+      "downloaded_bytes": 158652,
+      "remote_lfs_shard_count": 3,
+      "remote_all_bytes": 51644340088,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "google__gemma-4-26B-A4B-it@4d7ae4984b7d"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "gemma-4-31B",
+      "repo": "google/gemma-4-31B",
+      "hf_revision": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 6,
+      "downloaded_bytes": 154995,
+      "remote_lfs_shard_count": 3,
+      "remote_all_bytes": 62578664883,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "google__gemma-4-31B@5bbc2fb1c1b2"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "gemma-4-31B-it",
+      "repo": "google/gemma-4-31B-it",
+      "hf_revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 7,
+      "downloaded_bytes": 176492,
+      "remote_lfs_shard_count": 3,
+      "remote_all_bytes": 62578686256,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "google__gemma-4-31B-it@842da3794eaa"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Inkling-2-Mini",
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "hf_revision": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 9,
+      "downloaded_bytes": 256364,
+      "remote_lfs_shard_count": 4,
+      "remote_all_bytes": 20191645983,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "thinkingmachines__Inkling-2-Mini@5703cc202c34"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Mellum2.1-12B-A2.5B-Thinking",
+      "repo": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
+      "hf_revision": "92ddae9fc7665e9f801d141d2e5a6b2caf2460c4",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 7,
+      "downloaded_bytes": 550924,
+      "remote_lfs_shard_count": 6,
+      "remote_all_bytes": 24308363005,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "JetBrains__Mellum2.1-12B-A2.5B-Thinking@92ddae9fc766"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Mellum2.1-12B-A2.5B-Instruct-MTP",
+      "repo": "JetBrains/Mellum2.1-12B-A2.5B-Instruct-MTP",
+      "hf_revision": "6eab285690cb330c4ee9f10056819cb3ae329b01",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 7,
+      "downloaded_bytes": 569297,
+      "remote_lfs_shard_count": 7,
+      "remote_all_bytes": 25165167654,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "JetBrains__Mellum2.1-12B-A2.5B-Instruct-MTP@6eab285690cb"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "Ternary-Bonsai-2.5-27B-GGUF",
+      "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "hf_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 2,
+      "downloaded_bytes": 46061,
+      "remote_lfs_shard_count": 8,
+      "remote_all_bytes": 44118190664,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "prism-ml__Ternary-Bonsai-2.5-27B-GGUF@28a7093cc25b"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "LFM2.5-24B-A2B",
+      "repo": "LiquidAI/LFM2.5-24B-A2B",
+      "hf_revision": "3dc4cd09c9a2a99e1e819693e79d3aba5e9bb4f2",
+      "license": "lfm1.0",
+      "apache_2_0": false,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 7,
+      "downloaded_bytes": 744562,
+      "remote_lfs_shard_count": 15,
+      "remote_all_bytes": 47964603149,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "LiquidAI__LFM2.5-24B-A2B@3dc4cd09c9a2"
+    },
+    {
+      "schema_version": 1,
+      "model_id": "LFM2.5-8B-A1B",
+      "repo": "LiquidAI/LFM2.5-8B-A1B",
+      "hf_revision": "dd83f5cb02aa2938b66bba9a9998d38d0517c1f3",
+      "license": "lfm1.0",
+      "apache_2_0": false,
+      "metadata_only": true,
+      "subcomponent": "all",
+      "downloaded_files": 6,
+      "downloaded_bytes": 33909,
+      "remote_lfs_shard_count": 2,
+      "remote_all_bytes": 16953948182,
+      "notes": [
+        "Preservation metadata-only: large tokenizer vocab blobs pinned via REMOTE_SHARDS.SHA256SUMS"
+      ],
+      "slug": "LiquidAI__LFM2.5-8B-A1B@dd83f5cb02aa"
+    }
+  ]
+}

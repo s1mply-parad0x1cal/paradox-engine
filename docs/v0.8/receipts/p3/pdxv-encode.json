@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "sidecars": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "pdxv_filename": "EmbeddingGemma-2-270M-vision-v0.8.pdxv",
+      "sha256": "883754462bf34927ab21f3b8b643fa5bbfbe5cae781b4b63bd37751bd9e14ac7",
+      "file_bytes": 151007232,
+      "vision_arena_bytes": 218116096,
+      "within_frozen_ledger": true,
+      "unpack_mismatches": 0,
+      "mean_cosine": 0.9971343236369979,
+      "p01_cosine": 0.9889988958835602,
+      "min_cosine": 0.9312402009963989,
+      "image_pooled_mean_cosine": 0.9994083866477013,
+      "vs_bf16_vit": {
+        "mean_cosine": 0.9970273990616024,
+        "p01_cosine": 0.9863474726676941,
+        "min_cosine": 0.9238386750221252
+      },
+      "pass_cosine_0995_0985": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "pdxv_filename": "Qwen3.5-2B-vision-v0.8.pdxv",
+      "sha256": "af4c6a69caf2452946a440c20aa720b45698cada436b80541ade9518675b9e24",
+      "file_bytes": 261128192,
+      "vision_arena_bytes": 395345920,
+      "within_frozen_ledger": true,
+      "unpack_mismatches": 0,
+      "mean_cosine": 0.9974149180002182,
+      "p01_cosine": 0.9582939183712006,
+      "min_cosine": 0.515637993812561,
+      "image_pooled_mean_cosine": 0.9999136840924621,
+      "vs_bf16_vit": {
+        "mean_cosine": 0.9937033610992462,
+        "p01_cosine": 0.8668264102935791,
+        "min_cosine": 0.24768313765525818
+      },
+      "pass_cosine_0995_0985": false
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "pdxv_filename": "Qwen3.5-9B-vision-v0.8.pdxv",
+      "sha256": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316",
+      "file_bytes": 358699008,
+      "vision_arena_bytes": 492916736,
+      "within_frozen_ledger": true,
+      "unpack_mismatches": 0,
+      "mean_cosine": 0.9988040492126027,
+      "p01_cosine": 0.9886281627416611,
+      "min_cosine": 0.7307993173599243,
+      "image_pooled_mean_cosine": 0.9997777733951807,
+      "vs_bf16_vit": {
+        "mean_cosine": 0.9983731109484937,
+        "p01_cosine": 0.9788761383295059,
+        "min_cosine": 0.7632734179496765
+      },
+      "pass_cosine_0995_0985": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "pdxv_filename": "Qwen3.5-27B-vision-v0.8.pdxv",
+      "sha256": "966fbd53efd0da3f6c0b75a528e8025c48958fedc2bf9b9db00d200b1579e92b",
+      "file_bytes": 362315776,
+      "vision_arena_bytes": 496533504,
+      "within_frozen_ledger": true,
+      "unpack_mismatches": 0,
+      "mean_cosine": 0.9998593324197913,
+      "p01_cosine": 0.9986765718460083,
+      "min_cosine": 0.9328848719596863,
+      "image_pooled_mean_cosine": 0.9999865563586354,
+      "vs_bf16_vit": {
+        "mean_cosine": 0.9997845107279484,
+        "p01_cosine": 0.9975488454103469,
+        "min_cosine": 0.887634813785553
+      },
+      "pass_cosine_0995_0985": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "pdxv_filename": "Qwen4-35B-A3B-vision-v0.8.pdxv",
+      "sha256": "d109adf0ca2d1235cca82ff33929181b138823169f35bb7d35185e284ed5ba95",
+      "file_bytes": 351473664,
+      "vision_arena_bytes": 485691392,
+      "within_frozen_ledger": true,
+      "unpack_mismatches": 0,
+      "mean_cosine": 0.9992203531212777,
+      "p01_cosine": 0.9900045311450958,
+      "min_cosine": 0.84302818775177,
+      "image_pooled_mean_cosine": 0.9998706318438053,
+      "vs_bf16_vit": {
+        "mean_cosine": 0.9985272237902167,
+        "p01_cosine": 0.9801235765218734,
+        "min_cosine": 0.5007421970367432
+      },
+      "pass_cosine_0995_0985": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "pdxv_filename": "Muse-Glimmer-30B-vision-v0.8.pdxv",
+      "sha256": "bea3a4b363aa83b1d8bd5697c819f57560dcbf39f5b375b3190f1de847de5a0a",
+      "file_bytes": 1019559936,
+      "vision_arena_bytes": 1187332096,
+      "within_frozen_ledger": true,
+      "unpack_mismatches": 0,
+      "mean_cosine": 0.9936292904686118,
+      "p01_cosine": 0.9364381599426269,
+      "min_cosine": 0.7458835244178772,
+      "image_pooled_mean_cosine": 0.99973014742136,
+      "vs_bf16_vit": {
+        "mean_cosine": 0.9931561509898865,
+        "p01_cosine": 0.9297889041900634,
+        "min_cosine": 0.7347458600997925
+      },
+      "pass_cosine_0995_0985": false
+    }
+  ],
+  "parent_sha_negative_test": {
+    "rejected_without_override": true,
+    "allowed_with_dev_flag": true,
+    "dev_flag_traffic": {
+      "allocations": 2,
+      "frees": 2,
+      "allocated_bytes": 5564796928
+    }
+  },
+  "all_unpack_zero": true,
+  "all_within_ledger": true
+}

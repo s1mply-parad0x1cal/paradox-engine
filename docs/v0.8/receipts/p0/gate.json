@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "phase": "V8-P0",
+  "gate": "Gate V8-P0",
+  "status": "PASS",
+  "branch": "feat/v0.8.0-muse-glimmer-pdxv",
+  "base_commit_short": "0854b3d",
+  "p0_checks": {
+    "frozen_paths_diff_empty": true,
+    "host_gcc_warnings": 0,
+    "fuzz_asan_ubsan_250k_pass": true,
+    "ten_target_zero_spill_pass": true,
+    "ubuntu_2204_glibc_2_35_pass": true,
+    "cold_mirror_tests_passed": 4,
+    "cold_mirror_metadata_mib": 158.683,
+    "muse_64k_arena_bytes": 12221689856,
+    "muse_64k_file_bytes": 11647049728,
+    "llamacpp_rx6900xt_baseline_captured": true,
+    "vision_towers_audited": 6,
+    "pdxv_spec_frozen": true,
+    "pii_leaks": 0,
+    "llama_swap_postflight_idle": true
+  },
+  "receipts": [
+    "docs/v0.8/receipts/p0/compile-hygiene.json",
+    "docs/v0.8/receipts/p0/cold-mirror-snapshot.json",
+    "docs/v0.8/receipts/p0/muse-glimmer-audit.json",
+    "docs/v0.8/receipts/p0/muse-ledger-64k.json",
+    "docs/v0.8/receipts/p0/llamacpp-muse-baseline.json",
+    "docs/v0.8/receipts/p0/vision-towers-audit.json",
+    "docs/v0.8/receipts/p0/vision-ledgers.json"
+  ]
+}

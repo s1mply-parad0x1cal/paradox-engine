@@ -1,6 +1,6 @@
-// Text-only PDX v2 encoder. Each physical request has one ordered packed
-// batch. No chat template, decoder session, KV cache or token sampler.
+// PDX v2 encoder (/v1/embeddings). Supports text and multimodal (data:image/...;base64) inputs.
 #include "http_parse.h"
+#include "image_io.h"
 #include "paradox_tap.h"
 #include "telemetry.h"
 #include "tokenizer.h"
@@ -15,7 +15,7 @@ namespace pdx::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 constexpr int width = 768, max_items = 32;
-constexpr size_t body_bytes = 1 << 20;
+constexpr size_t body_bytes = 4u << 20;
 static_assert(sizeof(float) == 4 && std::endian::native == std::endian::little);
 
 void append_integer(std::string &s, uint64_t v) {
@@ -49,16 +49,23 @@ void append_vector(std::string &s, const float *v, int n, bool binary) {
     s += '"';
 }
 struct Batch {
-    Json json{8400};
+    Json json{65536};
     std::vector<int> ids;
+    std::vector<int> tmp_ids;
     int splits[max_items + 1]{};
+    int item_image_offsets[max_items + 1]{};
+    std::vector<pdx::image::RgbImage> decoded_images;
+    std::vector<MultimodalImageInput> req_images;
     float result[max_items * width]{};
     int count = 0, dim = width;
     bool binary = false;
     std::string text;
     Batch() {
         prefault(ids, 8192);
+        prefault(tmp_ids, 8192);
         prefault(text, body_bytes + 128);
+        decoded_images.reserve(max_items);
+        req_images.reserve(max_items);
     }
     View option(View key, View fallback = {}) const {
         int i = json.field(0, key);
@@ -121,11 +128,105 @@ struct Batch {
         demand(input >= 0, "missing input");
         count = 0;
         ids.clear();
-        auto item = [&](int i) {
+        decoded_images.clear();
+        req_images.clear();
+        splits[0] = 0;
+        item_image_offsets[0] = 0;
+
+        auto push_image_uri = [&](View uri) {
+            demand(info.vision_enabled, "vision sidecar not loaded (--vision PATH.pdxv required)");
+            auto encoded = pdx::image::decode_data_image_uri(uri);
+            auto img = pdx::image::decode_image_rgb(encoded.data(), encoded.size());
+            auto dims = pdx::image::smart_resize_dims(img.height, img.width, 48, 48 * 48, 280 * 9 * 16 * 16);
+            int gh = std::max(1, dims.first / 48);
+            int gw = std::max(1, dims.second / 48);
+            int n_vis = gh * gw;
+            demand(n_vis > 0 && n_vis <= 280, "invalid encoder visual grid");
+            decoded_images.push_back(std::move(img));
+            const auto &stored = decoded_images.back();
+            MultimodalImageInput inp{};
+            inp.span_start = int(ids.size());
+            inp.n_tokens = n_vis;
+            inp.grid_h = gh;
+            inp.grid_w = gw;
+            inp.raw_width = stored.width;
+            inp.raw_height = stored.height;
+            std::memcpy(inp.image_sha256, stored.sha256.data(), 32);
+            inp.rgb_data = stored.rgb.data();
+            inp.rgb_bytes = stored.rgb.size();
+            req_images.push_back(inp);
+            ids.push_back(255999);
+            ids.insert(ids.end(), size_t(n_vis), 258880);
+            ids.push_back(258882);
+        };
+
+        auto parse_mm_obj = [&](int obj) {
+            bool has_img = false;
+            std::string mm_text;
+            auto handle_part = [&](int part) {
+                demand(json[part].type == '{', "unsupported multimodal embedding part");
+                int tp = json.field(part, "type");
+                View pt = (tp >= 0 && json[tp].type == '"') ? json[tp].text : View{};
+                if (pt == "text" || (pt.empty() && json.field(part, "text") >= 0)) {
+                    int tf = json.field(part, "text");
+                    demand(tf >= 0 && json[tf].type == '"', "text part must be string");
+                    if (!mm_text.empty() && !json[tf].text.empty())
+                        mm_text.push_back(' ');
+                    mm_text.append(json[tf].text);
+                } else if (pt == "image_url" || pt == "image" || (pt.empty() && json.field(part, "image_url") >= 0)) {
+                    demand(!has_img, "at most 1 image per embedding item");
+                    int iu = json.field(part, "image_url");
+                    if (iu < 0)
+                        iu = json.field(part, "image");
+                    demand(iu >= 0, "missing image_url");
+                    View uri;
+                    if (json[iu].type == '{') {
+                        int uf = json.field(iu, "url");
+                        demand(uf >= 0 && json[uf].type == '"', "image_url.url must be string");
+                        uri = json.str(uf);
+                    } else if (json[iu].type == '"') {
+                        uri = json.str(iu);
+                    } else {
+                        demand(false, "invalid image_url");
+                    }
+                    ids.push_back(2);
+                    push_image_uri(uri);
+                    has_img = true;
+                } else {
+                    demand(false, "unsupported embedding content part type");
+                }
+            };
+            int cf = json.field(obj, "content");
+            if (cf >= 0 && json[cf].type == '[') {
+                for (int a = cf + 1; a < json[cf].end; a = json[a].end)
+                    handle_part(a);
+            } else {
+                handle_part(obj);
+            }
+            if (!has_img) {
+                format(mm_text, task, title);
+                tok.encode(text, ids);
+                return;
+            }
+            if (!trim(mm_text).empty()) {
+                format(mm_text, task, title);
+                tmp_ids.clear();
+                tok.encode(text, tmp_ids);
+                size_t lo = (!tmp_ids.empty() && tmp_ids.front() == 2) ? 1 : 0;
+                size_t hi = (tmp_ids.size() > lo && tmp_ids.back() == 1) ? (tmp_ids.size() - 1) : tmp_ids.size();
+                ids.insert(ids.end(), tmp_ids.begin() + lo, tmp_ids.begin() + hi);
+            }
+            ids.push_back(1);
+        };
+
+        auto item = [&](int i, bool allow_special) {
             demand(count < max_items, "batch exceeds 32");
+            size_t tok_start = ids.size();
             if (json[i].type == '"') {
                 format(json.str(i), task, title);
                 tok.encode(text, ids);
+            } else if (json[i].type == '{') {
+                parse_mm_obj(i);
             } else {
                 demand(task == "raw" && title.empty() && json[i].type == '[', "expected raw token array");
                 for (int k = i + 1; k < json[i].end; k = json[k].end) {
@@ -135,21 +236,25 @@ struct Batch {
                     ids.push_back(id);
                 }
             }
+            if (!allow_special && item_image_offsets[count] == int(req_images.size())) {
+                for (size_t idx = tok_start; idx < ids.size(); ++idx) {
+                    int id = ids[idx];
+                    demand(id != 5 && id != 255999 && id != 256000 && (id < 258880 || id > 258884),
+                           "text-only item cannot inject vision tokens");
+                }
+            }
             demand(int(ids.size()) > splits[count] && int(ids.size()) <= info.max_ctx,
                    "empty or oversized batch");
             splits[++count] = int(ids.size());
+            item_image_offsets[count] = int(req_images.size());
         };
         if (json[input].type == '[' && json[input].end > input + 1 &&
-            (json[input + 1].type == '"' || json[input + 1].type == '[')) {
-            for (int i = input + 1; i < json[input].end; i = json[i].end) {
-                demand(json[i].type == json[input + 1].type, "mixed input types");
-                item(i);
-            }
-        } else
-            item(input);
-        for (int id : ids)
-            demand(id != 5 && id != 255999 && id != 256000 && (id < 258880 || id > 258884),
-                   "text-only encoder");
+            (json[input + 1].type == '"' || json[input + 1].type == '[' || json[input + 1].type == '{')) {
+            for (int i = input + 1; i < json[input].end; i = json[i].end)
+                item(i, false);
+        } else {
+            item(input, false);
+        }
     }
     void serialize(std::string &s, View model) const {
         s = R"({"object":"list","model":)";
@@ -172,43 +277,11 @@ struct Batch {
     }
 };
 
-// Energy is a board estimate, never a fabricated idle value. Take a
-// sample only on demand and leave unavailable readings explicitly unset.
+// Energy is a board estimate via pure passive Linux hwmon sysfs (0 dlopen(libnvidia-ml.so.1)).
 struct Meter {
     GpuPowerReader hw;
-    void *lib = nullptr, *device = nullptr;
-    using Read = int (*)(void *, unsigned *);
-    Read power = nullptr;
-    int (*shutdown)() = nullptr;
-    explicit Meter(const EngineInfo &info) {
-        hw.init(info);
-        if (info.backend != "cuda" || hw.sample_active().valid)
-            return;
-        lib = dlopen("libnvidia-ml.so.1", RTLD_LAZY | RTLD_LOCAL);
-        if (!lib)
-            return;
-        auto init = reinterpret_cast<int (*)()>(dlsym(lib, "nvmlInit_v2"));
-        auto get =
-            reinterpret_cast<int (*)(const char *, void **)>(dlsym(lib, "nvmlDeviceGetHandleByPciBusId_v2"));
-        auto end = reinterpret_cast<int (*)()>(dlsym(lib, "nvmlShutdown"));
-        if (!init || !end || !get || init() != 0)
-            return;
-        shutdown = end;
-        if (!get(info.device_bdf.c_str(), &device))
-            power = reinterpret_cast<Read>(dlsym(lib, "nvmlDeviceGetPowerUsage"));
-    }
-    double watts() const {
-        unsigned mw = 0;
-        if (power && power(device, &mw) == 0)
-            return mw / 1000.0;
-        return hw.sample_active().watts;
-    }
-    ~Meter() {
-        if (shutdown)
-            shutdown();
-        if (lib)
-            dlclose(lib);
-    }
+    explicit Meter(const EngineInfo &info) { hw.init(info); }
+    double watts() const { return hw.sample_active().watts; }
 };
 struct Client {
     int fd = -1;
@@ -254,7 +327,7 @@ struct Client {
                               "HTTP/1.1 %s\r\nContent-Type: application/json\r\nContent-Length: "
                               "%zu\r\nConnection: %s\r\n\r\n",
                               status, data.size(), keep ? "keep-alive" : "close");
-        if (!send_data({header, size_t(n)}) || !send_data(data) || !keep)
+        if (!send_data(bounded_snprintf_view(header, sizeof(header), n)) || !send_data(data) || !keep)
             drop();
         else
             reset();
@@ -291,6 +364,7 @@ struct Client {
 } // namespace
 
 void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void *ctx, EmbedFn embed) {
+    mallopt(M_ARENA_MAX, 1);
     sockaddr_in addr{};
     socklen_t n = sizeof(addr);
     demand(getsockname(fd, (sockaddr *)&addr, &n) == 0, "encoder listener");
@@ -323,6 +397,18 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
     append_integer(metadata, info.scratch_bytes);
     metadata += R"(,"vram_total_bytes":)";
     append_integer(metadata, info.vram_total_bytes);
+    metadata += R"(,"vision_enabled":)";
+    metadata += info.vision_enabled ? "true" : "false";
+    metadata += R"(,"vision_local_arena":)";
+    metadata += info.vision_local_arena ? "true" : "false";
+    metadata += R"(,"vision_offload":)";
+    metadata += info.vision_offload ? "true" : "false";
+    metadata += R"(,"vision_operator":)";
+    quote(metadata, info.vision_operator);
+    metadata += R"(,"vision_device_bdf":)";
+    quote(metadata, info.vision_device_bdf);
+    metadata += R"(,"vision_arena_bytes":)";
+    append_integer(metadata, info.vision_arena_bytes);
     metadata += R"(,"max_ctx":)";
     append_integer(metadata, info.max_ctx);
     metadata += R"(,"spec_k":0,"state_bytes":0,"busy":false,"latest_seq":)";
@@ -400,14 +486,25 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
         batch->parse(r, tokenizer, info);
         processing = true;
         auto &b = *batch;
-        EmbeddingRequest job{client.fd, int(b.ids.size()), b.count, b.dim, b.ids.data(), b.splits, b.result};
-        char note[256];
+        MultimodalBeginStats mm_stats{};
+        EmbeddingRequest job{client.fd,
+                             int(b.ids.size()),
+                             b.count,
+                             b.dim,
+                             b.ids.data(),
+                             b.splits,
+                             b.result,
+                             b.req_images.empty() ? nullptr : b.req_images.data(),
+                             int(b.req_images.size()),
+                             b.item_image_offsets,
+                             &mm_stats};
+        char note[ParadoxEventRing::kSlotBytes];
         ++requests;
         int bytes =
             std::snprintf(note, sizeof(note),
-                          R"({"type":"batch_start","turn_id":%llu,"batch":%d,"dim":%d,"prompt_tokens":%d})",
-                          (unsigned long long)requests, b.count, b.dim, job.tokens);
-        ring->publish({note, size_t(bytes)});
+                          R"({"type":"batch_start","turn_id":%llu,"batch":%d,"dim":%d,"prompt_tokens":%d,"images_encoded":%d})",
+                          (unsigned long long)requests, b.count, b.dim, job.tokens, int(b.req_images.size()));
+        ring->publish(bounded_snprintf_view(note, sizeof(note), bytes));
         pump();
         auto before = traffic();
         double p0 = meter.watts();
@@ -422,8 +519,12 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
         size_t count = std::min(completed, times.size());
         std::sort(sorted.begin(), sorted.begin() + count);
         double p95 = count ? sorted[(count * 95 + 99) / 100 - 1] : 0;
-        ring->publish_batch(requests, b.count, job.tokens, b.dim, ms, p95, ms * (p0 + p1) / 2000,
-                            p0 > 0 && p1 > 0, !ok);
+        double total_j = ms * (p0 + p1) / 2000.0;
+        double j_img = (mm_stats.images_encoded > 0 && p0 > 0 && p1 > 0)
+                           ? ((mm_stats.vit_ms * (p0 + p1) / 2000.0) / double(mm_stats.images_encoded))
+                           : 0.0;
+        ring->publish_batch(requests, b.count, job.tokens, b.dim, ms, p95, total_j, p0 > 0 && p1 > 0, !ok,
+                            mm_stats.visual_tokens, mm_stats.images_encoded, mm_stats.vit_ms, j_img);
         auto after = traffic();
         if (std::getenv("PDX_REPORT_TRAFFIC"))
             std::fprintf(

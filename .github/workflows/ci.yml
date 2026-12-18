@@ -18,14 +18,18 @@ jobs:
       - name: Install host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev zlib1g-dev python3
+          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev zlib1g-dev python3 python3-pil pkg-config libxkbcommon-dev fonts-dejavu-core fonts-liberation
       - name: Validate JSON manifests and architecture profiles
         run: |
-          python3 -c '
-          import glob, json, pathlib
+          python3 - <<'PY'
+          import glob, json, pathlib, re
           m = json.load(open("manifests/models.json"))
-          assert m["schema_version"] == 1 and len(m["models"]) >= 3
+          assert m["schema_version"] == 1 and len(m["models"]) >= 6
           for entry in m["models"]:
+              mid = entry["model_id"]
+              assert re.fullmatch(r"[0-9a-f]{40}", entry["hf_revision"]), f"Invalid hf_revision on {mid}"
+              assert entry["hf_revision"] != "0" * 40, f"Unpinned hf_revision on {mid}"
+              assert ",<0.9.0" in entry["compatible_engine_range"], f"Stale compatible_engine_range on {mid}"
               if entry.get("topology") == "ENCODER":
                   qp = "docs/v0.7/embeddinggemma2/p1-results.md"
                   gate = json.load(open("docs/v0.7/embeddinggemma2/receipts/p1/gate.json"))
@@ -36,17 +40,43 @@ jobs:
               for qm in entry["qualified_matrix"]:
                   rp = qm["receipt_path"]
                   assert pathlib.Path(rp).is_file(), f"Missing {rp}"
+              vs = entry.get("vision_sidecar")
+              assert isinstance(vs, dict), f"Missing vision_sidecar on {mid}"
+              assert vs.get("pdxv_format_version") == 1
+              assert vs.get("parent_pdx_sha256") == entry["sha256"]
+              assert re.fullmatch(r"[0-9a-f]{64}", vs.get("sha256", ""))
+              assert vs.get("hf_repo") in (
+                  "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
+                  "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+              ), f"Unexpected vision_sidecar hf_repo on {mid}"
+              assert re.fullmatch(r"[0-9a-f]{40}", vs.get("hf_revision", "")) and vs["hf_revision"] != "0" * 40
+              vrp = vs["receipt_path"]
+              assert pathlib.Path(vrp).is_file(), f"Missing {vrp}"
+          up = json.load(open("manifests/upstream_preservation.json"))
+          assert up["schema_version"] == 1 and len(up["repos"]) >= 6
+          for r in up["repos"]:
+              if r.get("role") != "preservation_non_apache":
+                  assert r["apache_2_0"] is True
+              assert re.fullmatch(r"[0-9a-f]{40}", r["hf_revision"])
+          g4 = json.load(open("docs/v0.8/receipts/p4/gate.json"))
+          assert g4["verdict"] == "GATE_V8_P4_PASS" and g4["all_pass"] is True
           for p in sorted(glob.glob("profiles/*.json")):
               if p.endswith("schema.json"):
                   continue
               d = json.load(open(p))
               assert d["backend"] in ("cuda", "hip") and d["support_level"] in ("L1", "L2", "L3", "L4", "L5", "L6")
-          print("Manifest links and 10 architecture profiles valid.")
-          '
+          print("Manifest links, sidecars, v0.8 receipts, and 10 architecture profiles valid.")
+          PY
       - name: Run ASan/UBSan parser regression & 250k libFuzzer gate
         env:
           FUZZ_RUNS: "250000"
         run: bash tests/fuzz/run_fuzz.sh
+      - name: Run ASan/UBSan multimodal image_io regression & 250k libFuzzer gate
+        env:
+          FUZZ_RUNS: "250000"
+        run: bash tests/fuzz/run_image_fuzz.sh
+      - name: Run pure-Rust paradox-ui golden raster & mock Wayland tests
+        run: cd ui && cargo test --release
 
   cuda-zero-spill-matrix:
     name: CUDA 5-Arch Zero-Spill & Warp-Mask Gate

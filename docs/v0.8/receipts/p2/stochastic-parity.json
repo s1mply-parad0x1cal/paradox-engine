@@ -1,0 +1,20 @@
+{
+  "mc_status": "PASS",
+  "mc_max_tvd": 0.008544,
+  "mc_tvd_le_0_012": true,
+  "topk1_parity": {
+    "T0.6_top_k_1_divs": 0,
+    "T1.0_top_k_1_divs": 0
+  },
+  "stochastic_runs": {
+    "T0.6": {
+      "tok_s": 29.84,
+      "gtt_delta_bytes": 0
+    },
+    "T1.0": {
+      "tok_s": 23.48,
+      "gtt_delta_bytes": 0
+    }
+  },
+  "pass": true
+}

@@ -53,7 +53,7 @@ ifeq ($(filter $(PARADOX_VERIFY_VARIANT),register lds),)
   $(error Unsupported PARADOX_VERIFY_VARIANT='$(PARADOX_VERIFY_VARIANT)'. Expected register or lds)
 endif
 
-BUILD_DIR ?= build/v0.7/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
+BUILD_DIR ?= build/v0.8/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
 OBJ_DIR := $(BUILD_DIR)/obj
 LOG_DIR := $(BUILD_DIR)/logs
 TARGET := $(BUILD_DIR)/paradox-run
@@ -104,7 +104,7 @@ $(OBJ_DIR) $(LOG_DIR):
 $(OBJ_DIR)/encoder_math.o: csrc/runtime/encoder_math.S csrc/runtime/encoder_math.z | $(OBJ_DIR)
 	$(CXX_HOST) -c $< -o $@
 
-$(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h | $(OBJ_DIR)
+$(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/runner.o: csrc/server/server.h
@@ -115,7 +115,7 @@ ifeq ($(PARADOX_BACKEND),hip)
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
 endif
 
-$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h | $(OBJ_DIR)
+$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/telemetry.o: csrc/server/telemetry.cpp csrc/server/telemetry.h | $(OBJ_DIR)
@@ -136,7 +136,7 @@ $(OBJ_DIR)/launch.o: csrc/cuda/launch_sm61.cu csrc/cuda/idp_trellis_sm61.cuh csr
 $(OBJ_DIR)/sampling.o: csrc/server/sampling.cu csrc/server/sampling.h csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
 	$(NVCC) $(NVCC_FLAGS) -c $< -o $@ 2>$(LOG_DIR)/sampling.ptxas || (cat $(LOG_DIR)/sampling.ptxas >&2; exit 1)
 
-$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/runtime/ops.cuh csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/pdxe_host.h csrc/server/session.inc csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
+$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/runtime/ops.cuh csrc/runtime/vision.cuh csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/pdxe_host.h csrc/server/session.inc csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
 	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/runner.ptxas || (cat $(LOG_DIR)/runner.ptxas >&2; exit 1)
 
 $(TARGET): $(OBJS)
@@ -160,7 +160,7 @@ $(OBJ_DIR)/launch.o: csrc/hip/launch_gfx1030.hip csrc/hip/idp_trellis_gfx1030.hi
 $(OBJ_DIR)/sampling.o: csrc/server/sampling.cu csrc/server/sampling.h csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
 	$(HIPCC) $(HIPCC_FLAGS) -x hip -c $< -o $@ >$(LOG_DIR)/sampling.log 2>&1 || (cat $(LOG_DIR)/sampling.log >&2; exit 1)
 
-$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/gdn_replay_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/pdxe_host.h csrc/server/session.inc | $(OBJ_DIR) $(LOG_DIR)
+$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/gdn_replay_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/runtime/vision.cuh csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/pdxe_host.h csrc/server/session.inc | $(OBJ_DIR) $(LOG_DIR)
 	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/runner.log 2>&1 || (cat $(LOG_DIR)/runner.log >&2; exit 1)
 
 $(TARGET): $(OBJS)

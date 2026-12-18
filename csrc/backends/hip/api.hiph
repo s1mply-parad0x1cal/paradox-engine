@@ -104,6 +104,45 @@ inline size_t prefill_workspace_bytes(int maxpos, int m, pdx::AttnShape s) {
     return pdx::runtime::prefill_workspace(maxpos, m, s);
 }
 
+inline int resolve_device_selector(std::string_view sel) {
+    if (sel.empty() || sel == "auto" || sel == "same")
+        return -1;
+    if (sel.starts_with("hip:"))
+        sel.remove_prefix(4);
+    else if (sel.starts_with("cuda:"))
+        throw std::runtime_error("CUDA device selector requested on HIP binary: " + std::string(sel));
+
+    bool all_digits = !sel.empty();
+    for (unsigned char c : sel) {
+        if (c < '0' || c > '9') {
+            all_digits = false;
+            break;
+        }
+    }
+    if (all_digits)
+        return std::stoi(std::string(sel));
+
+    int count = 0;
+    if (hipGetDeviceCount(&count) != hipSuccess || count <= 0)
+        throw std::runtime_error("no HIP devices available for selector: " + std::string(sel));
+    auto lower_str = [](std::string_view sv) {
+        std::string out(sv);
+        for (char &ch : out)
+            if (ch >= 'A' && ch <= 'Z')
+                ch = char(ch - 'A' + 'a');
+        return out;
+    };
+    std::string want = lower_str(sel);
+    for (int i = 0; i < count; ++i) {
+        char bdf[32]{};
+        if (hipDeviceGetPCIBusId(bdf, sizeof(bdf), i) == hipSuccess) {
+            if (lower_str(bdf) == want)
+                return i;
+        }
+    }
+    throw std::runtime_error("HIP device not found for selector: " + std::string(sel));
+}
+
 inline DeviceInventory query_device_inventory(int device_idx = 0) {
     DeviceInventory inv;
     inv.backend = "hip";
@@ -239,9 +278,10 @@ inline void embedding_launch(const int *ids, const int *map, pdx::Section hot, p
     pdx::runtime::embedding<<<m * (hidden / 1024), 256, 0, s>>>(ids, map, hot, tail, diag, out, m, hidden);
 }
 inline void prepare_heads_launch(const float *raw, const uint16_t *qn, const uint16_t *kn, const pdx::Cursor *cur,
-                                 int offset, pdx::runtime::Kv kv, pdx::runtime::Query *q, int m, pdx::AttnShape attn, Stream s) {
+                                 int offset, pdx::runtime::Kv kv, pdx::runtime::Query *q, int m, pdx::AttnShape attn, Stream s,
+                                 const int32_t *mrope_thw = nullptr) {
     pdx::runtime::prepare_heads<<<dim3(attn.query_heads + 2 * attn.kv_heads, m), 256, 0, s>>>(
-        raw, qn, kn, cur, offset, kv, q, attn);
+        raw, qn, kn, cur, offset, kv, q, attn, mrope_thw);
 }
 inline void launch_attention_fn(pdx::runtime::Kv kv, const pdx::runtime::Query *q, const pdx::Cursor *cur,
                                 int offset, int maxpos, int m, bool mtp, pdx::runtime::Partial *parts,
@@ -343,7 +383,7 @@ struct OpDispatchTable {
     void (*residual_norm)(float *, const float *, const uint16_t *, const float *, int *, float *, float *, int, int, int, Stream) = nullptr;
     void (*swiglu_q8)(const float *, const float *, int *, float *, int, int, Stream) = nullptr;
     void (*embedding)(const int *, const int *, pdx::Section, pdx::Section, const float *, float *, int, int, Stream) = nullptr;
-    void (*prepare_heads)(const float *, const uint16_t *, const uint16_t *, const pdx::Cursor *, int, pdx::runtime::Kv, pdx::runtime::Query *, int, pdx::AttnShape, Stream) = nullptr;
+    void (*prepare_heads)(const float *, const uint16_t *, const uint16_t *, const pdx::Cursor *, int, pdx::runtime::Kv, pdx::runtime::Query *, int, pdx::AttnShape, Stream, const int32_t *) = nullptr;
     void (*launch_attention)(pdx::runtime::Kv, const pdx::runtime::Query *, const pdx::Cursor *, int, int, int, bool, pdx::runtime::Partial *, const float *, float *, pdx::AttnShape, Stream) = nullptr;
     void (*launch_attention_sliced)(pdx::runtime::Kv, const pdx::runtime::Query *, const pdx::Cursor *, int, int, int, bool, pdx::runtime::Partial *, const float *, float *, pdx::AttnShape, Stream, int, void (*)(void *), void *) = nullptr;
     void (*commit_kv)(pdx::runtime::Kv, const pdx::Cursor *, int, int, int, int, Stream) = nullptr;

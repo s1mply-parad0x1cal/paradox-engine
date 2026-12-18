@@ -150,6 +150,22 @@ class InstanceBeacon {
         js += std::to_string(info.vram_total_bytes);
         js += ",\"engram_bytes\":";
         js += std::to_string(info.engram_bytes);
+        js += ",\"vision_enabled\":";
+        js += info.vision_enabled ? "true" : "false";
+        js += ",\"vision_local_arena\":";
+        js += info.vision_local_arena ? "true" : "false";
+        js += ",\"vision_offload\":";
+        js += info.vision_offload ? "true" : "false";
+        js += ",\"vision_operator\":";
+        json_append_escaped(js, info.vision_operator);
+        js += ",\"vision_device_bdf\":";
+        json_append_escaped(js, info.vision_device_bdf);
+        js += ",\"vision_arena_bytes\":";
+        js += std::to_string(info.vision_arena_bytes);
+        js += ",\"spec_mode\":";
+        json_append_escaped(js, info.spec_mode);
+        js += ",\"chat_family\":";
+        json_append_escaped(js, info.chat_family);
         js += ",\"max_ctx\":";
         js += std::to_string(active_ctx);
         js += ",\"spec_k\":";
@@ -304,6 +320,13 @@ class GpuPowerReader {
     }
 };
 
+inline std::string_view bounded_snprintf_view(const char *buf, size_t cap, int n) noexcept {
+    if (n <= 0 || cap == 0)
+        return {};
+    size_t len = (size_t(n) < cap) ? size_t(n) : (cap - 1);
+    return {buf, len};
+}
+
 // Pre-allocated, zero-steady-state-allocation event ring + turn receipt history for /v1/paradox/*.
 struct ParadoxEventRing {
     static constexpr size_t kCapacity = 4096;
@@ -333,10 +356,19 @@ struct ParadoxEventRing {
         double j_per_tok = 0.0;
         double prefix_reuse_pct = 0.0;
         uint64_t pdxe_h2d_bytes = 0;
-        uint32_t k_hist[9]{};
+        int visual_tokens = 0;
+        int images_encoded = 0;
+        int images_cached = 0;
+        double vit_ms = 0.0;
+        double j_per_image = 0.0;
+        uint32_t k_hist[16]{};
         bool aborted = false;
         bool detached = false;
+        bool atem_to_self = false;
+        int tool_calls_count = 0;
         char finish_reason[24]{};
+        char reasoning_effort[16]{};
+        char last_tool_name[48]{};
         char user_preview[512]{};
         char content_preview[kTextPreviewCap]{};
         char reasoning_preview[kTextPreviewCap]{};
@@ -383,24 +415,27 @@ struct ParadoxEventRing {
         Slot &s = slots[seq % kCapacity];
         s.seq = seq;
         char prefix[40];
-        int pn = snprintf(prefix, sizeof(prefix), "data: {\"seq\":%llu,", (unsigned long long)seq);
+        int pn_raw = snprintf(prefix, sizeof(prefix), "data: {\"seq\":%llu,", (unsigned long long)seq);
+        size_t pn = (pn_raw > 0 && size_t(pn_raw) < sizeof(prefix)) ? size_t(pn_raw) : 0;
         size_t tail_off = (!json_payload.empty() && json_payload[0] == '{') ? 1 : 0;
-        size_t tail_len = json_payload.size() - tail_off;
-        size_t max_tail = kSlotBytes - size_t(pn) - 2; // room for "\n\n"
-        if (tail_len > max_tail) {
-            tail_len = max_tail > 1 ? max_tail - 1 : 0;
-            std::memcpy(s.data, prefix, size_t(pn));
-            std::memcpy(s.data + pn, json_payload.data() + tail_off, tail_len);
-            s.data[pn + tail_len] = '}';
-            s.data[pn + tail_len + 1] = '\n';
-            s.data[pn + tail_len + 2] = '\n';
-            s.len = uint32_t(pn + tail_len + 3);
+        size_t avail_len = json_payload.size() - tail_off;
+        size_t max_tail = (kSlotBytes > pn + 2) ? (kSlotBytes - pn - 2) : 0; // room for "\n\n"
+        if (pn > 0)
+            std::memcpy(s.data, prefix, pn);
+        if (avail_len > max_tail) {
+            size_t copy_len = max_tail > 1 ? max_tail - 1 : 0;
+            if (copy_len > 0)
+                std::memcpy(s.data + pn, json_payload.data() + tail_off, copy_len);
+            s.data[pn + copy_len] = '}';
+            s.data[pn + copy_len + 1] = '\n';
+            s.data[pn + copy_len + 2] = '\n';
+            s.len = uint32_t(pn + copy_len + 3);
         } else {
-            std::memcpy(s.data, prefix, size_t(pn));
-            std::memcpy(s.data + pn, json_payload.data() + tail_off, tail_len);
-            s.data[pn + tail_len] = '\n';
-            s.data[pn + tail_len + 1] = '\n';
-            s.len = uint32_t(pn + tail_len + 2);
+            if (avail_len > 0)
+                std::memcpy(s.data + pn, json_payload.data() + tail_off, avail_len);
+            s.data[pn + avail_len] = '\n';
+            s.data[pn + avail_len + 1] = '\n';
+            s.len = uint32_t(pn + avail_len + 2);
         }
         return seq;
     }
@@ -426,14 +461,17 @@ struct ParadoxEventRing {
     // Batches carry only numeric summaries. Never put token IDs,
     // input text or vector coordinates on the local telemetry stream.
     uint64_t publish_batch(uint64_t id, int count, int tokens, int dim, double ms,
-                           double p95, double joules, bool metered, bool aborted) {
-        char payload[512];
+                           double p95, double joules, bool metered, bool aborted,
+                           int visual_tokens = 0, int images_encoded = 0, double vit_ms = 0.0,
+                           double j_per_image = 0.0) {
+        char payload[kSlotBytes];
         int n = snprintf(payload, sizeof(payload),
-            R"({"type":"batch","topology":"ENCODER","turn_id":%llu,"batch":%d,"prompt_tokens":%d,"dim":%d,"ms":%.5f,"p95_ms":%.5f,"vectors_s":%.5f,"j_per_vec":%.8f,"metered":%s,"aborted":%s})",
+            R"({"type":"batch","topology":"ENCODER","turn_id":%llu,"batch":%d,"prompt_tokens":%d,"dim":%d,"ms":%.5f,"p95_ms":%.5f,"vectors_s":%.5f,"j_per_vec":%.8f,"metered":%s,"aborted":%s,"visual_tokens":%d,"images_encoded":%d,"vit_ms":%.3f,"j_per_image":%.4f})",
             (unsigned long long)id, count, tokens, dim, ms, p95, aborted || ms <= 0 ? 0 : count * 1000.0 / ms,
-            metered && !aborted ? joules / count : 0.0, metered ? "true" : "false", aborted ? "true" : "false");
+            metered && !aborted ? joules / count : 0.0, metered ? "true" : "false", aborted ? "true" : "false",
+            visual_tokens, images_encoded, vit_ms, j_per_image);
         demand(n > 0 && size_t(n) < sizeof(payload), "batch event too large");
-        return publish({payload, size_t(n)});
+        return publish(bounded_snprintf_view(payload, sizeof(payload), n));
     }
 
     void record_receipt(const TurnReceipt &tr) {

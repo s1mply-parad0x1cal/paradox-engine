@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "teacher_panel_f32_bytes": 13241417728,
+  "cal_mean_nll_nats": 1.124898,
+  "panel_prose_mean_nll_nats": 3.235249,
+  "panel_atem_mean_nll_nats": 1.890585,
+  "panel_total_mean_nll_nats": 2.562917,
+  "elapsed_s": 793.15,
+  "mem_telemetry": {
+    "timestamp_utc": "2026-12-17T02:52:02.079098+00:00",
+    "stage": "v8_p1_teacher",
+    "pid": 160582,
+    "vm_hwm_bytes": 11951095808,
+    "vm_rss_bytes": 7478218752,
+    "rss_anon_bytes": 6812467200,
+    "peak_observed_rss_anon_bytes": 6812467200,
+    "rss_file_pagecache_bytes": 522858496,
+    "rss_shmem_bytes": 142893056,
+    "ru_maxrss_bytes": 11951095808,
+    "anon_cap_bytes": 34359738368,
+    "within_anon_cap": true
+  }
+}

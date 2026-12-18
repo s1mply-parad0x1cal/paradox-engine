@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "release_version": "0.8.0",
+  "phase": "private_staging",
+  "existing_v07_manifest_fields_preserved": true,
+  "muse_repo": {
+    "repo_id": "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
+    "model_id": "Muse-Glimmer-30B-idp-v2-v0.8",
+    "private": true,
+    "commit_count": 1,
+    "hf_revision": "6cd7c7cbe421c743ec76d174705d320ca0eece09",
+    "files_in_repo": [
+      "LICENSE",
+      "Muse-Glimmer-30B-idp-v2-v0.8.pdx",
+      "Muse-Glimmer-30B-vision-v0.8.pdxv",
+      "NOTICE",
+      "README.md",
+      "SHA256SUMS",
+      "USAGE_POLICY.md",
+      "assistant_config.json",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json",
+      "processor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "pdx_sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+    "pdxv_sha256": "bea3a4b363aa83b1d8bd5697c819f57560dcbf39f5b375b3190f1de847de5a0a",
+    "status": "PASS"
+  },
+  "vision_sidecars_repo": {
+    "repo_id": "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+    "private": true,
+    "commit_count": 1,
+    "hf_revision": "6f5cf1e894f36f761311abe2b890ac7235939b49",
+    "files_in_repo": [
+      "EmbeddingGemma-2-270M-vision-v0.8.pdxv",
+      "LICENSE",
+      "NOTICE",
+      "Qwen3.5-27B-vision-v0.8.pdxv",
+      "Qwen3.5-2B-vision-v0.8.pdxv",
+      "Qwen3.5-9B-vision-v0.8.pdxv",
+      "Qwen4-35B-A3B-vision-v0.8.pdxv",
+      "README.md",
+      "SHA256SUMS"
+    ],
+    "sidecars": {
+      "EmbeddingGemma-2-270M-vision-v0.8.pdxv": "883754462bf34927ab21f3b8b643fa5bbfbe5cae781b4b63bd37751bd9e14ac7",
+      "Qwen3.5-2B-vision-v0.8.pdxv": "af4c6a69caf2452946a440c20aa720b45698cada436b80541ade9518675b9e24",
+      "Qwen3.5-9B-vision-v0.8.pdxv": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316",
+      "Qwen3.5-27B-vision-v0.8.pdxv": "966fbd53efd0da3f6c0b75a528e8025c48958fedc2bf9b9db00d200b1579e92b",
+      "Qwen4-35B-A3B-vision-v0.8.pdxv": "d109adf0ca2d1235cca82ff33929181b138823169f35bb7d35185e284ed5ba95"
+    },
+    "status": "PASS"
+  },
+  "status": "PASS"
+}

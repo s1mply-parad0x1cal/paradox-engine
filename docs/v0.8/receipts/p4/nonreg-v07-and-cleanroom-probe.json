@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "nonreg_v07": {
+    "models": [
+      {
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "matched": 32,
+        "prompts": 32,
+        "baseline_p2_present": true,
+        "exit_traffic": [
+          {
+            "allocations": 1,
+            "allocated_bytes": 5169451008,
+            "frees": 1
+          },
+          {
+            "allocations": 1,
+            "allocated_bytes": 5169451008,
+            "frees": 1
+          }
+        ],
+        "pass": true
+      },
+      {
+        "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+        "matched": 8,
+        "prompts": 8,
+        "baseline_p2_present": true,
+        "exit_traffic": [
+          {
+            "allocations": 1,
+            "allocated_bytes": 13705961472,
+            "frees": 1
+          },
+          {
+            "allocations": 1,
+            "allocated_bytes": 13705961472,
+            "frees": 1
+          }
+        ],
+        "pass": true
+      },
+      {
+        "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+        "matched": 8,
+        "prompts": 8,
+        "baseline_p2_present": true,
+        "exit_traffic": [
+          {
+            "allocations": 1,
+            "allocated_bytes": 13675626496,
+            "frees": 1
+          },
+          {
+            "allocations": 1,
+            "allocated_bytes": 13675626496,
+            "frees": 1
+          }
+        ],
+        "pass": true
+      },
+      {
+        "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+        "matched": 32,
+        "prompts": 32,
+        "baseline_p2_present": true,
+        "exit_traffic": [
+          {
+            "allocations": 1,
+            "allocated_bytes": 1842987008,
+            "frees": 1
+          },
+          {
+            "allocations": 1,
+            "allocated_bytes": 1842987008,
+            "frees": 1
+          }
+        ],
+        "pass": true
+      },
+      {
+        "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+        "dim": 768,
+        "l2_norm": 1.0,
+        "baseline_p2_present": true,
+        "exit_traffic": {
+          "allocations": 1,
+          "allocated_bytes": 360681472,
+          "frees": 1
+        },
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "cleanroom_probe": {
+    "version": "paradox-probe 0.2.7",
+    "negative_parent_sha_rejected": true,
+    "zip_audits": [
+      {
+        "bundle": "probe-20261218T190442Z-cuda-sm_61-2c8b7a593897.zip",
+        "sha256_ok": true,
+        "pii_leaks": 0,
+        "stage4_pass": true
+      },
+      {
+        "bundle": "probe-20261218T190609Z-hip-gfx1030-7a88336a115d.zip",
+        "sha256_ok": true,
+        "pii_leaks": 0,
+        "stage4_pass": true
+      }
+    ],
+    "pass": true
+  },
+  "all_pass": true
+}

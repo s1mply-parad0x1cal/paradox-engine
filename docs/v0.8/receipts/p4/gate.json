@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "gate": "V8-P4",
+  "verdict": "GATE_V8_P4_PASS",
+  "release_version": "0.8.0",
+  "prior_gates": {
+    "V8-P0": "GATE_V8_P0_PASS",
+    "V8-P1": "GATE_V8_P1_PASS",
+    "V8-P2": "GATE_V8_P2_PASS",
+    "V8-P3": "GATE_V8_P3_PASS"
+  },
+  "checks": {
+    "compile_matrix_10_targets": {
+      "receipt": "docs/v0.8/receipts/p4/compile-matrix.json",
+      "target_count": 10,
+      "passed_count": 10,
+      "total_spills": 0,
+      "total_unmasked_cuda_warp_ops": 0,
+      "total_forbidden_dt_needed": 0,
+      "all_pass": true
+    },
+    "jammy_elf_portability": {
+      "receipt": "docs/v0.8/receipts/p4/elf-portability.json",
+      "container": "ubuntu:22.04",
+      "cuda_max_glibc": "2.34",
+      "hip_max_glibc": "2.34",
+      "files_over_abi_ceiling": 0,
+      "forbidden_needed_count": 0,
+      "build_host_path_count": 0,
+      "all_pass": true
+    },
+    "multimodal_fuzz_250k": {
+      "receipt": "docs/v0.8/receipts/p4/multimodal-fuzz.json",
+      "runs": 250000,
+      "crashes": 0,
+      "leaks": 0,
+      "pass": true
+    },
+    "multimodal_stress_and_ssrf": {
+      "receipt": "docs/v0.8/receipts/p4/multimodal-stress.json",
+      "ssrf_and_admission_pass": true,
+      "models_passed": 4,
+      "models_total": 4,
+      "max_rss_anon_delta_bytes": 0,
+      "max_steady_vram_delta_bytes": 0,
+      "max_steady_gtt_delta_bytes": 0,
+      "all_pass": true
+    },
+    "gtx1070_p8_idle_wake": {
+      "receipt": "docs/v0.8/receipts/p4/gtx1070-p8-idle-wake.json",
+      "settled_pstate": "P8",
+      "settled_energy_power_w": 4.889,
+      "cold_wakes_exact": 10,
+      "cold_wakes_total": 10,
+      "all_pass": true
+    },
+    "cross_gpu_ui_offload": {
+      "receipt": "docs/v0.8/receipts/p4/cross-gpu-ui-offload.json",
+      "ui_gpu_fd_count": 0,
+      "ui_gpu_lib_count": 0,
+      "ui_rss_anon_mib": 12.45,
+      "ui_idle_3s_commits": 0,
+      "trunk_allocs": 1,
+      "trunk_frees": 1,
+      "all_pass": true
+    },
+    "nonreg_v07_and_cleanroom_probe": {
+      "receipt": "docs/v0.8/receipts/p4/nonreg-v07-and-cleanroom-probe.json",
+      "nonreg_models_passed": 5,
+      "cleanroom_probe_version": "paradox-probe 0.2.7",
+      "negative_parent_sha_rejected": true,
+      "zip_pii_leaks": 0,
+      "all_pass": true
+    }
+  },
+  "all_pass": true
+}

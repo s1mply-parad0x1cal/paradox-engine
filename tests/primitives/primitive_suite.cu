@@ -983,7 +983,7 @@ TestResult test_causal_split_kv_perturbation(uint64_t seed, const pdx::backend::
 
     // Baseline run
     d_raw.upload(h_raw.data(), h_raw.size());
-    ops.prepare_heads(d_raw.ptr, d_qn.ptr, d_kn.ptr, d_cur.ptr, 0, kv, d_q.ptr, m, attn, s);
+    ops.prepare_heads(d_raw.ptr, d_qn.ptr, d_kn.ptr, d_cur.ptr, 0, kv, d_q.ptr, m, attn, s, nullptr);
     ops.launch_attention(kv, d_q.ptr, d_cur.ptr, 0, pos + m, m, false, d_parts.ptr, d_raw.ptr, d_out.ptr, attn, s);
 #ifdef __CUDACC__
     PDX_CHECK(cudaGetLastError());
@@ -1003,7 +1003,7 @@ TestResult test_causal_split_kv_perturbation(uint64_t seed, const pdx::backend::
     d_tv.zero(s);
     d_out.zero(s);
     d_raw.upload(h_raw_pert.data(), h_raw_pert.size());
-    ops.prepare_heads(d_raw.ptr, d_qn.ptr, d_kn.ptr, d_cur.ptr, 0, kv, d_q.ptr, m, attn, s);
+    ops.prepare_heads(d_raw.ptr, d_qn.ptr, d_kn.ptr, d_cur.ptr, 0, kv, d_q.ptr, m, attn, s, nullptr);
     ops.launch_attention(kv, d_q.ptr, d_cur.ptr, 0, pos + m, m, false, d_parts.ptr, d_raw.ptr, d_out.ptr, attn, s);
 #ifdef __CUDACC__
     PDX_CHECK(cudaGetLastError());
