@@ -1,0 +1,2237 @@
+{
+  "schema_version": 1,
+  "release": "v0.8.1",
+  "source_tree": "d0a782674e9fef166d6177e2a48fb0d398b2525f",
+  "csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+  "method": "Extracted ELF images scanned directly per package. CUDA cuobjdump resources, PTX warp operations, SASS local memory opcodes and build-time ptxas logs. HIP embedded offload bundles, LLVM metadata and disassembly.",
+  "tool_versions": {
+    "cuobjdump": "Cuda compilation tools, release 12.9, V12.9.82",
+    "llvm_readelf": "AMD LLVM version 24.0.0git",
+    "llvm_objdump": "AMD LLVM version 24.0.0git"
+  },
+  "elf_occurrences": 30,
+  "unique_program_targets": 20,
+  "kit_runner_identity": true,
+  "architectures": [
+    "gfx1030",
+    "gfx1031",
+    "gfx1100",
+    "gfx1101",
+    "gfx1201",
+    "sm_120",
+    "sm_61",
+    "sm_75",
+    "sm_86",
+    "sm_89"
+  ],
+  "total_spills": 0,
+  "total_unmasked_cuda_warp_ops": 0,
+  "total_non_wave32_kernels": 0,
+  "kernel_counts": {
+    "cuda/paradox-run": [
+      359
+    ],
+    "cuda/paradox-primitives": [
+      226
+    ],
+    "hip/paradox-run": [
+      531
+    ],
+    "hip/paradox-primitives": [
+      398
+    ]
+  },
+  "all_pass": true,
+  "files": [
+    {
+      "path": "paradox-engine-v0.8.1-cuda/bin/cuda-sm_120/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_120",
+      "sha256": "8d03e8219bf87823f90211cb0c7133f69e414bea4211e46e9b1b77625078e3fa",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 250,
+      "max_smem_bytes": 37376,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3093,
+        "shfl.sync.idx.b32": 515,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 184,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "e04492d773da91faa0d00af9825d2fc7c5145bde4cc991ced98a6b8c9a2b3cfd",
+      "ptx_sha256": "aec120de5b1500f75918b2535d6d382fe6596436e5be5159dcde72d15db46d23",
+      "sass_sha256": "b852dcc253bd3c0ed4a16163df056c4ae65767c5843ba06d69eb13ea10512fdd",
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-cuda/bin/cuda-sm_61/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_61",
+      "sha256": "badd9f5514ff28c5e610dd3d273637319c557445afd62ce7ced01c1bc8024ff7",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 226,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3059,
+        "shfl.sync.idx.b32": 522,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 240,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "69b820a85ccd61cf690943ceba4caba0df623248188726a3541cd143e4f3fd43",
+      "ptx_sha256": "b81b7cbd4b5154a0fd5fb313677de45e7f121228d57ccc66937d51b4b328174a",
+      "sass_sha256": "a7203472fe150e0db6df8c9694594cf290be2cc7ed71ccc006e9d2cc779b8319",
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-cuda/bin/cuda-sm_75/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_75",
+      "sha256": "79b61eb14f5561605827f467a7015c670ae336de03700a80d976c20832eebb8e",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 224,
+      "max_smem_bytes": 48128,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3119,
+        "shfl.sync.idx.b32": 538,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 368,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "3b17ecec8abafcc0a48d25413441cb4221dc85bfaf1a8dfbdc7801477e098b63",
+      "ptx_sha256": "681b3e81c6a7beb7196e32d7faa685e28ce3d8364e0f504cd305684587ade159",
+      "sass_sha256": "37729a2ad15eeb9fdf6643ae219ad466ad1009bc9413e8acc0ef47938c3f0d05",
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-cuda/bin/cuda-sm_86/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_86",
+      "sha256": "e2fa3791ad4e75ad7e3cbdb1f75379cc8621937048a6cacb718c6008580bc240",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 239,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3119,
+        "shfl.sync.idx.b32": 513,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 168,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "281f7f71c4243b6c4055d20047ba60641ea59d4996e695708366be0a1097b952",
+      "ptx_sha256": "64066b3dcd63ef2b339a1a6bf07bb71cc0ef1acf72e68bf5f1bcef187ce39c64",
+      "sass_sha256": "82fac2d1b8545579a1775414a2a5cafc346f34e34f7ef633906ec31a4d6f4de3",
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-cuda/bin/cuda-sm_89/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_89",
+      "sha256": "2fb8865acd00bb474788c4febf20b858f35b7d8f5f6f704b94b1cdec9c333c47",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 239,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3119,
+        "shfl.sync.idx.b32": 513,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 168,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "d96f498f3b632f985aee5b3dca1b894768b766ed68143d56dcdda5f811c4609f",
+      "ptx_sha256": "4afa97c796f7487279de0e125d2d13767bd3180faee2a1c379afc9089f7f4de9",
+      "sass_sha256": "807faea785acb63972ba1fed8d1ea4a31357d28c5ff4fc67acf41739ab9489bf",
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-rocm/bin/hip-gfx1030/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "sha256": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "0b6e4693ab1f41814961137c124c2e4f99d00acf637654d2416b008867974bfd",
+          "notes_sha256": "ce20d1692b8047c348612b3e1b1c43601ba4799d43e74c9bec60cd5a5addc3fb",
+          "isa_sha256": "41f8b53d70df11a75a6459cec7f1f666ee1deb46188ddc72251b30669faf01e0"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "f42ff5685c8522e6fb5a4a80fec18454d9c2892cb7e60ebc09745185baa69ab4",
+          "notes_sha256": "3d2614d8023ecfb988faf38e21308103a352cbf8cf7b6c38c22a67cbd610f809",
+          "isa_sha256": "7c90e513e8a6229ac09f5215f0cec1720db06cb9c63759c8d4f2d9fd0de77a5a"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "ce39ad72b939e26d317d8c9e4cf0e0ca32a6b2d9f5ff6c18e306ae3d05038646",
+          "notes_sha256": "5f7694dda322a8291d6a5f7ba889d4489e725ea75fa9d2d27d0d77d6c465992c",
+          "isa_sha256": "d6ea26aeeaac6979859fe150034120c6170a484d3bac2aaed763fa651143b128"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "b402cd6861ef7259544069f89c7ae219c7dba125368ffad253230530de989fbb",
+          "notes_sha256": "0b1db79e4ac25c6878f39203d586db2fec9ce4ec328fd25d92c31d6c36d4bdac",
+          "isa_sha256": "77cd5c706bd275915d509cdfc83c78f0f822d03c8a81ce4c30520f1e98acf7b7"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "d284aaa5dd17bbeaec67d5270e6893165398a2368544b5e83a29eb9c94d98466",
+          "notes_sha256": "7ca074acafcc483b0be8790486c32ae2a252e44445b9a08b69c94f9f95f91617",
+          "isa_sha256": "db2b3e63b5417964e83e8e99555f289c833604c4739dce19ba138b00706cecc6"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "504ecc29cd6fc64bf1b51bbf51d1b10d7c84aeea2e8a04e51ee559bf40bee343",
+          "notes_sha256": "9c12801298de5b2172a21f738f9d8edfff236fe587dbe00fbd5260d74be15a3e",
+          "isa_sha256": "44437f12383915c4e07b9148387144a4880f01e2265414b5f9681166116a3ae4"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "ad2ab1fa7dc2e09e321bdcd074bbc335afe134728a797db1a3989e620d975e8f",
+          "notes_sha256": "4551f561bbe46d48f38cec4e5d5269544da4b953beac68c9568b8e48a6274f44",
+          "isa_sha256": "1268cbb57d095449236199c58e2a9b48aa1c266c9fda1dcc128295bc63108d20"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "5077dba5a687086e805b9016c2bc30a450f88042e4a3f95da1868a4529ef0a49",
+          "notes_sha256": "bece27e2c4a451e99cc47f38e9cb9f00a24500e09a11541724499244a2898c72",
+          "isa_sha256": "507ebada9ec6820d1f6741be87c4ece239d01fbb43621ab60ed1eaba7cc30a47"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "53cd2f3fd2b781d77cb7b573f7ad23bcff63522a6b11139ffa98e4bff96e53d9",
+          "notes_sha256": "1a9e6429dd17e09c93e904471e19237ac95efa012f7364046e909af42c33a0a2",
+          "isa_sha256": "1d5cc4d7d7b1740282d5c482a6aaa5a760b63a90b7f7e532a672e7ac5ff46662"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 22,
+          "elf_sha256": "e5dc0a2818f445fc80300064baf2429ddd1e69ef3792355ed31c87504538b4c6",
+          "notes_sha256": "a462a3f922d5adf4fb8c43e94d99e252a7ad6f569309d8749920a2ce69f385c2",
+          "isa_sha256": "523dee712ef6afa764fcf925969d02939e007941d9f71b021f4c0d84c775e1ee"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 2,
+          "elf_sha256": "4a43732a6032156059b469593523f48a1ae120ce9513c79f637029b8af47f786",
+          "notes_sha256": "5011f2a43adad19f0775272e448261a68ea84a17910c7fd5e340ef7e09b9a1a5",
+          "isa_sha256": "1c7d54dc956916f3c900333588452d23c795da1bb018ed9f7cdd5d99204c21be"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 201,
+          "elf_sha256": "9d8dc8c660ddae35f792ead6d9659402d5f6455e36722a136ed32bae339a2535",
+          "notes_sha256": "c2f9c8a08b72dee7e81be2ad180d20a8c17b067273720052e1f091f6c363566f",
+          "isa_sha256": "c30b96a8ebead4b3e2bac34c0a9503220cd6cb57662ffeebe12cd487c8159178"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 207,
+          "elf_sha256": "b6a3ed4da370f47d6f99a5577175473bafc97a04c9ee459af32def886ec19540",
+          "notes_sha256": "0ee076afe9ac1149b7ae61d27e737daf001590c8f6b234dfa54cdc9882389173",
+          "isa_sha256": "9d48c8d715f7f758064e9887f24f654f4d5f6dd362af26270b1958d43fa87563"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-rocm/bin/hip-gfx1031/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1031",
+      "sha256": "0ca78e0f746282e234c9294e38699e687e59d1395cfff4424b18cabf386c4870",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "86aa83a8bad5cef3791065299ad7c661c0715fda8e7248b1b033d2d963d43cd1",
+          "notes_sha256": "67f2660d96e57a4353d6beb69b981481ee6bc8475520533d99ae9a29b33ae729",
+          "isa_sha256": "a04471b66791772922d37c0251b29c066de46cd4b794c740942fc97f44021eef"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "789e7e6e17e3e2046a341c6f64738bfc6c998de39a5389518635033c03e7d6e0",
+          "notes_sha256": "aef4ecc2016fb37cdd3bb347c6c0b2fe29c325a56b97713cd28e90a0f1b56609",
+          "isa_sha256": "06de9f0a5e2e6b8d3f889a893d5f466b12ef372c799ebf7be5cd5d206086b54c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "5f0780c1f3537b25983c3381a3fb2a6f453c8b78a312f210786d423e6472a59d",
+          "notes_sha256": "746668b869022ce06077b98a0742714b28f24170796ff4c5140d331e820448d5",
+          "isa_sha256": "59209c1c3f4318f3a33f032072f9c9c15ded3af1d2a024e28903dc672e3195a4"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "2934bd4637647ce6a20f669234f816f2b68f73a0279d09f6328a59a7158feabe",
+          "notes_sha256": "fdd4664b204c85b9f704c0b279a04a5933f46f6bdea87de5318b102a08c48612",
+          "isa_sha256": "3ad99e5f889ab7c44d27220a8c77cac3cf9e90f0f2dd57742f0e2afff4979a21"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "7a324d6f07804e396c1627f38ea15f98473c8e7e903aa9759dafba1fb89587af",
+          "notes_sha256": "ed506c0ea4c84362a1dca5b41d2328d6836ad5c35126dcb123ad94deac678c7f",
+          "isa_sha256": "79eb83d352cb312dde8bbe2a95396be0f5d2b697695dc914f7a728852be39d79"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "7c83c4254de20891ba27a7fb0ef72689c2f6ccfb137e8d50e93088ba719aff4c",
+          "notes_sha256": "4602aa57e92fe91d86d23fe00aca554ddf49a1034b8d9e599b7115956c9ebc15",
+          "isa_sha256": "744db90094e9e97f48b35f942ecb0f9491f52d112bc7984dbd0f843e8a8d547d"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "1246d61d5d35196afb2c60767d25e152759ad59b4c2f4f290f11ba1ba1bbd21b",
+          "notes_sha256": "d3627172fc343544dd95e25c253aa4ead6681c73a6cd0fb5de22a901d644cbe5",
+          "isa_sha256": "207687fec6ac5dcaf976c8be881b6e6bcfff953ec0a465975fad2b82372f7ddf"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "9874908276020c74abe7f8ff0fc351ddd6b36dab473018c8b9fff80d6fa7dd7a",
+          "notes_sha256": "3363d90b59ac3a6d5d85127d029025079da6a79faa7245e8d9da625614fd114d",
+          "isa_sha256": "5f78ec6140e47a3a481cc2915e4270ce91824f77deb99aae0b78b82d3c425292"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "747780c0eae8f834248ad22248d71337cc4befadba97890451c28cf9f5268487",
+          "notes_sha256": "07d4abc73da38af6b59099907142ed6a0d2b941e044418af91dddb9a4ff63e2e",
+          "isa_sha256": "c2f6a40cd14a338a2b5387d104b30adfaa49f6f2c9b6e41aa9fc70bfbdf0b1a0"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 22,
+          "elf_sha256": "97604f2f2d01e38c38cf3fbb3dab217ecbc130ad3086dc418f071b5479053cfb",
+          "notes_sha256": "2159c0ff9bd112b09b0e9709d5055ba5ae553b3d3b4116154357fba5579c747e",
+          "isa_sha256": "f53d39d66ad989a1609b75f8251104dd783c6c8a84034a72608c560f30a57a1c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 2,
+          "elf_sha256": "87aab0f42167d5e3464f410c390749c461ce8ac8a9d7ae7ae2cfc38edd7f6191",
+          "notes_sha256": "3a4f3b2bc43183488e063fe3bb5ca7957be311dfd6287a09b855abfae54e5d7f",
+          "isa_sha256": "92493aca65063972d68f2b5610a5880defad2d16cec1213061903663a0fd8ef9"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 201,
+          "elf_sha256": "878eaf02f601b01f7ef4312f9770b34e32a2cb018dc80a2862a84552dccda1ee",
+          "notes_sha256": "c8d8a689126232ecf081613c970745d2d7b8e62e01e828ff2dc2109769db5828",
+          "isa_sha256": "5d6cdc29fe843afc898c5ca8f95a5eff00f3ce40c9faa5fa059b83c68b4b3f99"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 207,
+          "elf_sha256": "c92aaf510bc67b9429b2c3ea1feb095d44a5c2e154ef1c13369a3fb111f71f3a",
+          "notes_sha256": "74e8e991dd20ea61f907e49860da4f2f7c614c0f986c3d80921e86ef96b4702a",
+          "isa_sha256": "9fe2b063bd9dc558092e6867ee0b095bf43c76804fb38fcfda09ea0b5722e835"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-rocm/bin/hip-gfx1100/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1100",
+      "sha256": "007aa9bdfbd066ac8ce95d5a10f5310554c2e729a4df8e65e83f00cd13b47551",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "469e3d25b46e44d15cca43cd235cf4fad209703a323d6fa4bd33b101044af7a2",
+          "notes_sha256": "d871fc478253ccfc6f2e25deda4422cfcf39090ed18a97c2e6731a6850977bad",
+          "isa_sha256": "96ebe86e6c8065d770c0534711b35118eb2f658cd26d728190cd93c0839b7afc"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "e81e0614e9c49546969d64be78b39939d62a121fb3326eb7b75f8a580d75c5d7",
+          "notes_sha256": "f9658fe9855ea112326eab7637cde7b803f50f5ab345e3dc25504c7e600fadda",
+          "isa_sha256": "f36f0c2d078fcda2b809af89a00526aa656be01595a8515daabb1086bd406955"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "96bcfb5966e3fc3aa257f70a3001e4a70c4621ee81d17cbb9760371179b38c27",
+          "notes_sha256": "24f008b3e3c3a99016e8fb32978123ef11bc2d5c4653b637c4b889eef003e411",
+          "isa_sha256": "262028ab66a7f4e75869f76a7a781f4dc653cb258f0a90948d5237f2151f010a"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "2c31ca857f2607a7ba0448b7782d297671c4f5fc45e6fdf5f40405c36a9ba3ac",
+          "notes_sha256": "fb85ee70f34a4135822646e100ccf5f40e4ac032bb1afd9f41d0b716af35ee83",
+          "isa_sha256": "42bdeb49cccc83af17e1ce5d9bb20e96941856a19c3858773362709f3cee98e1"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "fb2a4148a3dcc5d18c25102118a3bfe7e0160979fb598cdc6d8f12b7fb2c9c13",
+          "notes_sha256": "ce4ce6f094d089cd10c9adba68a1da6380431a3861d41baa7ca4bf1d8f935f73",
+          "isa_sha256": "9c7db98350da2957f7cfb9eab33777520a6d56e02ca2b3c83d1b3bf3963edddd"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "05e0b86c7594f2efd1b6d621658f798745043d4845810a2c4cdb34a7410fb285",
+          "notes_sha256": "8ecb17869b4c995a921eb68b089782818e535ec3d2fcbc1bee55aa380f3231b8",
+          "isa_sha256": "fb69441965f9d665270f414b38235c2bdff1134f635ccab07590e30ec990e8c0"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "860de2f7d36affd1c4d4e416f0dc882d7586d63fdbc091c8b5f77f366079fd9d",
+          "notes_sha256": "8aa7212fb4773fef97eb98a18a9c974f5945625351f0c7c38af9c3bdd1e7d4e0",
+          "isa_sha256": "41c76e51654d1a3deafda998f0ece2da633887b31fdae95df3a41de5e83be240"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "4fd26b55dc866d36cb8df3c3c8811262afe89ddf17518a127e00fb5cfce03a8a",
+          "notes_sha256": "a78be7cbe54119996cf905985832af1ab42082bb3283cbb71412338f3d25b95b",
+          "isa_sha256": "b3b2c44e836f236a0e2ae27f6edfc619a6340d22c9a91eaf0d196a6fb6120254"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "b1852546fc3cefdda5a39e04266bdf8d6f8d577506d804fb1060850934e958de",
+          "notes_sha256": "44aad66ef108d010499bedd48024f90d60b70e99c173128f8a49f2d314322d3f",
+          "isa_sha256": "e6127e4ce1cbf15f5a3b7a1979527c695359fe76f46de3ac1cf370293e58d171"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 22,
+          "elf_sha256": "7dc427907d94e37d8e32d07596e798b1b17cb008b03bd238a0f8704660d82ef5",
+          "notes_sha256": "cc6e977c4b1947919b6f94e7a635d10a1c0c518b497cdb73436e985a84dceb85",
+          "isa_sha256": "26cb892ff07ea864657787348da67e399db72fc47c68277f620a9678053a9909"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 2,
+          "elf_sha256": "12fc31c6984bc49cd1ad0b4e7f1b9becb805f5ae8e941b1fde0795e84b6824e1",
+          "notes_sha256": "1c3d890b3d020303dd817de810917fb956d4aefa880bf14ca5ad6d849b98fd9e",
+          "isa_sha256": "73c3180f418b57ac0b4b68ae6584088b368d16333a5e498cbd1e4d123fb2cb04"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 201,
+          "elf_sha256": "b7965a1817d0606ad5178e4f8f6b1eb834770381f4ebf4e1e8f6eadc19657dbb",
+          "notes_sha256": "9186989681120533d20f163ba199044f6714833e2dc0a9d40203c106e431680b",
+          "isa_sha256": "01fbd92ad943c0e261a3b7b419a58122db539d501a5db94288b0e6204be0883b"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 207,
+          "elf_sha256": "5e5727616167077bd21b77186ee0a799de6ec6bf9c721bcd1428c8ab5bfcbdab",
+          "notes_sha256": "c27a7c40e287c509204ae4d1751308b6ee9a434d4fc23a8bcecd78adb5bdb893",
+          "isa_sha256": "9c2f8b3cd3e43a3aaed9d42bd97e8417994adf26a22d342f7b339d6710e1e015"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-rocm/bin/hip-gfx1101/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1101",
+      "sha256": "54fa464d1e3e0993c705bf222a97fdee30ec7e995aa3478d720df154282ca874",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "dabafbce9b4a33f1ff42953003f52b92d97946c756e1826b78cfff7df26aa7ef",
+          "notes_sha256": "76cb4d476afc0e0137a6e6567df3606ac3e28445889beab2449a8ce8a0d1776d",
+          "isa_sha256": "5e58fe4c3a1b7a283363c169b2e1ead5cf681e26bac8e244bbb34ccedbf0ce64"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "a3dc30fc16c7b26d133abcec66eaecd132e07c6e5a37563b437775e0d8388b8d",
+          "notes_sha256": "b1b8c13926bffd08809f2e9d7b3a07167f02f648e2ad7aa308469f1f88abf011",
+          "isa_sha256": "cbe7088a59f5c43d156e064815e42d8b63efba641c18bc6ec8aef87c2a65d2e4"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "ff95986a35b8754f977c97d83235b6adae0fa4f6ea0c0dd676323bff2f65376c",
+          "notes_sha256": "cbe92d699eac61182f71b00fb854a5823d2e856b63d5d694ae8e07b4cb30125e",
+          "isa_sha256": "3f4415b6a4cd57c0e8dc9f2452b0c8892314cb0a5df869d6ac229905fb77a7e8"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "fac00547cee6cb7668cd103e5a968564d6105e552865049045b38616e8313d90",
+          "notes_sha256": "cf11e12bb7856e454134ebebf21b0adbb5849b0330d0240b706459f58e4a00c2",
+          "isa_sha256": "f23facbbbd05ddb42f62d7d57c90e760cbaf1f97e8e16255c0d1ed0941fffe10"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "e118d4f8327cbbafc5ed79fbdc9faf759e4ee2da3be03674e0aee286862d4836",
+          "notes_sha256": "2371ee5c279f4cf2ff9ed9ff5b298ae8e38401c8abfdcb31d00f367df36edc02",
+          "isa_sha256": "68c008e6db5318254e59c0c387d7dc67a48f9ee4fec8e1b5862766aa6933bc5d"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "178aef138e9e194feba5dabb4453eacf448584cec2a185190a000aec95e08d49",
+          "notes_sha256": "5ce3f12221a5b08c2ab73366344f7d9a5bfc91aa2b1fd4361928880ec64809ed",
+          "isa_sha256": "2fbeabf20952d2486b0d0e92ac8115c242b8ce766574663a2f99d5c552fe4fa2"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "88068e896ba58407d7355ee5757acf73bbc8173046598bff8c9173965a565fbc",
+          "notes_sha256": "954c4ca0707574e7616d6b90292c40445727ae3d0db2080f56935fba4c2fb615",
+          "isa_sha256": "4b1600335a361bbf583cac92fa37538c7726288e188071dfe977fab4bfc2cd56"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "a049182e5f5d08eaaa4515ace502d51968d4cb865138d6d0ace10909aa5e0ab5",
+          "notes_sha256": "79b304e249cbbeda557b723d015cfe71be02d2fe3fe0da409c88749234e5b9ce",
+          "isa_sha256": "78eb876635f8cd4409125bee3c1c881100289ed627d5d215f60fa060fea25d55"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "30342d8de86132bdf8751b757a081c1a79742a7cfcd70aa9fe6f88b0372f106b",
+          "notes_sha256": "487788de540eea12e2bd605dc9162e02bd98606d35276da6679c69acab0aaa0f",
+          "isa_sha256": "e89b0f84c8db4fcfbeab21a1121d16fde26e2b64230584104cd28926f946cda1"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 22,
+          "elf_sha256": "4572441a5a26b50b782c00109efcc093df40923a6e75c3dbae2ae3a45d6c6a26",
+          "notes_sha256": "3c1325838e494ab13289b7b751f841e49bc042db16d12b76d21d1b6e9663779a",
+          "isa_sha256": "de1900675ad9030af7969e307689ab202c97e5a70d4978bdfb9034cb5da4b359"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 2,
+          "elf_sha256": "034afb111ffbd225d4f322bf937f586b29b393d7bb76fbf6fd71adf6eff1f93a",
+          "notes_sha256": "d777649d8bc418795c70effda53a8dfed8eca74370beb66fc9943c0e53dcf688",
+          "isa_sha256": "4379f1db3b38f85d7ae02da2906f0b930d6e4f133b6c90c43b8486169cb1e270"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 201,
+          "elf_sha256": "ed44d4c54a24c83b4a6a81238e92f5553abeb20306caac743b2bbc854245493d",
+          "notes_sha256": "c5ecbad18d9ade52f43d0116f33ec572d3b91a39a3b506fbe548dcbe4e32c8de",
+          "isa_sha256": "054d3b543f1ca8f7394790ae036e6bba5e8ae57edd83131779bd88cf9073c267"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 207,
+          "elf_sha256": "d0c2f6c36950f31ad160cee9e4dd0722ed998a319fbfcf3326ffd5da689df932",
+          "notes_sha256": "05641ff890b14374a60936e05bc974cfc4b46b191bc7e0f10854b506def46148",
+          "isa_sha256": "d46d162e6c8b9b788d04db197e7f715cfc68400ba31bdf747c25e7e8d21ac009"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.8.1-rocm/bin/hip-gfx1201/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1201",
+      "sha256": "b6d2ae80b0b62bbe17f7803be2364893f2c1f2d7e802dfb32a38b06bb9534201",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 147,
+      "max_sgpr": 85,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "406e507a2e76e9d3e26d2e160d0393d2fd8adc867f8022ed637922b153ef7ad4",
+          "notes_sha256": "ca015efe82a5020c3f5c6277a4f76299d46cef8de693c6494449e43e2f626ec5",
+          "isa_sha256": "5caa326b224547069382240a5708ab4595cf66abc715633588840779be06a60c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "54c50eba91c342097553da4c882b9e5be6bb45cfe759f9c0c0fe1621a34a10cc",
+          "notes_sha256": "f1c4cf30f30d58314b1c71f054781e77a7062f81926313a77db65f31e9636c67",
+          "isa_sha256": "71cb16378c7e47df52964db70f5dcbf629da2ebb218c71fc96c3599bbd84880b"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "d1bb99be6b95c67f5b2516f7ae6e2435718de4a513e521b8878979aad78b4108",
+          "notes_sha256": "12672ace8c4e80ef7c85429d1cc421170ad5124d4cdfd251cfac735d32989a8b",
+          "isa_sha256": "359b519e4a5fe3c070ec7a4809816a2a936203e8ea446960b680abd89cf89a0d"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "ee545e608c58bb1bb64fefdb97263e1276056fcf5aaf2ac3ea5994095738a374",
+          "notes_sha256": "dabf18fc3f383087d75e2fef958220bdbc0e022b826df2927f257c8a7e52780e",
+          "isa_sha256": "d898784c358f19e30e20646ed646e9cb09c62d9165be76c7943d120fcf582695"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "15cdd4973785f114034aca51fd62bba78e40db2553c0a523527f7b193e026f16",
+          "notes_sha256": "bf234d3d8340ac25a87a279722dd5bf68e128649d37c7dbb2153c39c4cb37f2b",
+          "isa_sha256": "5722f61da689dbf0ce1e4e83aea51bbc2ce09f78e134ed08fe83b90d971a7f62"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "9e43e0503df4c9c68c605faf53d787d556f6b14313c886415c33f3bd781e7d26",
+          "notes_sha256": "56b5c0de96a75ecc9a711426b024194fcf81eeb18495fe9b98599faed8293e4c",
+          "isa_sha256": "cc709eae472d20d8739a463a6b97b79920b6bd8e0b33ac41ceabe7fe1c045bed"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "c0b940496bb4b391d211ccb48a2a4ef36f390cc16fb6322783d73d4d0cf5375a",
+          "notes_sha256": "5715cdee3079a9c2107a03afca588973d3b052326204d6d3448432edc11eac5d",
+          "isa_sha256": "b821bc87fecc2e19d60eac34e0239fd73bb711b1af46df464038aacc5e0c9194"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "360f392e37645b5a0636d54409d97414764c7c9eeb2e24970f074fb9a4f6b482",
+          "notes_sha256": "bc47432bf2a13f43ab2d7aa0328992e60ca5b5f80ddf6c107d683958d5aa066c",
+          "isa_sha256": "a56c80b4155e4cce2b04a6d1fc34229ec17e6003e8572d23dd9feace68ff0557"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "49a98a2b3223426b30a73015d61961947d2a4f46a89ceebe0ffe1415030dc90b",
+          "notes_sha256": "690fbacda20d8a39377ca26f45568898f947492e8da62aa6cd2c402e10a00322",
+          "isa_sha256": "ef89ad7ba44ce6bedeb4e976643aa29eaca74dabb8e80c8093f1f2485c849811"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 22,
+          "elf_sha256": "5fbfe001b2595d38b518f83c3d8d7e1d58b9366bc6c2b91d95b996d2db4851d8",
+          "notes_sha256": "0e907a3e6793b6ae9817e5ad8d5bb21862ee43b3f84f883ec9196ccb1afbe7e8",
+          "isa_sha256": "5aa4c2aabfd6c664ab4e65333a5ecbb6d7d9eb278b7f1665820342de7da9340d"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 2,
+          "elf_sha256": "d5f2541cab525609b6299ea1d480270ee321c0dd9cd3409ed67333541b86e803",
+          "notes_sha256": "c53e9d0801be56890e3d951a1c21cfba30c62a61943cca51ce6d1a77ce6ea0dc",
+          "isa_sha256": "3bb60fa583d14a45a8bfc35df2403b0bbeb992b7ac5fc695f8a6f6811f868a2e"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 201,
+          "elf_sha256": "8831ac22885b753da1d94b810c96a7021af4c676f394f9b4c16fbf089bec4f3a",
+          "notes_sha256": "8a3367f3a23d25657b0589f0ed71674db195c822321b15b0287601644cab24ae",
+          "isa_sha256": "f0d141588cfb6acd21316ecbec9c3f0c8df4b1bee067048f95b8062211d7d0ff"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 207,
+          "elf_sha256": "8c2bfd658989ece550b0cb77cf19e9ffd7ae716fac074f33145757d1c5eec5d7",
+          "notes_sha256": "f7462b36dc494001336b54d8677c077c7f6bec74b92317f71237d7e943e260ff",
+          "isa_sha256": "eec8283054326a5cabb098b9739ef4e5e1c7618d2bf4fe0345fa8029c4d5bed5"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_120/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "cuda",
+      "arch": "sm_120",
+      "sha256": "426edbc249ee3d3128c12bf23b9e2b3ffce99e844b918908070e44581e7b5c1a",
+      "kernels": 226,
+      "ptx_entries": 226,
+      "sass_functions": 226,
+      "max_regs": 250,
+      "max_smem_bytes": 37376,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 1937,
+        "shfl.sync.idx.b32": 515,
+        "vote.sync.ballot.b32": 3,
+        "vote.ballot.sync.b32": 184,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "c98ec934bdcd84b9c29cca73858070d95fde33459919d671b28d707b2549fee2",
+      "ptx_sha256": "c30484e884e54232b5eff21d2c8e163325bfffca5a8ad9148f97aa334784164d",
+      "sass_sha256": "78236440697e610317585e8ce6ffe7bc7c8f0bb0b1e4d94cb57e6fd4b60167f3",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_120/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_120",
+      "sha256": "8d03e8219bf87823f90211cb0c7133f69e414bea4211e46e9b1b77625078e3fa",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 250,
+      "max_smem_bytes": 37376,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3093,
+        "shfl.sync.idx.b32": 515,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 184,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "e04492d773da91faa0d00af9825d2fc7c5145bde4cc991ced98a6b8c9a2b3cfd",
+      "ptx_sha256": "aec120de5b1500f75918b2535d6d382fe6596436e5be5159dcde72d15db46d23",
+      "sass_sha256": "b852dcc253bd3c0ed4a16163df056c4ae65767c5843ba06d69eb13ea10512fdd",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_61/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "cuda",
+      "arch": "sm_61",
+      "sha256": "7d6cbcf6da835d3d26178ee0e2adbdb4fabdfaf0dab99bd8cb024d9568d2ffa5",
+      "kernels": 226,
+      "ptx_entries": 226,
+      "sass_functions": 226,
+      "max_regs": 226,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 1903,
+        "shfl.sync.idx.b32": 522,
+        "vote.sync.ballot.b32": 3,
+        "vote.ballot.sync.b32": 240,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "7673c146eb5e849c27ff33c79efb119d1fcac8cabcfab9dcfa1fe347b43e9262",
+      "ptx_sha256": "c1761b3a42fd9bc85a9b6ebebf82c8cad686a36fdaec5793c7b483493894481f",
+      "sass_sha256": "66c686bbbdcb5f718ad0e7f2bc3035ea6d7db40bc0d46ee6233c26dd2c3d257d",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_61/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_61",
+      "sha256": "badd9f5514ff28c5e610dd3d273637319c557445afd62ce7ced01c1bc8024ff7",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 226,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3059,
+        "shfl.sync.idx.b32": 522,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 240,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "69b820a85ccd61cf690943ceba4caba0df623248188726a3541cd143e4f3fd43",
+      "ptx_sha256": "b81b7cbd4b5154a0fd5fb313677de45e7f121228d57ccc66937d51b4b328174a",
+      "sass_sha256": "a7203472fe150e0db6df8c9694594cf290be2cc7ed71ccc006e9d2cc779b8319",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_75/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "cuda",
+      "arch": "sm_75",
+      "sha256": "3e9b862bc721603bbc96fcb1c4b4d8df6eeda5b58195e5813ac5107310842aab",
+      "kernels": 226,
+      "ptx_entries": 226,
+      "sass_functions": 226,
+      "max_regs": 224,
+      "max_smem_bytes": 48128,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 1903,
+        "shfl.sync.idx.b32": 538,
+        "vote.sync.ballot.b32": 3,
+        "vote.ballot.sync.b32": 368,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "978308dddd102cf8280b68d95b22e75f9368a580c0835edf6f2d97ddbaec23fe",
+      "ptx_sha256": "f29ed1f48270eb19d3bcdf6c0bc42e0df87cc2969ca95b6c52c51ceef816de8c",
+      "sass_sha256": "59eb689bb1752ebac67d5bbc96493b306d71afe6818770faf829587ae47c0ef4",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_75/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_75",
+      "sha256": "79b61eb14f5561605827f467a7015c670ae336de03700a80d976c20832eebb8e",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 224,
+      "max_smem_bytes": 48128,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3119,
+        "shfl.sync.idx.b32": 538,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 368,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "3b17ecec8abafcc0a48d25413441cb4221dc85bfaf1a8dfbdc7801477e098b63",
+      "ptx_sha256": "681b3e81c6a7beb7196e32d7faa685e28ce3d8364e0f504cd305684587ade159",
+      "sass_sha256": "37729a2ad15eeb9fdf6643ae219ad466ad1009bc9413e8acc0ef47938c3f0d05",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_86/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "cuda",
+      "arch": "sm_86",
+      "sha256": "85798a55bcc2817b3744e61af8002e12bc5d2c3158a29f81f7637ee59a8c113c",
+      "kernels": 226,
+      "ptx_entries": 226,
+      "sass_functions": 226,
+      "max_regs": 239,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 1903,
+        "shfl.sync.idx.b32": 513,
+        "vote.sync.ballot.b32": 3,
+        "vote.ballot.sync.b32": 168,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "c322f7c08e593ea82bf37b2cda870f86d1ed8c569471bb3631c4ff4b7378e3eb",
+      "ptx_sha256": "78541b508c27c4db12ac458e0bdaf8921fcdc103140d33e24fe1c3d8bed6d13d",
+      "sass_sha256": "08c69f1e54df90c0850cb4d8cbb0dcc75c19253722348e59612236289ed08447",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_86/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_86",
+      "sha256": "e2fa3791ad4e75ad7e3cbdb1f75379cc8621937048a6cacb718c6008580bc240",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 239,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3119,
+        "shfl.sync.idx.b32": 513,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 168,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "281f7f71c4243b6c4055d20047ba60641ea59d4996e695708366be0a1097b952",
+      "ptx_sha256": "64066b3dcd63ef2b339a1a6bf07bb71cc0ef1acf72e68bf5f1bcef187ce39c64",
+      "sass_sha256": "82fac2d1b8545579a1775414a2a5cafc346f34e34f7ef633906ec31a4d6f4de3",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_89/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "cuda",
+      "arch": "sm_89",
+      "sha256": "beaad721841636d0f9a8436870a908362eb16de0f1e09d75471e1fb01176f794",
+      "kernels": 226,
+      "ptx_entries": 226,
+      "sass_functions": 226,
+      "max_regs": 239,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 1903,
+        "shfl.sync.idx.b32": 513,
+        "vote.sync.ballot.b32": 3,
+        "vote.ballot.sync.b32": 168,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "13c596c098b4907e68f3fd546c0975d61823b447d524c8609ae7094c4a8b0f63",
+      "ptx_sha256": "c89c662c65866cfd5e42094c2ce271164d86c59d6d7beea4367d7423d274b256",
+      "sass_sha256": "f26de26d93c9b4d18fff69bf35863c87c0775df2001c004b96d61d79d972b4e6",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-cuda/bin/cuda-sm_89/paradox-run",
+      "program": "paradox-run",
+      "backend": "cuda",
+      "arch": "sm_89",
+      "sha256": "2fb8865acd00bb474788c4febf20b858f35b7d8f5f6f704b94b1cdec9c333c47",
+      "kernels": 359,
+      "ptx_entries": 359,
+      "sass_functions": 359,
+      "max_regs": 239,
+      "max_smem_bytes": 33856,
+      "stack_bytes": 0,
+      "local_bytes": 0,
+      "sass_local_ops": 0,
+      "warp_ops": {
+        "shfl.sync.bfly.b32": 3119,
+        "shfl.sync.idx.b32": 513,
+        "vote.sync.ballot.b32": 19,
+        "vote.ballot.sync.b32": 168,
+        "shfl.sync.down.b32": 16
+      },
+      "unmasked_warp_ops": 0,
+      "build_logs_all_programs": {
+        "ptxas_records": 429,
+        "spill_stores_bytes": 0,
+        "spill_loads_bytes": 0,
+        "stack_frame_bytes": 0,
+        "lmem_bytes": 0
+      },
+      "spills_total": 0,
+      "resource_sha256": "d96f498f3b632f985aee5b3dca1b894768b766ed68143d56dcdda5f811c4609f",
+      "ptx_sha256": "4afa97c796f7487279de0e125d2d13767bd3180faee2a1c379afc9089f7f4de9",
+      "sass_sha256": "807faea785acb63972ba1fed8d1ea4a31357d28c5ff4fc67acf41739ab9489bf",
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1030/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "sha256": "f0c4f8daa7666596d5fa7e01305d31e64ca5ad05c4d6761ed39347706a2901aa",
+      "kernels": 398,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 127,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "0b6e4693ab1f41814961137c124c2e4f99d00acf637654d2416b008867974bfd",
+          "notes_sha256": "ce20d1692b8047c348612b3e1b1c43601ba4799d43e74c9bec60cd5a5addc3fb",
+          "isa_sha256": "224d82ece0f2fdfcf5e6c5a01b660a02186ad1dc929b886cf803bf8cd9c804bf"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "f42ff5685c8522e6fb5a4a80fec18454d9c2892cb7e60ebc09745185baa69ab4",
+          "notes_sha256": "3d2614d8023ecfb988faf38e21308103a352cbf8cf7b6c38c22a67cbd610f809",
+          "isa_sha256": "efd82f98a8d1963ea89b7780c41303a0b3d35adcf641e86477d914dd864ab0dd"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "ce39ad72b939e26d317d8c9e4cf0e0ca32a6b2d9f5ff6c18e306ae3d05038646",
+          "notes_sha256": "5f7694dda322a8291d6a5f7ba889d4489e725ea75fa9d2d27d0d77d6c465992c",
+          "isa_sha256": "53d84dab05f06d9324e0ce9d65036938e6d818726d56cceb9d68cc0302d9c4fa"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "b402cd6861ef7259544069f89c7ae219c7dba125368ffad253230530de989fbb",
+          "notes_sha256": "0b1db79e4ac25c6878f39203d586db2fec9ce4ec328fd25d92c31d6c36d4bdac",
+          "isa_sha256": "d4c113b4e49b3c5397b1ff50aa964c233091e80b652b8e8e38ec00cddb3cff9a"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "d284aaa5dd17bbeaec67d5270e6893165398a2368544b5e83a29eb9c94d98466",
+          "notes_sha256": "7ca074acafcc483b0be8790486c32ae2a252e44445b9a08b69c94f9f95f91617",
+          "isa_sha256": "b09fcae4e77cb2f56b702d025952ce523cb1cb6dd23b6bbcbb2cff101e369bff"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "504ecc29cd6fc64bf1b51bbf51d1b10d7c84aeea2e8a04e51ee559bf40bee343",
+          "notes_sha256": "9c12801298de5b2172a21f738f9d8edfff236fe587dbe00fbd5260d74be15a3e",
+          "isa_sha256": "1874f5932d9a58aa32258378566544dce55c98167cc075a1ce64ff05eb1a6acd"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "ad2ab1fa7dc2e09e321bdcd074bbc335afe134728a797db1a3989e620d975e8f",
+          "notes_sha256": "4551f561bbe46d48f38cec4e5d5269544da4b953beac68c9568b8e48a6274f44",
+          "isa_sha256": "653a2c8297909451b68257e10c951314f7db0dcd254c3df4aa2a02286c3eb600"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "5077dba5a687086e805b9016c2bc30a450f88042e4a3f95da1868a4529ef0a49",
+          "notes_sha256": "bece27e2c4a451e99cc47f38e9cb9f00a24500e09a11541724499244a2898c72",
+          "isa_sha256": "2e3742bec735dfb75be6724be0424e3af624a4736f13074feca3baea564bad84"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "53cd2f3fd2b781d77cb7b573f7ad23bcff63522a6b11139ffa98e4bff96e53d9",
+          "notes_sha256": "1a9e6429dd17e09c93e904471e19237ac95efa012f7364046e909af42c33a0a2",
+          "isa_sha256": "9333de13933ee72924d98278b5becf590e5d61945feb657084c3fdf623b1ec29"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 22,
+          "elf_sha256": "e5dc0a2818f445fc80300064baf2429ddd1e69ef3792355ed31c87504538b4c6",
+          "notes_sha256": "a462a3f922d5adf4fb8c43e94d99e252a7ad6f569309d8749920a2ce69f385c2",
+          "isa_sha256": "641218d2bcb99405d385876fd05f9d0be915cbb7d2447282c0a1f5350a2991b7"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 2,
+          "elf_sha256": "4a43732a6032156059b469593523f48a1ae120ce9513c79f637029b8af47f786",
+          "notes_sha256": "5011f2a43adad19f0775272e448261a68ea84a17910c7fd5e340ef7e09b9a1a5",
+          "isa_sha256": "f76e3428605bccc121e58042d9c54ceb389b173f814577d07d770b905d50e291"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 201,
+          "elf_sha256": "9d8dc8c660ddae35f792ead6d9659402d5f6455e36722a136ed32bae339a2535",
+          "notes_sha256": "c2f9c8a08b72dee7e81be2ad180d20a8c17b067273720052e1f091f6c363566f",
+          "isa_sha256": "0622ed5eceebcfd255f3d5d5583d296df22337670788f8e38f04e4789b28cf0f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 74,
+          "elf_sha256": "8e53e6f6cd6060720846f5154016c0f04ffc8d51d9966cd7e3a971281d891cf6",
+          "notes_sha256": "5feaa203fe388bf1ec4bf80651d19250b924e130d1b1745dc8da931c8cfa84f3",
+          "isa_sha256": "255cec06c1dbd612878ef491ea90fd2d6a0a8fe191f2df72719e318aaed37ffe"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1030/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "sha256": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "0b6e4693ab1f41814961137c124c2e4f99d00acf637654d2416b008867974bfd",
+          "notes_sha256": "ce20d1692b8047c348612b3e1b1c43601ba4799d43e74c9bec60cd5a5addc3fb",
+          "isa_sha256": "afd1eb8909d0be969a9719e4bb19288af2300f9ef1486c592fdef6ce276d9e7b"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "f42ff5685c8522e6fb5a4a80fec18454d9c2892cb7e60ebc09745185baa69ab4",
+          "notes_sha256": "3d2614d8023ecfb988faf38e21308103a352cbf8cf7b6c38c22a67cbd610f809",
+          "isa_sha256": "ec66bafcd2dc4501e154a567db8d1c1a9836bbdc1bbb93833be4b83f0c26e196"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "ce39ad72b939e26d317d8c9e4cf0e0ca32a6b2d9f5ff6c18e306ae3d05038646",
+          "notes_sha256": "5f7694dda322a8291d6a5f7ba889d4489e725ea75fa9d2d27d0d77d6c465992c",
+          "isa_sha256": "ea60b8eddbb649019b9fc1d3d3a5f295792ff5d991699107d8cd13b43eccfcf5"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "b402cd6861ef7259544069f89c7ae219c7dba125368ffad253230530de989fbb",
+          "notes_sha256": "0b1db79e4ac25c6878f39203d586db2fec9ce4ec328fd25d92c31d6c36d4bdac",
+          "isa_sha256": "a76331d1693b9800c4ea6ad4d15f6708983357815833ea3ab5ab1933e005a472"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "d284aaa5dd17bbeaec67d5270e6893165398a2368544b5e83a29eb9c94d98466",
+          "notes_sha256": "7ca074acafcc483b0be8790486c32ae2a252e44445b9a08b69c94f9f95f91617",
+          "isa_sha256": "d204a8e535672ee32889bc04715b52eb7aef3325877a142e0c3a97f8780b6937"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "504ecc29cd6fc64bf1b51bbf51d1b10d7c84aeea2e8a04e51ee559bf40bee343",
+          "notes_sha256": "9c12801298de5b2172a21f738f9d8edfff236fe587dbe00fbd5260d74be15a3e",
+          "isa_sha256": "690d7a8a5015cbd3dd8e31d06361f8e6ed03f8c0a7147acba6f481d59cca9774"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "ad2ab1fa7dc2e09e321bdcd074bbc335afe134728a797db1a3989e620d975e8f",
+          "notes_sha256": "4551f561bbe46d48f38cec4e5d5269544da4b953beac68c9568b8e48a6274f44",
+          "isa_sha256": "0c56e53a08b042bdd842cc3449e40208e7d9b4ef42a9c7ca63283bf435f43efb"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "5077dba5a687086e805b9016c2bc30a450f88042e4a3f95da1868a4529ef0a49",
+          "notes_sha256": "bece27e2c4a451e99cc47f38e9cb9f00a24500e09a11541724499244a2898c72",
+          "isa_sha256": "0991287fcc2f35e719080a7ec082e3478b83ab124ef535601245337b42eea257"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 11,
+          "elf_sha256": "53cd2f3fd2b781d77cb7b573f7ad23bcff63522a6b11139ffa98e4bff96e53d9",
+          "notes_sha256": "1a9e6429dd17e09c93e904471e19237ac95efa012f7364046e909af42c33a0a2",
+          "isa_sha256": "e25da541eff63c5499f9dc25939e33cfe40cdc41dabad8b566fe5dc143a1a8b3"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 22,
+          "elf_sha256": "e5dc0a2818f445fc80300064baf2429ddd1e69ef3792355ed31c87504538b4c6",
+          "notes_sha256": "a462a3f922d5adf4fb8c43e94d99e252a7ad6f569309d8749920a2ce69f385c2",
+          "isa_sha256": "01c06b32dd3e6f4e8dca366acb3a0d9868c13d04c7ca33ed47aab2e8a72341a8"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 2,
+          "elf_sha256": "4a43732a6032156059b469593523f48a1ae120ce9513c79f637029b8af47f786",
+          "notes_sha256": "5011f2a43adad19f0775272e448261a68ea84a17910c7fd5e340ef7e09b9a1a5",
+          "isa_sha256": "4da7eac5fc22f77b07463823c6576a4eede0490f401b9d0eafddcd53eecebe42"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 201,
+          "elf_sha256": "9d8dc8c660ddae35f792ead6d9659402d5f6455e36722a136ed32bae339a2535",
+          "notes_sha256": "c2f9c8a08b72dee7e81be2ad180d20a8c17b067273720052e1f091f6c363566f",
+          "isa_sha256": "88f52391dc93a3ff8c1c2105bf246c166cf9ea81ff405da8f4c3a75a424a9556"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1030",
+          "kernels": 207,
+          "elf_sha256": "b6a3ed4da370f47d6f99a5577175473bafc97a04c9ee459af32def886ec19540",
+          "notes_sha256": "0ee076afe9ac1149b7ae61d27e737daf001590c8f6b234dfa54cdc9882389173",
+          "isa_sha256": "148c981628c4346e22dfa7bd0980cf164ece849368fbe751aa468a8242fdd7bf"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1031/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "hip",
+      "arch": "gfx1031",
+      "sha256": "dd46cf68135e932799295931e870a0d1b636138b18c5ab0a81b7cf63a248b696",
+      "kernels": 398,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 127,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "86aa83a8bad5cef3791065299ad7c661c0715fda8e7248b1b033d2d963d43cd1",
+          "notes_sha256": "67f2660d96e57a4353d6beb69b981481ee6bc8475520533d99ae9a29b33ae729",
+          "isa_sha256": "bec1257e36d4914b2b3919797550a75c8a5f37e4364b8ed4e4831754ec0674e3"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "789e7e6e17e3e2046a341c6f64738bfc6c998de39a5389518635033c03e7d6e0",
+          "notes_sha256": "aef4ecc2016fb37cdd3bb347c6c0b2fe29c325a56b97713cd28e90a0f1b56609",
+          "isa_sha256": "4eca0250cdff4302a9d5499ac13bbfe78604d05f42337dac67ccb012b5c16f51"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "5f0780c1f3537b25983c3381a3fb2a6f453c8b78a312f210786d423e6472a59d",
+          "notes_sha256": "746668b869022ce06077b98a0742714b28f24170796ff4c5140d331e820448d5",
+          "isa_sha256": "46d91b8b192fecb3be43acfaf9cd9f1774fb3dad19dc99f9942dc7996f64e9bb"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "2934bd4637647ce6a20f669234f816f2b68f73a0279d09f6328a59a7158feabe",
+          "notes_sha256": "fdd4664b204c85b9f704c0b279a04a5933f46f6bdea87de5318b102a08c48612",
+          "isa_sha256": "a70c5bb62fe5c598247f88f4266af174203f2064cb04fcbd25f21815c523cb04"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "7a324d6f07804e396c1627f38ea15f98473c8e7e903aa9759dafba1fb89587af",
+          "notes_sha256": "ed506c0ea4c84362a1dca5b41d2328d6836ad5c35126dcb123ad94deac678c7f",
+          "isa_sha256": "03960540c5affed49afa0dd179b4e8e391881162abf9aff25305749dc5a63c1f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "7c83c4254de20891ba27a7fb0ef72689c2f6ccfb137e8d50e93088ba719aff4c",
+          "notes_sha256": "4602aa57e92fe91d86d23fe00aca554ddf49a1034b8d9e599b7115956c9ebc15",
+          "isa_sha256": "a0e7f1339f05b6c79c3d7bfc90fb56b88aec9ed8175e6de71562c3cd3c29bf78"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "1246d61d5d35196afb2c60767d25e152759ad59b4c2f4f290f11ba1ba1bbd21b",
+          "notes_sha256": "d3627172fc343544dd95e25c253aa4ead6681c73a6cd0fb5de22a901d644cbe5",
+          "isa_sha256": "e68a5ed04daa243835600055532421f9e1d8c993eb38abd90d0099228386fcbe"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "9874908276020c74abe7f8ff0fc351ddd6b36dab473018c8b9fff80d6fa7dd7a",
+          "notes_sha256": "3363d90b59ac3a6d5d85127d029025079da6a79faa7245e8d9da625614fd114d",
+          "isa_sha256": "8b6f2b7b53769616ad17fe5640cbecb7d7b6162e52b38467daccb922ff0a14e8"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "747780c0eae8f834248ad22248d71337cc4befadba97890451c28cf9f5268487",
+          "notes_sha256": "07d4abc73da38af6b59099907142ed6a0d2b941e044418af91dddb9a4ff63e2e",
+          "isa_sha256": "d1d0c2c2e6ad6df2744826c769d1ee121c7bbc7a7b4c293f22caa71b51ad8c8f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 22,
+          "elf_sha256": "97604f2f2d01e38c38cf3fbb3dab217ecbc130ad3086dc418f071b5479053cfb",
+          "notes_sha256": "2159c0ff9bd112b09b0e9709d5055ba5ae553b3d3b4116154357fba5579c747e",
+          "isa_sha256": "75b773685e26782649c2893e340ac9c478135f8fa75a6046547dd0412a1e8a15"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 2,
+          "elf_sha256": "87aab0f42167d5e3464f410c390749c461ce8ac8a9d7ae7ae2cfc38edd7f6191",
+          "notes_sha256": "3a4f3b2bc43183488e063fe3bb5ca7957be311dfd6287a09b855abfae54e5d7f",
+          "isa_sha256": "e4600e9864b1b0e1a0675d41d3498699c8b9ae82a41621f5d3ffcfdec4ddd84f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 201,
+          "elf_sha256": "878eaf02f601b01f7ef4312f9770b34e32a2cb018dc80a2862a84552dccda1ee",
+          "notes_sha256": "c8d8a689126232ecf081613c970745d2d7b8e62e01e828ff2dc2109769db5828",
+          "isa_sha256": "3b620e631a4c9a4558404fb672b31c1d8dde2df67f196c266a496dc81d8a0177"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 74,
+          "elf_sha256": "1245b03d627b37771245627385478597053cd3ced80b429393c3190da1999605",
+          "notes_sha256": "702c2c5596fe11e5c13703ff670b325fc6b65b0cd04f3a1a6ec342eb49c3ff8d",
+          "isa_sha256": "51e92071fe5fe06b92926f59dd40c99defe4202337f3f62ec7c05e0a4a258f1b"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1031/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1031",
+      "sha256": "0ca78e0f746282e234c9294e38699e687e59d1395cfff4424b18cabf386c4870",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "86aa83a8bad5cef3791065299ad7c661c0715fda8e7248b1b033d2d963d43cd1",
+          "notes_sha256": "67f2660d96e57a4353d6beb69b981481ee6bc8475520533d99ae9a29b33ae729",
+          "isa_sha256": "e434d3a2958fad987d0cea8d167f7aee7e9faba0fa5c801bd3f090a295d57cca"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "789e7e6e17e3e2046a341c6f64738bfc6c998de39a5389518635033c03e7d6e0",
+          "notes_sha256": "aef4ecc2016fb37cdd3bb347c6c0b2fe29c325a56b97713cd28e90a0f1b56609",
+          "isa_sha256": "36756c810bef3b9365c7a6886b7126efe348f0d4b2ac7a1bb4817c7bcb44a63c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "5f0780c1f3537b25983c3381a3fb2a6f453c8b78a312f210786d423e6472a59d",
+          "notes_sha256": "746668b869022ce06077b98a0742714b28f24170796ff4c5140d331e820448d5",
+          "isa_sha256": "26df7990d2678fd26e46ddf0cecddc7079ca9e00941759a4fdbe89128f6350cd"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "2934bd4637647ce6a20f669234f816f2b68f73a0279d09f6328a59a7158feabe",
+          "notes_sha256": "fdd4664b204c85b9f704c0b279a04a5933f46f6bdea87de5318b102a08c48612",
+          "isa_sha256": "843bd7e962557f48e807acf6a9fcfadb4c1b656705ff0fbe6c75c13fa02d6a18"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "7a324d6f07804e396c1627f38ea15f98473c8e7e903aa9759dafba1fb89587af",
+          "notes_sha256": "ed506c0ea4c84362a1dca5b41d2328d6836ad5c35126dcb123ad94deac678c7f",
+          "isa_sha256": "b1015c4cc940bd0da311ad5398189a3dd86df7364148e0e48c29af537b74da66"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "7c83c4254de20891ba27a7fb0ef72689c2f6ccfb137e8d50e93088ba719aff4c",
+          "notes_sha256": "4602aa57e92fe91d86d23fe00aca554ddf49a1034b8d9e599b7115956c9ebc15",
+          "isa_sha256": "02816ff8c2a7811758dd38796e0659cdd18b9cba3e6aed83a4bc560b2df8c757"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "1246d61d5d35196afb2c60767d25e152759ad59b4c2f4f290f11ba1ba1bbd21b",
+          "notes_sha256": "d3627172fc343544dd95e25c253aa4ead6681c73a6cd0fb5de22a901d644cbe5",
+          "isa_sha256": "b76f9335d3c967a3f99344e5d2fa9148370406c6c8cb2fc6c95c2d89fe55563c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "9874908276020c74abe7f8ff0fc351ddd6b36dab473018c8b9fff80d6fa7dd7a",
+          "notes_sha256": "3363d90b59ac3a6d5d85127d029025079da6a79faa7245e8d9da625614fd114d",
+          "isa_sha256": "71e8d83c729694e97118cabb4e4b60a38577a71c21d35f8f40fac4eb7afb53a1"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 11,
+          "elf_sha256": "747780c0eae8f834248ad22248d71337cc4befadba97890451c28cf9f5268487",
+          "notes_sha256": "07d4abc73da38af6b59099907142ed6a0d2b941e044418af91dddb9a4ff63e2e",
+          "isa_sha256": "34faa0fcf361048f391ec6cb9ad7b4d8bf167ef28649dc1c923a08a08c0ed95b"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 22,
+          "elf_sha256": "97604f2f2d01e38c38cf3fbb3dab217ecbc130ad3086dc418f071b5479053cfb",
+          "notes_sha256": "2159c0ff9bd112b09b0e9709d5055ba5ae553b3d3b4116154357fba5579c747e",
+          "isa_sha256": "1d6010be7a17a0e4b2e2f80d6613a9bab3c85e998b2e4b6dd5d1e67bdd6b2df9"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 2,
+          "elf_sha256": "87aab0f42167d5e3464f410c390749c461ce8ac8a9d7ae7ae2cfc38edd7f6191",
+          "notes_sha256": "3a4f3b2bc43183488e063fe3bb5ca7957be311dfd6287a09b855abfae54e5d7f",
+          "isa_sha256": "a3100a58b370aa225f23c3534a8f8408e630521a5c3d370f817f38412bb0a6f9"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 201,
+          "elf_sha256": "878eaf02f601b01f7ef4312f9770b34e32a2cb018dc80a2862a84552dccda1ee",
+          "notes_sha256": "c8d8a689126232ecf081613c970745d2d7b8e62e01e828ff2dc2109769db5828",
+          "isa_sha256": "918df77d3f96ae5eb93b0a486a28e44c7c890069af0f3364929bc2a5f0387d0e"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1031",
+          "kernels": 207,
+          "elf_sha256": "c92aaf510bc67b9429b2c3ea1feb095d44a5c2e154ef1c13369a3fb111f71f3a",
+          "notes_sha256": "74e8e991dd20ea61f907e49860da4f2f7c614c0f986c3d80921e86ef96b4702a",
+          "isa_sha256": "370fd160cdee9bf3da045706afb8b21f829556e29c15c58fc8006123f367190d"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1100/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "hip",
+      "arch": "gfx1100",
+      "sha256": "9a704c6275e84646036927df1c78251d426292d0ac52666c6b31372c735f9b1c",
+      "kernels": 398,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 130,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "469e3d25b46e44d15cca43cd235cf4fad209703a323d6fa4bd33b101044af7a2",
+          "notes_sha256": "d871fc478253ccfc6f2e25deda4422cfcf39090ed18a97c2e6731a6850977bad",
+          "isa_sha256": "9127de3675001b0f1b287beaa3aca7ddbb9dddf44a8f450f6dbc0fbe24ec336c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "e81e0614e9c49546969d64be78b39939d62a121fb3326eb7b75f8a580d75c5d7",
+          "notes_sha256": "f9658fe9855ea112326eab7637cde7b803f50f5ab345e3dc25504c7e600fadda",
+          "isa_sha256": "ceb0ce4c69db25892620f7dbee403997f1bea0bc4a7bfa8c462f041a0f7e0439"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "96bcfb5966e3fc3aa257f70a3001e4a70c4621ee81d17cbb9760371179b38c27",
+          "notes_sha256": "24f008b3e3c3a99016e8fb32978123ef11bc2d5c4653b637c4b889eef003e411",
+          "isa_sha256": "884b0e2d56256e078b97a59a1e3fc0f943387de5978d29e1711c7ac0578cf257"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "2c31ca857f2607a7ba0448b7782d297671c4f5fc45e6fdf5f40405c36a9ba3ac",
+          "notes_sha256": "fb85ee70f34a4135822646e100ccf5f40e4ac032bb1afd9f41d0b716af35ee83",
+          "isa_sha256": "a2426d1a44800e415c8d5a9eec4333fb463b17d06e3ea900eab912122a49d75b"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "fb2a4148a3dcc5d18c25102118a3bfe7e0160979fb598cdc6d8f12b7fb2c9c13",
+          "notes_sha256": "ce4ce6f094d089cd10c9adba68a1da6380431a3861d41baa7ca4bf1d8f935f73",
+          "isa_sha256": "5323e7a504eaad900ecec762d4f7629bedf77dd8a9ff9f50122fe373e42cab10"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "05e0b86c7594f2efd1b6d621658f798745043d4845810a2c4cdb34a7410fb285",
+          "notes_sha256": "8ecb17869b4c995a921eb68b089782818e535ec3d2fcbc1bee55aa380f3231b8",
+          "isa_sha256": "6448f3b1bb5b82380e4c09dc068fadfce62ccf82cdb2b261775c7d414e5b9902"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "860de2f7d36affd1c4d4e416f0dc882d7586d63fdbc091c8b5f77f366079fd9d",
+          "notes_sha256": "8aa7212fb4773fef97eb98a18a9c974f5945625351f0c7c38af9c3bdd1e7d4e0",
+          "isa_sha256": "ce2631334f5fe7cc178b685ccd6e47fefb3262fa275f2b0603b848cc7bb82c7a"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "4fd26b55dc866d36cb8df3c3c8811262afe89ddf17518a127e00fb5cfce03a8a",
+          "notes_sha256": "a78be7cbe54119996cf905985832af1ab42082bb3283cbb71412338f3d25b95b",
+          "isa_sha256": "8acea9cae615c51e2ab5726916bbb1d52b8e10d85991caafa432abd86ae8f015"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "b1852546fc3cefdda5a39e04266bdf8d6f8d577506d804fb1060850934e958de",
+          "notes_sha256": "44aad66ef108d010499bedd48024f90d60b70e99c173128f8a49f2d314322d3f",
+          "isa_sha256": "48befa9d9225b8f548a44bb927ce2bac1ae1fe2be40b8d3fa4430b090feecdd3"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 22,
+          "elf_sha256": "7dc427907d94e37d8e32d07596e798b1b17cb008b03bd238a0f8704660d82ef5",
+          "notes_sha256": "cc6e977c4b1947919b6f94e7a635d10a1c0c518b497cdb73436e985a84dceb85",
+          "isa_sha256": "1db84b2c0150c6c04673c0fd9c009bc43ef9c9d8f4a0d42ed5cc2f09cd0c21ae"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 2,
+          "elf_sha256": "12fc31c6984bc49cd1ad0b4e7f1b9becb805f5ae8e941b1fde0795e84b6824e1",
+          "notes_sha256": "1c3d890b3d020303dd817de810917fb956d4aefa880bf14ca5ad6d849b98fd9e",
+          "isa_sha256": "bca42fe0c0ac3590bcdd36d97ef74d4649f7ad380f0f3b8b55e47736f57d037c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 201,
+          "elf_sha256": "b7965a1817d0606ad5178e4f8f6b1eb834770381f4ebf4e1e8f6eadc19657dbb",
+          "notes_sha256": "9186989681120533d20f163ba199044f6714833e2dc0a9d40203c106e431680b",
+          "isa_sha256": "4c68d17630507bff09c75c3851ba04b8de6bb100f4f5f4fa47af6b22b909e628"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 74,
+          "elf_sha256": "bcaa418a7e6e4a6c856de7c1348905bb6dd4a6a5c60f00211e788ed6be8e4dce",
+          "notes_sha256": "87ab4ed4d93acc3dab28a4eb2890c68dd6320312eb469b9a5376605f63a63cba",
+          "isa_sha256": "dcff2797bf1406ff2bf596bfa51157585b51275c470576c51db43c67e6c36c36"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1100/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1100",
+      "sha256": "007aa9bdfbd066ac8ce95d5a10f5310554c2e729a4df8e65e83f00cd13b47551",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "469e3d25b46e44d15cca43cd235cf4fad209703a323d6fa4bd33b101044af7a2",
+          "notes_sha256": "d871fc478253ccfc6f2e25deda4422cfcf39090ed18a97c2e6731a6850977bad",
+          "isa_sha256": "6c4330503b608b57fd6388d699da3733c4fba1fc404c3431a7dccf215356a11c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "e81e0614e9c49546969d64be78b39939d62a121fb3326eb7b75f8a580d75c5d7",
+          "notes_sha256": "f9658fe9855ea112326eab7637cde7b803f50f5ab345e3dc25504c7e600fadda",
+          "isa_sha256": "d9c540eb7a2447a939e7419fb8d449a5c4d64e25626958ab6ccd3d410278e3a3"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "96bcfb5966e3fc3aa257f70a3001e4a70c4621ee81d17cbb9760371179b38c27",
+          "notes_sha256": "24f008b3e3c3a99016e8fb32978123ef11bc2d5c4653b637c4b889eef003e411",
+          "isa_sha256": "d746384a3271184939139f2b12e3558d94145d52365c28b7924acb07122cc6c0"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "2c31ca857f2607a7ba0448b7782d297671c4f5fc45e6fdf5f40405c36a9ba3ac",
+          "notes_sha256": "fb85ee70f34a4135822646e100ccf5f40e4ac032bb1afd9f41d0b716af35ee83",
+          "isa_sha256": "a6bf0a3b52cced7dec4914ac66b626b30dc388021cb9479892aed22ce7ba4e8a"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "fb2a4148a3dcc5d18c25102118a3bfe7e0160979fb598cdc6d8f12b7fb2c9c13",
+          "notes_sha256": "ce4ce6f094d089cd10c9adba68a1da6380431a3861d41baa7ca4bf1d8f935f73",
+          "isa_sha256": "2f0a2d81e999247aa450964df3ca08d7380426125b5015d8d7bba4e5f90b4e80"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "05e0b86c7594f2efd1b6d621658f798745043d4845810a2c4cdb34a7410fb285",
+          "notes_sha256": "8ecb17869b4c995a921eb68b089782818e535ec3d2fcbc1bee55aa380f3231b8",
+          "isa_sha256": "da887f92905e2658f3570dda8834a45487f4f54ecced836983047b86f83d78df"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "860de2f7d36affd1c4d4e416f0dc882d7586d63fdbc091c8b5f77f366079fd9d",
+          "notes_sha256": "8aa7212fb4773fef97eb98a18a9c974f5945625351f0c7c38af9c3bdd1e7d4e0",
+          "isa_sha256": "a9e2802fc08ac61730e97eebaccf443474a54aea7d5babd970765826978c6444"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "4fd26b55dc866d36cb8df3c3c8811262afe89ddf17518a127e00fb5cfce03a8a",
+          "notes_sha256": "a78be7cbe54119996cf905985832af1ab42082bb3283cbb71412338f3d25b95b",
+          "isa_sha256": "6dfd48c2159bc87b23e1b6ef552ff394c07b577488b26f2fffc3fb6589333a38"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 11,
+          "elf_sha256": "b1852546fc3cefdda5a39e04266bdf8d6f8d577506d804fb1060850934e958de",
+          "notes_sha256": "44aad66ef108d010499bedd48024f90d60b70e99c173128f8a49f2d314322d3f",
+          "isa_sha256": "347201d82507edb0b1978c58ea4ddcc2c83eced1acb685c75ede91a64b4f2a36"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 22,
+          "elf_sha256": "7dc427907d94e37d8e32d07596e798b1b17cb008b03bd238a0f8704660d82ef5",
+          "notes_sha256": "cc6e977c4b1947919b6f94e7a635d10a1c0c518b497cdb73436e985a84dceb85",
+          "isa_sha256": "2ed14daf6988d1f5185cdc85831fae1f51e1f324da1ccffd1b5bf6cddd57426d"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 2,
+          "elf_sha256": "12fc31c6984bc49cd1ad0b4e7f1b9becb805f5ae8e941b1fde0795e84b6824e1",
+          "notes_sha256": "1c3d890b3d020303dd817de810917fb956d4aefa880bf14ca5ad6d849b98fd9e",
+          "isa_sha256": "f2664e3ad29a4146853501b3daea447e3ecd3ac3cfdaa5909871861658b4fedc"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 201,
+          "elf_sha256": "b7965a1817d0606ad5178e4f8f6b1eb834770381f4ebf4e1e8f6eadc19657dbb",
+          "notes_sha256": "9186989681120533d20f163ba199044f6714833e2dc0a9d40203c106e431680b",
+          "isa_sha256": "a0c8b555bcaf2525d23ee745bea29aa5b3466f841eeb3ad86017229772cfb311"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1100",
+          "kernels": 207,
+          "elf_sha256": "5e5727616167077bd21b77186ee0a799de6ec6bf9c721bcd1428c8ab5bfcbdab",
+          "notes_sha256": "c27a7c40e287c509204ae4d1751308b6ee9a434d4fc23a8bcecd78adb5bdb893",
+          "isa_sha256": "c3b969c3e1883c128034fb910146fc82b77735922dd5dee9ef41a8d042bae9c0"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1101/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "hip",
+      "arch": "gfx1101",
+      "sha256": "133c46e956df464b7552976f107ef63219014806abec103a81e2b168b693fa57",
+      "kernels": 398,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 130,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "dabafbce9b4a33f1ff42953003f52b92d97946c756e1826b78cfff7df26aa7ef",
+          "notes_sha256": "76cb4d476afc0e0137a6e6567df3606ac3e28445889beab2449a8ce8a0d1776d",
+          "isa_sha256": "86ec374fdef1a7f01a842baab7e5af438fd8e96c032dc12bf2239002354edbc3"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "a3dc30fc16c7b26d133abcec66eaecd132e07c6e5a37563b437775e0d8388b8d",
+          "notes_sha256": "b1b8c13926bffd08809f2e9d7b3a07167f02f648e2ad7aa308469f1f88abf011",
+          "isa_sha256": "21aa67c39a45ab7c94fc4d1f2e73df0bbeb536992e0067cd3170f1f045148a2c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "ff95986a35b8754f977c97d83235b6adae0fa4f6ea0c0dd676323bff2f65376c",
+          "notes_sha256": "cbe92d699eac61182f71b00fb854a5823d2e856b63d5d694ae8e07b4cb30125e",
+          "isa_sha256": "920fad42a093fd05f74e876f8f954f113548e85a806c2991dcaed54f4b4da9a1"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "fac00547cee6cb7668cd103e5a968564d6105e552865049045b38616e8313d90",
+          "notes_sha256": "cf11e12bb7856e454134ebebf21b0adbb5849b0330d0240b706459f58e4a00c2",
+          "isa_sha256": "f8dcaa175e80211031577d2807aaff4eb7c170d9a536b48d7d9621850a5ae3dc"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "e118d4f8327cbbafc5ed79fbdc9faf759e4ee2da3be03674e0aee286862d4836",
+          "notes_sha256": "2371ee5c279f4cf2ff9ed9ff5b298ae8e38401c8abfdcb31d00f367df36edc02",
+          "isa_sha256": "42fe6b76795d3de461ffd2bef579eb2161aac9061c21ed490db5d8cb9660fc9c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "178aef138e9e194feba5dabb4453eacf448584cec2a185190a000aec95e08d49",
+          "notes_sha256": "5ce3f12221a5b08c2ab73366344f7d9a5bfc91aa2b1fd4361928880ec64809ed",
+          "isa_sha256": "777ae0e294c0bc19cce8f656f8e92d329bebaa158954fa4cbe21238e369a79d7"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "88068e896ba58407d7355ee5757acf73bbc8173046598bff8c9173965a565fbc",
+          "notes_sha256": "954c4ca0707574e7616d6b90292c40445727ae3d0db2080f56935fba4c2fb615",
+          "isa_sha256": "a970161fb4641c52eb68ec6f8c588e6b9ef66c87e36c07e4dad9c0ad8f3cece4"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "a049182e5f5d08eaaa4515ace502d51968d4cb865138d6d0ace10909aa5e0ab5",
+          "notes_sha256": "79b304e249cbbeda557b723d015cfe71be02d2fe3fe0da409c88749234e5b9ce",
+          "isa_sha256": "150918e36e5269ecf78e35ead9311e63c77cbcd62625aae0141ab3986614a799"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "30342d8de86132bdf8751b757a081c1a79742a7cfcd70aa9fe6f88b0372f106b",
+          "notes_sha256": "487788de540eea12e2bd605dc9162e02bd98606d35276da6679c69acab0aaa0f",
+          "isa_sha256": "c7c42dd0710b42a7fc30ac56de26fd3ede4bde8e57c1400e192461caebf9a38b"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 22,
+          "elf_sha256": "4572441a5a26b50b782c00109efcc093df40923a6e75c3dbae2ae3a45d6c6a26",
+          "notes_sha256": "3c1325838e494ab13289b7b751f841e49bc042db16d12b76d21d1b6e9663779a",
+          "isa_sha256": "4db86cc7dfefc7ecb1aa1bf3ca89af7397706592bc8c1e757adc8a009a451b3c"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 2,
+          "elf_sha256": "034afb111ffbd225d4f322bf937f586b29b393d7bb76fbf6fd71adf6eff1f93a",
+          "notes_sha256": "d777649d8bc418795c70effda53a8dfed8eca74370beb66fc9943c0e53dcf688",
+          "isa_sha256": "8741d184add93bedca70d25681f2ab43395c345d9b4a45d60e8cdb89e28bbc7f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 201,
+          "elf_sha256": "ed44d4c54a24c83b4a6a81238e92f5553abeb20306caac743b2bbc854245493d",
+          "notes_sha256": "c5ecbad18d9ade52f43d0116f33ec572d3b91a39a3b506fbe548dcbe4e32c8de",
+          "isa_sha256": "9b8d891e1db80b40bc47768ba667c2f3f087fe49ce83100a026225cd5d51d20a"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 74,
+          "elf_sha256": "46e5a448f4683e14ba198ec012a6f0101e877028468dbd03df8c92df8c032b4a",
+          "notes_sha256": "b5aa024bffe35a3df1dbcb45ab9e7e1d58141696c3c0f45da95039e3f3b5c3f3",
+          "isa_sha256": "9ff7dbb268dfbd20cd35d00733693f75995f86032d3792cbe64b20aa2c42407a"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1101/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1101",
+      "sha256": "54fa464d1e3e0993c705bf222a97fdee30ec7e995aa3478d720df154282ca874",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "dabafbce9b4a33f1ff42953003f52b92d97946c756e1826b78cfff7df26aa7ef",
+          "notes_sha256": "76cb4d476afc0e0137a6e6567df3606ac3e28445889beab2449a8ce8a0d1776d",
+          "isa_sha256": "85d63c40be7d1f7da7b92fabb442cdd120f0573182923960cb1007f8ce4ed607"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "a3dc30fc16c7b26d133abcec66eaecd132e07c6e5a37563b437775e0d8388b8d",
+          "notes_sha256": "b1b8c13926bffd08809f2e9d7b3a07167f02f648e2ad7aa308469f1f88abf011",
+          "isa_sha256": "1f5692625bd28dd33127af36228fe743d5ee0069a95c53b248fcc9fb6c5c15a2"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "ff95986a35b8754f977c97d83235b6adae0fa4f6ea0c0dd676323bff2f65376c",
+          "notes_sha256": "cbe92d699eac61182f71b00fb854a5823d2e856b63d5d694ae8e07b4cb30125e",
+          "isa_sha256": "5997cafa1820f48d8425b547f3d56ed5a8549ad07aec962e6fc38789425b951f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "fac00547cee6cb7668cd103e5a968564d6105e552865049045b38616e8313d90",
+          "notes_sha256": "cf11e12bb7856e454134ebebf21b0adbb5849b0330d0240b706459f58e4a00c2",
+          "isa_sha256": "12855de64f45fbc7711372221125bfd430f51edef2b064566f47acff8d0f6e50"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "e118d4f8327cbbafc5ed79fbdc9faf759e4ee2da3be03674e0aee286862d4836",
+          "notes_sha256": "2371ee5c279f4cf2ff9ed9ff5b298ae8e38401c8abfdcb31d00f367df36edc02",
+          "isa_sha256": "0de3a12dd3b48a7874d7a365c474a99666f5d28d43bb1bb55228f05f22128803"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "178aef138e9e194feba5dabb4453eacf448584cec2a185190a000aec95e08d49",
+          "notes_sha256": "5ce3f12221a5b08c2ab73366344f7d9a5bfc91aa2b1fd4361928880ec64809ed",
+          "isa_sha256": "00487ebbd3e068f95e1c3c411d6241b3c85e2c8426ce6511270ff477b24af9ca"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "88068e896ba58407d7355ee5757acf73bbc8173046598bff8c9173965a565fbc",
+          "notes_sha256": "954c4ca0707574e7616d6b90292c40445727ae3d0db2080f56935fba4c2fb615",
+          "isa_sha256": "ed4ed0d7f27b0ea89750c874dba39de590a7e63f143ac73083b3c81fc5df408f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "a049182e5f5d08eaaa4515ace502d51968d4cb865138d6d0ace10909aa5e0ab5",
+          "notes_sha256": "79b304e249cbbeda557b723d015cfe71be02d2fe3fe0da409c88749234e5b9ce",
+          "isa_sha256": "679db5c484713140bcef004592e76394db89060ae67497d022dd734e530e1810"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 11,
+          "elf_sha256": "30342d8de86132bdf8751b757a081c1a79742a7cfcd70aa9fe6f88b0372f106b",
+          "notes_sha256": "487788de540eea12e2bd605dc9162e02bd98606d35276da6679c69acab0aaa0f",
+          "isa_sha256": "9722430f96813295b8df9e6a277b0051c95fdca817ed66d10fc7e3b11a625358"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 22,
+          "elf_sha256": "4572441a5a26b50b782c00109efcc093df40923a6e75c3dbae2ae3a45d6c6a26",
+          "notes_sha256": "3c1325838e494ab13289b7b751f841e49bc042db16d12b76d21d1b6e9663779a",
+          "isa_sha256": "895413f48a95c463a87e6d056520d2d759c55928a46ebb2e836bc9bf6a5dc949"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 2,
+          "elf_sha256": "034afb111ffbd225d4f322bf937f586b29b393d7bb76fbf6fd71adf6eff1f93a",
+          "notes_sha256": "d777649d8bc418795c70effda53a8dfed8eca74370beb66fc9943c0e53dcf688",
+          "isa_sha256": "c16f7d991059a2713f2955692e93218cfc12c7be5a5110a19de31091d887f3ef"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 201,
+          "elf_sha256": "ed44d4c54a24c83b4a6a81238e92f5553abeb20306caac743b2bbc854245493d",
+          "notes_sha256": "c5ecbad18d9ade52f43d0116f33ec572d3b91a39a3b506fbe548dcbe4e32c8de",
+          "isa_sha256": "53daad0b37ceab3526349cb500df01d4ab0b9c8daa024cf4875fbc2cf291f0a9"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1101",
+          "kernels": 207,
+          "elf_sha256": "d0c2f6c36950f31ad160cee9e4dd0722ed998a319fbfcf3326ffd5da689df932",
+          "notes_sha256": "05641ff890b14374a60936e05bc974cfc4b46b191bc7e0f10854b506def46148",
+          "isa_sha256": "c7066a76e0173195d20d81748fc5ef5cc32d5b6a63c09a1e1463d9eda3ca4844"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1201/paradox-primitives",
+      "program": "paradox-primitives",
+      "backend": "hip",
+      "arch": "gfx1201",
+      "sha256": "c5c8b5e63195044aa840a252f197f2aca764f2f4a44f2a8e0f0d13ba720504db",
+      "kernels": 398,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 130,
+      "max_sgpr": 85,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "406e507a2e76e9d3e26d2e160d0393d2fd8adc867f8022ed637922b153ef7ad4",
+          "notes_sha256": "ca015efe82a5020c3f5c6277a4f76299d46cef8de693c6494449e43e2f626ec5",
+          "isa_sha256": "edfed93e98631422ec2fd9c16e56164fe94c08019671c3f0000d9f2356178734"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "54c50eba91c342097553da4c882b9e5be6bb45cfe759f9c0c0fe1621a34a10cc",
+          "notes_sha256": "f1c4cf30f30d58314b1c71f054781e77a7062f81926313a77db65f31e9636c67",
+          "isa_sha256": "40a93f8bcd5e2b5b8506be16afabb5d3b76ed07ecc54ee81c984623f660912b7"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "d1bb99be6b95c67f5b2516f7ae6e2435718de4a513e521b8878979aad78b4108",
+          "notes_sha256": "12672ace8c4e80ef7c85429d1cc421170ad5124d4cdfd251cfac735d32989a8b",
+          "isa_sha256": "8d18851a84a50c67a73e555b7905037ed118dc1c1f392e30e193cb9bbd942af1"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "ee545e608c58bb1bb64fefdb97263e1276056fcf5aaf2ac3ea5994095738a374",
+          "notes_sha256": "dabf18fc3f383087d75e2fef958220bdbc0e022b826df2927f257c8a7e52780e",
+          "isa_sha256": "58f522e8e582a28967afaaf19ef929ff6767c241ba5f2a5d227eea52e2cd1b00"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "15cdd4973785f114034aca51fd62bba78e40db2553c0a523527f7b193e026f16",
+          "notes_sha256": "bf234d3d8340ac25a87a279722dd5bf68e128649d37c7dbb2153c39c4cb37f2b",
+          "isa_sha256": "d1fa201cbc5fbfa9be638d1555b73abe14931b95897179c8f26f762c058a3204"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "9e43e0503df4c9c68c605faf53d787d556f6b14313c886415c33f3bd781e7d26",
+          "notes_sha256": "56b5c0de96a75ecc9a711426b024194fcf81eeb18495fe9b98599faed8293e4c",
+          "isa_sha256": "8189df3928b756476cdaf6d01009c059594c1bd8785761a92094d26909778d79"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "c0b940496bb4b391d211ccb48a2a4ef36f390cc16fb6322783d73d4d0cf5375a",
+          "notes_sha256": "5715cdee3079a9c2107a03afca588973d3b052326204d6d3448432edc11eac5d",
+          "isa_sha256": "91aeb94c8c9beb853a6cbd1639e64313ede9b744065b3f0f47107a94cc829d14"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "360f392e37645b5a0636d54409d97414764c7c9eeb2e24970f074fb9a4f6b482",
+          "notes_sha256": "bc47432bf2a13f43ab2d7aa0328992e60ca5b5f80ddf6c107d683958d5aa066c",
+          "isa_sha256": "f33b4b2783bead6769daf5742ba67abed827725ad4a06b643d885c05fb0f9733"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "49a98a2b3223426b30a73015d61961947d2a4f46a89ceebe0ffe1415030dc90b",
+          "notes_sha256": "690fbacda20d8a39377ca26f45568898f947492e8da62aa6cd2c402e10a00322",
+          "isa_sha256": "f6bf7df45cdc7f488093b71b72270ca70cb16c98af5952e5d1d6fb9a415f8cc4"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 22,
+          "elf_sha256": "5fbfe001b2595d38b518f83c3d8d7e1d58b9366bc6c2b91d95b996d2db4851d8",
+          "notes_sha256": "0e907a3e6793b6ae9817e5ad8d5bb21862ee43b3f84f883ec9196ccb1afbe7e8",
+          "isa_sha256": "c49ad1cbe7a5df2ab40b7f02778bc12f5aa7eedae67a25463af15c4caccfebe4"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 2,
+          "elf_sha256": "d5f2541cab525609b6299ea1d480270ee321c0dd9cd3409ed67333541b86e803",
+          "notes_sha256": "c53e9d0801be56890e3d951a1c21cfba30c62a61943cca51ce6d1a77ce6ea0dc",
+          "isa_sha256": "d045939e935b89c3a602b2fd867b6111357d660bc99feb40a744e2787cb09c95"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 201,
+          "elf_sha256": "8831ac22885b753da1d94b810c96a7021af4c676f394f9b4c16fbf089bec4f3a",
+          "notes_sha256": "8a3367f3a23d25657b0589f0ed71674db195c822321b15b0287601644cab24ae",
+          "isa_sha256": "fa25064ef4d6a3de5549cea356309f8f04c276e57a4448eed42520c8c27b93f1"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 74,
+          "elf_sha256": "824917113629b64650cd2f3ad04bf634ede26bec721b6e6d245306372bca9458",
+          "notes_sha256": "ccce83341a24efd0f53d2f1b0cb4fbc428b5174f5cc02dcfb60b8d8ca7d1c48a",
+          "isa_sha256": "2f76ffff2661b55c2bb8939b1302960c4819b4d40b1ddd0806fb39f62c4a0a9b"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.7-rocm/bin/hip-gfx1201/paradox-run",
+      "program": "paradox-run",
+      "backend": "hip",
+      "arch": "gfx1201",
+      "sha256": "b6d2ae80b0b62bbe17f7803be2364893f2c1f2d7e802dfb32a38b06bb9534201",
+      "kernels": 531,
+      "non_wave32_kernels": 0,
+      "max_vgpr": 147,
+      "max_sgpr": 85,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "device_objects": [
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "406e507a2e76e9d3e26d2e160d0393d2fd8adc867f8022ed637922b153ef7ad4",
+          "notes_sha256": "ca015efe82a5020c3f5c6277a4f76299d46cef8de693c6494449e43e2f626ec5",
+          "isa_sha256": "5b053ec85b49f4ff1b344ce12dd80e72c3808f1d83252dd0d027a91a38719f85"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "54c50eba91c342097553da4c882b9e5be6bb45cfe759f9c0c0fe1621a34a10cc",
+          "notes_sha256": "f1c4cf30f30d58314b1c71f054781e77a7062f81926313a77db65f31e9636c67",
+          "isa_sha256": "eae1d37314a35bc50ce0372e7680b9f66b47c7ba9e77a533cb3f1b5a8334310f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "d1bb99be6b95c67f5b2516f7ae6e2435718de4a513e521b8878979aad78b4108",
+          "notes_sha256": "12672ace8c4e80ef7c85429d1cc421170ad5124d4cdfd251cfac735d32989a8b",
+          "isa_sha256": "975e10f33748d5b00f3a8f061c7337b6018657884ed252e0681ee3424e835184"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "ee545e608c58bb1bb64fefdb97263e1276056fcf5aaf2ac3ea5994095738a374",
+          "notes_sha256": "dabf18fc3f383087d75e2fef958220bdbc0e022b826df2927f257c8a7e52780e",
+          "isa_sha256": "822d3a8e636cb8579ba7acfb5a62fd42c337827db07ef869ac6d9528524d0606"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "15cdd4973785f114034aca51fd62bba78e40db2553c0a523527f7b193e026f16",
+          "notes_sha256": "bf234d3d8340ac25a87a279722dd5bf68e128649d37c7dbb2153c39c4cb37f2b",
+          "isa_sha256": "49a21752f55f1dd7aed52f7604f272c32f40f18ed89e33525696338fb2292c74"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "9e43e0503df4c9c68c605faf53d787d556f6b14313c886415c33f3bd781e7d26",
+          "notes_sha256": "56b5c0de96a75ecc9a711426b024194fcf81eeb18495fe9b98599faed8293e4c",
+          "isa_sha256": "b37aa7f4030e540604836e16bb91f219e4f1e6fbfbda642619276ae7f469e572"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "c0b940496bb4b391d211ccb48a2a4ef36f390cc16fb6322783d73d4d0cf5375a",
+          "notes_sha256": "5715cdee3079a9c2107a03afca588973d3b052326204d6d3448432edc11eac5d",
+          "isa_sha256": "8633c10acfef2250f9f3193860a17a2e6aa853ad5ec3b9875ef21d9c22173374"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "360f392e37645b5a0636d54409d97414764c7c9eeb2e24970f074fb9a4f6b482",
+          "notes_sha256": "bc47432bf2a13f43ab2d7aa0328992e60ca5b5f80ddf6c107d683958d5aa066c",
+          "isa_sha256": "c649cf1cd7f56441f47ee87280d98b140054227b5dc14b7e188e1230ad367cea"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 11,
+          "elf_sha256": "49a98a2b3223426b30a73015d61961947d2a4f46a89ceebe0ffe1415030dc90b",
+          "notes_sha256": "690fbacda20d8a39377ca26f45568898f947492e8da62aa6cd2c402e10a00322",
+          "isa_sha256": "96cf8dddd70a0f90758e8f2648806206190ed4aa061f5ce90177687a374d5aa8"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 22,
+          "elf_sha256": "5fbfe001b2595d38b518f83c3d8d7e1d58b9366bc6c2b91d95b996d2db4851d8",
+          "notes_sha256": "0e907a3e6793b6ae9817e5ad8d5bb21862ee43b3f84f883ec9196ccb1afbe7e8",
+          "isa_sha256": "4b8c00ad129d80c003c0f335ba6d7925c46b3ff7fe101aaf6fd8dae59b6c69f9"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 2,
+          "elf_sha256": "d5f2541cab525609b6299ea1d480270ee321c0dd9cd3409ed67333541b86e803",
+          "notes_sha256": "c53e9d0801be56890e3d951a1c21cfba30c62a61943cca51ce6d1a77ce6ea0dc",
+          "isa_sha256": "351a8b3c6f2d90502a7c3a5171d2f025fcaee42f3f879a1024a541d75ed20199"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 201,
+          "elf_sha256": "8831ac22885b753da1d94b810c96a7021af4c676f394f9b4c16fbf089bec4f3a",
+          "notes_sha256": "8a3367f3a23d25657b0589f0ed71674db195c822321b15b0287601644cab24ae",
+          "isa_sha256": "cb502d666ff86a7eb478deac94c405212352f6b6871d2fd71db0e669cf7b077f"
+        },
+        {
+          "target": "hip-amdgcn-amd-amdhsa--gfx1201",
+          "kernels": 207,
+          "elf_sha256": "8c2bfd658989ece550b0cb77cf19e9ffd7ae716fac074f33145757d1c5eec5d7",
+          "notes_sha256": "f7462b36dc494001336b54d8677c077c7f6bec74b92317f71237d7e943e260ff",
+          "isa_sha256": "951f291e1f7200d70452f96be441887934a28386dc73c5eb17909cf4561ead1c"
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

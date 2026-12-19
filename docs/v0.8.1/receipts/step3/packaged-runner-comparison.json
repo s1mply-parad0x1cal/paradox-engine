@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "release": "v0.8.1",
+  "program": "paradox-run",
+  "source_date_epoch": 1797699904,
+  "csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+  "previous": {
+    "tree": "2fd227ee1d9a55049f656d036f87149715dd2e1b",
+    "source_mtime": 1797700874,
+    "source_mtime_uleb128": "8afa9ad906",
+    "mtime_exceptions": {
+      "README.md": 1797700960
+    },
+    "file_count": 385,
+    "tree_file_bytes_and_executable_bits_verified": true,
+    "verified_packaged_runner_copies": 20
+  },
+  "rebuilt": {
+    "tree": "d0a782674e9fef166d6177e2a48fb0d398b2525f",
+    "source_mtime": 1797701448,
+    "source_mtime_uleb128": "c8fe9ad906",
+    "mtime_exceptions": {},
+    "file_count": 385,
+    "tree_file_bytes_and_executable_bits_verified": true,
+    "verified_packaged_runner_copies": 20
+  },
+  "method": "Host .text hashed in full. GPU SHA-256 covers concatenated raw .text* device sections in device object and section-table order. CUDA PTX and resource hashes cover cuobjdump outputs. Raw ELF differences counted at the same file offsets and mapped to host ELF sections. In-memory comparison excludes GNU build ID and substitutes the source mtime ULEB128 only for comparison, with an independent check on decoded device .debug_line and .nv.merc.debug_line sections. No ELF was changed. SASS SHA-256 covers raw cuobjdump --dump-sass outputs.",
+  "targets": {
+    "cuda-sm_120": {
+      "previous": {
+        "elf_sha256": "05eb298a899d330854f6e6de496755994b619718d04c448b12db5e0a749a742f",
+        "host_text_sha256": "88a0eb722ce4fa1b4412449ce740cda617c18818792fdacbc968f37dfd8bcbd4",
+        "gpu_text_sha256": "b34d74930272f5758271b8cb7fb5cbc2a6fde8636a0ffcf2f900670d25b75546",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 6417536,
+        "file_bytes": 38445128,
+        "source_mtime_references_in_decoded_debug_line": 78,
+        "ptx_sha256": "aec120de5b1500f75918b2535d6d382fe6596436e5be5159dcde72d15db46d23",
+        "gpu_resource_sha256": "e04492d773da91faa0d00af9825d2fc7c5145bde4cc991ced98a6b8c9a2b3cfd",
+        "sass_sha256": "b852dcc253bd3c0ed4a16163df056c4ae65767c5843ba06d69eb13ea10512fdd"
+      },
+      "rebuilt": {
+        "elf_sha256": "8d03e8219bf87823f90211cb0c7133f69e414bea4211e46e9b1b77625078e3fa",
+        "host_text_sha256": "88a0eb722ce4fa1b4412449ce740cda617c18818792fdacbc968f37dfd8bcbd4",
+        "gpu_text_sha256": "b34d74930272f5758271b8cb7fb5cbc2a6fde8636a0ffcf2f900670d25b75546",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 6417536,
+        "file_bytes": 38445128,
+        "source_mtime_references_in_decoded_debug_line": 78,
+        "ptx_sha256": "aec120de5b1500f75918b2535d6d382fe6596436e5be5159dcde72d15db46d23",
+        "gpu_resource_sha256": "e04492d773da91faa0d00af9825d2fc7c5145bde4cc991ced98a6b8c9a2b3cfd",
+        "sass_sha256": "b852dcc253bd3c0ed4a16163df056c4ae65767c5843ba06d69eb13ea10512fdd"
+      },
+      "elf_identical": false,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 124,
+      "differing_bytes_by_host_section": {
+        ".note.gnu.build-id": 20,
+        ".nv_fatbin": 104
+      },
+      "differing_device_sections_by_name": {
+        ".debug_line": 13,
+        ".nv.merc.debug_line": 13
+      },
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        52,
+        52
+      ],
+      "ptx_identical": true,
+      "resources_identical": true,
+      "sass_identical": true
+    },
+    "cuda-sm_61": {
+      "previous": {
+        "elf_sha256": "d49b18346008f8bce0700749535da0da3682e8062a0ff1c8766633536ba976ee",
+        "host_text_sha256": "6ebbd1f543a3738020768a9556292ff4a1948969bcadbccebb688e278c890bef",
+        "gpu_text_sha256": "79c372cbd503b91d3c4c520b2062cf32f1ff98ca9c193f2631a13d402324b7e5",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 4192256,
+        "file_bytes": 30580776,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "b81b7cbd4b5154a0fd5fb313677de45e7f121228d57ccc66937d51b4b328174a",
+        "gpu_resource_sha256": "69b820a85ccd61cf690943ceba4caba0df623248188726a3541cd143e4f3fd43",
+        "sass_sha256": "a7203472fe150e0db6df8c9694594cf290be2cc7ed71ccc006e9d2cc779b8319"
+      },
+      "rebuilt": {
+        "elf_sha256": "badd9f5514ff28c5e610dd3d273637319c557445afd62ce7ced01c1bc8024ff7",
+        "host_text_sha256": "6ebbd1f543a3738020768a9556292ff4a1948969bcadbccebb688e278c890bef",
+        "gpu_text_sha256": "79c372cbd503b91d3c4c520b2062cf32f1ff98ca9c193f2631a13d402324b7e5",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 4192256,
+        "file_bytes": 30580776,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "b81b7cbd4b5154a0fd5fb313677de45e7f121228d57ccc66937d51b4b328174a",
+        "gpu_resource_sha256": "69b820a85ccd61cf690943ceba4caba0df623248188726a3541cd143e4f3fd43",
+        "sass_sha256": "a7203472fe150e0db6df8c9694594cf290be2cc7ed71ccc006e9d2cc779b8319"
+      },
+      "elf_identical": false,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 72,
+      "differing_bytes_by_host_section": {
+        ".note.gnu.build-id": 20,
+        ".nv_fatbin": 52
+      },
+      "differing_device_sections_by_name": {
+        ".debug_line": 13
+      },
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        26,
+        26
+      ],
+      "ptx_identical": true,
+      "resources_identical": true,
+      "sass_identical": true
+    },
+    "cuda-sm_75": {
+      "previous": {
+        "elf_sha256": "f4159904c4e0f4fd3d97747918dd6ef7c0ba08086e95a753b1bd6436d1e793bc",
+        "host_text_sha256": "48146e6035e26f92ecddb40ffb1937bf7842bd9ad57955b76d388704a0b7f9a0",
+        "gpu_text_sha256": "c5405c3262ba44377ed0b5847129b830ddf599a7f18024d22d5f61f4807803ce",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 5548544,
+        "file_bytes": 31379496,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "681b3e81c6a7beb7196e32d7faa685e28ce3d8364e0f504cd305684587ade159",
+        "gpu_resource_sha256": "3b17ecec8abafcc0a48d25413441cb4221dc85bfaf1a8dfbdc7801477e098b63",
+        "sass_sha256": "37729a2ad15eeb9fdf6643ae219ad466ad1009bc9413e8acc0ef47938c3f0d05"
+      },
+      "rebuilt": {
+        "elf_sha256": "79b61eb14f5561605827f467a7015c670ae336de03700a80d976c20832eebb8e",
+        "host_text_sha256": "48146e6035e26f92ecddb40ffb1937bf7842bd9ad57955b76d388704a0b7f9a0",
+        "gpu_text_sha256": "c5405c3262ba44377ed0b5847129b830ddf599a7f18024d22d5f61f4807803ce",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 5548544,
+        "file_bytes": 31379496,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "681b3e81c6a7beb7196e32d7faa685e28ce3d8364e0f504cd305684587ade159",
+        "gpu_resource_sha256": "3b17ecec8abafcc0a48d25413441cb4221dc85bfaf1a8dfbdc7801477e098b63",
+        "sass_sha256": "37729a2ad15eeb9fdf6643ae219ad466ad1009bc9413e8acc0ef47938c3f0d05"
+      },
+      "elf_identical": false,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 72,
+      "differing_bytes_by_host_section": {
+        ".note.gnu.build-id": 20,
+        ".nv_fatbin": 52
+      },
+      "differing_device_sections_by_name": {
+        ".debug_line": 13
+      },
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        26,
+        26
+      ],
+      "ptx_identical": true,
+      "resources_identical": true,
+      "sass_identical": true
+    },
+    "cuda-sm_86": {
+      "previous": {
+        "elf_sha256": "1fa18c66f9854cbaea8608c1abbc9875645e14d7640eb3c1e1da9193a6397e59",
+        "host_text_sha256": "e825fb7a454b53c721c63f6e45a6aa5b394f00fb6a47bee373bb87033b38e653",
+        "gpu_text_sha256": "75c05f0e53a24d787b29472b5c5e8fc66a34c85b8f0626a4f4a140d665e60a05",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 5463040,
+        "file_bytes": 31019048,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "64066b3dcd63ef2b339a1a6bf07bb71cc0ef1acf72e68bf5f1bcef187ce39c64",
+        "gpu_resource_sha256": "281f7f71c4243b6c4055d20047ba60641ea59d4996e695708366be0a1097b952",
+        "sass_sha256": "82fac2d1b8545579a1775414a2a5cafc346f34e34f7ef633906ec31a4d6f4de3"
+      },
+      "rebuilt": {
+        "elf_sha256": "e2fa3791ad4e75ad7e3cbdb1f75379cc8621937048a6cacb718c6008580bc240",
+        "host_text_sha256": "e825fb7a454b53c721c63f6e45a6aa5b394f00fb6a47bee373bb87033b38e653",
+        "gpu_text_sha256": "75c05f0e53a24d787b29472b5c5e8fc66a34c85b8f0626a4f4a140d665e60a05",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 5463040,
+        "file_bytes": 31019048,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "64066b3dcd63ef2b339a1a6bf07bb71cc0ef1acf72e68bf5f1bcef187ce39c64",
+        "gpu_resource_sha256": "281f7f71c4243b6c4055d20047ba60641ea59d4996e695708366be0a1097b952",
+        "sass_sha256": "82fac2d1b8545579a1775414a2a5cafc346f34e34f7ef633906ec31a4d6f4de3"
+      },
+      "elf_identical": false,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 72,
+      "differing_bytes_by_host_section": {
+        ".note.gnu.build-id": 20,
+        ".nv_fatbin": 52
+      },
+      "differing_device_sections_by_name": {
+        ".debug_line": 13
+      },
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        26,
+        26
+      ],
+      "ptx_identical": true,
+      "resources_identical": true,
+      "sass_identical": true
+    },
+    "cuda-sm_89": {
+      "previous": {
+        "elf_sha256": "c02ee557ff7176e4d4c7d439e7eb7f50a9f63f9314a181329a7621d93181853b",
+        "host_text_sha256": "94deeb5f71d8cfa4b59525b9ba232895819ed5830767883afe921416afbeb98e",
+        "gpu_text_sha256": "75c05f0e53a24d787b29472b5c5e8fc66a34c85b8f0626a4f4a140d665e60a05",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 5463040,
+        "file_bytes": 31019048,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "4afa97c796f7487279de0e125d2d13767bd3180faee2a1c379afc9089f7f4de9",
+        "gpu_resource_sha256": "d96f498f3b632f985aee5b3dca1b894768b766ed68143d56dcdda5f811c4609f",
+        "sass_sha256": "807faea785acb63972ba1fed8d1ea4a31357d28c5ff4fc67acf41739ab9489bf"
+      },
+      "rebuilt": {
+        "elf_sha256": "2fb8865acd00bb474788c4febf20b858f35b7d8f5f6f704b94b1cdec9c333c47",
+        "host_text_sha256": "94deeb5f71d8cfa4b59525b9ba232895819ed5830767883afe921416afbeb98e",
+        "gpu_text_sha256": "75c05f0e53a24d787b29472b5c5e8fc66a34c85b8f0626a4f4a140d665e60a05",
+        "gpu_text_section_count": 359,
+        "gpu_device_objects": 14,
+        "gpu_text_bytes": 5463040,
+        "file_bytes": 31019048,
+        "source_mtime_references_in_decoded_debug_line": 39,
+        "ptx_sha256": "4afa97c796f7487279de0e125d2d13767bd3180faee2a1c379afc9089f7f4de9",
+        "gpu_resource_sha256": "d96f498f3b632f985aee5b3dca1b894768b766ed68143d56dcdda5f811c4609f",
+        "sass_sha256": "807faea785acb63972ba1fed8d1ea4a31357d28c5ff4fc67acf41739ab9489bf"
+      },
+      "elf_identical": false,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 72,
+      "differing_bytes_by_host_section": {
+        ".note.gnu.build-id": 20,
+        ".nv_fatbin": 52
+      },
+      "differing_device_sections_by_name": {
+        ".debug_line": 13
+      },
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        26,
+        26
+      ],
+      "ptx_identical": true,
+      "resources_identical": true,
+      "sass_identical": true
+    },
+    "hip-gfx1030": {
+      "previous": {
+        "elf_sha256": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+        "host_text_sha256": "6909d603767bcd4f4ed5547430a6b4112ebed3d13c3dcd4448707fd0ef95e71f",
+        "gpu_text_sha256": "08b0ab37579537a7eb0c841a997a0352b2b47a05143261df6c21344feb3e588a",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 2697348,
+        "file_bytes": 9472104,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "rebuilt": {
+        "elf_sha256": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+        "host_text_sha256": "6909d603767bcd4f4ed5547430a6b4112ebed3d13c3dcd4448707fd0ef95e71f",
+        "gpu_text_sha256": "08b0ab37579537a7eb0c841a997a0352b2b47a05143261df6c21344feb3e588a",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 2697348,
+        "file_bytes": 9472104,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "elf_identical": true,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 0,
+      "differing_bytes_by_host_section": {},
+      "differing_device_sections_by_name": {},
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        0,
+        0
+      ]
+    },
+    "hip-gfx1031": {
+      "previous": {
+        "elf_sha256": "0ca78e0f746282e234c9294e38699e687e59d1395cfff4424b18cabf386c4870",
+        "host_text_sha256": "d1fc0149c9da3b728cae0f331db80cc826ad80e58bb6adcf25bf1a571fa5f384",
+        "gpu_text_sha256": "3659986a62c6202b818db5a8c72def0c2932dd38340308163f31fdf088d8868e",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 2704392,
+        "file_bytes": 9476200,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "rebuilt": {
+        "elf_sha256": "0ca78e0f746282e234c9294e38699e687e59d1395cfff4424b18cabf386c4870",
+        "host_text_sha256": "d1fc0149c9da3b728cae0f331db80cc826ad80e58bb6adcf25bf1a571fa5f384",
+        "gpu_text_sha256": "3659986a62c6202b818db5a8c72def0c2932dd38340308163f31fdf088d8868e",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 2704392,
+        "file_bytes": 9476200,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "elf_identical": true,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 0,
+      "differing_bytes_by_host_section": {},
+      "differing_device_sections_by_name": {},
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        0,
+        0
+      ]
+    },
+    "hip-gfx1100": {
+      "previous": {
+        "elf_sha256": "007aa9bdfbd066ac8ce95d5a10f5310554c2e729a4df8e65e83f00cd13b47551",
+        "host_text_sha256": "c87e01bc1bbb53b75666495aad888a14aa27e7b6b6356a01b73d7756ddac4bbb",
+        "gpu_text_sha256": "468ed1a4915fbcd6b8e00c4d1e6f45dc3c6a3977e716312ab963c96590adcb4e",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 3004236,
+        "file_bytes": 9785800,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "rebuilt": {
+        "elf_sha256": "007aa9bdfbd066ac8ce95d5a10f5310554c2e729a4df8e65e83f00cd13b47551",
+        "host_text_sha256": "c87e01bc1bbb53b75666495aad888a14aa27e7b6b6356a01b73d7756ddac4bbb",
+        "gpu_text_sha256": "468ed1a4915fbcd6b8e00c4d1e6f45dc3c6a3977e716312ab963c96590adcb4e",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 3004236,
+        "file_bytes": 9785800,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "elf_identical": true,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 0,
+      "differing_bytes_by_host_section": {},
+      "differing_device_sections_by_name": {},
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        0,
+        0
+      ]
+    },
+    "hip-gfx1101": {
+      "previous": {
+        "elf_sha256": "54fa464d1e3e0993c705bf222a97fdee30ec7e995aa3478d720df154282ca874",
+        "host_text_sha256": "a5f5ed93510f83ffbce60529e8392576075f509f9e66170a99202f276f884677",
+        "gpu_text_sha256": "ca17ea2becc308d3ea6cfc08b15bc313dfaac1f7d7ae26258c6b8a6189e8a5a7",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 3004248,
+        "file_bytes": 9785832,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "rebuilt": {
+        "elf_sha256": "54fa464d1e3e0993c705bf222a97fdee30ec7e995aa3478d720df154282ca874",
+        "host_text_sha256": "a5f5ed93510f83ffbce60529e8392576075f509f9e66170a99202f276f884677",
+        "gpu_text_sha256": "ca17ea2becc308d3ea6cfc08b15bc313dfaac1f7d7ae26258c6b8a6189e8a5a7",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 3004248,
+        "file_bytes": 9785832,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "elf_identical": true,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 0,
+      "differing_bytes_by_host_section": {},
+      "differing_device_sections_by_name": {},
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        0,
+        0
+      ]
+    },
+    "hip-gfx1201": {
+      "previous": {
+        "elf_sha256": "b6d2ae80b0b62bbe17f7803be2364893f2c1f2d7e802dfb32a38b06bb9534201",
+        "host_text_sha256": "8071e7dca447c3371ea069d0b10a936cf24469bb8175770120bfe00057676501",
+        "gpu_text_sha256": "19ba309a954f0f2c60622c98ea69285dcf03b50521ee134c23da147cf802dd93",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 3113472,
+        "file_bytes": 9885512,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "rebuilt": {
+        "elf_sha256": "b6d2ae80b0b62bbe17f7803be2364893f2c1f2d7e802dfb32a38b06bb9534201",
+        "host_text_sha256": "8071e7dca447c3371ea069d0b10a936cf24469bb8175770120bfe00057676501",
+        "gpu_text_sha256": "19ba309a954f0f2c60622c98ea69285dcf03b50521ee134c23da147cf802dd93",
+        "gpu_text_section_count": 13,
+        "gpu_device_objects": 13,
+        "gpu_text_bytes": 3113472,
+        "file_bytes": 9885512,
+        "source_mtime_references_in_decoded_debug_line": 0
+      },
+      "elf_identical": true,
+      "host_text_identical": true,
+      "gpu_text_identical": true,
+      "differing_bytes": 0,
+      "differing_bytes_by_host_section": {},
+      "differing_device_sections_by_name": {},
+      "all_decoded_device_sections_equal_except_debug_line_mtime": true,
+      "elf_equal_excluding_build_id_and_uleb_source_mtime": true,
+      "raw_uleb_source_mtime_occurrences": [
+        0,
+        0
+      ]
+    }
+  },
+  "counts": {
+    "elf_identical": 5,
+    "host_text_identical": 10,
+    "gpu_text_identical": 10,
+    "ptx_identical": 5,
+    "resources_identical": 5,
+    "sass_identical": 5,
+    "all_decoded_device_sections_equal_except_debug_line_mtime": 10,
+    "elf_equal_excluding_build_id_and_uleb_source_mtime": 10
+  },
+  "runner_code_identical_all_targets": true,
+  "raw_runner_elf_identical_all_targets": false,
+  "all_elf_changes_explained_by_source_time_and_build_id": true,
+  "changed_source_paths": [
+    "tests/primitives/primitive_suite.cu"
+  ],
+  "reproduction": {
+    "export_cmd": "git archive --format=tar --mtime=@1797701448 d0a782674e9fef166d6177e2a48fb0d398b2525f",
+    "export_verified_against_rebuild": true,
+    "third_build_run": false
+  }
+}

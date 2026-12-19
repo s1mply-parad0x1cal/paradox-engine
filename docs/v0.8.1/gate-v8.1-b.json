@@ -21,7 +21,82 @@
     "multimodal_fidelity_and_pe_vit_multitile": true,
     "http_6parent_and_cross_gpu_offload": true,
     "paradox_probe_v027_with_vision_full_sha": true,
-    "v070_text_only_non_regression_5_models": true
+    "v070_text_only_non_regression_5_models": true,
+    "clean_ubuntu2204_tarballs_and_smoke": true
   },
-  "verdict": "GATE_V8_1_B_PASS"
+  "verdict": "GATE_V8_1_B_PASS",
+  "hardware_checks": {
+    "passed": 11,
+    "total": 11,
+    "runtime_fingerprints": 10,
+    "standalone_compile_matrix": 1
+  },
+  "packaging_checks": {
+    "passed": 1,
+    "total": 1,
+    "elf_copies": 30,
+    "distinct_program_targets": 20,
+    "architectures": 10
+  },
+  "release_evidence": {
+    "receipt": "receipts/step3/tarballs-and-smoke.json",
+    "receipt_sha256": "ce6fd19578dfe4f2127aaa290d4f225578ceb7f4f426e54c4d76d9c131749c06",
+    "build_tree": "d0a782674e9fef166d6177e2a48fb0d398b2525f",
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "sha256sums_sha256": "0979cb737184b65d070e07f86101bba2f902133a6bba0654bf986735070693c7",
+    "tarballs": [
+      {
+        "name": "paradox-engine-v0.8.1-linux-x86_64-cuda.tar.gz",
+        "bytes": 70087244,
+        "sha256": "04ee082758c295c8f24aabe458e18da8b508fad0e4d5e57fd4217b0f1f6b77d5"
+      },
+      {
+        "name": "paradox-engine-v0.8.1-linux-x86_64-rocm.tar.gz",
+        "bytes": 20344013,
+        "sha256": "149a64f18e444833cd198430a3c3bdf4a174e2fb2f06e0346661d20574aa464a"
+      },
+      {
+        "name": "paradox-probe-v0.2.7-v0.8.1-linux-x86_64-cuda.tar.gz",
+        "bytes": 113368431,
+        "sha256": "99920d42b31e57bf3a21a94b1bc63daf8774134d0319c5d6ddff60984a167b55"
+      },
+      {
+        "name": "paradox-probe-v0.2.7-v0.8.1-linux-x86_64-rocm.tar.gz",
+        "bytes": 24646583,
+        "sha256": "38a6dac12eb228cede3d8ec522a598d1bb5e124d2fae6d01e7572f6176a3713c"
+      }
+    ],
+    "elf_sha256": {
+      "bin/cuda-sm_120/paradox-primitives": "426edbc249ee3d3128c12bf23b9e2b3ffce99e844b918908070e44581e7b5c1a",
+      "bin/cuda-sm_120/paradox-run": "8d03e8219bf87823f90211cb0c7133f69e414bea4211e46e9b1b77625078e3fa",
+      "bin/cuda-sm_61/paradox-primitives": "7d6cbcf6da835d3d26178ee0e2adbdb4fabdfaf0dab99bd8cb024d9568d2ffa5",
+      "bin/cuda-sm_61/paradox-run": "badd9f5514ff28c5e610dd3d273637319c557445afd62ce7ced01c1bc8024ff7",
+      "bin/cuda-sm_75/paradox-primitives": "3e9b862bc721603bbc96fcb1c4b4d8df6eeda5b58195e5813ac5107310842aab",
+      "bin/cuda-sm_75/paradox-run": "79b61eb14f5561605827f467a7015c670ae336de03700a80d976c20832eebb8e",
+      "bin/cuda-sm_86/paradox-primitives": "85798a55bcc2817b3744e61af8002e12bc5d2c3158a29f81f7637ee59a8c113c",
+      "bin/cuda-sm_86/paradox-run": "e2fa3791ad4e75ad7e3cbdb1f75379cc8621937048a6cacb718c6008580bc240",
+      "bin/cuda-sm_89/paradox-primitives": "beaad721841636d0f9a8436870a908362eb16de0f1e09d75471e1fb01176f794",
+      "bin/cuda-sm_89/paradox-run": "2fb8865acd00bb474788c4febf20b858f35b7d8f5f6f704b94b1cdec9c333c47",
+      "bin/hip-gfx1030/paradox-primitives": "f0c4f8daa7666596d5fa7e01305d31e64ca5ad05c4d6761ed39347706a2901aa",
+      "bin/hip-gfx1030/paradox-run": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+      "bin/hip-gfx1031/paradox-primitives": "dd46cf68135e932799295931e870a0d1b636138b18c5ab0a81b7cf63a248b696",
+      "bin/hip-gfx1031/paradox-run": "0ca78e0f746282e234c9294e38699e687e59d1395cfff4424b18cabf386c4870",
+      "bin/hip-gfx1100/paradox-primitives": "9a704c6275e84646036927df1c78251d426292d0ac52666c6b31372c735f9b1c",
+      "bin/hip-gfx1100/paradox-run": "007aa9bdfbd066ac8ce95d5a10f5310554c2e729a4df8e65e83f00cd13b47551",
+      "bin/hip-gfx1101/paradox-primitives": "133c46e956df464b7552976f107ef63219014806abec103a81e2b168b693fa57",
+      "bin/hip-gfx1101/paradox-run": "54fa464d1e3e0993c705bf222a97fdee30ec7e995aa3478d720df154282ca874",
+      "bin/hip-gfx1201/paradox-primitives": "c5c8b5e63195044aa840a252f197f2aca764f2f4a44f2a8e0f0d13ba720504db",
+      "bin/hip-gfx1201/paradox-run": "b6d2ae80b0b62bbe17f7803be2364893f2c1f2d7e802dfb32a38b06bb9534201"
+    }
+  },
+  "scope": {
+    "forced_rollbacks_exact": 96,
+    "server_cached_vs_fresh_exact": 4,
+    "server_cached_vs_fresh_total": 5,
+    "prefix_only_case": "w17",
+    "packaged_w17_ids_equal": false,
+    "tie_proven": false,
+    "independent_policy_retune": false,
+    "v070_comparison": "same-build decoder parity and encoder norm"
+  }
 }

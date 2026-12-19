@@ -1,0 +1,1007 @@
+{
+  "schema_version": 1,
+  "release": "v0.8.1",
+  "pass": true,
+  "original_qualification": {
+    "gate_A": "PASS_READY_FOR_GATE_V8_1_B",
+    "recorded_checks_passed": 11,
+    "recorded_checks_total": 11,
+    "runtime_fingerprints_verified": 10,
+    "qualification_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "native_sha256": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "hip-gfx1030/paradox-primitives": "a4a435b11890a2016a4bcc0f06d8510f1020265b33ef1d4f0a3d433e2ebb52d9",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d",
+      "cuda-sm_61/paradox-primitives": "943bc526c29b0c316f99cfd514b6da7be4a9a9484950cc77567aa886f0fee52e"
+    },
+    "hardware_receipts_sha256": {
+      "compile-matrix.json": "fce4d8338321d5efd1bc4c6d3617be893850e10df148f7d4a3f86965567e8423",
+      "step1/muse-arena-map.json": "2e985417cd79fe4bdf48e77429ff4861e4cdfb878cebf8e5cf5d1ceb619fdc10",
+      "step1/muse-greedy-stoch-bench.json": "8acd3cad22fafc6eb609c6582444090b1c3920e33b5b3aae765a67560febe9f5",
+      "step1/muse-r1-prefill-parity.json": "29a2dbe3d1fa5bed5d65892d7c3a292c06a0950632e9c106eb0bb4afb4ce1d23",
+      "step1/muse-r4-rollbacks.json": "a50303a37951b1cc67e90bbe194decdad9c3d5742ed1c325f28d4b6b362faa45",
+      "step1/r5-penalty-oracle.json": "7db040a1e0183ba48e75285ec473aa89a32afe54ed893c8c303ff23ea33260f9",
+      "step2/http-6parent-and-offload.json": "1f11373f81209c0e88608d9e5177362ec32f8f5e9ef8f62b0b09cbb44684f276",
+      "step2/multimodal-fidelity.json": "9fc2f19861c1dbdbe7792cff53212a2dad2f7cdf06d83bd16033f4849db3e1ae",
+      "step2/nonreg-v070.json": "e773a2a83e20e7ad8a301ba7a01554dfccd59a39f4c35f69ebf4388fe4625bee",
+      "step2/pdxv-disk-unpack.json": "58f1de6e3986f4997fb92e0fb5b6f76be3a247b3c06b473f347f044d16ac6cc6",
+      "step2/probe-with-vision.json": "8b9f1b4d31eda9fc03dcb2950e57add3e95d7d9e93cc3cffa278709311571822"
+    },
+    "http_cache_exact_matches": 4,
+    "http_cache_cases": 5,
+    "prefix_only_cases": [
+      "w17"
+    ],
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "native_matrix_has_embedded_fingerprint": false,
+    "oracle_cases": 12
+  },
+  "public_build": {
+    "staged_source_tree": "d0a782674e9fef166d6177e2a48fb0d398b2525f",
+    "public_build_commit": "8612381a324b78a130b7c86022e1d72d13c3a073",
+    "internal_build_commit": "12f6eefc80a947585870ef0ddb0da29a6e7d9195",
+    "source_date_epoch": 1797699904,
+    "source_mtime_epoch": 1797701448,
+    "release_jobs": 4,
+    "os": "Ubuntu 22.04",
+    "export_file_count": 385,
+    "eval_tree_present": false,
+    "external_panels_sha256": {
+      "panel_qwen4.bin": "06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45",
+      "panel_muse.bin": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+      "panel_9b.bin": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+      "panel_27b.bin": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74"
+    },
+    "shared_blob_matches_at_build": {
+      "csrc/": 79,
+      "ui/": 17,
+      "tools/": 10,
+      "manifests/": 3,
+      "profiles/": 11,
+      "docs/v0.8.1/": 20
+    },
+    "manifest_unchanged": true,
+    "package_script_sha256": "7931d29cce0b7b4337973678e080a80b2d7299b480e63f72a86cf604e92de8d7",
+    "build_script_sha256": "972f860e47867e4e3133667ec373b4fb9a7384e75be9eb1658b8e52a2d779f58",
+    "dockerfile_sha256": "99569b77d2a1f6d605d8c7848353a3763d1c9d4431eaaaf96ee595b10fbd60d1"
+  },
+  "diagnostic_requalification": {
+    "raw_runner_identity_all_targets": false,
+    "runner_code_identical_all_targets": true,
+    "rejected_first_build_reason": "202k diagnostic read draft index 15 before checking the 15-slot limit. The optimized HIP test lost the loop exit.",
+    "rejected_gfx1030_diagnostic_sha256": "e1306ae2164e3f4d8c52f1baf49e6a6c837afafd19c8365c40cd331d33e7655e",
+    "diagnostic_fix_git_blob": "77dbc83aa29011fa877e08f4fe7b91fd74f9bc90",
+    "native_recheck": {
+      "cuda-sm_61": {
+        "sha256": "8dd6cc04ab5670b40bcb4b1b269afba47eeee289384088ae9cfabdf6af015527",
+        "pass_count": 7,
+        "checks_202k_passed": 17,
+        "canary_corrupted_bytes": 0,
+        "post_router_vram_bytes": 0
+      },
+      "hip-gfx1030": {
+        "sha256": "6bfad4f651ccb4a77693612bf2f9f46454404994202adca7e31d0f753f29eb36",
+        "pass_count": 7,
+        "checks_202k_passed": 17,
+        "canary_corrupted_bytes": 0,
+        "post_router_vram_bytes": 0
+      }
+    },
+    "new_fixture_sha256": "60d7791a6f7a6935b8fb11276befad2d27d0b9b78976657512269700535de0a8",
+    "historical_receipts_rewritten": 0,
+    "host_encoder_layout": "PASS",
+    "harness_negative_tests_passed": 7,
+    "elf_checker_tests_passed": 4
+  },
+  "tarballs": [
+    {
+      "name": "paradox-engine-v0.8.1-linux-x86_64-cuda.tar.gz",
+      "bytes": 70087244,
+      "sha256": "04ee082758c295c8f24aabe458e18da8b508fad0e4d5e57fd4217b0f1f6b77d5"
+    },
+    {
+      "name": "paradox-engine-v0.8.1-linux-x86_64-rocm.tar.gz",
+      "bytes": 20344013,
+      "sha256": "149a64f18e444833cd198430a3c3bdf4a174e2fb2f06e0346661d20574aa464a"
+    },
+    {
+      "name": "paradox-probe-v0.2.7-v0.8.1-linux-x86_64-cuda.tar.gz",
+      "bytes": 113368431,
+      "sha256": "99920d42b31e57bf3a21a94b1bc63daf8774134d0319c5d6ddff60984a167b55"
+    },
+    {
+      "name": "paradox-probe-v0.2.7-v0.8.1-linux-x86_64-rocm.tar.gz",
+      "bytes": 24646583,
+      "sha256": "38a6dac12eb228cede3d8ec522a598d1bb5e124d2fae6d01e7572f6176a3713c"
+    }
+  ],
+  "sha256sums_sha256": "0979cb737184b65d070e07f86101bba2f902133a6bba0654bf986735070693c7",
+  "archive_members_elf": {
+    "paradox-engine-v0.8.1-linux-x86_64-cuda.tar.gz": [
+      "bin/cuda-sm_120/paradox-run",
+      "bin/cuda-sm_61/paradox-run",
+      "bin/cuda-sm_75/paradox-run",
+      "bin/cuda-sm_86/paradox-run",
+      "bin/cuda-sm_89/paradox-run"
+    ],
+    "paradox-engine-v0.8.1-linux-x86_64-rocm.tar.gz": [
+      "bin/hip-gfx1030/paradox-run",
+      "bin/hip-gfx1031/paradox-run",
+      "bin/hip-gfx1100/paradox-run",
+      "bin/hip-gfx1101/paradox-run",
+      "bin/hip-gfx1201/paradox-run"
+    ],
+    "paradox-probe-v0.2.7-v0.8.1-linux-x86_64-cuda.tar.gz": [
+      "bin/cuda-sm_120/paradox-primitives",
+      "bin/cuda-sm_120/paradox-run",
+      "bin/cuda-sm_61/paradox-primitives",
+      "bin/cuda-sm_61/paradox-run",
+      "bin/cuda-sm_75/paradox-primitives",
+      "bin/cuda-sm_75/paradox-run",
+      "bin/cuda-sm_86/paradox-primitives",
+      "bin/cuda-sm_86/paradox-run",
+      "bin/cuda-sm_89/paradox-primitives",
+      "bin/cuda-sm_89/paradox-run"
+    ],
+    "paradox-probe-v0.2.7-v0.8.1-linux-x86_64-rocm.tar.gz": [
+      "bin/hip-gfx1030/paradox-primitives",
+      "bin/hip-gfx1030/paradox-run",
+      "bin/hip-gfx1031/paradox-primitives",
+      "bin/hip-gfx1031/paradox-run",
+      "bin/hip-gfx1100/paradox-primitives",
+      "bin/hip-gfx1100/paradox-run",
+      "bin/hip-gfx1101/paradox-primitives",
+      "bin/hip-gfx1101/paradox-run",
+      "bin/hip-gfx1201/paradox-primitives",
+      "bin/hip-gfx1201/paradox-run"
+    ]
+  },
+  "elf_sha256": {
+    "bin/cuda-sm_120/paradox-primitives": "426edbc249ee3d3128c12bf23b9e2b3ffce99e844b918908070e44581e7b5c1a",
+    "bin/cuda-sm_120/paradox-run": "8d03e8219bf87823f90211cb0c7133f69e414bea4211e46e9b1b77625078e3fa",
+    "bin/cuda-sm_61/paradox-primitives": "7d6cbcf6da835d3d26178ee0e2adbdb4fabdfaf0dab99bd8cb024d9568d2ffa5",
+    "bin/cuda-sm_61/paradox-run": "badd9f5514ff28c5e610dd3d273637319c557445afd62ce7ced01c1bc8024ff7",
+    "bin/cuda-sm_75/paradox-primitives": "3e9b862bc721603bbc96fcb1c4b4d8df6eeda5b58195e5813ac5107310842aab",
+    "bin/cuda-sm_75/paradox-run": "79b61eb14f5561605827f467a7015c670ae336de03700a80d976c20832eebb8e",
+    "bin/cuda-sm_86/paradox-primitives": "85798a55bcc2817b3744e61af8002e12bc5d2c3158a29f81f7637ee59a8c113c",
+    "bin/cuda-sm_86/paradox-run": "e2fa3791ad4e75ad7e3cbdb1f75379cc8621937048a6cacb718c6008580bc240",
+    "bin/cuda-sm_89/paradox-primitives": "beaad721841636d0f9a8436870a908362eb16de0f1e09d75471e1fb01176f794",
+    "bin/cuda-sm_89/paradox-run": "2fb8865acd00bb474788c4febf20b858f35b7d8f5f6f704b94b1cdec9c333c47",
+    "bin/hip-gfx1030/paradox-primitives": "f0c4f8daa7666596d5fa7e01305d31e64ca5ad05c4d6761ed39347706a2901aa",
+    "bin/hip-gfx1030/paradox-run": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+    "bin/hip-gfx1031/paradox-primitives": "dd46cf68135e932799295931e870a0d1b636138b18c5ab0a81b7cf63a248b696",
+    "bin/hip-gfx1031/paradox-run": "0ca78e0f746282e234c9294e38699e687e59d1395cfff4424b18cabf386c4870",
+    "bin/hip-gfx1100/paradox-primitives": "9a704c6275e84646036927df1c78251d426292d0ac52666c6b31372c735f9b1c",
+    "bin/hip-gfx1100/paradox-run": "007aa9bdfbd066ac8ce95d5a10f5310554c2e729a4df8e65e83f00cd13b47551",
+    "bin/hip-gfx1101/paradox-primitives": "133c46e956df464b7552976f107ef63219014806abec103a81e2b168b693fa57",
+    "bin/hip-gfx1101/paradox-run": "54fa464d1e3e0993c705bf222a97fdee30ec7e995aa3478d720df154282ca874",
+    "bin/hip-gfx1201/paradox-primitives": "c5c8b5e63195044aa840a252f197f2aca764f2f4a44f2a8e0f0d13ba720504db",
+    "bin/hip-gfx1201/paradox-run": "b6d2ae80b0b62bbe17f7803be2364893f2c1f2d7e802dfb32a38b06bb9534201"
+  },
+  "abi": {
+    "schema_version": 1,
+    "status": "PASS",
+    "report_only": false,
+    "ceilings": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30"
+    },
+    "max_required": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30"
+    },
+    "elf_count": 30,
+    "forbidden_needed_count": 0,
+    "build_host_path_count": 0,
+    "files_over_abi_ceiling": 0
+  },
+  "isa": {
+    "schema_version": 1,
+    "release": "v0.8.1",
+    "source_tree": "d0a782674e9fef166d6177e2a48fb0d398b2525f",
+    "csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "method": "Extracted ELF images scanned directly per package. CUDA cuobjdump resources, PTX warp operations, SASS local memory opcodes and build-time ptxas logs. HIP embedded offload bundles, LLVM metadata and disassembly.",
+    "tool_versions": {
+      "cuobjdump": "Cuda compilation tools, release 12.9, V12.9.82",
+      "llvm_readelf": "AMD LLVM version 24.0.0git",
+      "llvm_objdump": "AMD LLVM version 24.0.0git"
+    },
+    "elf_occurrences": 30,
+    "unique_program_targets": 20,
+    "kit_runner_identity": true,
+    "architectures": [
+      "gfx1030",
+      "gfx1031",
+      "gfx1100",
+      "gfx1101",
+      "gfx1201",
+      "sm_120",
+      "sm_61",
+      "sm_75",
+      "sm_86",
+      "sm_89"
+    ],
+    "total_spills": 0,
+    "total_unmasked_cuda_warp_ops": 0,
+    "total_non_wave32_kernels": 0,
+    "kernel_counts": {
+      "cuda/paradox-run": [
+        359
+      ],
+      "cuda/paradox-primitives": [
+        226
+      ],
+      "hip/paradox-run": [
+        531
+      ],
+      "hip/paradox-primitives": [
+        398
+      ]
+    },
+    "all_pass": true
+  },
+  "audit_files_sha256": {
+    "packaged-abi.json": "0f8ab59333e43d451c29b51845231eadebda939d3381d83fbccc4f29ab9ca9c5",
+    "packaged-isa.json": "d6d9a7e8f0e84144628a3b688ad6df84e74454c96fd10e0f2fd671979b971356",
+    "packaged-runner-comparison.json": "91e1569a46823d8ad6d9f66f87a00c38d32f15382a54b7f2a03d579dbca881f9"
+  },
+  "live": {
+    "cuda": {
+      "backend": "cuda",
+      "arch": "sm_61",
+      "runner_sha256": "badd9f5514ff28c5e610dd3d273637319c557445afd62ce7ced01c1bc8024ff7",
+      "primitive_sha256": "7d6cbcf6da835d3d26178ee0e2adbdb4fabdfaf0dab99bd8cb024d9568d2ffa5",
+      "pre": {
+        "health_http": 200,
+        "active": true,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0,
+        "worker_processes": 0,
+        "junction_c": 42.0,
+        "board_free_mib": 15129.19
+      },
+      "primitives_passed": 7,
+      "verify_stochastic_202k_passed": 17,
+      "probe_version": "0.2.7",
+      "canary_corrupted_bytes": 0,
+      "vit_exit": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2,
+        "source": [
+          "PDX_EXIT_TRAFFIC",
+          "ENCODER_EXIT"
+        ]
+      },
+      "visual_slots": 130,
+      "cli_exit": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2,
+        "source": [
+          "PDX_EXIT_TRAFFIC",
+          "ENCODER_EXIT"
+        ]
+      },
+      "device_bdf": "0000:05:00.0",
+      "health_http": 200,
+      "image_http_vs_cli": {
+        "768": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "3799b6d11e6595d60d3f11162b58aab61e7de01616f2bc95ff1d82d8f2beebb8"
+        },
+        "512": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "09495f2576280397fb73214e8ff387a5cb82bb9f77651a2e179ffbec50aca675"
+        },
+        "256": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "969d7ce400eed5d9a1ba9637f131c0119060f8253f83a90cddd87cc373825e6b"
+        },
+        "128": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "4b836138c11ad9767775b60832bf52fa917fca81b48a5ff5ade9a1190f43f592"
+        }
+      },
+      "sigterm_exit_ms": 163.6,
+      "limits": {
+        "junction_peak_c": 41.0,
+        "board_min_free_bytes": 15864057856,
+        "aborted": false
+      },
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2,
+        "source": [
+          "PDX_EXIT_TRAFFIC"
+        ]
+      },
+      "post": {
+        "health_http": 200,
+        "active": true,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0,
+        "worker_processes": 0,
+        "junction_c": 41.0,
+        "board_free_mib": 15143.24
+      },
+      "probe_bringup": {
+        "probe_version": "0.2.7",
+        "suite": "bringup",
+        "status": "PASS",
+        "arch": "sm_61",
+        "stages": {
+          "stage0_inventory": "PASS",
+          "stage1_primitives": "PASS",
+          "stage2_microbench": "PASS"
+        },
+        "zip_checksum_verified": true,
+        "zip_entries_verified": 4,
+        "pre_router_vram_bytes": 0,
+        "post_router_vram_bytes": 0
+      }
+    },
+    "hip": {
+      "backend": "hip",
+      "arch": "gfx1030",
+      "runner_sha256": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+      "primitive_sha256": "f0c4f8daa7666596d5fa7e01305d31e64ca5ad05c4d6761ed39347706a2901aa",
+      "pre": {
+        "health_http": 200,
+        "active": true,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0,
+        "worker_processes": 0,
+        "junction_c": 40.0,
+        "board_free_mib": 15145.25
+      },
+      "primitives_passed": 7,
+      "verify_stochastic_202k_passed": 17,
+      "probe_version": "0.2.7",
+      "canary_corrupted_bytes": 0,
+      "vit_exit": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2,
+        "source": [
+          "PDX_EXIT_TRAFFIC",
+          "ENCODER_EXIT"
+        ]
+      },
+      "visual_slots": 130,
+      "cli_exit": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2,
+        "source": [
+          "PDX_EXIT_TRAFFIC",
+          "ENCODER_EXIT"
+        ]
+      },
+      "device_bdf": "0000:0a:00.0",
+      "health_http": 200,
+      "image_http_vs_cli": {
+        "768": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "2a9ffde37d3a25c50ac716551545db080dae570cf82382c7ecb13cfde62fa1e2"
+        },
+        "512": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "3affeeea50fd5b6ffb1ca72c1422999882c6da119a48d6ed42607143390419a3"
+        },
+        "256": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "f23ccf490b7b246c2c02e2c7b79a67128ee63a8706f45743022876aa1e5b5380"
+        },
+        "128": {
+          "batch_rows": 4,
+          "image_rows_compared": 2,
+          "max_abs_delta": 0.0,
+          "all_unit_norm": true,
+          "cli_sha256": "f04f231bea931f7d2d533df272422758031d595627257c15488cb234b8617dc5"
+        }
+      },
+      "sigterm_exit_ms": 63.41,
+      "limits": {
+        "junction_peak_c": 61.0,
+        "board_min_free_bytes": 15047315456,
+        "aborted": false
+      },
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2,
+        "source": [
+          "PDX_EXIT_TRAFFIC"
+        ]
+      },
+      "post": {
+        "health_http": 200,
+        "active": true,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0,
+        "worker_processes": 0,
+        "junction_c": 43.0,
+        "board_free_mib": 15129.19
+      },
+      "probe_bringup": {
+        "probe_version": "0.2.7",
+        "suite": "bringup",
+        "status": "PASS",
+        "arch": "gfx1030",
+        "stages": {
+          "stage0_inventory": "PASS",
+          "stage1_primitives": "PASS",
+          "stage2_microbench": "PASS"
+        },
+        "zip_checksum_verified": true,
+        "zip_entries_verified": 4,
+        "pre_router_vram_bytes": 0,
+        "post_router_vram_bytes": 0
+      }
+    },
+    "muse": {
+      "backend": "hip",
+      "arch": "gfx1030",
+      "runner_sha256": "fede6a4367038d76b1f082e70c65ac379c44b1c26de8996f83df8573872422de",
+      "primitive_sha256": "f0c4f8daa7666596d5fa7e01305d31e64ca5ad05c4d6761ed39347706a2901aa",
+      "pre": {
+        "health_http": 200,
+        "active": true,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0,
+        "worker_processes": 0,
+        "junction_c": 41.0,
+        "board_free_mib": 15143.24
+      },
+      "device_bdf": "0000:0a:00.0",
+      "health_http": 200,
+      "http_replay": {
+        "w16": {
+          "prime": {
+            "prompt_tokens": 76,
+            "completion_tokens": 16,
+            "cached_tokens": 0,
+            "ring_pos": 91,
+            "finish_reason": "length",
+            "spec_k": 4,
+            "committed_ids": [
+              328,
+              19669,
+              200023,
+              108056,
+              126486,
+              46468,
+              330,
+              99,
+              923,
+              2513,
+              2589,
+              28,
+              2589,
+              29,
+              2589,
+              30
+            ],
+            "prefill_chunks": [
+              [
+                75,
+                75
+              ]
+            ]
+          },
+          "cached": {
+            "prompt_tokens": 92,
+            "completion_tokens": 13,
+            "cached_tokens": 75,
+            "ring_pos": 105,
+            "finish_reason": "stop",
+            "spec_k": 4,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              372,
+              1045,
+              12357,
+              328,
+              11981,
+              650,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                84,
+                9
+              ],
+              [
+                91,
+                7
+              ]
+            ]
+          },
+          "fresh": {
+            "prompt_tokens": 92,
+            "completion_tokens": 13,
+            "cached_tokens": 0,
+            "ring_pos": 105,
+            "finish_reason": "stop",
+            "spec_k": 4,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              372,
+              1045,
+              12357,
+              328,
+              11981,
+              650,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                91,
+                91
+              ]
+            ]
+          },
+          "output_equal": true,
+          "tokens_equal": true,
+          "prefix_only": false,
+          "first_difference_1based": null
+        },
+        "w17": {
+          "prime": {
+            "prompt_tokens": 76,
+            "completion_tokens": 17,
+            "cached_tokens": 0,
+            "ring_pos": 96,
+            "finish_reason": "length",
+            "spec_k": 4,
+            "committed_ids": [
+              328,
+              19669,
+              200023,
+              108056,
+              126486,
+              46468,
+              330,
+              99,
+              1087,
+              2513,
+              2589,
+              28,
+              2589,
+              29,
+              2589,
+              30,
+              2589
+            ],
+            "prefill_chunks": [
+              [
+                75,
+                75
+              ]
+            ]
+          },
+          "cached": {
+            "prompt_tokens": 92,
+            "completion_tokens": 6,
+            "cached_tokens": 75,
+            "ring_pos": 98,
+            "finish_reason": "stop",
+            "spec_k": 4,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                84,
+                9
+              ],
+              [
+                91,
+                7
+              ]
+            ]
+          },
+          "fresh": {
+            "prompt_tokens": 92,
+            "completion_tokens": 13,
+            "cached_tokens": 0,
+            "ring_pos": 105,
+            "finish_reason": "stop",
+            "spec_k": 4,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              372,
+              1045,
+              12357,
+              328,
+              11981,
+              650,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                91,
+                91
+              ]
+            ]
+          },
+          "output_equal": false,
+          "tokens_equal": false,
+          "prefix_only": true,
+          "first_difference_1based": 6
+        },
+        "w17_fixed_k0_prime_1": {
+          "prime": {
+            "prompt_tokens": 76,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ring_pos": 76,
+            "finish_reason": "length",
+            "spec_k": 0,
+            "committed_ids": [
+              328
+            ],
+            "prefill_chunks": [
+              [
+                75,
+                75
+              ]
+            ]
+          },
+          "cached": {
+            "prompt_tokens": 92,
+            "completion_tokens": 6,
+            "cached_tokens": 75,
+            "ring_pos": 97,
+            "finish_reason": "stop",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                84,
+                9
+              ],
+              [
+                91,
+                7
+              ]
+            ]
+          },
+          "fresh": {
+            "prompt_tokens": 92,
+            "completion_tokens": 13,
+            "cached_tokens": 0,
+            "ring_pos": 104,
+            "finish_reason": "stop",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              372,
+              1045,
+              12357,
+              328,
+              11981,
+              650,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                91,
+                91
+              ]
+            ]
+          },
+          "output_equal": false,
+          "tokens_equal": false,
+          "prefix_only": true,
+          "first_difference_1based": 6
+        },
+        "w17_fixed_k0_prime_16": {
+          "prime": {
+            "prompt_tokens": 76,
+            "completion_tokens": 16,
+            "cached_tokens": 0,
+            "ring_pos": 91,
+            "finish_reason": "length",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              19669,
+              200023,
+              108056,
+              126486,
+              46468,
+              330,
+              99,
+              1087,
+              2513,
+              2589,
+              28,
+              2589,
+              29,
+              2589,
+              30
+            ],
+            "prefill_chunks": [
+              [
+                75,
+                75
+              ]
+            ]
+          },
+          "cached": {
+            "prompt_tokens": 92,
+            "completion_tokens": 6,
+            "cached_tokens": 75,
+            "ring_pos": 97,
+            "finish_reason": "stop",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                84,
+                9
+              ],
+              [
+                91,
+                7
+              ]
+            ]
+          },
+          "fresh": {
+            "prompt_tokens": 92,
+            "completion_tokens": 13,
+            "cached_tokens": 0,
+            "ring_pos": 104,
+            "finish_reason": "stop",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              372,
+              1045,
+              12357,
+              328,
+              11981,
+              650,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                91,
+                91
+              ]
+            ]
+          },
+          "output_equal": false,
+          "tokens_equal": false,
+          "prefix_only": true,
+          "first_difference_1based": 6
+        },
+        "w17_fixed_k0_prime_17": {
+          "prime": {
+            "prompt_tokens": 76,
+            "completion_tokens": 17,
+            "cached_tokens": 0,
+            "ring_pos": 92,
+            "finish_reason": "length",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              19669,
+              200023,
+              108056,
+              126486,
+              46468,
+              330,
+              99,
+              1087,
+              2513,
+              2589,
+              28,
+              2589,
+              29,
+              2589,
+              30,
+              2589
+            ],
+            "prefill_chunks": [
+              [
+                75,
+                75
+              ]
+            ]
+          },
+          "cached": {
+            "prompt_tokens": 92,
+            "completion_tokens": 6,
+            "cached_tokens": 75,
+            "ring_pos": 97,
+            "finish_reason": "stop",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                84,
+                9
+              ],
+              [
+                91,
+                7
+              ]
+            ]
+          },
+          "fresh": {
+            "prompt_tokens": 92,
+            "completion_tokens": 13,
+            "cached_tokens": 0,
+            "ring_pos": 104,
+            "finish_reason": "stop",
+            "spec_k": 0,
+            "committed_ids": [
+              328,
+              76976,
+              200023,
+              6304,
+              26,
+              372,
+              1045,
+              12357,
+              328,
+              11981,
+              650,
+              26,
+              200008
+            ],
+            "prefill_chunks": [
+              [
+                91,
+                91
+              ]
+            ]
+          },
+          "output_equal": false,
+          "tokens_equal": false,
+          "prefix_only": true,
+          "first_difference_1based": 6
+        }
+      },
+      "sigterm_exit_ms": 63.43,
+      "limits": {
+        "junction_peak_c": 76.0,
+        "board_min_free_bytes": 2072875008,
+        "aborted": false
+      },
+      "exit_traffic": {
+        "allocations": 1,
+        "allocated_bytes": 13522272256,
+        "frees": 1,
+        "source": [
+          "PDX_EXIT_TRAFFIC"
+        ]
+      },
+      "post": {
+        "health_http": 200,
+        "active": true,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0,
+        "worker_processes": 0,
+        "junction_c": 52.0,
+        "board_free_mib": 2218.49
+      }
+    }
+  },
+  "cutover": {
+    "install": "paradox-engine-v0.8.1",
+    "sha256sums_sha256": "dd444f5e6f90431e4d9e9e924c42a9549e0389236c024645c10676a50252816e",
+    "checked_files": 28,
+    "rollback": "paradox-engine-v0.8.0",
+    "rollback_checked_files": 24,
+    "rollback_unchanged": true,
+    "atomic_symlink": true,
+    "probe_version": "0.2.7",
+    "ui_sha256": "712a000a66586f2e2793a9ed0232423c3481885016ae59bfc84f441f4e81cd58",
+    "ui_unchanged": true,
+    "router_restarted": false,
+    "pre": {
+      "health_http": 200,
+      "active": true,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0,
+      "worker_processes": 0,
+      "junction_c": 42.0,
+      "board_free_mib": 15150.91
+    },
+    "post": {
+      "health_http": 200,
+      "active": true,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0,
+      "worker_processes": 0,
+      "junction_c": 43.0,
+      "board_free_mib": 15150.91
+    }
+  }
+}
