@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "csrc_dirty": false,
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "hip-gfx1030/paradox-primitives": "a4a435b11890a2016a4bcc0f06d8510f1020265b33ef1d4f0a3d433e2ebb52d9",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d",
+      "cuda-sm_61/paradox-primitives": "943bc526c29b0c316f99cfd514b6da7be4a9a9484950cc77567aa886f0fee52e"
+    },
+    "muse_panel_sha256": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600"
+  },
+  "primitives": {
+    "gfx1030_stochastic_mc": {
+      "status": "PASS",
+      "max_tvd": 0.008544
+    },
+    "gfx1030_verify_stochastic_202k": {
+      "schema_version": 1,
+      "suite": "verify_stochastic_202k",
+      "status": "PASS",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "vocab_size": 202048,
+      "hot_vocab_size": 32768,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "canary_corrupted_bytes": 0
+    },
+    "sm61_verify_stochastic_202k": {
+      "schema_version": 1,
+      "suite": "verify_stochastic_202k",
+      "status": "PASS",
+      "backend": "cuda",
+      "arch": "sm_61",
+      "vocab_size": 202048,
+      "hot_vocab_size": 32768,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "canary_corrupted_bytes": 0
+    }
+  },
+  "greedy_40960": {
+    "status": "OK",
+    "expected_rows": 64,
+    "expected_len": 640,
+    "total_tokens": 40960,
+    "divergences": 0,
+    "pass": true,
+    "gtt_delta_k0": 0,
+    "gtt_delta_k4": 0
+  },
+  "stochastic_topk1_parity": {
+    "T0.6": {
+      "status": "OK",
+      "expected_rows": 8,
+      "expected_len": 128,
+      "total_tokens": 1024,
+      "divergences": 0,
+      "pass": true
+    },
+    "T1.0": {
+      "status": "OK",
+      "expected_rows": 8,
+      "expected_len": 128,
+      "total_tokens": 1024,
+      "divergences": 0,
+      "pass": true
+    }
+  },
+  "depths": {
+    "4096": {
+      "pp512": {
+        "tok_s": 149.56,
+        "avg_w": 203.86,
+        "j_per_tok": 1.3631
+      },
+      "pp2048": {
+        "tok_s": 155.12,
+        "avg_w": 209.18,
+        "j_per_tok": 1.3485
+      },
+      "k0_t0": {
+        "tok_s": 17.42,
+        "avg_w": 203.59,
+        "j_per_tok": 11.6871
+      },
+      "hot_k4_t0": {
+        "tok_s": 23.73,
+        "avg_w": 196.18,
+        "j_per_tok": 8.2672
+      },
+      "k0_t0_6": {
+        "tok_s": 17.32,
+        "avg_w": 204.91,
+        "j_per_tok": 11.8308
+      },
+      "hot_k4_t0_6": {
+        "tok_s": 24.19,
+        "avg_w": 192.31,
+        "j_per_tok": 7.95
+      },
+      "peak_vram_bytes": 13679546368,
+      "gtt_delta_bytes": 0,
+      "gtt_telemetry_bench": {
+        "status": "OK",
+        "baseline_bytes": 10555392,
+        "end_bytes": 10555392,
+        "peak_active_bytes": 10555392,
+        "valid_active_samples": 4044,
+        "gtt_delta_bytes": 0,
+        "pass": true
+      },
+      "gtt_telemetry_stoch": {
+        "status": "OK",
+        "baseline_bytes": 10555392,
+        "end_bytes": 10555392,
+        "peak_active_bytes": 10555392,
+        "valid_active_samples": 2725,
+        "gtt_delta_bytes": 0,
+        "pass": true
+      },
+      "traffic_bench": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "traffic_stoch": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "pass": true
+    },
+    "32768": {
+      "pp512": {
+        "tok_s": 64.16,
+        "avg_w": 197.83,
+        "j_per_tok": 3.0834
+      },
+      "pp2048": {
+        "tok_s": 65.17,
+        "avg_w": 199.59,
+        "j_per_tok": 3.0626
+      },
+      "k0_t0": {
+        "tok_s": 9.68,
+        "avg_w": 156.18,
+        "j_per_tok": 16.1343
+      },
+      "hot_k4_t0": {
+        "tok_s": 21.56,
+        "avg_w": 176.43,
+        "j_per_tok": 8.1832
+      },
+      "k0_t0_6": {
+        "tok_s": 9.67,
+        "avg_w": 156.11,
+        "j_per_tok": 16.1437
+      },
+      "hot_k4_t0_6": {
+        "tok_s": 22.21,
+        "avg_w": 175.74,
+        "j_per_tok": 7.9127
+      },
+      "peak_vram_bytes": 13679493120,
+      "gtt_delta_bytes": 0,
+      "gtt_telemetry_bench": {
+        "status": "OK",
+        "baseline_bytes": 10555392,
+        "end_bytes": 10555392,
+        "peak_active_bytes": 10555392,
+        "valid_active_samples": 11895,
+        "gtt_delta_bytes": 0,
+        "pass": true
+      },
+      "gtt_telemetry_stoch": {
+        "status": "OK",
+        "baseline_bytes": 10555392,
+        "end_bytes": 10555392,
+        "peak_active_bytes": 10555392,
+        "valid_active_samples": 9374,
+        "gtt_delta_bytes": 0,
+        "pass": true
+      },
+      "traffic_bench": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "traffic_stoch": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "pass": true
+    },
+    "65536": {
+      "pp512": {
+        "tok_s": 38.74,
+        "avg_w": 196.82,
+        "j_per_tok": 5.0805
+      },
+      "pp2048": {
+        "tok_s": 39.1,
+        "avg_w": 197.91,
+        "j_per_tok": 5.0616
+      },
+      "k0_t0": {
+        "tok_s": 6.42,
+        "avg_w": 137.86,
+        "j_per_tok": 21.4735
+      },
+      "hot_k4_t0": {
+        "tok_s": 11.82,
+        "avg_w": 169.61,
+        "j_per_tok": 14.3494
+      },
+      "k0_t0_6": {
+        "tok_s": 6.42,
+        "avg_w": 137.81,
+        "j_per_tok": 21.4657
+      },
+      "hot_k4_t0_6": {
+        "tok_s": 11.51,
+        "avg_w": 169.42,
+        "j_per_tok": 14.7194
+      },
+      "peak_vram_bytes": 13679775744,
+      "gtt_delta_bytes": 0,
+      "gtt_telemetry_bench": {
+        "status": "OK",
+        "baseline_bytes": 10555392,
+        "end_bytes": 10555392,
+        "peak_active_bytes": 10555392,
+        "valid_active_samples": 29233,
+        "gtt_delta_bytes": 0,
+        "pass": true
+      },
+      "gtt_telemetry_stoch": {
+        "status": "OK",
+        "baseline_bytes": 10555392,
+        "end_bytes": 10555392,
+        "peak_active_bytes": 10555392,
+        "valid_active_samples": 25121,
+        "gtt_delta_bytes": 0,
+        "pass": true
+      },
+      "traffic_bench": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "traffic_stoch": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13522272256
+      },
+      "pass": true
+    }
+  },
+  "pass": true
+}

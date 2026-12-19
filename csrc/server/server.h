@@ -24,6 +24,8 @@ struct EngineInfo {
     std::string engram_mode;
     std::string vision_operator = "NONE";
     std::string vision_device_bdf;
+    std::string vision_role = "none";
+    int vision_worker_pid = 0;
     std::string spec_mode = "NONE";
     std::string chat_family = "NONE";
     uint64_t arena_bytes = 0;

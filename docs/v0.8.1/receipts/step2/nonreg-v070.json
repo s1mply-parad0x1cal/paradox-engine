@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d"
+    },
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+    "profile_sm61_sha256": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+  },
+  "baseline_tag": "v0.7.0",
+  "models": [
+    {
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "kind": "decoder",
+      "default_spec_k": 6,
+      "parity": {
+        "status": "OK",
+        "expected_rows": 32,
+        "expected_len": 64,
+        "total_tokens": 2048,
+        "divergences": 0,
+        "pass": true
+      },
+      "exit_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 5169451008
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+      "kind": "decoder",
+      "default_spec_k": 6,
+      "parity": {
+        "status": "OK",
+        "expected_rows": 8,
+        "expected_len": 64,
+        "total_tokens": 512,
+        "divergences": 0,
+        "pass": true
+      },
+      "exit_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13705961472
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+      "kind": "decoder",
+      "default_spec_k": 6,
+      "parity": {
+        "status": "OK",
+        "expected_rows": 8,
+        "expected_len": 64,
+        "total_tokens": 512,
+        "divergences": 0,
+        "pass": true
+      },
+      "exit_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 13675626496
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+      "kind": "decoder",
+      "default_spec_k": 4,
+      "parity": {
+        "status": "OK",
+        "expected_rows": 32,
+        "expected_len": 64,
+        "total_tokens": 2048,
+        "divergences": 0,
+        "pass": true
+      },
+      "exit_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 1842987008
+      },
+      "pass": true
+    },
+    {
+      "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+      "kind": "encoder",
+      "dim": 768,
+      "l2_norm": 1.0000002,
+      "exit_traffic": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 360681472
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}

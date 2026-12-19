@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d"
+    },
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+    "profile_sm61_sha256": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+  },
+  "runs": {
+    "cuda": {
+      "device": "0000:05:00.0",
+      "returncode": 0,
+      "overall_status": "PASS",
+      "stages": {
+        "stage0_inventory": {
+          "status": "PASS",
+          "file": "stage0_inventory.json"
+        },
+        "stage1_primitives": {
+          "status": "PASS",
+          "file": "stage1_primitives.json"
+        },
+        "stage2_microbench": {
+          "status": "PASS",
+          "file": "stage2_microbench.json"
+        },
+        "stage3_operators": {
+          "status": "PASS",
+          "file": "stage3_operators.json"
+        },
+        "stage4_qualify": {
+          "status": "PASS",
+          "file": "stage4_qualify.json"
+        }
+      },
+      "zip_audits": [
+        {
+          "bundle": "probe-20261219T164221Z-cuda-sm_61-df3108025d9a.zip",
+          "outer_sha256_ok": true,
+          "inner_sha256_ok": true,
+          "pii_leaks": 0,
+          "stage4_vision_pass": true
+        }
+      ],
+      "stderr_tail": "",
+      "pass": true
+    },
+    "hip": {
+      "device": "0000:0a:00.0",
+      "returncode": 0,
+      "overall_status": "PASS",
+      "stages": {
+        "stage0_inventory": {
+          "status": "PASS",
+          "file": "stage0_inventory.json"
+        },
+        "stage1_primitives": {
+          "status": "PASS",
+          "file": "stage1_primitives.json"
+        },
+        "stage2_microbench": {
+          "status": "PASS",
+          "file": "stage2_microbench.json"
+        },
+        "stage3_operators": {
+          "status": "PASS",
+          "file": "stage3_operators.json"
+        },
+        "stage4_qualify": {
+          "status": "PASS",
+          "file": "stage4_qualify.json"
+        }
+      },
+      "zip_audits": [
+        {
+          "bundle": "probe-20261219T165300Z-hip-gfx1030-62625c19b73b.zip",
+          "outer_sha256_ok": true,
+          "inner_sha256_ok": true,
+          "pii_leaks": 0,
+          "stage4_vision_pass": true
+        }
+      ],
+      "stderr_tail": "",
+      "pass": true
+    }
+  },
+  "negative_parent_sha_rejected": true,
+  "pass": true
+}

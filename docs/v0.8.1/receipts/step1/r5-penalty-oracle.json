@@ -1,0 +1,446 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "csrc_dirty": false,
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "hip-gfx1030/paradox-primitives": "a4a435b11890a2016a4bcc0f06d8510f1020265b33ef1d4f0a3d433e2ebb52d9",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d",
+      "cuda-sm_61/paradox-primitives": "943bc526c29b0c316f99cfd514b6da7be4a9a9484950cc77567aa886f0fee52e"
+    },
+    "muse_panel_sha256": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600"
+  },
+  "muse_52l_gfx1030": {
+    "model": "Muse-Glimmer-30B-52L",
+    "backend": "hip",
+    "steps": 6,
+    "prompts": [
+      {
+        "prompt_name": "repeat_hello",
+        "prompt_len": 11,
+        "modes": {
+          "zero_pen": {
+            "k0_tokens": [
+              47244,
+              47244,
+              47244,
+              47244,
+              47244,
+              47244
+            ],
+            "hot_k4_tokens": [
+              47244,
+              47244,
+              47244,
+              47244,
+              47244,
+              47244
+            ],
+            "oracle_tokens": [
+              47244,
+              47244,
+              47244,
+              47244,
+              47244,
+              47244
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": false
+          },
+          "presence": {
+            "k0_tokens": [
+              47244,
+              47244,
+              47244,
+              47244,
+              47244,
+              47244
+            ],
+            "hot_k4_tokens": [
+              47244,
+              47244,
+              47244,
+              47244,
+              47244,
+              47244
+            ],
+            "oracle_tokens": [
+              47244,
+              47244,
+              47244,
+              47244,
+              47244,
+              47244
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": false
+          },
+          "frequency": {
+            "k0_tokens": [
+              368,
+              25681,
+              368,
+              25681,
+              368,
+              25681
+            ],
+            "hot_k4_tokens": [
+              368,
+              25681,
+              368,
+              25681,
+              368,
+              25681
+            ],
+            "oracle_tokens": [
+              368,
+              25681,
+              368,
+              25681,
+              368,
+              25681
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": true
+          },
+          "repetition": {
+            "k0_tokens": [
+              368,
+              53,
+              1045,
+              10016,
+              328,
+              2170
+            ],
+            "hot_k4_tokens": [
+              368,
+              53,
+              1045,
+              10016,
+              328,
+              2170
+            ],
+            "oracle_tokens": [
+              368,
+              53,
+              1045,
+              10016,
+              328,
+              2170
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": true
+          }
+        },
+        "all_penalties_changed_token": false,
+        "changed_modes": {
+          "presence": false,
+          "frequency": true,
+          "repetition": true
+        },
+        "pass": false
+      },
+      {
+        "prompt_name": "repeat_a",
+        "prompt_len": 13,
+        "modes": {
+          "zero_pen": {
+            "k0_tokens": [
+              352,
+              352,
+              352,
+              352,
+              352,
+              352
+            ],
+            "hot_k4_tokens": [
+              352,
+              352,
+              352,
+              352,
+              352,
+              352
+            ],
+            "oracle_tokens": [
+              352,
+              352,
+              352,
+              352,
+              352,
+              352
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": false
+          },
+          "presence": {
+            "k0_tokens": [
+              352,
+              352,
+              352,
+              352,
+              352,
+              352
+            ],
+            "hot_k4_tokens": [
+              352,
+              352,
+              352,
+              352,
+              352,
+              352
+            ],
+            "oracle_tokens": [
+              352,
+              352,
+              352,
+              352,
+              352,
+              352
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": false
+          },
+          "frequency": {
+            "k0_tokens": [
+              368,
+              45,
+              368,
+              45,
+              368,
+              45
+            ],
+            "hot_k4_tokens": [
+              368,
+              45,
+              368,
+              45,
+              368,
+              45
+            ],
+            "oracle_tokens": [
+              368,
+              45,
+              368,
+              45,
+              368,
+              45
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": true
+          },
+          "repetition": {
+            "k0_tokens": [
+              368,
+              629,
+              3721,
+              954,
+              220,
+              703
+            ],
+            "hot_k4_tokens": [
+              368,
+              629,
+              3721,
+              954,
+              220,
+              703
+            ],
+            "oracle_tokens": [
+              368,
+              629,
+              3721,
+              954,
+              220,
+              703
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": true
+          }
+        },
+        "all_penalties_changed_token": false,
+        "changed_modes": {
+          "presence": false,
+          "frequency": true,
+          "repetition": true
+        },
+        "pass": false
+      },
+      {
+        "prompt_name": "repeat_12",
+        "prompt_len": 24,
+        "modes": {
+          "zero_pen": {
+            "k0_tokens": [
+              220,
+              29,
+              24,
+              220,
+              30,
+              24
+            ],
+            "hot_k4_tokens": [
+              220,
+              29,
+              24,
+              220,
+              30,
+              24
+            ],
+            "oracle_tokens": [
+              220,
+              29,
+              24,
+              220,
+              30,
+              24
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": false
+          },
+          "presence": {
+            "k0_tokens": [
+              220,
+              29,
+              24,
+              220,
+              30,
+              24
+            ],
+            "hot_k4_tokens": [
+              220,
+              29,
+              24,
+              220,
+              30,
+              24
+            ],
+            "oracle_tokens": [
+              220,
+              29,
+              24,
+              220,
+              30,
+              24
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": false
+          },
+          "frequency": {
+            "k0_tokens": [
+              2599,
+              430,
+              33866,
+              378,
+              24,
+              24663
+            ],
+            "hot_k4_tokens": [
+              2599,
+              430,
+              33866,
+              378,
+              24,
+              24663
+            ],
+            "oracle_tokens": [
+              2599,
+              430,
+              33866,
+              378,
+              24,
+              24663
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": true
+          },
+          "repetition": {
+            "k0_tokens": [
+              2599,
+              430,
+              33866,
+              378,
+              24,
+              24663
+            ],
+            "hot_k4_tokens": [
+              2599,
+              430,
+              33866,
+              378,
+              24,
+              24663
+            ],
+            "oracle_tokens": [
+              2599,
+              430,
+              33866,
+              378,
+              24,
+              24663
+            ],
+            "k0_eq_hot_k4": true,
+            "k0_eq_oracle": true,
+            "traffic_ok": true,
+            "changed_vs_zero_pen": true
+          }
+        },
+        "all_penalties_changed_token": false,
+        "changed_modes": {
+          "presence": false,
+          "frequency": true,
+          "repetition": true
+        },
+        "pass": false
+      }
+    ],
+    "pass": false
+  },
+  "presence_flip_verified": {
+    "prompt_name": "prose_1",
+    "presence_penalty": 2.0,
+    "zero_pen_tok": 26,
+    "presence_tok": 198,
+    "margin": 0.7006,
+    "runs": {
+      "z0": [
+        26
+      ],
+      "p0": [
+        198
+      ],
+      "p4": [
+        198
+      ]
+    },
+    "k0_eq_hot_k4_eq_oracle": true,
+    "changed_vs_zero_pen": true,
+    "pass": true
+  },
+  "all_three_penalties_changed_token": true,
+  "pass": true
+}

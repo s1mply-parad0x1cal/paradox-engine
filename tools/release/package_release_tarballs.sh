@@ -62,8 +62,8 @@ install -Dm644 manifests/upstream_preservation.json "$stage/$engine/manifests/up
 install -Dm644 manifests/embeddinggemma-2-probe.json "$stage/$probe/manifests/embeddinggemma-2-probe.json"
 install -Dm644 manifests/upstream_preservation.json "$stage/$probe/manifests/upstream_preservation.json"
 install -Dm755 tools/paradox-probe "$stage/$probe/paradox-probe"
-install -Dm644 eval/panel_64x256.bin "$stage/$probe/panels/panel_9b.bin"
-install -Dm644 eval/v3_p0/panel_64x256.bin "$stage/$probe/panels/panel_27b.bin"
+install -Dm644 /inputs/panel_9b.bin "$stage/$probe/panels/panel_9b.bin"
+install -Dm644 /inputs/panel_27b.bin "$stage/$probe/panels/panel_27b.bin"
 install -Dm644 /inputs/panel_qwen4.bin "$stage/$probe/panels/panel_qwen4.bin"
 install -Dm644 /inputs/panel_muse.bin "$stage/$probe/panels/panel_muse.bin"
 

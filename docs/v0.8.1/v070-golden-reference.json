@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "baseline_tag": "v0.7.0",
+  "anchor_manifest": "manifests/embeddinggemma-2-probe.json",
+  "anchor_receipt": "docs/v0.8/receipts/p2/nonreg-v07.json",
+  "models": [
+    {
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "kind": "decoder",
+      "default_spec_k": 6,
+      "prompts": 32,
+      "expected_matched": 32,
+      "expected_divergences": 0,
+      "expected_alloc_calls": 1
+    },
+    {
+      "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+      "kind": "decoder",
+      "default_spec_k": 6,
+      "prompts": 8,
+      "expected_matched": 8,
+      "expected_divergences": 0,
+      "expected_alloc_calls": 1
+    },
+    {
+      "model_id": "Qwen4-35B-A3B-idp-v2-v0.5",
+      "kind": "decoder",
+      "default_spec_k": 6,
+      "prompts": 8,
+      "expected_matched": 8,
+      "expected_divergences": 0,
+      "expected_alloc_calls": 1
+    },
+    {
+      "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+      "kind": "decoder",
+      "default_spec_k": 4,
+      "prompts": 32,
+      "expected_matched": 32,
+      "expected_divergences": 0,
+      "expected_alloc_calls": 1
+    },
+    {
+      "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+      "kind": "encoder",
+      "dim": 768,
+      "expected_l2_norm": 1.0,
+      "l2_tol": 0.0001,
+      "expected_alloc_calls": 1
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "gate": "V8.1-B",
+  "release": "v0.8.1",
+  "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+  "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+  "kernel_counts": {
+    "cuda": 359,
+    "hip_wave32": 531,
+    "total_spills": 0,
+    "total_unmasked_cuda_warps": 0
+  },
+  "checks": {
+    "compile_matrix_10_targets_zero_spill": true,
+    "muse_52l_arena_map": true,
+    "muse_52l_r1_prefill_parity": true,
+    "r5_independent_python_penalty_oracle": true,
+    "muse_52l_r4_extended_rollbacks_and_server_replay": true,
+    "muse_40960_greedy_stoch_and_64k_bench": true,
+    "pdxv_6sidecar_disk_unpack_and_equal_byte_neg": true,
+    "multimodal_fidelity_and_pe_vit_multitile": true,
+    "http_6parent_and_cross_gpu_offload": true,
+    "paradox_probe_v027_with_vision_full_sha": true,
+    "v070_text_only_non_regression_5_models": true
+  },
+  "verdict": "GATE_V8_1_B_PASS"
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d"
+    },
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+    "profile_sm61_sha256": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+  },
+  "sidecars": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "pdxv_filename": "EmbeddingGemma-2-270M-vision-v0.8.pdxv",
+      "sha256": "883754462bf34927ab21f3b8b643fa5bbfbe5cae781b4b63bd37751bd9e14ac7",
+      "file_bytes": 151007232,
+      "vision_arena_bytes": 218116096,
+      "crc_checked": 389,
+      "crc_failures": 0,
+      "quant_tensors_checked": 113,
+      "unpack_mismatches": 0,
+      "within_ledger": true,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "pdxv_filename": "Qwen3.5-2B-vision-v0.8.pdxv",
+      "sha256": "af4c6a69caf2452946a440c20aa720b45698cada436b80541ade9518675b9e24",
+      "file_bytes": 261128192,
+      "vision_arena_bytes": 395345920,
+      "crc_checked": 493,
+      "crc_failures": 0,
+      "quant_tensors_checked": 98,
+      "unpack_mismatches": 0,
+      "within_ledger": true,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "pdxv_filename": "Qwen3.5-9B-vision-v0.8.pdxv",
+      "sha256": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316",
+      "file_bytes": 358699008,
+      "vision_arena_bytes": 492916736,
+      "crc_checked": 553,
+      "crc_failures": 0,
+      "quant_tensors_checked": 110,
+      "unpack_mismatches": 0,
+      "within_ledger": true,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "pdxv_filename": "Qwen3.5-27B-vision-v0.8.pdxv",
+      "sha256": "966fbd53efd0da3f6c0b75a528e8025c48958fedc2bf9b9db00d200b1579e92b",
+      "file_bytes": 362315776,
+      "vision_arena_bytes": 496533504,
+      "crc_checked": 553,
+      "crc_failures": 0,
+      "quant_tensors_checked": 110,
+      "unpack_mismatches": 0,
+      "within_ledger": true,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "pdxv_filename": "Qwen4-35B-A3B-vision-v0.8.pdxv",
+      "sha256": "d109adf0ca2d1235cca82ff33929181b138823169f35bb7d35185e284ed5ba95",
+      "file_bytes": 351473664,
+      "vision_arena_bytes": 485691392,
+      "crc_checked": 553,
+      "crc_failures": 0,
+      "quant_tensors_checked": 110,
+      "unpack_mismatches": 0,
+      "within_ledger": true,
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "pdxv_filename": "Muse-Glimmer-30B-vision-v0.8.pdxv",
+      "sha256": "bea3a4b363aa83b1d8bd5697c819f57560dcbf39f5b375b3190f1de847de5a0a",
+      "file_bytes": 1019559936,
+      "vision_arena_bytes": 1187332096,
+      "crc_checked": 1315,
+      "crc_failures": 0,
+      "quant_tensors_checked": 303,
+      "unpack_mismatches": 0,
+      "within_ledger": true,
+      "pass": true
+    }
+  ],
+  "equal_byte_negative_test": {
+    "equal_byte_size": true,
+    "runtime_rejected": true,
+    "probe_rejected": true,
+    "pass": true
+  },
+  "pass": true
+}

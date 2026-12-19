@@ -104,11 +104,11 @@ $(OBJ_DIR) $(LOG_DIR):
 $(OBJ_DIR)/encoder_math.o: csrc/runtime/encoder_math.S csrc/runtime/encoder_math.z | $(OBJ_DIR)
 	$(CXX_HOST) -c $< -o $@
 
-$(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(OBJ_DIR)
+$(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h csrc/common/encoder_mm_layout.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/runner.o: csrc/server/server.h
-$(OBJ_DIR)/runner.o: csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc
+$(OBJ_DIR)/runner.o: csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc csrc/common/encoder_mm_layout.h
 $(OBJ_DIR)/runner.o: csrc/runtime/encoder_math.cuh csrc/runtime/encoder_poly.inc
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h
 ifeq ($(PARADOX_BACKEND),hip)

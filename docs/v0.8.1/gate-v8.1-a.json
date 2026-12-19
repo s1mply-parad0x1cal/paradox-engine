@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "version": "v0.8.1",
+  "gate": "Gate V8.1-A",
+  "branch": "fix/v0.8.1-correctness-and-errata",
+  "base_commit": "ec5f6112263d7c93f0366c6339144789cfebf92f",
+  "status": "PASS_READY_FOR_GATE_V8_1_B",
+  "compile_matrix": {
+    "receipt": "docs/v0.8.1/compile-matrix-v81a.json",
+    "targets_passed": 10,
+    "targets_total": 10,
+    "cuda_kernels": 359,
+    "hip_wave32_kernels": 531,
+    "total_spills": 0,
+    "total_unmasked_cuda_warp_ops": 0,
+    "total_forbidden_dt_needed": 0
+  },
+  "fuzzers": {
+    "server_surface_asan_ubsan_250k": {
+      "runs": 250000,
+      "cov": 1703,
+      "crashes": 0,
+      "leaks": 0,
+      "pass": true
+    },
+    "image_io_asan_ubsan_250k": {
+      "runs": 250000,
+      "cov": 3816,
+      "crashes": 0,
+      "leaks": 0,
+      "pass": true
+    }
+  },
+  "unit_and_harness_tests": {
+    "rust_ui_cargo_test_release": { "passed": 11, "failed": 0, "pass": true },
+    "test_v1a_encoder_layout_werror": { "pass": true },
+    "test_v8_qualify_harness_q1_negative_fixtures": { "passed": 7, "failed": 0, "pass": true },
+    "test_elf_portability": { "passed": 4, "failed": 0, "pass": true },
+    "v1b_6_ledger_scratchpad_budget_audit": { "all_fit_zero_overlap": true, "pass": true }
+  },
+  "gpu_and_fixture_proofs": {
+    "verify_stochastic_202k_cuda_sm61": { "checks_passed": 17, "checks_total": 17, "canary_corrupted_bytes": 0, "pass": true },
+    "verify_stochastic_202k_hip_gfx1030": { "checks_passed": 17, "checks_total": 17, "canary_corrupted_bytes": 0, "pass": true },
+    "v1a_http_vs_cli_embeddinggemma2_sm61": {
+      "widths": [768, 512, 256, 128],
+      "max_abs_diff": 0.0,
+      "cases": ["single_image", "text_plus_image", "image_plus_text", "ragged_batch_nonzero_offset"],
+      "pass": true
+    },
+    "v1b_multitile_vs_single_qwen35_2b_sm61": {
+      "image": "384x256",
+      "forced_kv_tile": 64,
+      "f32_max_abs_diff": 0.0,
+      "f32_cos": 0.99999994,
+      "fwht_q8_cos": 0.99893057,
+      "alloc_calls": 2,
+      "free_calls": 2,
+      "pass": true
+    },
+    "v1d_vision_device_and_state_telemetry": {
+      "bogus_bdf_rejected": true,
+      "decoder_state_roles_and_pids": true,
+      "encoder_state_roles_and_pids_synced": true,
+      "nvml_lazy_fallback_for_offload_worker": true,
+      "pass": true
+    },
+    "v1e_equal_bytes_mutated_parent_sha_rejected": {
+      "fixture_bytes": 261128192,
+      "rejected_with_parent_mismatch": true,
+      "pass": true
+    },
+    "r2_r3_synth_2l_muse_sm61": {
+      "arena_map_entries": 26,
+      "persistent_overlaps": 0,
+      "greedy_k15_full_pass": true,
+      "unprovisioned_stoch_k4_full_rejected": true,
+      "alloc_calls": 1,
+      "free_calls": 1,
+      "pass": true
+    },
+    "r4_session_multiturn_and_abort_rebuild_sm61": {
+      "cache_hit_cached_tokens": 26,
+      "post_abort_cached_tokens": 0,
+      "exact_output_match": true,
+      "pass": true
+    },
+    "r5_explicit_t0_greedy_penalties_synth_2l_muse_sm61": {
+      "zero_penalty_k0_eq_hot_k4": true,
+      "presence_k0_eq_hot_k4": true,
+      "frequency_k0_eq_hot_k4": true,
+      "repetition_k0_eq_hot_k4": true,
+      "pass": true
+    }
+  },
+  "deferred_to_phase_v8_1_b": {
+    "reason": "Full 52L 12.6 GiB Muse proofs on RX 6900 XT (gfx1030) deferred until Phase V8.1-B hardware window because a user desktop application currently holds ~4.65 GiB on card2 (llama-swap.service is idle at 0 B).",
+    "items": [
+      "Full 52L Muse --dump-arena-map (global_13L_64k_kv=463470592, swa_39L_2048_kv=43450368, dflash_5L_2048_kv=22282240)",
+      "Full 52L Muse R1 prefill parity (63, 64, 65, 512, 2048) & 1920x1072 PE_VIT vit-dump",
+      "6-model HTTP multimodal requalification, 40,960-token Muse greedy parity, clean-room Jammy tarball build"
+    ]
+  },
+  "immutability_and_hygiene": {
+    "docs_v0_8_receipts_modified": 0,
+    "pdx_pdxv_pdxe_modified": 0,
+    "pii_host_path_uuid_matches": 0
+  }
+}

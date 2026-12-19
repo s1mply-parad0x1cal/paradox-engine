@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d"
+    },
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+    "profile_sm61_sha256": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+  },
+  "runs": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "backend": "cuda",
+      "state_roles": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "device_bdf": "0000:05:00.0",
+        "arena_bytes": 360681472,
+        "vision_arena_bytes": 218116096
+      },
+      "mrl": {
+        "768": {
+          "count": 4,
+          "dim": 768,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        },
+        "512": {
+          "count": 4,
+          "dim": 512,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        },
+        "256": {
+          "count": 4,
+          "dim": 256,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        },
+        "128": {
+          "count": 4,
+          "dim": 128,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        }
+      },
+      "http_vs_cli_single_image_768": {
+        "max_abs_diff": 0.0,
+        "cosine": 1.0,
+        "pass": true
+      },
+      "nvml_mapped": false,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2
+      },
+      "pass": true
+    },
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "backend": "hip",
+      "state_roles": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "device_bdf": "0000:0a:00.0",
+        "arena_bytes": 360681472,
+        "vision_arena_bytes": 218116096
+      },
+      "mrl": {
+        "768": {
+          "count": 4,
+          "dim": 768,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        },
+        "512": {
+          "count": 4,
+          "dim": 512,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        },
+        "256": {
+          "count": 4,
+          "dim": 256,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        },
+        "128": {
+          "count": 4,
+          "dim": 128,
+          "max_norm_err": 0.0,
+          "finite": true,
+          "pass": true
+        }
+      },
+      "http_vs_cli_single_image_768": {
+        "max_abs_diff": 0.0,
+        "cosine": 1.0000001192092896,
+        "pass": true
+      },
+      "nvml_mapped": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 578797568,
+        "frees": 2
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "backend": "cuda",
+      "cross_gpu": false,
+      "caption_excerpt": "The user wants a brief description of the main structure and colors in the image.\n\n1.  **Identify the main structure:** It's a lighthouse.\n2.  **Analyze the colors of the lighthouse:**\n    *   Top: Re",
+      "ocr_excerpt": "ERROR CODE: PX-4092\nLATENCY: 14.8 ms The user wants me to extract specific information from the provided image.\n1.  **Identify the ERROR CODE:** I need to look for the text \"ERROR CODE\". Scanning the ",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 320,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 913.715,
+          "j_per_image": 0.0,
+          "j_per_image_available": false
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 21907.798,
+          "j_per_image": 0.0,
+          "j_per_image_available": false
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 56642,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:05:00.0",
+        "vision_device_bdf": "0000:05:00.0",
+        "arena_bytes": 1842987008,
+        "vision_arena_bytes": 395345920
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": null,
+      "amd_gtt_delta_bytes": null,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 2238332928,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "backend": "hip",
+      "cross_gpu": false,
+      "caption_excerpt": "The user wants a brief description of the main structure and colors in the image.\n\n1.  **Identify the main structure:** It's a lighthouse.\n2.  **Analyze the colors of the lighthouse:**\n    *   Top: Re",
+      "ocr_excerpt": "ERROR CODE: PX-4092\nLATENCY: 14.8 ms The user wants me to extract specific information from the provided image.\n1.  **Identify the ERROR CODE:** I need to look for the text \"ERROR CODE\". Scanning the ",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 320,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 403.893,
+          "j_per_image": 42.8126,
+          "j_per_image_available": true
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 7328.876,
+          "j_per_image": 1451.1174,
+          "j_per_image_available": true
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 56756,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:0a:00.0",
+        "vision_device_bdf": "0000:0a:00.0",
+        "arena_bytes": 1842987008,
+        "vision_arena_bytes": 395345920
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": 2391523328,
+      "amd_gtt_delta_bytes": 0,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 2238332928,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "backend": "cuda",
+      "cross_gpu": false,
+      "caption_excerpt": "The user wants a brief description of the main structure and colors in the image.\n\n1.  **Identify the main structure:** It's a lighthouse.\n2.  **Identify the colors of the lighthouse:**\n    *   Top: R",
+      "ocr_excerpt": "Based on the dashboard image provided:\n\n*   **ERROR CODE:** PX-4092\n*   **LATENCY:** 14.8 ms The user wants me to extract specific information from the provided image.\n1.  **Identify the target fields",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 320,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 1220.499,
+          "j_per_image": 0.0,
+          "j_per_image_available": false
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 29105.246,
+          "j_per_image": 0.0,
+          "j_per_image_available": false
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 56835,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:05:00.0",
+        "vision_device_bdf": "0000:05:00.0",
+        "arena_bytes": 5169451008,
+        "vision_arena_bytes": 492916736
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": null,
+      "amd_gtt_delta_bytes": null,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 5662367744,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "backend": "hip",
+      "cross_gpu": false,
+      "caption_excerpt": "The user wants a brief description of the main structure and colors in the image.\n\n1.  **Identify the main structure:** It's a lighthouse.\n2.  **Identify the colors of the lighthouse:**\n    *   Top: R",
+      "ocr_excerpt": "Based on the dashboard image provided:\n\n*   **ERROR CODE:** PX-4092\n*   **LATENCY:** 14.8 ms The user wants me to extract specific information from the provided image.\n1.  **Identify the target fields",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 320,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 489.578,
+          "j_per_image": 63.8899,
+          "j_per_image_available": true
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 9470.727,
+          "j_per_image": 2268.2392,
+          "j_per_image_available": true
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 57130,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:0a:00.0",
+        "vision_device_bdf": "0000:0a:00.0",
+        "arena_bytes": 5169451008,
+        "vision_arena_bytes": 492916736
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": 5830905856,
+      "amd_gtt_delta_bytes": 0,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 5662367744,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "backend": "hip",
+      "cross_gpu": false,
+      "caption_excerpt": "The user wants a brief description of the main structure and colors in the provided image.\n\n1.  **Identify the main structure:** It's a lighthouse. It's standing on a green hill next to blue water.\n2.",
+      "ocr_excerpt": "Based on the dashboard image provided:\n\n*   **ERROR CODE:** PX-4092\n*   **LATENCY:** 14.8 ms The user wants me to extract specific information from the provided image.\n\n1.  **Identify the target field",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 320,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 490.298,
+          "j_per_image": 69.6223,
+          "j_per_image_available": true
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 9014.197,
+          "j_per_image": 2235.5209,
+          "j_per_image_available": true
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 57194,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:0a:00.0",
+        "vision_device_bdf": "0000:0a:00.0",
+        "arena_bytes": 13705961472,
+        "vision_arena_bytes": 496533504
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": 14357086208,
+      "amd_gtt_delta_bytes": 0,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 14202494976,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "backend": "hip",
+      "cross_gpu": false,
+      "caption_excerpt": "The main structure is a **lighthouse** in the center, with a tower of alternating **red and white** horizontal stripes, a dark gray/black band near the top, and a **red triangular** roof. It stands ag",
+      "ocr_excerpt": "- **ERROR CODE:** PX-4092\n- **LATENCY:** 14.8 ms The user wants the exact text for two fields from the dashboard image. Let me look carefully at the image. The ERROR CODE field reads \"ERROR CODE: PX-4",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 333,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 487.978,
+          "j_per_image": 52.2136,
+          "j_per_image_available": true
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 9034.76,
+          "j_per_image": 1725.6391,
+          "j_per_image_available": true
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 57292,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:0a:00.0",
+        "vision_device_bdf": "0000:0a:00.0",
+        "arena_bytes": 13675626496,
+        "vision_arena_bytes": 485691392
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": 14334885888,
+      "amd_gtt_delta_bytes": 0,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 14161317888,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "backend": "hip",
+      "cross_gpu": false,
+      "caption_excerpt": "The picture is a very simple, flat-style coastal scene.\n\n* **Background / sky:** a solid light-blue field that takes up the upper ~2/3 of the image. In the upper right is a solid yellow circle for the",
+      "ocr_excerpt": "The dashboard shows\n\n* **ERROR CODE:** PX-4092\n* **LATENCY:** 14.8 ms Read the exact ERROR CODE and LATENCY shown in this dashboard image.\n\nThe dashboard shows:\n\nERROR CODE: PX-4092\n\nLATENCY: 14.8 ms\n",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 449,
+      "atem_sse_and_tool": {
+        "pass": true,
+        "reasons": [],
+        "saw_done": true,
+        "has_reasoning": true,
+        "has_content": true,
+        "turn2_cached_tokens": 455
+      },
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 1250.298,
+          "j_per_image": 160.6633,
+          "j_per_image_available": true
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 17708.347,
+          "j_per_image": 3506.2527,
+          "j_per_image_available": true
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "co_resident",
+        "trunk_pid": 57343,
+        "vision_worker_pid": 0,
+        "device_bdf": "0000:0a:00.0",
+        "vision_device_bdf": "0000:0a:00.0",
+        "arena_bytes": 13522272256,
+        "vision_arena_bytes": 1187332096
+      },
+      "peak_vision_nv_mib": null,
+      "peak_trunk_amd_vram_bytes": 14877724672,
+      "amd_gtt_delta_bytes": 0,
+      "worker_alive_after_exit": null,
+      "post_exit_nv_mib": null,
+      "exit_traffic": {
+        "allocations": 2,
+        "allocated_bytes": 14709604352,
+        "frees": 2
+      },
+      "exit_traffic_all": null,
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "backend": "hip",
+      "cross_gpu": true,
+      "caption_excerpt": "The picture is a very simple, flat-style coastal scene.\n\n* **Background / sky:** a solid light-blue field that takes up the upper ~2/3 of the image. In the top-right is a solid yellow circle for the s",
+      "ocr_excerpt": "The dashboard shows\n\n* **ERROR CODE:** PX-4092\n* **LATENCY:** 14.8 ms Read the exact ERROR CODE and LATENCY shown in this dashboard image.\n\nThe dashboard shows:\n\nERROR CODE: PX-4092\n\nLATENCY: 14.8 ms\n",
+      "ocr_hit": true,
+      "turn2_cached_tokens": 449,
+      "atem_sse_and_tool": null,
+      "encoded_image_turns": [
+        {
+          "turn_id": 1,
+          "images_encoded": 1,
+          "vit_ms": 3864.175,
+          "j_per_image": 139.0581,
+          "j_per_image_available": true
+        },
+        {
+          "turn_id": 3,
+          "images_encoded": 1,
+          "vit_ms": 52394.353,
+          "j_per_image": 1228.045,
+          "j_per_image_available": true
+        }
+      ],
+      "state": {
+        "trunk_role": "trunk",
+        "vision_role": "offload_worker",
+        "trunk_pid": 57447,
+        "vision_worker_pid": 57483,
+        "device_bdf": "0000:0a:00.0",
+        "vision_device_bdf": "0000:05:00.0",
+        "arena_bytes": 13522272256,
+        "vision_arena_bytes": 1187332096
+      },
+      "peak_vision_nv_mib": 1220,
+      "peak_trunk_amd_vram_bytes": 13687250944,
+      "amd_gtt_delta_bytes": 0,
+      "worker_alive_after_exit": false,
+      "post_exit_nv_mib": 0,
+      "exit_traffic": {
+        "allocations": 1,
+        "allocated_bytes": 13522272256,
+        "frees": 1
+      },
+      "exit_traffic_all": [
+        {
+          "allocations": 1,
+          "allocated_bytes": 1187332096,
+          "frees": 1
+        },
+        {
+          "allocations": 1,
+          "allocated_bytes": 13522272256,
+          "frees": 1
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "pass": true
+}

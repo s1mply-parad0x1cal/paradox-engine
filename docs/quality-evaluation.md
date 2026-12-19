@@ -52,7 +52,7 @@ Each decoder image below was evaluated before release on a sealed `64 x 256 = 16
 | Format / Quantization | Image Size | Effective `bpw` | Max All-GPU Context (`16 GiB`) | Mean `KL(BF16 \|\| Q)` (nats) | Top-1 Agreement | High-Confidence Flips (`p > 0.90`) |
 |---|---:|---:|---:|---:|---:|---:|
 | **`Qwen3.5-27B-idp-v2-v0.5.1.pdx` (`hip/gfx1030`)** | **`10.77 GB`** | **`3.11 bpw`** | **`65,536` (`13.71 GB` arena, `0` GTT)** | **`0.01173`** | **`97.43%` (`421` flips)** | **`0 / 12,552` (`0.000%`)** |
-| `llama.cpp` `imatrix IQ3_XXS` (`gguf`) | `12.00 GB` | `~3.47 bpw` | `65,536` | `0.02200` | `96.81%` (`523` flips) | `6 / 12,552` (`0.048%`) |
+| `llama.cpp` `imatrix i1-IQ3_XXS` (`gguf`, `10.73 GB` file; distinct from Unsloth `12.00 GB` `UD-IQ3_XXS` PPL control) | `12.00 GB` (`UD-IQ3_XXS` control) | `~3.47 bpw` | `65,536` | `0.02200` | `96.81%` (`523` flips) | `6 / 12,552` (`0.048%`) |
 | `llama.cpp` `imatrix IQ3_M` (`gguf`) | `13.45 GB` | `~3.89 bpw` | `32,768` (`OOM` @ `64K`) | `0.01135` | `97.69%` (`378` flips) | `4 / 12,552` (`0.032%`) |
 
 ### 2.3 `Qwen/Qwen4-35B-A3B` (`256`-Expert MoE + Layer-1 `160M x 128` Engram, `12,330` High-Confidence Positions)

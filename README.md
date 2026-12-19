@@ -1,8 +1,13 @@
-# Paradox Engine (`paradox-inference v0.8.0`)
+# Paradox Engine (`paradox-inference v0.8.1`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine serves Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
+
+## New in v0.8.1
+
+- **Multimodal & Speculative Correctness (`V1a`, `V1b`, `R1–R5`, `V1d/V1e`):** Shared CLI/HTTP `/v1/embeddings` image token-span layout (`V1a`; re-embed `v0.8.0` HTTP image-derived index rows on `v0.8.1`, text-only unaffected), zero-arena-growth immutable per-layer `LN1` ViT snapshot fixing multi-tile K/V read-after-write across `PE_VIT`, `QWEN_MROPE_VIT`, and `GEMMA4_BIDIR_VIT` (`V1b`; `359` CUDA / `531` Wave32 HIP zero-spill kernels), `M=1..16` Muse greedy argmax bounds + reconciled `--dump-arena-map` (`R2/R3`), chunked prefill final-row indexing (`R1`), server checkpoint invalidation & fresh-snapshot benchmark prefix restore (`R4`), explicit `T=0` greedy penalties (`R5`), and exact PCI BDF `--vision-device` offload attribution + worker `J/image` (`V1d/V1e`).
+- **4-Panel Public Tarball Reproducibility (`M1`) & Errata:** Clean-checkout Ubuntu 22.04 LTS release packaging (`GLIBC <= 2.34`) parameterized solely on 4 SHA-256-verified evaluation panels. See [`docs/v0.8.1/results.md`](docs/v0.8.1/results.md) and [`docs/v0.8/errata-v0.8.1.md`](docs/v0.8/errata-v0.8.1.md).
 
 ## New in v0.8.0
 
@@ -14,7 +19,7 @@ Paradox Engine serves Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), an
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-All 10 target architectures share a unified `.pdx v2` + `.pdxv v1` kernel tile union compiled with **zero register/LDS/local-memory spills**, **zero unmasked CUDA warp collectives**, and **zero forbidden `DT_NEEDED` libraries** ([`docs/v0.8/receipts/p4/compile-matrix.json`](docs/v0.8/receipts/p4/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.7`:
+All 10 target architectures share a unified `.pdx v2` + `.pdxv v1` kernel tile union compiled with **zero register/LDS/local-memory spills**, **zero unmasked CUDA warp collectives**, and **zero forbidden `DT_NEEDED` libraries** ([`docs/v0.8.1/receipts/compile-matrix.json`](docs/v0.8.1/receipts/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.7`:
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
@@ -43,15 +48,15 @@ All 10 target architectures share a unified `.pdx v2` + `.pdxv v1` kernel tile u
 
 ## Qualified Model Manifest & Throughput ([`manifests/models.json`](manifests/models.json))
 
-The following decoder throughput figures are measured on `L6` silicon at each model's maximum qualified context (`32,768` for `9B`, `65,536` for `2B`, `27B`, and `35B-A3B`). Ordinary `K=0` decode and verified lossless `Hot K*` speculative decode (`--spec-k 4` default on `2B`, `--spec-k 6` on `9B/27B/35B`) are reported separately:
+The Qwen rows report throughput at each model’s maximum qualified context on `L6` hardware. Muse includes the short v0.8.0 sweep and the populated-depth v0.8.1 benchmarks. The short sweep used eight prose prompts (342–366 tokens) and eight ATEM prompts (759–826 tokens), each generating 128 tokens. Combined rates use total tokens divided by total decode time.
 
 | Model ID | VRAM Tier | Container | Max Context | Single Arena | Ordinary `K=0` Greedy (`tg128`) | Verified `Hot K*` Speculative (`tg128`) |
 |---|---|---|---:|---:|---|---|
-| **`Qwen3.5-2B-idp-v2-v0.6`** | **`4 GB+`** | `.pdx v2` (`1.01 GB`, tied head + `1L` MTP) | **`65,536`** | **`1.84 GB` (`1.72 GiB`)** | `67.7 tok/s` (`GTX 1070`, `64K`) · `153.4 tok/s` (`RX 6900 XT`, `64K`) | **`137.8 tok/s`** greedy / **`143.9 tok/s`** `T=0.6` @ `0.88 J/t` (`GTX 1070`, `Hot K=4`) · **`371.3 tok/s`** greedy / **`349.7 tok/s`** `T=0.6` @ `0.58 J/t` (`RX 6900 XT`, `Hot K=4`) |
+| **`Qwen3.5-2B-idp-v2-v0.6`** | **`4 GB+`** | `.pdx v2` (`1.01 GB`, tied head + `1L` MTP) | **`65,536`** | **`1.84 GB` (`1.72 GiB`)** | `67.7 tok/s` (`GTX 1070`, `64K`) · `153.4 tok/s` (`RX 6900 XT`, `64K`) | **`K=4` greedy:** `137.78 tok/s` (`GTX 1070`) · `371.30 tok/s` (`RX 6900 XT`) · **`K=6` `T=0.6`:** `143.91 tok/s` (`GTX 1070`, estimated `0.8470 J/tok`) · `349.69 tok/s` (`RX 6900 XT`, estimated `0.6208 J/tok`) |
 | `Qwen3.5-9B-idp-v2-v0.5.1` | `8 GB+` | `.pdx v2` (`3.70 GB`) | `32,768` | `5.17 GB` | `28.66 tok/s` (`GTX 1070`) · `71.09 tok/s` (`RX 6900 XT`) | `71.79 tok/s` greedy / `72.11 tok/s` `T=0.6` (`GTX 1070`) · `223.00 tok/s` greedy / `215.14 tok/s` `T=0.6` (`RX 6900 XT`) |
 | `Qwen3.5-27B-idp-v2-v0.5.1` | `16 GB+` | `.pdx v2` (`10.77 GB`) | `65,536` | `13.71 GB` | `23.24 tok/s` (`RX 6900 XT`, `64K`) | `63.33 tok/s` greedy / `58.12 tok/s` `T=0.6` (`RX 6900 XT`, `64K`) |
-| `Qwen4-35B-A3B-idp-v2-v0.5` | `16 GB+` | `.pdx v2` (`12.42 GB`) + `Q6` (`16.64 GB`) or `Q4` (`11.52 GB`) `.pdxe` | `65,536` | `13.68 GB` (`host`) · `25.20 GB` (`Q4 --pdxe-vram`) | `79.54 tok/s` (`RX 6900 XT`, `64K`) | `148.89 tok/s` greedy @ `1.34 J/tok` (`RX 6900 XT`, `64K`; `171.97 / 241.6 tok/s` thinking / non-thinking `--serve`) |
-| `Muse-Glimmer-30B-idp-v2-v0.8` | `16 GB+` | `.pdx v2` (`12.06 GiB`, `5L` `MTP_DFLASH_16`) + optional `PE_VIT` `.pdxv` (`1.11 GiB`) | `65,536` | `12.59 GiB` (`text`) · `13.70 GiB` (`+PE_VIT`) | `20.24 tok/s` prose / `18.63 tok/s` combined (`4K`) · `17.36` (`4K` bench) · `6.42` (`64K` bench) (`RX 6900 XT`) | `26.06 tok/s` prose / `22.74 tok/s` combined (`Hot K*=4`, `4K`) · `28.24` (`4K` bench) · `12.64` (`64K` bench) · `29.84 tok/s` `T=0.6` (`RX 6900 XT`) |
+| `Qwen4-35B-A3B-idp-v2-v0.5` | `16 GB+` | `.pdx v2` (`12.42 GB`) + **CPU-RAM** `Q6` (`16.64 GB`) or `Q4` (`11.52 GB`) `.pdxe` (`--pdxe-vram` needs `>= 24 GiB`) | `65,536` | `13.68 GB` (`host`) · `25.20 GB` (`Q4 --pdxe-vram`) | `79.54 tok/s` (`RX 6900 XT`, `64K`) | `148.89 tok/s` greedy @ `1.34 J/tok` (`RX 6900 XT`, `64K`; `171.97 / 241.6 tok/s` thinking / non-thinking `--serve`) |
+| `Muse-Glimmer-30B-idp-v2-v0.8` | `16 GB+` | `.pdx v2` (`12.06 GiB`, `5L` `MTP_DFLASH_16`) + optional `PE_VIT` `.pdxv` (`1.11 GiB`) | `65,536` | `12.59 GiB` (`text`) · `13.70 GiB` (`+PE_VIT`) | `20.24 tok/s` (`342–366` tok prose) / `17.26 tok/s` (ATEM) / `18.63 tok/s` (combined) · `17.42` (`4K` bench) · `9.68` (`32K` bench) · `6.42` (`64K` bench) (`RX 6900 XT`) | `26.06 tok/s` (`342–366` tok prose) / `20.17 tok/s` (ATEM) / `22.74 tok/s` (combined, `Hot K=4`) · `23.73` (`4K` bench, `24.19` `T=0.6`) · `21.56` (`32K` bench, `22.21` `T=0.6`) · `11.82` (`64K` bench, `11.51` `T=0.6`) (`RX 6900 XT`) |
 
 ---
 
@@ -70,7 +75,7 @@ Full rate-distortion baselines against `BF16` and `llama.cpp` `GGUF` (`UD-IQ3_XX
 | `Qwen4-35B-A3B` + `PDXE_HOST_Q4` (`12.42 + 11.52 GB`) | `2.77 bpw` | — (`+0.00115` nats NLL vs `Q6`) | — | `7.80` (`+0.009` vs `Q6`) | `90.85%` (`149/164`) | `98.00%` (`98/100`) | `100.00%` (`24/24`) |
 | `Muse-Glimmer-30B-idp-v2-v0.8` (`12.06 GiB`) | `3.477 bpw` (`2.452` DFlash) | `0.03414` mean / `0.01898` median | `0 / 6,139` (`0.000%`) | `—` (see [`docs/v0.8/results.md`](docs/v0.8/results.md)) | `—` | `—` | `—` |
 
-End-to-end `.pdxv v1` multimodal `Mean KL(BF16 || PDX)` across the 5 VLMs (`1,024` assistant positions each, `<= 0.0250` nats gate) measured `0.00152` (`Qwen3.5-2B`), `0.00167` (`Qwen3.5-9B`), `0.00163` (`Qwen3.5-27B`), `0.02028` (`Qwen4-35B-A3B`), and `0.00780` (`Muse-Glimmer-30B`), while `EmbeddingGemma-2-270M` `+PE_VIT` / `GEMMA4_BIDIR_VIT` MRL retrieval preserved `|Delta nDCG@10| <= 0.00474` across `768 / 512 / 256 / 128` dims ([`docs/v0.8/p3-results.md`](docs/v0.8/p3-results.md)).
+The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fixed `.pdx` trunk (`1,024` assistant positions each, `<= 0.0250` nats sidecar gate; distinct from full-teacher `BF16 -> PDX + PDXV` KL) measured `0.00152` (`Qwen3.5-2B`), `0.00167` (`Qwen3.5-9B`), `0.00163` (`Qwen3.5-27B`), `0.02028` (`Qwen4-35B-A3B`), and `0.00780` (`Muse-Glimmer-30B`). The separate [v0.8.0 Muse full-teacher comparison](docs/v0.8/receipts/p3/multimodal-fidelity.json) measured `0.08965` nats. `EmbeddingGemma-2-270M` `GEMMA4_BIDIR_VIT` MRL retrieval preserved `|Delta nDCG@10| <= 0.00474` across `768 / 512 / 256 / 128` dims ([`docs/v0.8/p3-results.md`](docs/v0.8/p3-results.md)). See [`docs/v0.8/errata-v0.8.1.md`](docs/v0.8/errata-v0.8.1.md) for `v0.8.0` errata (including the `V1a` HTTP image-embedding re-index advisory; text-only unaffected).
 
 ---
 
@@ -83,7 +88,7 @@ End-to-end `.pdxv v1` multimodal `Mean KL(BF16 || PDX)` across the 5 VLMs (`1,02
 
 ## Source and release packages
 
-Build v0.8.0 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.8.1 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 

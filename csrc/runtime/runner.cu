@@ -305,6 +305,84 @@ struct Runtime {
     float *v2_draft_probs_ptr = nullptr;
     int *v2_draft_phys_ptr = nullptr;
     void *v2_best_tiles_ptr = nullptr;
+    struct ArenaEntry {
+        std::string name;
+        std::string slab;
+        std::string lifetime;
+        size_t offset = 0;
+        size_t bytes = 0;
+        size_t align = 0;
+    };
+    std::vector<ArenaEntry> arena_map;
+
+    void record_arena_entry(const char *name, const char *slab, const char *lifetime,
+                            size_t offset, size_t bytes, size_t align = 256) {
+        if (bytes == 0)
+            return;
+        require(offset + bytes <= arena_bytes, "arena_map entry exceeds total arena_bytes");
+        arena_map.push_back({name, slab, lifetime, offset, bytes, align});
+    }
+
+    void validate_speculative_mode(int k, bool hot) const {
+        const int max_k = is_muse_dflash ? 15 : 8;
+        require(k >= 0 && k <= max_k, "speculative K out of range for model");
+#ifdef PDX_SERVER
+        if (config.temperature > 0.0f && k > 0) {
+            const int draft_rows = hot ? head.p.section[0].rows : head.p.rows;
+            const size_t needed_bytes = size_t(k) * size_t(draft_rows) * sizeof(float);
+            const size_t cap_slots = is_muse_dflash ? 15ull : 8ull;
+            const size_t cap_bytes = cap_slots * size_t(sampling::hot_vocabulary) * sizeof(float);
+            if (needed_bytes > cap_bytes) {
+                throw std::runtime_error(
+                    "unprovisioned speculative mode: stochastic K=" + std::to_string(k) +
+                    " draft_rows=" + std::to_string(draft_rows) +
+                    " requires " + std::to_string(needed_bytes) +
+                    " B > " + std::to_string(cap_bytes) +
+                    " B provisioned in d_draft_probs; use hot drafting or K=0");
+            }
+            if (is_muse_dflash) {
+                const size_t t_need = size_t(k + 1) * size_t(S.vocab_size) * sizeof(float) + sort_size + 4096ull;
+                const size_t avail = (muse_stage_end > muse_stage_off) ? (muse_stage_end - muse_stage_off) : 0;
+                if (t_need > avail) {
+                    throw std::runtime_error(
+                        "unprovisioned speculative mode: Muse stochastic verify K=" + std::to_string(k) +
+                        " requires " + std::to_string(t_need) +
+                        " B > " + std::to_string(avail) + " B transient workspace");
+                }
+            }
+        }
+#else
+        (void)hot;
+#endif
+    }
+
+    std::string dump_arena_map_json() const {
+        std::string js;
+        js.reserve(4096);
+        js += "{\"schema_version\":1,\"model_id\":\"" + model_id + "\",\"arena_bytes\":" + std::to_string(arena_bytes) +
+              ",\"image_bytes\":" + std::to_string(image_bytes) + ",\"context\":" + std::to_string(RING) +
+              ",\"is_muse_dflash\":" + (is_muse_dflash ? "true" : "false") +
+              ",\"is_moe_qsa\":" + (is_moe_qsa ? "true" : "false");
+        if (is_muse_dflash) {
+            js += ",\"muse_ring_bytes\":{\"global_13L_64k_kv\":" + std::to_string(muse_global_kv_bytes) +
+                  ",\"swa_39L_2048_kv\":" + std::to_string(muse_swa_kv_bytes) +
+                  ",\"dflash_5L_2048_kv\":" + std::to_string(muse_df_kv_bytes) + "}";
+        }
+        js += ",\"draft_probs_capacity_bytes\":" +
+              std::to_string((is_muse_dflash ? 15ull : 8ull) * 32768ull * sizeof(float)) +
+              ",\"best_tiles_capacity_records\":4096,\"best_tiles_capacity_bytes\":" +
+              std::to_string(4096ull * sizeof(Best)) + ",\"entries\":[";
+        for (size_t i = 0; i < arena_map.size(); ++i) {
+            const auto &e = arena_map[i];
+            if (i) js += ",";
+            js += "{\"name\":\"" + e.name + "\",\"slab\":\"" + e.slab + "\",\"lifetime\":\"" + e.lifetime +
+                  "\",\"offset\":" + std::to_string(e.offset) + ",\"bytes\":" + std::to_string(e.bytes) +
+                  ",\"align\":" + std::to_string(e.align) + "}";
+        }
+        js += "]}";
+        return js;
+    }
+
     size_t v2_shared_off = 0;
     size_t v2_ckpt_off = 0;
     size_t v2_ckpt_bytes = 0;
@@ -1004,6 +1082,8 @@ struct Runtime {
     }
 
     void step_draft_range(int j0, int j1, bool hot, int maxpos) {
+        if (j1 > j0)
+            validate_speculative_mode(j1, hot);
         for (int j = j0; j < j1; j++) {
             mtp(ids() + j, j ? draft_h() : last(), 1, j, maxpos, false, false);
 #ifdef PDX_SERVER
@@ -1215,7 +1295,7 @@ struct Runtime {
 
     void init_vision(const char *pdxv_path, const char *vision_device, bool allow_dev_mismatch, const char *self_exe) {
         vision_engine.init(pdxv_path, vision_device ? vision_device : "same", image_sha, allow_dev_mismatch, stream,
-                           self_exe ? self_exe : "");
+                           self_exe ? self_exe : "", inventory.pci_bdf);
         host_mrope_stage.assign(3 * 512, 0);
         host_vis_stage.assign(size_t(512) * size_t(std::max(1, H)), 0);
         has_vision = true;
@@ -1644,6 +1724,7 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
 }
 
 Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared = false) {
+    r.validate_speculative_mode(k, hot);
     const int max_k = r.is_muse_dflash ? 15 : 8;
     require(!prompt.empty() && length > 0 && k >= 0 && k <= max_k, "invalid generation shape");
     int pos = prompt.size() - 1;
@@ -1796,8 +1877,12 @@ struct Prefix {
     Prefix(Runtime &runtime, int pos, bool full_backup = false)
         : r(runtime), position(pos), full_bench_backup(full_backup) {
         if (r.is_muse_dflash && full_bench_backup) {
-            const size_t ext_bytes = size_t(r.L) * 128 * 2 * sizeof(muse::MuseKvRow2) +
-                                     size_t(muse::kDflashLayers) * 128 * 2 * sizeof(muse::MuseKvRow8);
+            constexpr size_t kMuseExtSlots = 2048 - 16;
+            size_t ext_bytes = size_t(r.L) * kMuseExtSlots * 2 * sizeof(muse::MuseKvRow2) +
+                               size_t(muse::kDflashLayers) * kMuseExtSlots * 2 * sizeof(muse::MuseKvRow8);
+#ifdef PDX_SERVER
+            ext_bytes += size_t(r.S.vocab_size) * sizeof(int);
+#endif
             muse_ext_host.assign(ext_bytes, 0);
         }
         copy(true);
@@ -1810,10 +1895,13 @@ struct Prefix {
             CU(pdx::backend::memcpy_d2d_async(save ? saved_ptr : live, save ? live : saved_ptr, n, r.stream));
             at += n;
         };
-        if (save)
+        if (save) {
             saved_df_synced = r.muse_df_ctx_synced;
-        else
+            saved_last_tok = r.host_last_tok;
+        } else {
             r.muse_df_ctx_synced = saved_df_synced;
+            r.host_last_tok = saved_last_tok;
+        }
         transfer(r.v2_cursor, 64);
         transfer(r.v2_ids, 64);
         for (int l = 0; l < r.L; ++l) {
@@ -1844,7 +1932,7 @@ struct Prefix {
             };
             for (int l = 0; l < r.L; ++l) {
                 const auto &st = r.muse_attn_host[l];
-                for (int j = 16; j < 144; ++j) {
+                for (int j = 16; j < 2048; ++j) {
                     int slot = (position + j) % st.ring_cap;
                     transfer_host(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
                     transfer_host(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
@@ -1852,12 +1940,15 @@ struct Prefix {
             }
             for (int il = 0; il < muse::kDflashLayers; ++il) {
                 const auto &df = r.muse_df_host[il];
-                for (int j = 16; j < 144; ++j) {
+                for (int j = 16; j < 2048; ++j) {
                     int slot = (position + j) % muse::kSwaWindow;
                     transfer_host(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
                     transfer_host(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
                 }
             }
+#ifdef PDX_SERVER
+            transfer_host(r.v2_hist_ptr, size_t(r.S.vocab_size) * sizeof(int));
+#endif
         }
         CU(pdx::backend::stream_sync(r.stream));
     }
@@ -2097,16 +2188,21 @@ void check_rollback_v2(Runtime &r, const Tokens &tokens, int pos) {
     }
 }
 
-void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos) {
+void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos, int max_k = 8) {
     require(pos >= 0 && pos < int(tokens.size()) && pos <= r.RING + KEY_SEG, "invalid Muse rollback prefix");
+    require(max_k >= 1 && max_k <= 15, "invalid Muse rollback max_k");
+    const int m = max_k + 1;
     r.reset();
     fill(r, tokens, pos, true);
     r.upload(r.ids(), tokens.data() + pos, 1);
+    r.host_last_tok = tokens[pos];
+    r.muse_df_ctx_synced = false;
     CU(pdx::backend::stream_sync(r.stream));
     Prefix snapshot(r, pos);
 
-    int roots[10] = {tokens[pos]};
-    for (int j = 0; j < 9; ++j) {
+    int roots[17]{};
+    roots[0] = tokens[pos];
+    for (int j = 0; j < m; ++j) {
         MuseVerdict v{};
         r.muse_run_step(0, false, v, true);
         require(v.count == 1, "Muse greedy count");
@@ -2141,7 +2237,7 @@ void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos) {
         CU(pdx::backend::stream_sync(r.stream));
     };
 
-    for (int count = 1; count <= 9; ++count) {
+    for (int count = 1; count <= m; ++count) {
         snapshot.copy(false);
         for (int j = 0; j < count; ++j) {
             MuseVerdict v{};
@@ -2150,17 +2246,17 @@ void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos) {
         pack_rings(expected_host);
 
         snapshot.copy(false);
-        int proposed[9];
-        std::copy(roots, roots + 9, proposed);
-        for (int j = count; j < 9; ++j)
+        int proposed[16]{};
+        std::copy(roots, roots + m, proposed);
+        for (int j = count; j < m; ++j)
             proposed[j] = (roots[j] + 71 + j) % r.S.vocab_size;
-        r.upload(r.ids(), proposed, 9);
-        r.muse_trunk_forward(r.v2_ids, 9, -1, true, true, false);
+        r.upload(r.ids(), proposed, m);
+        r.muse_trunk_forward(r.v2_ids, m, -1, true, true, false);
         size_t l_off = r.muse_stage_off;
-        float *tl = r.muse_ws<float>(l_off, 9ull * r.S.vocab_size);
-        r.muse_logits_into(r.v2_target_h, 9, false, false, tl, r.v2_top, 0, l_off);
-        muse::muse_verify_greedy_k<<<1, 1, 0, r.stream>>>(r.v2_ids, r.v2_top, 8, r.muse_vote_ptr, r.v2_cursor);
-        muse::muse_commit_trunk_kv_k<<<dim3(9, r.L), 128, 0, r.stream>>>(
+        float *tl = r.muse_ws<float>(l_off, size_t(m) * r.S.vocab_size);
+        r.muse_logits_into(r.v2_target_h, m, false, false, tl, r.v2_top, 0, l_off);
+        muse::muse_verify_greedy_k<<<1, 1, 0, r.stream>>>(r.v2_ids, r.v2_top, max_k, r.muse_vote_ptr, r.v2_cursor);
+        muse::muse_commit_trunk_kv_k<<<dim3(m, r.L), 128, 0, r.stream>>>(
             r.muse_attn_dev, r.muse_tent_k, r.muse_tent_v, r.v2_cursor, -1, -1, 16);
         MuseVerdict vote{};
         CU(pdx::backend::memcpy_d2h_async(&vote, r.muse_vote_ptr, sizeof(MuseVerdict), r.stream));
@@ -2184,11 +2280,89 @@ void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos) {
         require(vote.count == count && std::equal(roots + 1, roots + count + 1, vote.ids), "Muse verifier index mismatch");
         require(r_diff == 0, "Muse rollback state mismatch");
     }
+
+    if (max_k == 15) {
+        // 1. M=9 -> 10 split-K transition parity
+        const int mv = r.S.vocab_size;
+        std::vector<float> log9(9ull * mv), log10(10ull * mv);
+        int top9[9]{}, top10[10]{};
+        snapshot.copy(false);
+        r.upload(r.ids(), roots, 9);
+        r.muse_trunk_forward(r.v2_ids, 9, -1, true, false, false);
+        {
+            size_t l_off = r.muse_stage_off;
+            float *tl = r.muse_ws<float>(l_off, 9ull * mv);
+            r.muse_logits_into(r.v2_target_h, 9, false, false, tl, r.v2_top, 0, l_off);
+            CU(pdx::backend::memcpy_d2h_async(log9.data(), tl, log9.size() * sizeof(float), r.stream));
+            CU(pdx::backend::memcpy_d2h_async(top9, r.v2_top, sizeof(top9), r.stream));
+            CU(pdx::backend::stream_sync(r.stream));
+        }
+        snapshot.copy(false);
+        r.upload(r.ids(), roots, 10);
+        r.muse_trunk_forward(r.v2_ids, 10, -1, true, false, false);
+        {
+            size_t l_off = r.muse_stage_off;
+            float *tl = r.muse_ws<float>(l_off, 10ull * mv);
+            r.muse_logits_into(r.v2_target_h, 10, false, false, tl, r.v2_top, 0, l_off);
+            CU(pdx::backend::memcpy_d2h_async(log10.data(), tl, log10.size() * sizeof(float), r.stream));
+            CU(pdx::backend::memcpy_d2h_async(top10, r.v2_top, sizeof(top10), r.stream));
+            CU(pdx::backend::stream_sync(r.stream));
+        }
+        double max_abs_diff = 0.0;
+        int top1_mismatches = 0;
+        for (int s = 0; s < 9; ++s) {
+            if (top9[s] != top10[s])
+                ++top1_mismatches;
+            for (int v = 0; v < mv; ++v) {
+                double d = std::fabs(double(log9[size_t(s) * mv + v]) - double(log10[size_t(s) * mv + v]));
+                if (d > max_abs_diff)
+                    max_abs_diff = d;
+            }
+        }
+        std::cout << "{\"pos\":" << pos << ",\"check\":\"split_k_transition\""
+                  << ",\"m_from\":9,\"m_to\":10,\"top1_mismatches\":" << top1_mismatches
+                  << ",\"max_abs_logit_diff\":" << max_abs_diff
+                  << ",\"pass\":" << (top1_mismatches == 0 ? "true" : "false") << "}\n" << std::flush;
+        require(top1_mismatches == 0, "Muse M=9->10 split-K transition top1 mismatch");
+
+        // 2. Confidence truncation parity (spec_p_min in {0.0, 0.5, 0.99}) over 16 tokens fitting in snapshot
+        const float orig_pmin = r.spec_p_min;
+        Tokens ref16(roots + 1, roots + 17);
+        bool trunc_ok = true;
+        int trunc_divs[3]{0, 0, 0};
+        const float pmins[3]{0.0f, 0.5f, 0.99f};
+        for (int pi = 0; pi < 3; ++pi) {
+            snapshot.copy(false);
+            r.spec_p_min = pmins[pi];
+            r.host_last_tok = tokens[pos];
+            r.muse_df_ctx_synced = true;
+            Tokens got;
+            while (int(got.size()) < 16) {
+                MuseVerdict v{};
+                r.muse_run_step(15, true, v, false);
+                for (int j = 0; j < v.count && int(got.size()) < 16; ++j)
+                    got.push_back(v.ids[j]);
+            }
+            for (int j = 0; j < 16; ++j) {
+                if (got[j] != ref16[j])
+                    ++trunc_divs[pi];
+            }
+            if (trunc_divs[pi] != 0)
+                trunc_ok = false;
+        }
+        r.spec_p_min = orig_pmin;
+        std::cout << "{\"pos\":" << pos << ",\"check\":\"confidence_truncation\""
+                  << ",\"divs_pmin_0_0\":" << trunc_divs[0]
+                  << ",\"divs_pmin_0_5\":" << trunc_divs[1]
+                  << ",\"divs_pmin_0_99\":" << trunc_divs[2]
+                  << ",\"pass\":" << (trunc_ok ? "true" : "false") << "}\n" << std::flush;
+        require(trunc_ok, "Muse confidence truncation parity mismatch");
+    }
 }
 
-void check_rollback(Runtime &r, const Tokens &tokens, int pos) {
+void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8) {
     if (r.is_muse_dflash) {
-        check_rollback_muse(r, tokens, pos);
+        check_rollback_muse(r, tokens, pos, max_k);
         return;
     }
     if (r.is_moe_qsa) {
@@ -2342,7 +2516,7 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
                         if (r.is_muse_dflash) {
                             size_t lo = r.muse_stage_off;
                             float *tl = r.muse_ws<float>(lo, r.S.vocab_size);
-                            r.muse_logits_into(r.v2_target_h + size_t(pm - 1) * r.H, 1, false, false, tl, r.v2_top, 0, lo);
+                            r.muse_logits_into(r.v2_target_h + size_t((pm - 1) % 64) * r.H, 1, false, false, tl, r.v2_top, 0, lo);
                         } else {
                             r.logits(r.is_moe_qsa ? r.target_h() + (pm - 1) * r.H : r.last(), 1, false, false, r.top());
                         }
@@ -2355,7 +2529,16 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
                 if (r.coexist.enabled)
                     std::cout << ",\"max_slice_ms\":" << r.coexist.max_slice_ms;
                 std::cout << "}\n" << std::flush;
-                snapshot.copy(false);
+                // Restore after every repeat (including rep == 2) so v2_cursor stays at pos = depth - window.
+                if (r.is_muse_dflash) {
+                    snapshot.copy(false);
+                } else {
+                    r.reset();
+                    pos = 0;
+                    extend(depth - window, true);
+                    r.upload(r.ids(), corpus.data() + pos, 1);
+                    r.host_last_tok = corpus[pos];
+                }
             }
             continue;
         }
@@ -2375,7 +2558,13 @@ void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
         for (int k : {0, 1, 2, 4, 6, 8})
             for (int hot = 0; hot <= int(k != 0); hot++) {
                 for (int rep = 0; rep < 3; rep++) {
-                    snapshot.copy(false);
+                    if (rep > 0 || k > 0 || hot > 0) {
+                        r.reset();
+                        pos = 0;
+                        extend(depth - window, true);
+                        r.upload(r.ids(), corpus.data() + pos, 1);
+                        r.host_last_tok = corpus[pos];
+                    }
                     auto result = generate(r, prompt, 128, k, hot, true, true);
                     if (k == 0)
                         proposal = result;
@@ -2452,13 +2641,26 @@ void stochastic_bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     r.host_last_tok = corpus[pos];
     if (r.is_muse_dflash)
         r.muse_df_ctx_synced = false;
-    Prefix snapshot(r, pos);
+    Prefix snapshot(r, pos, true);
     Tokens prompt(corpus.begin(), corpus.begin() + pos + 1);
     std::vector<int> k_list = r.is_muse_dflash ? std::vector<int>{0, 3, 4, 7, 15} : std::vector<int>{0, 6};
     for (int k : k_list) {
         int hot = (k != 0);
         for (int rep = 0; rep < 3; ++rep) {
-            snapshot.copy(false);
+            if (!r.is_muse_dflash && (rep > 0 || k > 0)) {
+                r.reset();
+                pos = 0;
+                for (; pos < end;) {
+                    int m = chunk(end - pos);
+                    r.pref(corpus.data() + pos, m, pos, true);
+                    pos += m;
+                }
+                CU(pdx::backend::stream_sync(r.stream));
+                r.upload(r.ids(), corpus.data() + pos, 1);
+                r.host_last_tok = corpus[pos];
+            } else {
+                snapshot.copy(false);
+            }
             generate(r, prompt, 128, k, hot, true, true);
         }
     }
@@ -2815,11 +3017,11 @@ int main(int argc, char **argv) try {
         }
         require(w_pdxv != nullptr, "--vision-worker requires --vision PATH.pdxv");
         int dev_idx = pdx::backend::resolve_device_selector(w_dev);
-        (void)pdx::backend::query_device_inventory(dev_idx);
+        auto w_inv = pdx::backend::query_device_inventory(dev_idx);
         pdx::backend::Stream ws{};
         CU(pdx::backend::stream_create_nonblocking(&ws));
         pdx::vision::VisionEngine ve{};
-        int rc = ve.run_worker_loop(w_pdxv, ws);
+        int rc = ve.run_worker_loop(w_pdxv, ws, w_inv.pci_bdf);
         (void)pdx::backend::stream_destroy(ws);
         return rc;
     }
@@ -2847,6 +3049,7 @@ int main(int argc, char **argv) try {
     const char *profile_path = nullptr;
     const char *expect_sha = "";
     const char *inventory_out = nullptr;
+    const char *dump_arena_map_path = nullptr;
     const char *cli_pdxe = nullptr;
     const char *cli_vision = nullptr;
     const char *cli_vision_device = "same";
@@ -2887,6 +3090,9 @@ int main(int argc, char **argv) try {
         } else if (a == "--inventory-out") {
             require(i + 1 < argc, "--inventory-out requires path");
             inventory_out = argv[++i];
+        } else if (a == "--dump-arena-map") {
+            require(i + 1 < argc, "--dump-arena-map requires path or -");
+            dump_arena_map_path = argv[++i];
         } else if (a == "--device") {
             require(i + 1 < argc, "--device requires auto|ordinal|backend:ordinal|PCI_BDF");
             requested_device = pdx::backend::resolve_device_selector(argv[++i]);
@@ -3005,6 +3211,17 @@ int main(int argc, char **argv) try {
 #endif
         if (r.use_replay)
             r.initialize_dispatch(mode == "score" || mode == "perplexity");
+        if (dump_arena_map_path != nullptr) {
+            std::string js = r.dump_arena_map_json();
+            if (std::string(dump_arena_map_path) == "-") {
+                std::cout << js << "\n" << std::flush;
+            } else {
+                std::ofstream am(dump_arena_map_path, std::ios::trunc);
+                require(bool(am), "cannot open --dump-arena-map output");
+                am << js << "\n";
+                require(bool(am), "failed writing --dump-arena-map output");
+            }
+        }
         if (cli_vision != nullptr)
             r.init_vision(cli_vision, cli_vision_device, allow_pdxv_dev_mismatch, argv[0]);
         try {
@@ -3025,8 +3242,64 @@ int main(int argc, char **argv) try {
             int from = pargc == 7 ? std::stoi(pargv[5]) : 0, end = pargc == 7 ? std::stoi(pargv[6]) : 64;
             require(from >= 0 && from < end && end <= 64, "invalid panel range");
             score(r, panel(pargv[3], r.S.vocab_size), pargv[4], from, end);
+        } else if (mode == "prefill-parity") {
+            require(pargc == 4 || pargc == 5, "prefill-parity TOKENS.i32 [OUT_LOGITS.f32]");
+            require(r.is_muse_dflash, "prefill-parity requires Muse DFlash model");
+            Tokens tokens = read_i32_tokens(pargv[3], r.S.vocab_size);
+            require(!tokens.empty() && tokens.size() <= size_t(r.RING), "invalid prefill-parity token count");
+            const int mv = r.S.vocab_size;
+            std::vector<float> ref_logits(mv), chk_logits(mv);
+            r.reset();
+            for (size_t p = 0; p < tokens.size(); ++p)
+                r.muse_pref(tokens.data() + p, 1, int(p), false);
+            {
+                size_t l_off = r.muse_stage_off;
+                float *tl = r.muse_ws<float>(l_off, size_t(mv));
+                r.muse_logits_into(r.v2_target_h, 1, false, true, tl, nullptr, 0, l_off);
+                CU(pdx::backend::memcpy_d2h_async(ref_logits.data(), tl, ref_logits.size() * sizeof(float), r.stream));
+                CU(pdx::backend::stream_sync(r.stream));
+            }
+            r.reset();
+            int last_row = r.muse_pref(tokens.data(), int(tokens.size()), 0, false);
+            require(last_row == int((tokens.size() - 1) % 64), "chunked prefill final row mismatch");
+            {
+                size_t l_off = r.muse_stage_off;
+                float *tl = r.muse_ws<float>(l_off, size_t(mv));
+                r.muse_logits_into(r.v2_target_h + size_t(last_row) * r.H, 1, false, true, tl, nullptr, 0, l_off);
+                CU(pdx::backend::memcpy_d2h_async(chk_logits.data(), tl, chk_logits.size() * sizeof(float), r.stream));
+                CU(pdx::backend::stream_sync(r.stream));
+            }
+            int top1_ref = 0, top1_chk = 0;
+            double max_abs = 0.0, sum_abs = 0.0, dot = 0.0, nr = 0.0, nc = 0.0;
+            for (int v = 0; v < mv; ++v) {
+                if (ref_logits[v] > ref_logits[top1_ref]) top1_ref = v;
+                if (chk_logits[v] > chk_logits[top1_chk]) top1_chk = v;
+                double a = double(ref_logits[v]), b = double(chk_logits[v]);
+                double d = std::fabs(a - b);
+                if (d > max_abs) max_abs = d;
+                sum_abs += d;
+                dot += a * b;
+                nr += a * a;
+                nc += b * b;
+            }
+            double cosine = dot / std::max(1e-12, std::sqrt(nr) * std::sqrt(nc));
+            if (pargc == 5) {
+                std::ofstream out(pargv[4], std::ios::binary | std::ios::trunc);
+                require(bool(out), "cannot open prefill-parity logits output");
+                out.write(reinterpret_cast<const char *>(chk_logits.data()), chk_logits.size() * sizeof(float));
+                require(bool(out), "failed writing prefill-parity logits output");
+            }
+            std::cout << "{\"length\":" << tokens.size()
+                      << ",\"last_row\":" << last_row
+                      << ",\"coexist\":" << (cli_coexist ? "true" : "false")
+                      << ",\"top1_ref\":" << top1_ref
+                      << ",\"top1_chunked\":" << top1_chk
+                      << ",\"top1_match\":" << (top1_ref == top1_chk ? "true" : "false")
+                      << ",\"max_abs_diff\":" << max_abs
+                      << ",\"mean_abs_diff\":" << (sum_abs / double(mv))
+                      << ",\"cosine\":" << cosine << "}\n" << std::flush;
         } else if (mode == "rollback") {
-            require(pargc == 5, "rollback PANEL POSITION");
+            require(pargc == 5 || pargc == 6, "rollback PANEL POSITION [MAX_K]");
             Tokens tokens;
             for (auto &row : panel(pargv[3], r.S.vocab_size)) {
                 tokens.insert(tokens.end(), row.ids.begin(), row.ids.end());
@@ -3034,12 +3307,13 @@ int main(int argc, char **argv) try {
                 tokens.push_back(198);
             }
             int pos = std::stoi(pargv[4]);
+            int max_k = (pargc == 6) ? std::stoi(pargv[5]) : 8;
             if (pos <= r.RING + KEY_SEG && pos >= int(tokens.size())) {
                 auto sources = tokens;
                 while (tokens.size() <= size_t(pos))
                     tokens.insert(tokens.end(), sources.begin(), sources.end());
             }
-            check_rollback(r, tokens, pos);
+            check_rollback(r, tokens, pos, max_k);
         } else if (mode == "profile-prefill") {
             require(pargc == 5, "profile-prefill PANEL DEPTH");
             Tokens tokens;

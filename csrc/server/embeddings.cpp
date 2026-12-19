@@ -1,4 +1,5 @@
 // PDX v2 encoder (/v1/embeddings). Supports text and multimodal (data:image/...;base64) inputs.
+#include "encoder_mm_layout.h"
 #include "http_parse.h"
 #include "image_io.h"
 #include "paradox_tap.h"
@@ -133,7 +134,7 @@ struct Batch {
         splits[0] = 0;
         item_image_offsets[0] = 0;
 
-        auto push_image_uri = [&](View uri) {
+        auto decode_image_uri = [&](View uri, int &n_vis_out) {
             demand(info.vision_enabled, "vision sidecar not loaded (--vision PATH.pdxv required)");
             auto encoded = pdx::image::decode_data_image_uri(uri);
             auto img = pdx::image::decode_image_rgb(encoded.data(), encoded.size());
@@ -141,11 +142,10 @@ struct Batch {
             int gh = std::max(1, dims.first / 48);
             int gw = std::max(1, dims.second / 48);
             int n_vis = gh * gw;
-            demand(n_vis > 0 && n_vis <= 280, "invalid encoder visual grid");
+            demand(n_vis > 0 && n_vis <= pdx::encoder_mm::kEncoderMaxVisTokens, "invalid encoder visual grid");
             decoded_images.push_back(std::move(img));
             const auto &stored = decoded_images.back();
             MultimodalImageInput inp{};
-            inp.span_start = int(ids.size());
             inp.n_tokens = n_vis;
             inp.grid_h = gh;
             inp.grid_w = gw;
@@ -155,13 +155,13 @@ struct Batch {
             inp.rgb_data = stored.rgb.data();
             inp.rgb_bytes = stored.rgb.size();
             req_images.push_back(inp);
-            ids.push_back(255999);
-            ids.insert(ids.end(), size_t(n_vis), 258880);
-            ids.push_back(258882);
+            n_vis_out = n_vis;
         };
 
-        auto parse_mm_obj = [&](int obj) {
+        auto parse_mm_obj = [&](int obj, size_t tok_start) {
             bool has_img = false;
+            bool text_before_image = false;
+            int pending_n_vis = 0;
             std::string mm_text;
             auto handle_part = [&](int part) {
                 demand(json[part].type == '{', "unsupported multimodal embedding part");
@@ -175,6 +175,8 @@ struct Batch {
                     mm_text.append(json[tf].text);
                 } else if (pt == "image_url" || pt == "image" || (pt.empty() && json.field(part, "image_url") >= 0)) {
                     demand(!has_img, "at most 1 image per embedding item");
+                    if (!trim(mm_text).empty())
+                        text_before_image = true;
                     int iu = json.field(part, "image_url");
                     if (iu < 0)
                         iu = json.field(part, "image");
@@ -189,8 +191,7 @@ struct Batch {
                     } else {
                         demand(false, "invalid image_url");
                     }
-                    ids.push_back(2);
-                    push_image_uri(uri);
+                    decode_image_uri(uri, pending_n_vis);
                     has_img = true;
                 } else {
                     demand(false, "unsupported embedding content part type");
@@ -208,15 +209,20 @@ struct Batch {
                 tok.encode(text, ids);
                 return;
             }
+            std::span<const int> stripped_text{};
             if (!trim(mm_text).empty()) {
                 format(mm_text, task, title);
                 tmp_ids.clear();
                 tok.encode(text, tmp_ids);
-                size_t lo = (!tmp_ids.empty() && tmp_ids.front() == 2) ? 1 : 0;
-                size_t hi = (tmp_ids.size() > lo && tmp_ids.back() == 1) ? (tmp_ids.size() - 1) : tmp_ids.size();
-                ids.insert(ids.end(), tmp_ids.begin() + lo, tmp_ids.begin() + hi);
+                size_t lo = (!tmp_ids.empty() && tmp_ids.front() == pdx::encoder_mm::kEncoderBosId) ? 1 : 0;
+                size_t hi = (tmp_ids.size() > lo && tmp_ids.back() == pdx::encoder_mm::kEncoderEosId) ? (tmp_ids.size() - 1) : tmp_ids.size();
+                stripped_text = std::span<const int>(tmp_ids.data() + lo, hi - lo);
             }
-            ids.push_back(1);
+            int span_start = 0;
+            pdx::encoder_mm::append_encoder_multimodal_item(ids, pending_n_vis, stripped_text, text_before_image, span_start);
+            req_images.back().span_start = span_start;
+            pdx::encoder_mm::validate_encoder_image_span(ids.data(), int(tok_start), int(ids.size()),
+                                                         req_images.back().span_start, req_images.back().n_tokens);
         };
 
         auto item = [&](int i, bool allow_special) {
@@ -226,7 +232,7 @@ struct Batch {
                 format(json.str(i), task, title);
                 tok.encode(text, ids);
             } else if (json[i].type == '{') {
-                parse_mm_obj(i);
+                parse_mm_obj(i, tok_start);
             } else {
                 demand(task == "raw" && title.empty() && json[i].type == '[', "expected raw token array");
                 for (int k = i + 1; k < json[i].end; k = json[k].end) {
@@ -407,6 +413,12 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
     quote(metadata, info.vision_operator);
     metadata += R"(,"vision_device_bdf":)";
     quote(metadata, info.vision_device_bdf);
+    metadata += R"(,"vision_role":)";
+    quote(metadata, info.vision_role);
+    metadata += R"(,"trunk_role":"trunk","trunk_pid":)";
+    append_integer(metadata, uint64_t(getpid()));
+    metadata += R"(,"vision_worker_pid":)";
+    append_integer(metadata, uint64_t(info.vision_worker_pid));
     metadata += R"(,"vision_arena_bytes":)";
     append_integer(metadata, info.vision_arena_bytes);
     metadata += R"(,"max_ctx":)";

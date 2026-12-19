@@ -1626,6 +1626,259 @@ std::string run_stochastic_mc(const pdx::DeviceInventory &inv, uint64_t seed, pd
     return ss.str();
 }
 
+static std::string run_verify_stochastic_202k(const pdx::DeviceInventory &inv, uint64_t seed,
+                                              pdx::backend::Stream stream) {
+    constexpr int kVocab = 202048;
+    constexpr int kHot = 32768;
+    constexpr int kMaxK = 15;
+    constexpr size_t kGuard = 256;
+    constexpr uint8_t kCanary = 0xA5u;
+
+    size_t ws_bytes = pdx::sampling::sort_bytes(stream, kVocab);
+    DevBuf<uint8_t> d_ws(ws_bytes, true);
+    DevBuf<int> d_omap(kVocab);
+    DevBuf<int> d_pos(1);
+    DevBuf<int> d_out_count(1);
+    DevBuf<pdx::Cursor> d_cur(1, true);
+    DevBuf<pdx::sampling::Params> d_params(1);
+
+    // Guard-canary wrapped buffers for out_ids and draft_probs (15 * 32768 floats)
+    const size_t draft_bytes = size_t(kMaxK) * size_t(kHot) * sizeof(float);
+    DevBuf<uint8_t> d_draft_guarded(kGuard + draft_bytes + kGuard, false);
+    PDX_CHECK(pdx::backend::memset_device(d_draft_guarded.ptr, kCanary, kGuard + draft_bytes + kGuard));
+    float *d_draft_hot = reinterpret_cast<float *>(d_draft_guarded.ptr + kGuard);
+
+    DevBuf<float> d_draft_full(size_t(kMaxK) * size_t(kVocab), true);
+    DevBuf<float> d_target(size_t(kMaxK + 1) * size_t(kVocab), true);
+    DevBuf<int> d_draft_ids(kMaxK + 1, true);
+    DevBuf<int> d_draft_phys(kMaxK, true);
+    const size_t out_ids_bytes = size_t(kMaxK + 1) * sizeof(int);
+    DevBuf<uint8_t> d_out_ids_guarded(kGuard + out_ids_bytes + kGuard, false);
+    PDX_CHECK(pdx::backend::memset_device(d_out_ids_guarded.ptr, kCanary, kGuard + out_ids_bytes + kGuard));
+    int *d_out_ids = reinterpret_cast<int *>(d_out_ids_guarded.ptr + kGuard);
+
+    // Non-identity omap permutation swapping hot/cold indices deterministically.
+    std::vector<int> h_omap(kVocab);
+    for (int i = 0; i < kVocab; ++i)
+        h_omap[i] = kVocab - 1 - i;
+    d_omap.upload(h_omap.data(), size_t(kVocab));
+
+    pdx::sampling::Params h_params{};
+    h_params.temperature = 1.0f;
+    h_params.top_p = 1.0f;
+    h_params.top_k = 0;
+    h_params.seed = seed;
+    d_params.upload(&h_params, 1);
+
+    int h_pos = 17;
+    d_pos.upload(&h_pos, 1);
+
+    int canary_corrupted = 0;
+    int checks_passed = 0;
+    int checks_total = 0;
+    auto check_cond = [&](bool ok) {
+        ++checks_total;
+        if (ok)
+            ++checks_passed;
+    };
+
+    auto cpu_pick_residual = [&](const std::vector<float> &p_row, const std::vector<float> &q_row, int draft_rows,
+                                 bool is_bonus, uint64_t pos_val, int a) -> int {
+        double tot_res = 0.0, tot_p = 0.0;
+        for (int j = 0; j < kVocab; ++j) {
+            double p = double(p_row[j]);
+            tot_p += p;
+            if (!is_bonus) {
+                double q = (j < draft_rows) ? double(q_row[j]) : 0.0;
+                double r = p - q;
+                if (r > 0.0)
+                    tot_res += r;
+            }
+        }
+        bool use_p = is_bonus || (tot_res <= 1e-12);
+        double total = use_p ? tot_p : tot_res;
+        double u = pdx::sampling::philox_uniform(seed, pos_val + uint64_t(a), is_bonus ? 4u : 3u, uint32_t(a));
+        double ticket = u * total;
+        double cum = 0.0;
+        int fallback = 0;
+        for (int j = 0; j < kVocab; ++j) {
+            double w = 0.0;
+            if (use_p) {
+                w = double(p_row[j]);
+            } else {
+                double q = (j < draft_rows) ? double(q_row[j]) : 0.0;
+                double r = double(p_row[j]) - q;
+                w = (r > 0.0) ? r : 0.0;
+            }
+            if (w > 0.0)
+                fallback = j;
+            cum += w;
+            if (w > 0.0 && cum >= ticket)
+                return j;
+        }
+        return fallback;
+    };
+
+    // 1. Hot-draft (32768) vs 202048 target: test slot-by-slot acceptance for k=1..15 and bonus token when all accept.
+    {
+        std::vector<float> h_target(size_t(kMaxK + 1) * size_t(kVocab), 0.0f);
+        std::vector<float> h_draft(size_t(kMaxK) * size_t(kHot), 0.0f);
+        std::vector<int> h_dids(kMaxK + 1, 0);
+        std::vector<int> h_dphys(kMaxK, 0);
+        h_dids[0] = 42;
+        for (int a = 0; a < kMaxK; ++a) {
+            int jp = (a * 1973 + 11) % kHot;
+            h_dphys[a] = jp;
+            h_dids[a + 1] = h_omap[jp];
+            h_draft[size_t(a) * size_t(kHot) + jp] = 1.0f;
+            h_target[size_t(a) * size_t(kVocab) + jp] = 1.0f;
+        }
+        int bonus_phys = 180001; // cold index > 32768
+        h_target[size_t(kMaxK) * size_t(kVocab) + bonus_phys] = 1.0f;
+
+        PDX_CHECK(pdx::backend::memcpy_h2d_async(d_draft_hot, h_draft.data(), draft_bytes, stream));
+        PDX_CHECK(pdx::backend::stream_sync(stream));
+        d_target.upload(h_target.data(), h_target.size());
+        d_draft_ids.upload(h_dids.data(), h_dids.size());
+        d_draft_phys.upload(h_dphys.data(), h_dphys.size());
+
+        for (int k = 1; k <= kMaxK; ++k) {
+            std::vector<float> bonus_row(kVocab, 0.0f);
+            bonus_row[bonus_phys] = 1.0f;
+            PDX_CHECK(pdx::backend::memcpy_h2d_async(d_target.ptr + size_t(k) * size_t(kVocab), bonus_row.data(), size_t(kVocab) * sizeof(float), stream));
+            PDX_CHECK(pdx::backend::stream_sync(stream));
+            pdx::sampling::verify_stochastic_n(
+                d_draft_ids.ptr, d_draft_phys.ptr, d_draft_hot, kHot, d_target.ptr, kVocab, k,
+                d_omap.ptr, d_params.ptr, d_pos.ptr, d_out_count.ptr, d_out_ids, d_cur.ptr,
+                d_ws.ptr, ws_bytes, stream);
+            int got_cnt = 0;
+            std::vector<int> got_ids(k + 1, -1);
+            d_out_count.download(&got_cnt, 1, stream);
+            PDX_CHECK(pdx::backend::memcpy_d2h_async(got_ids.data(), d_out_ids, size_t(k + 1) * sizeof(int), stream));
+            PDX_CHECK(pdx::backend::stream_sync(stream));
+            bool ok = (got_cnt == k + 1) && (got_ids[k] == h_omap[bonus_phys]);
+            for (int a = 0; a < k; ++a)
+                ok = ok && (got_ids[a] == h_dids[a + 1]);
+            check_cond(ok);
+            // Restore slot k for next iteration
+            if (k < kMaxK) {
+                int jp = h_dphys[k];
+                std::vector<float> restore(kVocab, 0.0f);
+                restore[jp] = 1.0f;
+                PDX_CHECK(pdx::backend::memcpy_h2d_async(d_target.ptr + size_t(k) * size_t(kVocab), restore.data(), size_t(kVocab) * sizeof(float), stream));
+                PDX_CHECK(pdx::backend::stream_sync(stream));
+            }
+        }
+    }
+
+    // 2. Cold winner on rejection residual (phys >= 32768, q=0, p>0) matching CPU FP64 reference.
+    {
+        constexpr int kTest = 4;
+        std::vector<float> h_target(size_t(kTest + 1) * size_t(kVocab), 0.0f);
+        std::vector<float> h_draft(size_t(kTest) * size_t(kHot), 0.0f);
+        std::vector<int> h_dids(kTest + 1, 0);
+        std::vector<int> h_dphys(kTest, 0);
+        h_dids[0] = 7;
+        for (int a = 0; a < kTest; ++a) {
+            int jp = 100 + a;
+            h_dphys[a] = jp;
+            h_dids[a + 1] = h_omap[jp];
+            h_draft[size_t(a) * size_t(kHot) + jp] = 1.0f;
+        }
+        int cold_a = 150000, cold_b = 200123;
+        std::vector<float> p0(kVocab, 0.0f);
+        p0[cold_a] = 0.6f;
+        p0[cold_b] = 0.4f;
+        std::copy(p0.begin(), p0.end(), h_target.begin());
+        std::vector<float> q0(h_draft.begin(), h_draft.begin() + kHot);
+        int exp_phys = cpu_pick_residual(p0, q0, kHot, false, uint64_t(h_pos), 0);
+
+        PDX_CHECK(pdx::backend::memcpy_h2d_async(d_draft_hot, h_draft.data(), size_t(kTest) * size_t(kHot) * sizeof(float), stream));
+        PDX_CHECK(pdx::backend::stream_sync(stream));
+        d_target.upload(h_target.data(), h_target.size());
+        d_draft_ids.upload(h_dids.data(), h_dids.size());
+        d_draft_phys.upload(h_dphys.data(), h_dphys.size());
+
+        pdx::sampling::verify_stochastic_n(
+            d_draft_ids.ptr, d_draft_phys.ptr, d_draft_hot, kHot, d_target.ptr, kVocab, kTest,
+            d_omap.ptr, d_params.ptr, d_pos.ptr, d_out_count.ptr, d_out_ids, d_cur.ptr,
+            d_ws.ptr, ws_bytes, stream);
+        int got_cnt = 0;
+        int got_id0 = -1;
+        d_out_count.download(&got_cnt, 1, stream);
+        PDX_CHECK(pdx::backend::memcpy_d2h_async(&got_id0, d_out_ids, sizeof(int), stream));
+        PDX_CHECK(pdx::backend::stream_sync(stream));
+        check_cond(got_cnt == 1 && got_id0 == h_omap[exp_phys]);
+    }
+
+    // 3. Full-vocab (202048) draft vs target rejection residual check (slot 0 accepts, slot 1 rejects).
+    {
+        constexpr int kTest = 4;
+        std::vector<float> h_target(size_t(kTest + 1) * size_t(kVocab), 0.0f);
+        std::vector<float> h_draft(size_t(kTest) * size_t(kVocab), 0.0f);
+        std::vector<int> h_dids(kTest + 1, 0);
+        std::vector<int> h_dphys(kTest, 0);
+        h_dids[0] = 9;
+        int p0_idx = 190010;
+        h_dphys[0] = p0_idx;
+        h_dids[1] = h_omap[p0_idx];
+        h_draft[p0_idx] = 1.0f;
+        h_target[p0_idx] = 1.0f;
+        int p1_d = 12345, p1_a = 160000, p1_b = 199999;
+        h_dphys[1] = p1_d;
+        h_dids[2] = h_omap[p1_d];
+        h_draft[size_t(kVocab) + p1_d] = 1.0f;
+        h_target[size_t(kVocab) + p1_a] = 0.25f;
+        h_target[size_t(kVocab) + p1_b] = 0.75f;
+        std::vector<float> p1_row(h_target.begin() + kVocab, h_target.begin() + 2 * kVocab);
+        std::vector<float> q1_row(h_draft.begin() + kVocab, h_draft.begin() + 2 * kVocab);
+        int exp_phys = cpu_pick_residual(p1_row, q1_row, kVocab, false, uint64_t(h_pos), 1);
+
+        d_draft_full.upload(h_draft.data(), h_draft.size());
+        d_target.upload(h_target.data(), h_target.size());
+        d_draft_ids.upload(h_dids.data(), h_dids.size());
+        d_draft_phys.upload(h_dphys.data(), h_dphys.size());
+
+        pdx::sampling::verify_stochastic_n(
+            d_draft_ids.ptr, d_draft_phys.ptr, d_draft_full.ptr, kVocab, d_target.ptr, kVocab, kTest,
+            d_omap.ptr, d_params.ptr, d_pos.ptr, d_out_count.ptr, d_out_ids, d_cur.ptr,
+            d_ws.ptr, ws_bytes, stream);
+        int got_cnt = 0;
+        int got_ids[2]{-1, -1};
+        d_out_count.download(&got_cnt, 1, stream);
+        PDX_CHECK(pdx::backend::memcpy_d2h_async(got_ids, d_out_ids, 2 * sizeof(int), stream));
+        PDX_CHECK(pdx::backend::stream_sync(stream));
+        check_cond(got_cnt == 2 && got_ids[0] == h_dids[1] && got_ids[1] == h_omap[exp_phys]);
+    }
+
+    // Verify zero corrupted canary bytes around draft_probs and out_ids.
+    auto count_bad_canary = [&](const DevBuf<uint8_t> &buf, size_t payload_bytes) {
+        std::vector<uint8_t> head(kGuard), tail(kGuard);
+        PDX_CHECK(pdx::backend::memcpy_d2h_async(head.data(), buf.ptr, kGuard, stream));
+        PDX_CHECK(pdx::backend::memcpy_d2h_async(tail.data(), buf.ptr + kGuard + payload_bytes, kGuard, stream));
+        PDX_CHECK(pdx::backend::stream_sync(stream));
+        int bad = 0;
+        for (uint8_t b : head) if (b != kCanary) ++bad;
+        for (uint8_t b : tail) if (b != kCanary) ++bad;
+        return bad;
+    };
+    canary_corrupted += count_bad_canary(d_draft_guarded, draft_bytes);
+    canary_corrupted += count_bad_canary(d_out_ids_guarded, out_ids_bytes);
+
+    bool ok = (checks_passed == checks_total) && (canary_corrupted == 0);
+    std::ostringstream ss;
+    ss << "{\"schema_version\":1,\"suite\":\"verify_stochastic_202k\",\"status\":\""
+       << (ok ? "PASS" : "FAIL") << "\",\"backend\":\"" << inv.backend
+       << "\",\"arch\":";
+    std::string aq; pdx::quote(aq, pdx::compiled_arch_str()); ss << aq;
+    ss << ",\"vocab_size\":" << kVocab
+       << ",\"hot_vocab_size\":" << kHot
+       << ",\"checks_passed\":" << checks_passed
+       << ",\"checks_total\":" << checks_total
+       << ",\"canary_corrupted_bytes\":" << canary_corrupted << "}";
+    return ss.str();
+}
+
 } // namespace pdx::primitives
 
 int main(int argc, char **argv) {
@@ -1634,6 +1887,7 @@ int main(int argc, char **argv) {
     int inject_idx = -1;
     bool microbench = false;
     bool stochastic_mc = false;
+    bool verify_stochastic_202k = false;
     std::string json_out;
     for (int i = 1; i < argc; ++i) {
         std::string a(argv[i]);
@@ -1645,10 +1899,12 @@ int main(int argc, char **argv) {
             microbench = true;
         else if (a == "--stochastic-mc")
             stochastic_mc = true;
+        else if (a == "--verify-stochastic-202k")
+            verify_stochastic_202k = true;
         else if (a == "--json-out" && i + 1 < argc)
             json_out = argv[++i];
         else {
-            std::cerr << "usage: paradox-primitives [--seed U64] [--microbench|--stochastic-mc] [--json-out PATH] [--inject-1mad-bitflip IDX]\n";
+            std::cerr << "usage: paradox-primitives [--seed U64] [--microbench|--stochastic-mc|--verify-stochastic-202k] [--json-out PATH] [--inject-1mad-bitflip IDX]\n";
             return 2;
         }
     }
@@ -1662,10 +1918,12 @@ int main(int argc, char **argv) {
         return 2;
     }
 
-    if (microbench || stochastic_mc) {
+    if (microbench || stochastic_mc || verify_stochastic_202k) {
         pdx::backend::Stream stream{};
         PDX_CHECK(pdx::backend::stream_create_nonblocking(&stream));
-        std::string receipt = stochastic_mc ? run_stochastic_mc(inv, seed, stream) : run_microbench(inv, seed, stream);
+        std::string receipt = verify_stochastic_202k
+                                  ? run_verify_stochastic_202k(inv, seed, stream)
+                                  : (stochastic_mc ? run_stochastic_mc(inv, seed, stream) : run_microbench(inv, seed, stream));
         PDX_CHECK(pdx::backend::stream_destroy(stream));
         if (!json_out.empty()) {
             std::ofstream out(json_out, std::ios::binary | std::ios::trunc);

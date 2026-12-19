@@ -48,6 +48,10 @@ size_t muse_ckpt_bytes = 0;
 size_t muse_stage_end = 0;
 size_t muse_tail_base_off = 0;
 
+size_t muse_global_kv_bytes = 0;
+size_t muse_swa_kv_bytes = 0;
+size_t muse_df_kv_bytes = 0;
+
 void init_muse(const MappedPdxImage &image) {
     is_muse_dflash = true;
     muse_df_ctx_synced = false;
@@ -66,24 +70,36 @@ void init_muse(const MappedPdxImage &image) {
     muse_tail_cap = arena_bytes - muse_tail_base_off;
 
     size_t tail_at = 0;
-    auto tail_alloc = [&](size_t bytes, size_t align = 256) -> uint8_t * {
+    auto tail_alloc_named = [&](const char *name, const char *slab, size_t bytes, size_t align = 256) -> uint8_t * {
         tail_at = (tail_at + align - 1) & ~(align - 1);
         require(tail_at + bytes <= muse_tail_cap, "Muse static tail overflow");
-        uint8_t *p = base + muse_tail_base_off + tail_at;
+        const size_t abs_off = muse_tail_base_off + tail_at;
+        record_arena_entry(name, slab, "persistent", abs_off, bytes, align);
+        uint8_t *p = base + abs_off;
         tail_at += bytes;
         return p;
     };
+    auto tail_alloc = [&](size_t bytes, size_t align = 256) -> uint8_t * {
+        return tail_alloc_named("muse_tail_item", "HYBRID_STATE", bytes, align);
+    };
 
+    const size_t diag_start_off = muse_tail_base_off + tail_at;
     for (const auto &e : tensors) {
         by_name[e.name] = &e;
         if (e.rate)
             matrices[e.matrix].push_back(&e);
         if (e.kind == "transform") {
-            float *dst = reinterpret_cast<float *>(tail_alloc(size_t(e.n) * 4, 256));
+            tail_at = (tail_at + 255ull) & ~255ull;
+            require(tail_at + size_t(e.n) * 4 <= muse_tail_cap, "Muse static tail overflow");
+            float *dst = reinterpret_cast<float *>(base + muse_tail_base_off + tail_at);
+            tail_at += size_t(e.n) * 4;
             ops.expand_diagonal(image.data, base, e.offset, e.n, dst, stream);
             diagonals[e.name.substr(11)] = dst;
         }
     }
+    if (muse_tail_base_off + tail_at > diag_start_off)
+        record_arena_entry("muse_fwht_diagonals", "HYBRID_STATE", "persistent",
+                           diag_start_off, (muse_tail_base_off + tail_at) - diag_start_off, 256);
 
     const string main = "model.language_model.";
     muse_layers.clear();
@@ -133,46 +149,82 @@ void init_muse(const MappedPdxImage &image) {
 
     // 1. Trunk KV rings (13 Global 64K + 39 SWA 2048) & DFlash KV rings (5 x 2048)
     muse_attn_host.resize(L);
+    const size_t rings_start_off = muse_tail_base_off + ((tail_at + 255ull) & ~255ull);
+    size_t global_kv_bytes = 0, swa_kv_bytes = 0;
+    size_t global_start_off = 0, swa_start_off = 0;
     for (int l = 0; l < L; ++l) {
         int cap = muse_layers[l].is_swa ? muse::kSwaWindow : RING;
         muse_attn_host[l].is_swa = muse_layers[l].is_swa;
         muse_attn_host[l].ring_cap = cap;
-        muse_attn_host[l].kv_ring_k = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc(size_t(cap) * sizeof(muse::MuseKvRow2)));
-        muse_attn_host[l].kv_ring_v = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc(size_t(cap) * sizeof(muse::MuseKvRow2)));
+        const size_t row_ring_b = size_t(cap) * sizeof(muse::MuseKvRow2);
+        const size_t layer_start = muse_tail_base_off + ((tail_at + 255ull) & ~255ull);
+        tail_at = (tail_at + 255ull) & ~255ull;
+        require(tail_at + row_ring_b <= muse_tail_cap, "Muse static tail overflow");
+        muse_attn_host[l].kv_ring_k = reinterpret_cast<muse::MuseKvRow2 *>(base + muse_tail_base_off + tail_at);
+        tail_at += row_ring_b;
+        tail_at = (tail_at + 255ull) & ~255ull;
+        require(tail_at + row_ring_b <= muse_tail_cap, "Muse static tail overflow");
+        muse_attn_host[l].kv_ring_v = reinterpret_cast<muse::MuseKvRow2 *>(base + muse_tail_base_off + tail_at);
+        tail_at += row_ring_b;
+        const size_t layer_bytes = (muse_tail_base_off + tail_at) - layer_start;
+        if (muse_layers[l].is_swa) {
+            if (!swa_start_off) swa_start_off = layer_start;
+            swa_kv_bytes += 2 * row_ring_b;
+        } else {
+            if (!global_start_off) global_start_off = layer_start;
+            global_kv_bytes += 2 * row_ring_b;
+        }
+        (void)layer_bytes;
     }
+    record_arena_entry("trunk_kv_rings_all", "HYBRID_STATE", "persistent",
+                       rings_start_off, (muse_tail_base_off + tail_at) - rings_start_off, 256);
     muse_df_host.resize(muse::kDflashLayers);
+    const size_t df_start_off = muse_tail_base_off + ((tail_at + 255ull) & ~255ull);
     for (int il = 0; il < muse::kDflashLayers; ++il) {
-        muse_df_host[il].kv_ring_k = reinterpret_cast<muse::MuseKvRow8 *>(tail_alloc(size_t(muse::kSwaWindow) * sizeof(muse::MuseKvRow8)));
-        muse_df_host[il].kv_ring_v = reinterpret_cast<muse::MuseKvRow8 *>(tail_alloc(size_t(muse::kSwaWindow) * sizeof(muse::MuseKvRow8)));
+        const size_t df_ring_b = size_t(muse::kSwaWindow) * sizeof(muse::MuseKvRow8);
+        tail_at = (tail_at + 255ull) & ~255ull;
+        require(tail_at + df_ring_b <= muse_tail_cap, "Muse static tail overflow");
+        muse_df_host[il].kv_ring_k = reinterpret_cast<muse::MuseKvRow8 *>(base + muse_tail_base_off + tail_at);
+        tail_at += df_ring_b;
+        tail_at = (tail_at + 255ull) & ~255ull;
+        require(tail_at + df_ring_b <= muse_tail_cap, "Muse static tail overflow");
+        muse_df_host[il].kv_ring_v = reinterpret_cast<muse::MuseKvRow8 *>(base + muse_tail_base_off + tail_at);
+        tail_at += df_ring_b;
     }
+    record_arena_entry("dflash_5L_2048_kv_rings", "HYBRID_STATE", "persistent",
+                       df_start_off, (muse_tail_base_off + tail_at) - df_start_off, 256);
+    // Record logical ring byte summary metadata for --dump-arena-map
+    muse_global_kv_bytes = global_kv_bytes;
+    muse_swa_kv_bytes = swa_kv_bytes;
+    muse_df_kv_bytes = size_t(muse::kDflashLayers) * size_t(muse::kSwaWindow) * 2ull * sizeof(muse::MuseKvRow8);
 
     // 2. Unified batch/tentative KV staging ([52 * 16] for verify + [64] for 1-layer prefill) & tap staging
-    muse_tent_k = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc(size_t(L) * 16 * sizeof(muse::MuseKvRow2)));
-    muse_tent_v = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc(size_t(L) * 16 * sizeof(muse::MuseKvRow2)));
-    muse_pref_k = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc(64 * sizeof(muse::MuseKvRow2)));
-    muse_pref_v = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc(64 * sizeof(muse::MuseKvRow2)));
-    muse_taps_bf16 = reinterpret_cast<U16 *>(tail_alloc(64ull * muse_num_taps * H * sizeof(U16)));
-    muse_attn_dev = reinterpret_cast<muse::MuseAttnState *>(tail_alloc(size_t(L) * sizeof(muse::MuseAttnState)));
+    muse_tent_k = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc_named("muse_tent_k", "HYBRID_STATE", size_t(L) * 16 * sizeof(muse::MuseKvRow2)));
+    muse_tent_v = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc_named("muse_tent_v", "HYBRID_STATE", size_t(L) * 16 * sizeof(muse::MuseKvRow2)));
+    muse_pref_k = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc_named("muse_pref_k", "HYBRID_STATE", 64 * sizeof(muse::MuseKvRow2)));
+    muse_pref_v = reinterpret_cast<muse::MuseKvRow2 *>(tail_alloc_named("muse_pref_v", "HYBRID_STATE", 64 * sizeof(muse::MuseKvRow2)));
+    muse_taps_bf16 = reinterpret_cast<U16 *>(tail_alloc_named("muse_taps_bf16", "HYBRID_STATE", 64ull * muse_num_taps * H * sizeof(U16)));
+    muse_attn_dev = reinterpret_cast<muse::MuseAttnState *>(tail_alloc_named("muse_attn_dev", "HYBRID_STATE", size_t(L) * sizeof(muse::MuseAttnState)));
     CU(pdx::backend::memcpy_h2d(muse_attn_dev, muse_attn_host.data(), size_t(L) * sizeof(muse::MuseAttnState)));
 
     // 3. Persistent control, history, and draft_probs
-    v2_cursor = reinterpret_cast<Cursor *>(tail_alloc(64));
-    v2_ids = reinterpret_cast<int *>(tail_alloc(528 * 4));
-    v2_top = reinterpret_cast<int *>(tail_alloc(528 * 4));
-    muse_vote_ptr = reinterpret_cast<MuseVerdict *>(tail_alloc(128));
-    muse_eff_k_ptr = reinterpret_cast<int *>(tail_alloc(64));
-    v2_rb_stats = reinterpret_cast<unsigned *>(tail_alloc(64));
-    v2_bench_ids_ptr = reinterpret_cast<int *>(tail_alloc(512 * 4));
-    v2_best_tiles_ptr = tail_alloc(4096ull * sizeof(Best));
-    v2_target_h = reinterpret_cast<float *>(tail_alloc(64ull * H * 4));
-    v2_draft_h = reinterpret_cast<float *>(tail_alloc(16ull * H * 4));
+    v2_cursor = reinterpret_cast<Cursor *>(tail_alloc_named("v2_cursor", "HYBRID_STATE", 64));
+    v2_ids = reinterpret_cast<int *>(tail_alloc_named("v2_ids", "HYBRID_STATE", 528 * 4));
+    v2_top = reinterpret_cast<int *>(tail_alloc_named("v2_top", "HYBRID_STATE", 528 * 4));
+    muse_vote_ptr = reinterpret_cast<MuseVerdict *>(tail_alloc_named("muse_vote_ptr", "HYBRID_STATE", 128));
+    muse_eff_k_ptr = reinterpret_cast<int *>(tail_alloc_named("muse_eff_k_ptr", "HYBRID_STATE", 64));
+    v2_rb_stats = reinterpret_cast<unsigned *>(tail_alloc_named("v2_rb_stats", "HYBRID_STATE", 64));
+    v2_bench_ids_ptr = reinterpret_cast<int *>(tail_alloc_named("v2_bench_ids_ptr", "HYBRID_STATE", 512 * 4));
+    v2_best_tiles_ptr = tail_alloc_named("v2_best_tiles_ptr", "HYBRID_STATE", 4096ull * sizeof(Best));
+    v2_target_h = reinterpret_cast<float *>(tail_alloc_named("v2_target_h", "HYBRID_STATE", 64ull * H * 4));
+    v2_draft_h = reinterpret_cast<float *>(tail_alloc_named("v2_draft_h", "HYBRID_STATE", 16ull * H * 4));
 #ifdef PDX_SERVER
     sort_size = sampling::sort_bytes(stream, S.vocab_size);
-    v2_hist_ptr = reinterpret_cast<int *>(tail_alloc(size_t(S.vocab_size) * 4));
-    muse_count_staging_ptr = reinterpret_cast<int *>(tail_alloc(std::max<size_t>(size_t(S.vocab_size), size_t(RING)) * 4));
-    v2_params_ptr = tail_alloc(256);
-    v2_draft_probs_ptr = reinterpret_cast<float *>(tail_alloc(15ull * sampling::hot_vocabulary * 4));
-    v2_draft_phys_ptr = reinterpret_cast<int *>(tail_alloc(256));
+    v2_hist_ptr = reinterpret_cast<int *>(tail_alloc_named("v2_hist_ptr", "HYBRID_STATE", size_t(S.vocab_size) * 4));
+    muse_count_staging_ptr = reinterpret_cast<int *>(tail_alloc_named("muse_count_staging_ptr", "HYBRID_STATE", std::max<size_t>(size_t(S.vocab_size), size_t(RING)) * 4));
+    v2_params_ptr = tail_alloc_named("v2_params_ptr", "HYBRID_STATE", 256);
+    v2_draft_probs_ptr = reinterpret_cast<float *>(tail_alloc_named("v2_draft_probs_ptr", "HYBRID_STATE", 15ull * sampling::hot_vocabulary * 4));
+    v2_draft_phys_ptr = reinterpret_cast<int *>(tail_alloc_named("v2_draft_phys_ptr", "HYBRID_STATE", 256));
 #endif
 
     // 4. Rollback snapshot at end of tail (16 ring slots across 52 trunk layers + 5 DFlash layers + cursor)
@@ -185,6 +237,10 @@ void init_muse(const MappedPdxImage &image) {
             "Muse tail insufficient transient headroom");
     muse_stage_end = muse_tail_cap - muse_ckpt_bytes;
     muse_ckpt_off = muse_stage_end;
+    record_arena_entry("muse_transient_stage", "SCRATCHPAD", "transient",
+                       muse_tail_base_off + muse_stage_off, muse_stage_end - muse_stage_off, 256);
+    record_arena_entry("muse_rollback_ckpt_16slots", "SCRATCHPAD", "persistent",
+                       muse_tail_base_off + muse_ckpt_off, muse_ckpt_bytes, 4096);
 }
 
 template <class T>
@@ -382,6 +438,14 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
     muse::muse_rmsnorm_0shift_k<<<m, 256, 0, stream>>>(res_bf16, final_norm, v2_target_h, muse::kPreEps, H);
 }
 
+void muse_argmax_from_logits(const float *logits, int rows, int m, bool canonical, int *argmax_out, int argmax_offset) {
+    int n_tiles = (rows + 1023) / 1024;
+    require(size_t(m) * size_t(n_tiles) <= 4096ull, "Muse argmax tile buffer overflow");
+    muse::muse_argmax_tiles_k<<<dim3(n_tiles, m), 256, 0, stream>>>(
+        logits, rows, canonical ? nullptr : omap, best_tiles());
+    muse::muse_argmax_final_k<<<m, 256, 0, stream>>>(best_tiles(), n_tiles, argmax_out, argmax_offset);
+}
+
 void muse_logits_into(const float *hidden, int m, bool hot, bool canonical, float *logits_out, int *argmax_out,
                       int argmax_offset, size_t ws_off, bool apply_softcap = true) {
     auto g = head;
@@ -397,10 +461,7 @@ void muse_logits_into(const float *hidden, int m, bool hot, bool canonical, floa
             logits_out, size_t(m) * g.p.rows);
     }
     if (argmax_out) {
-        int n_tiles = (g.p.rows + 255) / 256;
-        muse::muse_argmax_tiles_k<<<dim3(n_tiles, m), 256, 0, stream>>>(
-            logits_out, g.p.rows, canonical ? nullptr : omap, best_tiles());
-        muse::muse_argmax_final_k<<<m, 256, 0, stream>>>(best_tiles(), n_tiles, argmax_out, argmax_offset);
+        muse_argmax_from_logits(logits_out, g.p.rows, m, canonical, argmax_out, argmax_offset);
     }
 }
 
@@ -410,7 +471,7 @@ void muse_logits(float *hidden, int m, bool hot, bool canonical, int *result, in
     float *lbuf = muse_ws<float>(off, size_t(m) * rows);
     muse_logits_into(hidden, m, hot, canonical, lbuf,
 #ifdef PDX_SERVER
-                     (result && config.temperature > 0) ? nullptr : result,
+                     (result && (config.temperature > 0 || config.penalties())) ? nullptr : result,
 #else
                      result,
 #endif
@@ -425,6 +486,8 @@ void muse_logits(float *hidden, int m, bool hot, bool canonical, int *result, in
                                  sampling::select_regime(config), stream, S.vocab_size);
         sampling::sample_from_probs(lbuf, rows, omap, params(), &v2_cursor->pos, 0u, 0u, result, nullptr, sws,
                                     sort_size, stream);
+    } else if (result && config.penalties()) {
+        muse_argmax_from_logits(lbuf, rows, m, canonical, result, 0);
     }
 #else
     (void)tentative_offset;
@@ -493,7 +556,7 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
     float *dlogits = muse_ws<float>(l_off, size_t(k_req) * draft_rows);
     muse_logits_into(v2_draft_h + H, k_req, hot, false, dlogits,
 #ifdef PDX_SERVER
-                     (config.temperature > 0) ? nullptr : v2_ids,
+                     (config.temperature > 0 || config.penalties()) ? nullptr : v2_ids,
 #else
                      v2_ids,
 #endif
@@ -514,12 +577,20 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
         }
         return;
     }
+    if (config.penalties()) {
+        for (int s = 0; s < k_req; ++s) {
+            sampling::adjust(dlogits + size_t(s) * draft_rows, draft_rows, 1, omap, v2_hist_ptr, v2_ids, s,
+                             params(), stream);
+            muse_argmax_from_logits(dlogits + size_t(s) * draft_rows, draft_rows, 1, false, v2_ids, 1 + s);
+        }
+    }
 #endif
     muse::muse_df_confidence_gate_k<<<1, 256, 0, stream>>>(
         dlogits, draft_rows, omap, host_last_tok, k_req, spec_p_min, v2_ids, muse_eff_k_ptr);
 }
 
 void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false) {
+    validate_speculative_mode(k, hot);
     // Commit anchor token first if K > 0 and DFlash ring is behind cursor (first decode step after prefill).
     int eff_k = (k > 0 && muse_df_ctx_synced) ? k : 0;
     if (eff_k > 0) {
@@ -570,7 +641,16 @@ void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false
     } else
 #endif
     {
-        muse_logits_into(v2_target_h, m, false, false, tlogits, v2_top, 0, l_off);
+#ifdef PDX_SERVER
+        if (config.penalties()) {
+            muse_logits_into(v2_target_h, m, false, false, tlogits, nullptr, 0, l_off);
+            sampling::adjust(tlogits, S.vocab_size, m, omap, v2_hist_ptr, v2_ids, 0, params(), stream);
+            muse_argmax_from_logits(tlogits, S.vocab_size, m, false, v2_top, 0);
+        } else
+#endif
+        {
+            muse_logits_into(v2_target_h, m, false, false, tlogits, v2_top, 0, l_off);
+        }
         muse::muse_verify_greedy_k<<<1, 1, 0, stream>>>(v2_ids, v2_top, eff_k, muse_vote_ptr, v2_cursor);
     }
 
@@ -578,15 +658,13 @@ void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false
     if (config.penalties())
         sampling::count(v2_hist_ptr, v2_ids, m, &v2_cursor->count, stream);
 #endif
-    // Commit accepted trunk KV rows & accepted DFlash taps
+    // Commit accepted trunk KV rows & accepted DFlash taps atomically before any interruptible coexist sync.
     muse::muse_commit_trunk_kv_k<<<dim3(m, L), 128, 0, stream>>>(
         muse_attn_dev, muse_tent_k, muse_tent_v, v2_cursor, -1, -1, 16);
     CU(pdx::backend::memcpy_d2h_async(&v, muse_vote_ptr, sizeof(MuseVerdict), stream));
     CU(pdx::backend::stream_sync(stream));
     d2h += sizeof(MuseVerdict);
     require(v.count >= 1 && v.count <= eff_k + 1, "invalid Muse verdict count");
-    if (coexist.enabled)
-        sync_slice(false, true);
 
     if (k > 0 || force_df_commit) {
         muse_df_commit_taps(muse_taps_bf16, v.count, -1);
@@ -596,10 +674,13 @@ void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false
     }
     muse::muse_finish_step_k<<<1, 256, 0, stream>>>(v2_cursor, muse_vote_ptr, v2_ids);
     host_last_tok = v.ids[v.count - 1];
+    if (coexist.enabled)
+        sync_slice(false, true);
 }
 
-void muse_pref(const int *tokens, int m, int pos, bool use_mtp) {
+int muse_pref(const int *tokens, int m, int pos, bool use_mtp) {
     int p = 0;
+    int last_row = -1;
     while (p < m) {
         int sub = std::min(64, m - p);
         upload(v2_ids, tokens + p, sub);
@@ -614,10 +695,13 @@ void muse_pref(const int *tokens, int m, int pos, bool use_mtp) {
             muse_df_ctx_synced = true;
         }
         ops.advance(v2_cursor, sub, stream);
+        last_row = sub - 1;
         p += sub;
     }
     if (m > 0) {
         host_last_tok = tokens[m - 1];
         upload(v2_ids, &host_last_tok, 1);
+        require(last_row == (m - 1) % 64, "Muse chunked prefill final row mismatch");
     }
+    return last_row;
 }

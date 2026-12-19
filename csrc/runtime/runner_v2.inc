@@ -733,6 +733,8 @@ int image_ple_layer_idx() const {
 }
 
 void v2_step_draft_range(int j0, int j1, bool hot) {
+    if (j1 > j0)
+        validate_speculative_mode(j1, hot);
     for (int j = j0; j < j1; ++j) {
         v2_mtp(v2_ids + j, j ? v2_draft_hc : v2_last_hc, 1, -1, 1 - j, false, false, j);
 #ifdef PDX_SERVER

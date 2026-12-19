@@ -353,6 +353,78 @@ __global__ void vis_add_resid_chunk_k(float *dst, const float *delta, int row_of
         dst[row_off * cols + idx] += delta[idx];
 }
 
+// Block-128 FWHT + symmetric Q8 quantization for immutable per-layer LN1 snapshots when multi-tile
+// attention cannot fit a full FP32 LN1 buffer alongside K/V tiles inside VISION_SCRATCH.
+// Grid: dim3(blocks, rows), Block: 128.
+__global__ void vis_quantize_q8_128_k(
+    const float *src_f32, int8_t *dst_q8, float *dst_scale, int row_off, int rows, int dim) {
+    __shared__ float sbuf[128];
+    __shared__ float smax[128];
+    const int kb = int(blockIdx.x);
+    const int r = int(blockIdx.y);
+    const int tid = int(threadIdx.x);
+    if (r >= rows)
+        return;
+    const int blocks = (dim + 127) / 128;
+    const int col = kb * 128 + tid;
+    sbuf[tid] = (col < dim) ? src_f32[size_t(r) * size_t(dim) + col] : 0.0f;
+    __syncthreads();
+    #pragma unroll 1
+    for (int step = 1; step < 128; step <<= 1) {
+        const float a = sbuf[tid];
+        const float b = sbuf[tid ^ step];
+        __syncthreads();
+        sbuf[tid] = ((tid & step) == 0) ? (a + b) : (b - a);
+        __syncthreads();
+    }
+    const float val = sbuf[tid];
+    smax[tid] = fabsf(val);
+    __syncthreads();
+    #pragma unroll
+    for (int s = 64; s > 0; s >>= 1) {
+        if (tid < s)
+            smax[tid] = fmaxf(smax[tid], smax[tid + s]);
+        __syncthreads();
+    }
+    const float amax = smax[0];
+    const float q_scale = (amax > 0.0f) ? (amax * (1.0f / 127.0f)) : 1.0f;
+    const float inv_scale = (amax > 0.0f) ? (127.0f / amax) : 0.0f;
+    if (col < dim) {
+        float qf = rintf(val * inv_scale);
+        if (qf > 127.0f) qf = 127.0f;
+        if (qf < -127.0f) qf = -127.0f;
+        dst_q8[size_t(row_off + r) * size_t(dim) + col] = static_cast<int8_t>(int(qf));
+    }
+    if (tid == 0)
+        dst_scale[size_t(row_off + r) * size_t(blocks) + kb] = q_scale * (1.0f / 128.0f);
+}
+
+// Grid: dim3(blocks, rows), Block: 128.
+__global__ void vis_dequant_q8_128_k(
+    const int8_t *src_q8, const float *src_scale, float *dst_f32, int row_off, int rows, int dim) {
+    __shared__ float sbuf[128];
+    const int kb = int(blockIdx.x);
+    const int r = int(blockIdx.y);
+    const int tid = int(threadIdx.x);
+    if (r >= rows)
+        return;
+    const int blocks = (dim + 127) / 128;
+    const int col = kb * 128 + tid;
+    const float sc = src_scale[size_t(row_off + r) * size_t(blocks) + kb];
+    sbuf[tid] = (col < dim) ? (float(src_q8[size_t(row_off + r) * size_t(dim) + col]) * sc) : 0.0f;
+    __syncthreads();
+    #pragma unroll 1
+    for (int step = 1; step < 128; step <<= 1) {
+        const float a = sbuf[tid];
+        const float b = sbuf[tid ^ step];
+        __syncthreads();
+        sbuf[tid] = ((tid & step) == 0) ? (a + b) : (b - a);
+        __syncthreads();
+    }
+    if (col < dim)
+        dst_f32[size_t(r) * size_t(dim) + col] = sbuf[tid];
+}
+
 __global__ void vis_geglu_tanh_mul_k(const float *gate_pre, float *up_in_place, int n) {
     int i = int(blockIdx.x) * int(blockDim.x) + int(threadIdx.x);
     if (i >= n)
@@ -1029,6 +1101,7 @@ class VisionEngine {
     uint64_t arena_bytes() const { return mapped_ ? mapped_->meta.vision_arena_bytes : 0; }
     std::string vision_operator() const { return mapped_ ? mapped_->meta.vision_operator : std::string(); }
     const std::string &device_bdf() const { return device_bdf_; }
+    pid_t worker_pid() const { return worker_pid_; }
     const uint8_t *header_sha256() const { return mapped_ ? mapped_->header.directory_sha.data() : nullptr; }
     int image_token_id() const { return mapped_ ? mapped_->meta.special_tokens.image_id : -1; }
     void compute_image_grid(int height, int width, int &n_tok, int &gh, int &gw) const {
@@ -1040,9 +1113,162 @@ class VisionEngine {
     }
     const pdx::PdxvMetadata &meta() const { return mapped_->meta; }
 
+    struct ScratchPlan {
+        bool valid = false;
+        bool multi_tile = false;
+        bool ln1_is_q8 = false;
+        int deq_rows = 0;
+        int chunk_sz = 0;
+        int kv_tile = 0;
+        size_t after_x_off = 0;
+        size_t union_off = 0;
+        size_t ln1_bytes = 0;
+        size_t peak_bytes = 0;
+        size_t scratch_cap = 0;
+    };
+
+    static ScratchPlan plan_scratch_budget(const pdx::PdxvMetadata &m, int oh, int ow,
+                                           int force_kv_tile = 0, bool force_ln1_q8 = false) {
+        ScratchPlan plan{};
+        const auto &pp = m.preprocessor;
+        if (pp.patch_size <= 0 || oh <= 0 || ow <= 0 || (oh % pp.patch_size) != 0 || (ow % pp.patch_size) != 0)
+            return plan;
+        const int gh = oh / pp.patch_size;
+        const int gw = ow / pp.patch_size;
+        const int n_tok = gh * gw;
+        const int H = m.hidden_size;
+        const int I = m.intermediate_size;
+        const size_t sc_cap = m.scratch_slab.bytes;
+        plan.scratch_cap = sc_cap;
+        if (n_tok <= 0 || H <= 0 || sc_cap == 0)
+            return plan;
+
+        size_t off = 0;
+        auto sim_bump = [&](size_t bytes) {
+            off = align256(off) + bytes;
+        };
+        sim_bump(size_t(n_tok) * size_t(H) * sizeof(float)); // d_x
+        sim_bump(size_t(n_tok) * sizeof(int32_t));           // d_pa
+        sim_bump(size_t(n_tok) * sizeof(int32_t));           // d_pb
+        sim_bump(64 * sizeof(double));                       // d_inv_freq
+        if (m.vision_operator == "PE_VIT") {
+            sim_bump(size_t(n_tok) * sizeof(int32_t)); // d_sp
+            sim_bump(size_t(n_tok) * sizeof(int32_t)); // d_inv
+            sim_bump(size_t(n_tok) * sizeof(int32_t)); // d_win
+        }
+        plan.after_x_off = off;
+
+        const size_t chw_peak = align256(off) + size_t(3) * size_t(oh) * size_t(ow) * sizeof(float);
+        if (chw_peak > sc_cap)
+            return plan;
+
+        const int max_cols_pad = ((std::max({H, I, H * pp.merge_size * pp.merge_size, 4096, m.d_model}) + 127) / 128) * 128;
+        const size_t kv_row_b = 2ull * size_t(m.num_kv_heads) * size_t(m.head_dim) * sizeof(float);
+        const int mlp_dim = std::max(I, H * pp.merge_size * pp.merge_size);
+        const bool need_mlp_b = (m.vision_operator == "GEMMA4_BIDIR_VIT");
+        const int ln1_blocks = (H + 127) / 128;
+        const size_t ln1_f32_b = align256(size_t(n_tok) * size_t(H) * sizeof(float));
+        const size_t ln1_q8_b = align256(size_t(n_tok) * size_t(H)) +
+                                align256(size_t(n_tok) * size_t(ln1_blocks) * sizeof(float));
+        const size_t min_kv_rows = size_t(std::min(n_tok, 64));
+        const size_t pref_kv_rows = size_t(std::min(n_tok, 256));
+        const int min_forced = (force_kv_tile > 0 && force_kv_tile < n_tok) ? force_kv_tile : 0;
+
+        const std::pair<int, int> cands[] = {
+            {512, 1024}, {256, 1024}, {256, 512}, {128, 512}, {128, 256}, {128, 128}, {64, 128}, {64, 64}
+        };
+        for (const auto &[cand_deq, cand_chunk] : cands) {
+            int c = std::min(n_tok, cand_chunk);
+            int d = cand_deq;
+            off = plan.after_x_off;
+            sim_bump(size_t(d) * max_cols_pad * sizeof(float));                                              // dequant_f32
+            sim_bump(size_t(c) * H * sizeof(float));                                                         // d_h_chunk
+            sim_bump(std::max(size_t(c) * 3 * size_t(H), size_t(288) * size_t(m.d_model)) * sizeof(float));  // d_q_chunk
+            sim_bump(size_t(c) * H * sizeof(float));                                                         // d_kv_tmp
+            sim_bump(size_t(c) * H * sizeof(float));                                                         // d_ctx_acc
+            sim_bump(size_t(c) * m.num_heads * sizeof(float));                                               // d_m_buf
+            sim_bump(size_t(c) * m.num_heads * sizeof(float));                                               // d_l_buf
+            sim_bump(size_t(std::max(288, c)) * size_t(m.d_model) * sizeof(uint16_t));                       // d_out_bf16
+            const size_t u_base = align256(off);
+            if (u_base >= sc_cap)
+                continue;
+            const size_t u_cap = sc_cap - u_base;
+            size_t mlp_b = align256(size_t(c) * size_t(mlp_dim) * sizeof(float));
+            if (need_mlp_b)
+                mlp_b += align256(size_t(c) * size_t(I) * sizeof(float));
+            if (mlp_b > u_cap)
+                continue;
+
+            const size_t single_kv_b = 2ull * align256(size_t(n_tok) * size_t(m.num_kv_heads) * size_t(m.head_dim) * sizeof(float));
+            if (min_forced == 0 && single_kv_b <= u_cap) {
+                plan.valid = true;
+                plan.multi_tile = false;
+                plan.ln1_is_q8 = false;
+                plan.deq_rows = d;
+                plan.chunk_sz = c;
+                plan.kv_tile = n_tok;
+                plan.union_off = u_base;
+                plan.ln1_bytes = 0;
+                plan.peak_bytes = u_base + std::max(mlp_b, single_kv_b);
+                return plan;
+            }
+
+            // Multi-tile path: keep layer's attention input immutable inside [u_base, sc_cap).
+            auto try_multi = [&](bool use_q8, size_t need_min_rows) -> bool {
+                const size_t ln1_b = use_q8 ? ln1_q8_b : ln1_f32_b;
+                if (ln1_b >= u_cap)
+                    return false;
+                const size_t rem = u_cap - ln1_b;
+                const size_t kv_half_align = 256ull;
+                if (rem < 2ull * kv_half_align)
+                    return false;
+                size_t fit_rows = (rem - 2ull * kv_half_align) / kv_row_b;
+                if (fit_rows > size_t(n_tok))
+                    fit_rows = size_t(n_tok);
+                if (fit_rows < need_min_rows)
+                    return false;
+                int tile = int(fit_rows);
+                if (min_forced > 0 && min_forced < tile)
+                    tile = min_forced;
+                else if (tile < n_tok && tile >= 64)
+                    tile = (tile / 64) * 64;
+                if (tile <= 0)
+                    return false;
+                const size_t kv_b = 2ull * align256(size_t(tile) * size_t(m.num_kv_heads) * size_t(m.head_dim) * sizeof(float));
+                if (ln1_b + kv_b > u_cap)
+                    return false;
+                plan.valid = true;
+                plan.multi_tile = true;
+                plan.ln1_is_q8 = use_q8;
+                plan.deq_rows = d;
+                plan.chunk_sz = c;
+                plan.kv_tile = tile;
+                plan.union_off = u_base;
+                plan.ln1_bytes = ln1_b;
+                plan.peak_bytes = u_base + std::max(mlp_b, ln1_b + kv_b);
+                return true;
+            };
+
+            if (!force_ln1_q8 && try_multi(false, pref_kv_rows))
+                return plan;
+            if (try_multi(true, pref_kv_rows))
+                return plan;
+            if (!force_ln1_q8 && try_multi(false, min_kv_rows))
+                return plan;
+            if (try_multi(true, min_kv_rows))
+                return plan;
+        }
+        return plan;
+    }
+
+    static bool verify_scratch_budget(const pdx::PdxvMetadata &m, int oh, int ow) {
+        return plan_scratch_budget(m, oh, ow).valid;
+    }
+
     void init(const std::string &pdxv_path, const std::string &vision_device,
               const std::string &expected_parent_sha, bool allow_dev_mismatch,
-              vis_stream_t stream, const std::string &self_exe_path = {}) {
+              vis_stream_t stream, const std::string &self_exe_path = {},
+              const std::string &trunk_pci_bdf = {}) {
         reset();
         if (pdxv_path.empty())
             return;
@@ -1050,15 +1276,62 @@ class VisionEngine {
         mapped_ = std::make_unique<pdx::MappedPdxvImage>(pdxv_path.c_str(), expected_parent_sha, allow_dev_mismatch);
         stream_ = stream;
 
-        // Check whether vision_device belongs to another backend / PCI BDF that requires a peer worker
-        if (!vision_device.empty() && vision_device != "auto" && vision_device != "same" &&
-            !same_backend_device(vision_device)) {
-            device_bdf_ = vision_device;
-            spawn_worker(pdxv_path, vision_device, self_exe_path);
-            bf16_stage_.assign(size_t(2048) * size_t(std::max(1, mapped_->meta.d_model)), 0);
-            active_ = true;
-            return;
+        const std::string sel_low = to_lower(vision_device);
+        const std::string trunk_low = to_lower(trunk_pci_bdf);
+        if (!sel_low.empty() && sel_low != "auto" && sel_low != "same") {
+            bool want_peer_worker = false;
+            bool want_cuda = false;
+#ifdef __HIP_PLATFORM_AMD__
+            const bool self_is_cuda = false;
+#else
+            const bool self_is_cuda = true;
+#endif
+            want_cuda = self_is_cuda;
+
+            if (sel_low.rfind("cuda:", 0) == 0) {
+                want_cuda = true;
+                want_peer_worker = !self_is_cuda;
+            } else if (sel_low.rfind("hip:", 0) == 0) {
+                want_cuda = false;
+                want_peer_worker = self_is_cuda;
+            } else if (sel_low.find(':') != std::string::npos) {
+                // Explicit PCI BDF: verify sysfs device exists and check exact vendor + BDF identity.
+                std::string p = "/sys/bus/pci/devices/" + sel_low + "/vendor";
+                FILE *f = std::fopen(p.c_str(), "r");
+                if (!f)
+                    throw std::runtime_error("unresolved --vision-device PCI BDF: " + vision_device);
+                char buf[32]{};
+                size_t nr = std::fread(buf, 1, sizeof(buf) - 1, f);
+                std::fclose(f);
+                (void)nr;
+                uint32_t vendor = static_cast<uint32_t>(std::strtoul(buf, nullptr, 16));
+                if (vendor == 0x10deu) {
+                    want_cuda = true;
+                } else if (vendor == 0x1002u) {
+                    want_cuda = false;
+                } else {
+                    throw std::runtime_error("unsupported GPU vendor for --vision-device: " + vision_device);
+                }
+                if (want_cuda != self_is_cuda) {
+                    want_peer_worker = true;
+                } else if (!trunk_low.empty() && sel_low != trunk_low) {
+                    // Same backend, DIFFERENT PCI BDF -> spawn dedicated worker on that exact device!
+                    want_peer_worker = true;
+                }
+            } else {
+                // Unknown bare selector (fail fast instead of silently falling back to trunk GPU)
+                throw std::runtime_error("invalid --vision-device selector (use same, auto, cuda:<idx>, hip:<idx>, or PCI BDF): " + vision_device);
+            }
+
+            if (want_peer_worker) {
+                device_bdf_ = vision_device;
+                spawn_worker(pdxv_path, vision_device, self_exe_path, want_cuda);
+                bf16_stage_.assign(size_t(2048) * size_t(std::max(1, mapped_->meta.d_model)), 0);
+                active_ = true;
+                return;
+            }
         }
+        device_bdf_ = trunk_pci_bdf;
 
         // Same-GPU (or same-backend ordinal/BDF) execution inside a single contiguous VISION_ARENA allocation (alloc=1, free=1)
         vis_malloc(&arena_, mapped_->meta.vision_arena_bytes);
@@ -1121,8 +1394,30 @@ class VisionEngine {
     }
 
     // Persistent worker loop invoked via --vision-worker --vision <pdxv> --device <pci_bdf>
-    int run_worker_loop(const std::string &pdxv_path, vis_stream_t stream) {
-        init(pdxv_path, "same", "", true, stream);
+    int run_worker_loop(const std::string &pdxv_path, vis_stream_t stream, const std::string &worker_bdf = {}) {
+        struct ReadyMsg {
+            int32_t ok;
+            uint32_t pid;
+            uint64_t arena_bytes;
+            char bdf[32];
+        } ready{};
+        try {
+            init(pdxv_path, "same", "", true, stream, {}, worker_bdf);
+            ready.ok = 0;
+            ready.pid = uint32_t(getpid());
+            ready.arena_bytes = arena_bytes();
+            std::strncpy(ready.bdf, worker_bdf.c_str(), sizeof(ready.bdf) - 1);
+            if (!write_exact(STDOUT_FILENO, &ready, sizeof(ready))) {
+                reset();
+                return 1;
+            }
+        } catch (...) {
+            ready.ok = -1;
+            ready.pid = uint32_t(getpid());
+            (void)write_exact(STDOUT_FILENO, &ready, sizeof(ready));
+            reset();
+            return 1;
+        }
         while (true) {
             uint32_t hdr[3]{}; // [width, height, payload_bytes]
             if (!read_exact(STDIN_FILENO, hdr, sizeof(hdr)))
@@ -1236,13 +1531,15 @@ class VisionEngine {
         return true;
     }
 
-    static std::string locate_peer_binary(const std::string &self_exe, bool want_cuda) {
+    static std::string locate_peer_binary(const std::string &self_exe, bool want_cuda, bool allow_self_same_backend) {
         if (const char *env = std::getenv("PDX_VISION_WORKER"); env && *env)
             return std::string(env);
         namespace fs = std::filesystem;
         std::error_code ec;
         fs::path self = self_exe.empty() ? fs::read_symlink("/proc/self/exe", ec) : fs::path(self_exe);
         fs::path dir = self.parent_path();
+        if (allow_self_same_backend && fs::exists(self, ec))
+            return self.string();
         const char *tag = want_cuda ? "paradox-run-cuda" : "paradox-run-hip";
         for (const fs::path &cand : {dir / tag, dir.parent_path() / tag}) {
             if (fs::exists(cand, ec))
@@ -1265,26 +1562,18 @@ class VisionEngine {
                 }
             }
         }
-        return self.string();
+        throw std::runtime_error(std::string("cannot locate peer ") + (want_cuda ? "CUDA" : "HIP") +
+                                 " binary for --vision-device (set PDX_VISION_WORKER)");
     }
 
-    void spawn_worker(const std::string &pdxv_path, const std::string &vision_device, const std::string &self_exe) {
-        std::string low = to_lower(vision_device);
-        bool want_cuda = true;
-        if (low.rfind("hip:", 0) == 0) {
-            want_cuda = false;
-        } else if (low.rfind("cuda:", 0) == 0) {
-            want_cuda = true;
-        } else {
-            std::string p = "/sys/bus/pci/devices/" + low + "/vendor";
-            if (FILE *f = std::fopen(p.c_str(), "r")) {
-                char buf[32]{};
-                (void)std::fread(buf, 1, sizeof(buf) - 1, f);
-                std::fclose(f);
-                want_cuda = (std::strtoul(buf, nullptr, 16) == 0x10deu);
-            }
-        }
-        std::string bin = locate_peer_binary(self_exe, want_cuda);
+    void spawn_worker(const std::string &pdxv_path, const std::string &vision_device,
+                      const std::string &self_exe, bool want_cuda) {
+#ifdef __HIP_PLATFORM_AMD__
+        const bool same_backend = !want_cuda;
+#else
+        const bool same_backend = want_cuda;
+#endif
+        std::string bin = locate_peer_binary(self_exe, want_cuda, same_backend);
         int to_child[2]{-1, -1}, from_child[2]{-1, -1};
         if (pipe(to_child) != 0 || pipe(from_child) != 0)
             throw std::runtime_error("pipe() failed for --vision-device worker");
@@ -1306,6 +1595,19 @@ class VisionEngine {
         pipe_w_ = to_child[1];
         pipe_r_ = from_child[0];
         worker_pid_ = pid;
+
+        struct ReadyMsg {
+            int32_t ok;
+            uint32_t pid;
+            uint64_t arena_bytes;
+            char bdf[32];
+        } ready{};
+        if (!read_exact(pipe_r_, &ready, sizeof(ready)) || ready.ok != 0) {
+            reset();
+            throw std::runtime_error("--vision-device worker failed to initialize on " + vision_device);
+        }
+        if (ready.bdf[0] != '\0')
+            device_bdf_ = std::string(ready.bdf);
     }
 
     void encode_via_worker_into(pdx::image::RgbImageView img, std::vector<uint16_t> &dst, int &n_out,
@@ -1547,38 +1849,28 @@ class VisionEngine {
         // Reclaim d_chw scratch space immediately (stream FIFO guarantees patch kernel completed before subsequent ops)
         off = after_x_off;
 
-        const size_t kv_row_b = 2ull * size_t(m.num_kv_heads) * size_t(m.head_dim) * sizeof(float);
-        const size_t min_kv_b = size_t(std::min(n_tok, 2048)) * kv_row_b;
-        const int mlp_dim = std::max(I, H * pp.merge_size * pp.merge_size);
-        const bool need_mlp_b = (m.vision_operator == "GEMMA4_BIDIR_VIT");
-        int chunk_sz = std::min(n_tok, 256);
-        const std::pair<int, int> cands[] = {{512, 1024}, {256, 1024}, {256, 512}, {128, 512}, {128, 256}};
-        for (const auto &[cand_deq, cand_chunk] : cands) {
-            int c = std::min(n_tok, cand_chunk);
-            int d = cand_deq;
-            size_t sim = after_x_off;
-            auto sim_bump = [&](size_t bytes) { sim = align256(sim) + bytes; };
-            sim_bump(size_t(d) * max_cols_pad * sizeof(float)); // dequant_f32
-            sim_bump(size_t(c) * H * sizeof(float)); // d_h_chunk
-            sim_bump(std::max(size_t(c) * 3 * size_t(H), size_t(288) * size_t(m.d_model)) * sizeof(float)); // d_q_chunk
-            sim_bump(size_t(c) * H * sizeof(float)); // d_kv_tmp
-            sim_bump(size_t(c) * H * sizeof(float)); // d_ctx_acc
-            sim_bump(size_t(c) * m.num_heads * sizeof(float)); // d_m_buf
-            sim_bump(size_t(c) * m.num_heads * sizeof(float)); // d_l_buf
-            sim_bump(size_t(std::max(288, c)) * size_t(m.d_model) * sizeof(uint16_t)); // d_out_bf16
-            size_t u_base = align256(sim);
-            size_t mlp_b = size_t(c) * size_t(mlp_dim) * sizeof(float);
-            if (need_mlp_b)
-                mlp_b = align256(mlp_b) + size_t(c) * size_t(I) * sizeof(float);
-            size_t kv_b = size_t(std::min(n_tok, 2048)) * size_t(m.num_kv_heads) * size_t(m.head_dim) * sizeof(float);
-            kv_b = align256(kv_b) + size_t(std::min(n_tok, 2048)) * size_t(m.num_kv_heads) * size_t(m.head_dim) * sizeof(float);
-            size_t peak = u_base + std::max(mlp_b, std::max(kv_b, min_kv_b)) + 8192;
-            if (peak <= sc_cap) {
-                deq_rows = d;
-                chunk_sz = c;
-                break;
-            }
+        int force_kv_tile = 0;
+        if (const char *env = std::getenv("PDX_VISION_FORCE_KV_TILE"); env && *env) {
+            int parsed = std::atoi(env);
+            if (parsed > 0 && parsed < n_tok)
+                force_kv_tile = parsed;
         }
+        bool force_ln1_q8 = false;
+        if (const char *env = std::getenv("PDX_VISION_FORCE_LN1_Q8"); env && env[0] == '1')
+            force_ln1_q8 = true;
+
+        const ScratchPlan plan = plan_scratch_budget(m, oh, ow, force_kv_tile, force_ln1_q8);
+        if (!plan.valid) {
+            throw std::runtime_error(
+                "VISION_SCRATCH budget exceeded: shape " + std::to_string(oh) + "x" + std::to_string(ow) +
+                " (" + std::to_string(n_tok) + " tokens, H=" + std::to_string(H) +
+                ") cannot fit inside " + std::to_string(sc_cap) + " bytes without buffer overlap");
+        }
+        deq_rows = plan.deq_rows;
+        const int chunk_sz = plan.chunk_sz;
+        const int kv_tile = plan.kv_tile;
+        const bool multi_tile = plan.multi_tile;
+        const bool ln1_is_q8 = plan.ln1_is_q8;
         deq_rows_ = deq_rows;
 
         float *dequant_f32 = reinterpret_cast<float *>(bump(size_t(deq_rows) * max_cols_pad * sizeof(float)));
@@ -1593,7 +1885,9 @@ class VisionEngine {
         uint16_t *d_out_bf16 = reinterpret_cast<uint16_t *>(
             bump(size_t(std::max(288, chunk_sz)) * size_t(m.d_model) * sizeof(uint16_t)));
 
-        // (d_mlp_a, d_mlp_b) and (d_K, d_V) have disjoint lifetimes: share union_off safely.
+        const int mlp_dim = std::max(I, H * pp.merge_size * pp.merge_size);
+        const bool need_mlp_b = (m.vision_operator == "GEMMA4_BIDIR_VIT");
+        // (d_mlp_a, d_mlp_b) and (d_ln1_*, d_K, d_V) have disjoint lifetimes: share union_off safely.
         const size_t union_off = align256(off);
         off = union_off;
         float *d_mlp_a = reinterpret_cast<float *>(bump(size_t(chunk_sz) * size_t(mlp_dim) * sizeof(float)));
@@ -1602,14 +1896,58 @@ class VisionEngine {
             : nullptr;
         const size_t after_mlp_off = off;
 
-        const size_t rem_union = (sc_cap > union_off + 4096) ? (sc_cap - union_off - 4096) : 0;
-        const int fit_kv = int(std::min<size_t>(size_t(n_tok), rem_union / kv_row_b));
-        const int kv_tile = (fit_kv >= n_tok) ? n_tok : std::max(std::min(n_tok, 2048), (fit_kv / 256) * 256);
-
         off = union_off;
+        float *d_ln1_f32 = nullptr;
+        int8_t *d_ln1_q8 = nullptr;
+        float *d_ln1_scale = nullptr;
+        const int ln1_blocks = (H + 127) / 128;
+        if (multi_tile) {
+            if (!ln1_is_q8) {
+                d_ln1_f32 = reinterpret_cast<float *>(bump(size_t(n_tok) * size_t(H) * sizeof(float)));
+            } else {
+                d_ln1_q8 = reinterpret_cast<int8_t *>(bump(size_t(n_tok) * size_t(H)));
+                d_ln1_scale = reinterpret_cast<float *>(bump(size_t(n_tok) * size_t(ln1_blocks) * sizeof(float)));
+            }
+        }
         float *d_K = reinterpret_cast<float *>(bump(size_t(kv_tile) * m.num_kv_heads * m.head_dim * sizeof(float)));
         float *d_V = reinterpret_cast<float *>(bump(size_t(kv_tile) * m.num_kv_heads * m.head_dim * sizeof(float)));
         off = std::max(off, after_mlp_off);
+
+        // Snapshot LN1(d_x) for the entire layer BEFORE any vis_add_resid_chunk_k mutates d_x (multi-tile RAW fix).
+        auto snapshot_ln1 = [&](const pdx::PdxvTensorDesc &nw, const pdx::PdxvTensorDesc *nb, bool do_ln) {
+            if (!multi_tile)
+                return;
+            for (int r0 = 0; r0 < n_tok; r0 += chunk_sz) {
+                int rn = std::min(chunk_sz, n_tok - r0);
+                if (!ln1_is_q8) {
+                    vis_norm_k<<<rn, 256, 0, stream_>>>(
+                        d_x, d_ln1_f32 + size_t(r0) * size_t(H),
+                        dev_ptr<void>(nw), false, nb ? dev_ptr<void>(*nb) : nullptr, false,
+                        r0, rn, H, m.eps, do_ln);
+                } else {
+                    vis_norm_k<<<rn, 256, 0, stream_>>>(
+                        d_x, d_h_chunk,
+                        dev_ptr<void>(nw), false, nb ? dev_ptr<void>(*nb) : nullptr, false,
+                        r0, rn, H, m.eps, do_ln);
+                    vis_quantize_q8_128_k<<<dim3(ln1_blocks, rn), 128, 0, stream_>>>(
+                        d_h_chunk, d_ln1_q8, d_ln1_scale, r0, rn, H);
+                }
+            }
+        };
+        auto get_ln1_rows = [&](int row_off, int rn, const pdx::PdxvTensorDesc &nw,
+                                const pdx::PdxvTensorDesc *nb, bool do_ln) -> const float * {
+            if (!multi_tile) {
+                vis_norm_k<<<rn, 256, 0, stream_>>>(
+                    d_x, d_h_chunk, dev_ptr<void>(nw), false, nb ? dev_ptr<void>(*nb) : nullptr, false,
+                    row_off, rn, H, m.eps, do_ln);
+                return d_h_chunk;
+            }
+            if (!ln1_is_q8)
+                return d_ln1_f32 + size_t(row_off) * size_t(H);
+            vis_dequant_q8_128_k<<<dim3(ln1_blocks, rn), 128, 0, stream_>>>(
+                d_ln1_q8, d_ln1_scale, d_h_chunk, row_off, rn, H);
+            return d_h_chunk;
+        };
 
         auto finish_bf16_slice = [&](const float *d_out_f32, int row_off, int n_rows) {
             const size_t n_el = size_t(n_rows) * size_t(m.d_model);
@@ -1641,16 +1979,17 @@ class VisionEngine {
                 const auto &ow_w = find(lp + "self_attn.o_proj.linear.weight");
                 const auto &pan = find(lp + "post_attention_layernorm.weight");
 
+                snapshot_ln1(ln1, nullptr, false);
                 auto compute_kv_tile_gemma4 = [&](int k0, int kn_tot) {
                     for (int s0 = 0; s0 < kn_tot; s0 += chunk_sz) {
                         int sn = std::min(chunk_sz, kn_tot - s0);
-                        vis_norm_k<<<sn, 256, 0, stream_>>>(d_x, d_h_chunk, dev_ptr<void>(ln1), false, nullptr, false, k0 + s0, sn, H, m.eps, false);
-                        linear_tiled(d_h_chunk, d_kv_tmp, sn, H, kw, nullptr, dequant_f32, H);
+                        const float *h_in = get_ln1_rows(k0 + s0, sn, ln1, nullptr, false);
+                        linear_tiled(h_in, d_kv_tmp, sn, H, kw, nullptr, dequant_f32, H);
                         vis_head_rmsnorm_k<<<sn * m.num_kv_heads, 32, 0, stream_>>>(d_kv_tmp, dev_ptr<float>(kn), sn, m.num_kv_heads, m.head_dim, m.eps);
                         vis_rope_2d_k<<<dim3(sn, m.num_kv_heads), 64, 0, stream_>>>(d_kv_tmp, d_pa, d_pb, d_inv_freq, k0 + s0, m.num_kv_heads, m.head_dim, 0);
                         vis_copy_f32_slice_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_kv_tmp, d_K, s0, sn, H);
 
-                        linear_tiled(d_h_chunk, d_kv_tmp, sn, H, vw, nullptr, dequant_f32, H);
+                        linear_tiled(h_in, d_kv_tmp, sn, H, vw, nullptr, dequant_f32, H);
                         vis_head_rmsnorm_k<<<sn * m.num_kv_heads, 32, 0, stream_>>>(d_kv_tmp, nullptr, sn, m.num_kv_heads, m.head_dim, m.eps);
                         vis_copy_f32_slice_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_kv_tmp, d_V, s0, sn, H);
                     }
@@ -1662,20 +2001,20 @@ class VisionEngine {
                     loaded_k0 = 0;
                 }
 
+                std::vector<int> active_k0;
+                active_k0.reserve(size_t((n_tok + kv_tile - 1) / kv_tile));
                 for (int c0 = 0; c0 < n_tok; c0 += chunk_sz) {
                     int cn = std::min(chunk_sz, n_tok - c0);
-                    vis_norm_k<<<cn, 256, 0, stream_>>>(d_x, d_h_chunk, dev_ptr<void>(ln1), false, nullptr, false, c0, cn, H, m.eps, false);
-                    linear_tiled(d_h_chunk, d_q_chunk, cn, H, qw, nullptr, dequant_f32, H);
+                    const float *q_in = get_ln1_rows(c0, cn, ln1, nullptr, false);
+                    linear_tiled(q_in, d_q_chunk, cn, H, qw, nullptr, dequant_f32, H);
                     vis_head_rmsnorm_k<<<cn * m.num_heads, 32, 0, stream_>>>(d_q_chunk, dev_ptr<float>(qn), cn, m.num_heads, m.head_dim, m.eps);
                     vis_rope_2d_k<<<dim3(cn, m.num_heads), 64, 0, stream_>>>(d_q_chunk, d_pa, d_pb, d_inv_freq, c0, m.num_heads, m.head_dim, 0);
-                    int active_k0[32];
-                    int n_act = 0;
-                    for (int k0 = 0; k0 < n_tok; k0 += kv_tile) {
-                        if (n_act < 32)
-                            active_k0[n_act++] = k0;
-                    }
-                    if (n_act > 1 && loaded_k0 == active_k0[n_act - 1])
-                        std::reverse(active_k0, active_k0 + n_act);
+                    active_k0.clear();
+                    for (int k0 = 0; k0 < n_tok; k0 += kv_tile)
+                        active_k0.push_back(k0);
+                    const int n_act = int(active_k0.size());
+                    if (n_act > 1 && loaded_k0 == active_k0.back())
+                        std::reverse(active_k0.begin(), active_k0.end());
                     for (int ti = 0; ti < n_act; ++ti) {
                         int k0 = active_k0[ti];
                         int kn_tot = std::min(kv_tile, n_tok - k0);
@@ -1744,11 +2083,12 @@ class VisionEngine {
                 const auto &fc2w = find(bp + "mlp.linear_fc2.weight");
                 const auto &fc2b = find(bp + "mlp.linear_fc2.bias");
 
+                snapshot_ln1(n1w, &n1b, true);
                 auto compute_kv_tile_qwen = [&](int k0, int kn_tot) {
                     for (int s0 = 0; s0 < kn_tot; s0 += chunk_sz) {
                         int sn = std::min(chunk_sz, kn_tot - s0);
-                        vis_norm_k<<<sn, 256, 0, stream_>>>(d_x, d_h_chunk, dev_ptr<void>(n1w), false, dev_ptr<void>(n1b), false, k0 + s0, sn, H, m.eps, true);
-                        linear_tiled(d_h_chunk, d_q_chunk, sn, H, qkvw, &qkvb, dequant_f32, 3 * H);
+                        const float *h_in = get_ln1_rows(k0 + s0, sn, n1w, &n1b, true);
+                        linear_tiled(h_in, d_q_chunk, sn, H, qkvw, &qkvb, dequant_f32, 3 * H);
                         vis_scatter_qkv_qwen_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_q_chunk, s0, sn, H, d_K, d_V);
                         vis_rope_2d_k<<<dim3(sn, m.num_heads), 64, 0, stream_>>>(d_K + size_t(s0) * H, d_pa, d_pb, d_inv_freq, k0 + s0, m.num_heads, m.head_dim, 1);
                     }
@@ -1760,20 +2100,20 @@ class VisionEngine {
                     loaded_k0 = 0;
                 }
 
+                std::vector<int> active_k0;
+                active_k0.reserve(size_t((n_tok + kv_tile - 1) / kv_tile));
                 for (int c0 = 0; c0 < n_tok; c0 += chunk_sz) {
                     int cn = std::min(chunk_sz, n_tok - c0);
-                    vis_norm_k<<<cn, 256, 0, stream_>>>(d_x, d_h_chunk, dev_ptr<void>(n1w), false, dev_ptr<void>(n1b), false, c0, cn, H, m.eps, true);
-                    linear_tiled(d_h_chunk, d_q_chunk, cn, H, qkvw, &qkvb, dequant_f32, 3 * H);
+                    const float *q_in = get_ln1_rows(c0, cn, n1w, &n1b, true);
+                    linear_tiled(q_in, d_q_chunk, cn, H, qkvw, &qkvb, dequant_f32, 3 * H);
                     vis_extract_q_qwen_k<<<(cn * H + 255) / 256, 256, 0, stream_>>>(d_q_chunk, d_kv_tmp, cn, H);
                     vis_rope_2d_k<<<dim3(cn, m.num_heads), 64, 0, stream_>>>(d_kv_tmp, d_pa, d_pb, d_inv_freq, c0, m.num_heads, m.head_dim, 1);
-                    int active_k0[32];
-                    int n_act = 0;
-                    for (int k0 = 0; k0 < n_tok; k0 += kv_tile) {
-                        if (n_act < 32)
-                            active_k0[n_act++] = k0;
-                    }
-                    if (n_act > 1 && loaded_k0 == active_k0[n_act - 1])
-                        std::reverse(active_k0, active_k0 + n_act);
+                    active_k0.clear();
+                    for (int k0 = 0; k0 < n_tok; k0 += kv_tile)
+                        active_k0.push_back(k0);
+                    const int n_act = int(active_k0.size());
+                    if (n_act > 1 && loaded_k0 == active_k0.back())
+                        std::reverse(active_k0.begin(), active_k0.end());
                     for (int ti = 0; ti < n_act; ++ti) {
                         int k0 = active_k0[ti];
                         int kn_tot = std::min(kv_tile, n_tok - k0);
@@ -1853,15 +2193,16 @@ class VisionEngine {
                 const auto &fc2w = find(lp + "mlp.fc2.weight");
                 const auto &fc2b = find(lp + "mlp.fc2.bias");
 
+                snapshot_ln1(n1w, &n1b, true);
                 auto compute_kv_tile_pe = [&](int k0, int kn_tot) {
                     for (int s0 = 0; s0 < kn_tot; s0 += chunk_sz) {
                         int sn = std::min(chunk_sz, kn_tot - s0);
-                        vis_norm_k<<<sn, 256, 0, stream_>>>(d_x, d_h_chunk, dev_ptr<void>(n1w), false, dev_ptr<void>(n1b), false, k0 + s0, sn, H, m.eps, true);
-                        linear_tiled(d_h_chunk, d_kv_tmp, sn, H, kw, &kb, dequant_f32, H);
+                        const float *h_in = get_ln1_rows(k0 + s0, sn, n1w, &n1b, true);
+                        linear_tiled(h_in, d_kv_tmp, sn, H, kw, &kb, dequant_f32, H);
                         vis_rope_2d_k<<<dim3(sn, m.num_heads), 64, 0, stream_>>>(d_kv_tmp, d_pa, d_pb, d_inv_freq, k0 + s0, m.num_heads, m.head_dim, 1);
                         vis_copy_f32_slice_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_kv_tmp, d_K, s0, sn, H);
 
-                        linear_tiled(d_h_chunk, d_kv_tmp, sn, H, vw, &vb, dequant_f32, H);
+                        linear_tiled(h_in, d_kv_tmp, sn, H, vw, &vb, dequant_f32, H);
                         vis_copy_f32_slice_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_kv_tmp, d_V, s0, sn, H);
                     }
                 };
@@ -1873,22 +2214,24 @@ class VisionEngine {
                 }
 
                 bool is_global = (l < int(m.layer_types.size())) ? (m.layer_types[l] != 0) : (l == m.depth - 1 || ((l + 1) % 4 == 0));
+                std::vector<int> active_k0;
+                active_k0.reserve(size_t((n_tok + kv_tile - 1) / kv_tile));
                 for (int c0 = 0; c0 < n_tok; c0 += chunk_sz) {
                     int cn = std::min(chunk_sz, n_tok - c0);
-                    vis_norm_k<<<cn, 256, 0, stream_>>>(d_x, d_h_chunk, dev_ptr<void>(n1w), false, dev_ptr<void>(n1b), false, c0, cn, H, m.eps, true);
-                    linear_tiled(d_h_chunk, d_q_chunk, cn, H, qw, &qb, dequant_f32, H);
+                    const float *q_in = get_ln1_rows(c0, cn, n1w, &n1b, true);
+                    linear_tiled(q_in, d_q_chunk, cn, H, qw, &qb, dequant_f32, H);
                     vis_rope_2d_k<<<dim3(cn, m.num_heads), 64, 0, stream_>>>(d_q_chunk, d_pa, d_pb, d_inv_freq, c0, m.num_heads, m.head_dim, 1);
-                    int active_k0[32];
-                    int n_act = 0;
+                    active_k0.clear();
                     for (int k0 = 0; k0 < n_tok; k0 += kv_tile) {
                         int kn_tot = std::min(kv_tile, n_tok - k0);
                         bool overlap = is_global ||
                                        (s_win[k0] <= s_win[c0 + cn - 1] && s_win[k0 + kn_tot - 1] >= s_win[c0]);
-                        if (overlap && n_act < 32)
-                            active_k0[n_act++] = k0;
+                        if (overlap)
+                            active_k0.push_back(k0);
                     }
-                    if (n_act > 1 && loaded_k0 == active_k0[n_act - 1])
-                        std::reverse(active_k0, active_k0 + n_act);
+                    const int n_act = int(active_k0.size());
+                    if (n_act > 1 && loaded_k0 == active_k0.back())
+                        std::reverse(active_k0.begin(), active_k0.end());
                     for (int ti = 0; ti < n_act; ++ti) {
                         int k0 = active_k0[ti];
                         int kn_tot = std::min(kv_tile, n_tok - k0);

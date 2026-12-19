@@ -1,4 +1,5 @@
 #pragma once
+#include "../common/encoder_mm_layout.h"
 #include "encoder_kernels.cuh"
 #include "vision.cuh"
 #include <array>
@@ -455,8 +456,10 @@ class Engine {
                     auto bf16 = ve->encode_rgb_bf16(rgb, n_out, &gh, &gw);
                     require(n_out == im.n_tokens, "encoder vision token count mismatch");
                     require(bf16.size() * sizeof(uint16_t) <= d_vis_cap_bytes, "vision-embed stage overflow");
+                    const int local_span_start = im.span_start - i_beg;
+                    pdx::encoder_mm::validate_encoder_image_span(r.ids + i_beg, 0, n_tok, local_span_start, n_out);
                     CU(backend::memcpy_h2d_async(d_vis, bf16.data(), bf16.size() * sizeof(uint16_t), stream));
-                    embed_multimodal({n_tok, 1, r.width}, r.ids + i_beg, local_splits, d_vis, im.span_start - i_beg,
+                    embed_multimodal({n_tok, 1, r.width}, r.ids + i_beg, local_splits, d_vis, local_span_start,
                                      n_out, r.output + size_t(item) * size_t(r.width));
                     tot_vis += n_out;
                     ++enc_imgs;
@@ -543,6 +546,10 @@ class Engine {
         }
         for (int j = 0; j < r.tokens; ++j)
             require(unsigned(ids[j]) < 262144u, "invalid encoder token");
+        if (d_vis != nullptr && v_count > 0) {
+            require(r.batch == 1, "embed_multimodal requires batch == 1");
+            pdx::encoder_mm::validate_encoder_image_span(ids, 0, r.tokens, v_start, v_count);
+        }
         CU(backend::memcpy_h2d_async(packed.req, &r, sizeof(r), stream));
         CU(backend::memcpy_h2d_async(packed.ids, ids, r.tokens * 4, stream));
         CU(backend::memcpy_h2d_async(packed.splits, splits, (r.batch + 1) * 4, stream));
@@ -634,7 +641,8 @@ inline int run(int argc, char **argv) {
         {
             Engine engine(image);
             vision::VisionEngine ve{};
-            ve.init(cli_vision, cli_vision_device, model_sha, allow_dev_mismatch, engine.encoder_stream(), argv[0]);
+            ve.init(cli_vision, cli_vision_device, model_sha, allow_dev_mismatch, engine.encoder_stream(), argv[0],
+                    inv.pci_bdf);
             if (ve.has_local_arena())
                 exp_allocs = 2;
             string sub = pargv[3];
@@ -699,6 +707,7 @@ inline int run(int argc, char **argv) {
                             bf16 = ve.encode_rgb_bf16(img, n_out, &gh, &gw);
                         }
                         require(hdr[3] == 0 || hdr[3] == n_out, "vision span count mismatch");
+                        pdx::encoder_mm::validate_encoder_image_span(ids.data(), 0, hdr[0], hdr[2], n_out);
                         require(bf16.size() * sizeof(uint16_t) <= d_vis_cap_bytes, "vision-embed stage overflow");
                         CU(backend::memcpy_h2d_async(d_vis, bf16.data(), bf16.size() * sizeof(uint16_t), engine.encoder_stream()));
                         engine.embed_multimodal(req, ids.data(), splits, d_vis, hdr[2], n_out,

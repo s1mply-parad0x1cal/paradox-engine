@@ -207,12 +207,16 @@ class InstanceBeacon {
 };
 
 // Pure passive Linux hwmon sysfs GPU power reader:
-// - Reads /sys/class/drm/card*/device/hwmon/hwmon*/power1_average (or power1_input) matching pci_bdf.
-// - Zero dlopen(libnvidia-ml.so.1): eliminates NVML per-call heap leak (0 B steady-state RssAnon growth)
-//   and guarantees zero NVML interference with native Pascal P8 (<= 6 W) loaded-idle residency.
+// - Prefers /sys/class/drm/card*/device/hwmon/hwmon*/power1_average (or power1_input) matching pci_bdf.
+// - Falls back to lazy dlopen("libnvidia-ml.so.1") ONLY for explicit offloaded NVIDIA vision workers
+//   when hwmon is absent (zero extra DT_NEEDED; zero NVML touch on resident Pascal P8 trunk).
 class GpuPowerReader {
     std::string backend_;
     int hwmon_fd_ = -1;
+    void *nvml_lib_ = nullptr;
+    void *nvml_dev_ = nullptr;
+    int (*nvml_power_usage_)(void *, unsigned int *) = nullptr;
+    int (*nvml_shutdown_)() = nullptr;
 
     static std::string lower_str(std::string_view s) {
         std::string r(s);
@@ -220,6 +224,49 @@ class GpuPowerReader {
             if (c >= 'A' && c <= 'Z')
                 c = char(c - 'A' + 'a');
         return r;
+    }
+
+    void close_nvml() {
+        if (nvml_lib_) {
+            if (nvml_shutdown_)
+                (void)nvml_shutdown_();
+            dlclose(nvml_lib_);
+            nvml_lib_ = nullptr;
+            nvml_dev_ = nullptr;
+            nvml_power_usage_ = nullptr;
+            nvml_shutdown_ = nullptr;
+        }
+    }
+
+    void init_nvml(std::string_view pci_bdf) {
+        if (pci_bdf.empty())
+            return;
+        void *lib = dlopen("libnvidia-ml.so.1", RTLD_LAZY | RTLD_LOCAL);
+        if (!lib)
+            return;
+        using InitFn = int (*)();
+        using HandleByBusFn = int (*)(const char *, void **);
+        using PowerFn = int (*)(void *, unsigned int *);
+        using ShutdownFn = int (*)();
+        auto fn_init = reinterpret_cast<InitFn>(dlsym(lib, "nvmlInit_v2"));
+        auto fn_h = reinterpret_cast<HandleByBusFn>(dlsym(lib, "nvmlDeviceGetHandleByPciBusId_v2"));
+        auto fn_p = reinterpret_cast<PowerFn>(dlsym(lib, "nvmlDeviceGetPowerUsage"));
+        auto fn_sd = reinterpret_cast<ShutdownFn>(dlsym(lib, "nvmlShutdown"));
+        if (!fn_init || !fn_h || !fn_p || !fn_sd || fn_init() != 0) {
+            dlclose(lib);
+            return;
+        }
+        std::string bdf_s(pci_bdf);
+        void *dev = nullptr;
+        if (fn_h(bdf_s.c_str(), &dev) != 0 || !dev) {
+            (void)fn_sd();
+            dlclose(lib);
+            return;
+        }
+        nvml_lib_ = lib;
+        nvml_dev_ = dev;
+        nvml_power_usage_ = fn_p;
+        nvml_shutdown_ = fn_sd;
     }
 
     void init_sysfs(std::string_view pci_bdf) {
@@ -281,14 +328,26 @@ class GpuPowerReader {
         bool valid = false;
     };
 
+    void init_for_bdf(std::string_view backend, std::string_view pci_bdf, bool allow_nvml = false) {
+        backend_ = std::string(backend);
+        if (hwmon_fd_ >= 0) {
+            close(hwmon_fd_);
+            hwmon_fd_ = -1;
+        }
+        close_nvml();
+        init_sysfs(pci_bdf);
+        if (hwmon_fd_ < 0 && allow_nvml)
+            init_nvml(pci_bdf);
+    }
+
     void init(const EngineInfo &info) {
-        backend_ = info.backend;
-        init_sysfs(info.device_bdf);
+        init_for_bdf(info.backend, info.device_bdf, false);
     }
 
     ~GpuPowerReader() {
         if (hwmon_fd_ >= 0)
             close(hwmon_fd_);
+        close_nvml();
     }
 
     Sample sample_active() const {
@@ -302,6 +361,12 @@ class GpuPowerReader {
                     s.watts = double(uw) / 1e6;
                     s.valid = true;
                 }
+            }
+        } else if (nvml_dev_ && nvml_power_usage_) {
+            unsigned int mw = 0;
+            if (nvml_power_usage_(nvml_dev_, &mw) == 0 && mw > 0) {
+                s.watts = double(mw) / 1000.0;
+                s.valid = true;
             }
         }
         return s;
@@ -361,6 +426,7 @@ struct ParadoxEventRing {
         int images_cached = 0;
         double vit_ms = 0.0;
         double j_per_image = 0.0;
+        bool j_per_image_available = false;
         uint32_t k_hist[16]{};
         bool aborted = false;
         bool detached = false;

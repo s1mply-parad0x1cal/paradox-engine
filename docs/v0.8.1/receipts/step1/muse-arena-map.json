@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "model_id": "Muse-Glimmer-30B-idp-v2-v0.8",
+  "arena_bytes": 13522272256,
+  "image_bytes": 12947632128,
+  "context": 65536,
+  "is_muse_dflash": true,
+  "is_moe_qsa": false,
+  "muse_ring_bytes": {
+    "global_13L_64k_kv": 463470592,
+    "swa_39L_2048_kv": 43450368,
+    "dflash_5L_2048_kv": 22282240
+  },
+  "draft_probs_capacity_bytes": 1966080,
+  "best_tiles_capacity_records": 4096,
+  "best_tiles_capacity_bytes": 32768,
+  "entries": [
+    {
+      "name": "muse_fwht_diagonals",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 12947632128,
+      "bytes": 8708096,
+      "align": 256
+    },
+    {
+      "name": "trunk_kv_rings_all",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 12956340224,
+      "bytes": 506920960,
+      "align": 256
+    },
+    {
+      "name": "dflash_5L_2048_kv_rings",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13463261184,
+      "bytes": 22282240,
+      "align": 256
+    },
+    {
+      "name": "muse_tent_k",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13485543424,
+      "bytes": 226304,
+      "align": 256
+    },
+    {
+      "name": "muse_tent_v",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13485769728,
+      "bytes": 226304,
+      "align": 256
+    },
+    {
+      "name": "muse_pref_k",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13485996032,
+      "bytes": 17408,
+      "align": 256
+    },
+    {
+      "name": "muse_pref_v",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13486013440,
+      "bytes": 17408,
+      "align": 256
+    },
+    {
+      "name": "muse_taps_bf16",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13486030848,
+      "bytes": 4259840,
+      "align": 256
+    },
+    {
+      "name": "muse_attn_dev",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490290688,
+      "bytes": 1248,
+      "align": 256
+    },
+    {
+      "name": "v2_cursor",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490291968,
+      "bytes": 64,
+      "align": 256
+    },
+    {
+      "name": "v2_ids",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490292224,
+      "bytes": 2112,
+      "align": 256
+    },
+    {
+      "name": "v2_top",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490294528,
+      "bytes": 2112,
+      "align": 256
+    },
+    {
+      "name": "muse_vote_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490296832,
+      "bytes": 128,
+      "align": 256
+    },
+    {
+      "name": "muse_eff_k_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490297088,
+      "bytes": 64,
+      "align": 256
+    },
+    {
+      "name": "v2_rb_stats",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490297344,
+      "bytes": 64,
+      "align": 256
+    },
+    {
+      "name": "v2_bench_ids_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490297600,
+      "bytes": 2048,
+      "align": 256
+    },
+    {
+      "name": "v2_best_tiles_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490299648,
+      "bytes": 32768,
+      "align": 256
+    },
+    {
+      "name": "v2_target_h",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13490332416,
+      "bytes": 1703936,
+      "align": 256
+    },
+    {
+      "name": "v2_draft_h",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13492036352,
+      "bytes": 425984,
+      "align": 256
+    },
+    {
+      "name": "v2_hist_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13492462336,
+      "bytes": 808192,
+      "align": 256
+    },
+    {
+      "name": "muse_count_staging_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13493270528,
+      "bytes": 808192,
+      "align": 256
+    },
+    {
+      "name": "v2_params_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13494078720,
+      "bytes": 256,
+      "align": 256
+    },
+    {
+      "name": "v2_draft_probs_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13494078976,
+      "bytes": 1966080,
+      "align": 256
+    },
+    {
+      "name": "v2_draft_phys_ptr",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 13496045056,
+      "bytes": 256,
+      "align": 256
+    },
+    {
+      "name": "muse_transient_stage",
+      "slab": "SCRATCHPAD",
+      "lifetime": "transient",
+      "offset": 13496045312,
+      "bytes": 25596160,
+      "align": 256
+    },
+    {
+      "name": "muse_rollback_ckpt_16slots",
+      "slab": "SCRATCHPAD",
+      "lifetime": "persistent",
+      "offset": 13521641472,
+      "bytes": 630784,
+      "align": 4096
+    }
+  ],
+  "persistent_overlaps": 0,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "csrc_dirty": false,
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "hip-gfx1030/paradox-primitives": "a4a435b11890a2016a4bcc0f06d8510f1020265b33ef1d4f0a3d433e2ebb52d9",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d",
+      "cuda-sm_61/paradox-primitives": "943bc526c29b0c316f99cfd514b6da7be4a9a9484950cc77567aa886f0fee52e"
+    },
+    "muse_panel_sha256": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600"
+  },
+  "exit_traffic": {
+    "allocations": 1,
+    "frees": 1,
+    "allocated_bytes": 13522272256
+  },
+  "peak_vram_bytes": 13676986368,
+  "gtt_delta_bytes": 0,
+  "pass": true
+}

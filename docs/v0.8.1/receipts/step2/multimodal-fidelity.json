@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_head": "cae803dc7a03d6a7f51d1974ff7ae806f7e38f13",
+    "git_csrc_tree": "b7c2c831fbcd43c9192c97180ae31f93fe40587a",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "cc664b98748a933cdd5ea427fa17667f86d3f609e728299218d5ca7939a383bf",
+      "cuda-sm_61/paradox-run": "ee61b7cb03f327343345a976dba01caf862779c9b63b597e1990432772d01a9d"
+    },
+    "profile_gfx1030_sha256": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+    "profile_sm61_sha256": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+  },
+  "confirmation_fixtures_sha256": {
+    "scene_lighthouse": "3f254cb381bb3e6e5171f29225c81715cf662ea40f83c469e3db1117b409d153",
+    "ui_ocr_panel": "7d75caa66cb6a9fc0155e0d7853353d37559504c78401decf5b66ca0c6bb2b08",
+    "chart_revenue": "2459c0111caaebb999beddf498ea233201159cf9baa3a7566900b40f8d69b713",
+    "doc_vertical": "442bc6cd5d117929ea69bc135e6058fc694d85cbba422f6538f41b723766600f"
+  },
+  "vit_dump_6model_vs_untiled_fp32": [
+    {
+      "model_id": "EmbeddingGemma-2-270M",
+      "n_out": 25,
+      "grid": [
+        5,
+        5
+      ],
+      "d_model": 512,
+      "mean_cosine_vs_untiled_fp32": 0.99999881,
+      "rel_rms": 0.001633,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 578797568
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-2B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 2048,
+      "mean_cosine_vs_untiled_fp32": 0.99999881,
+      "rel_rms": 0.001648,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 1842987008,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-9B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 4096,
+      "mean_cosine_vs_untiled_fp32": 0.99999917,
+      "rel_rms": 0.00177,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 5169451008,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen3.5-27B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 5120,
+      "mean_cosine_vs_untiled_fp32": 0.99999952,
+      "rel_rms": 0.001578,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13705961472,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Qwen4-35B-A3B",
+      "n_out": 64,
+      "grid": [
+        8,
+        8
+      ],
+      "d_model": 2048,
+      "mean_cosine_vs_untiled_fp32": 0.99999881,
+      "rel_rms": 0.00166,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13675626496,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "pass": true
+    },
+    {
+      "model_id": "Muse-Glimmer-30B",
+      "n_out": 100,
+      "grid": [
+        10,
+        10
+      ],
+      "d_model": 6656,
+      "mean_cosine_vs_untiled_fp32": 0.9999994,
+      "rel_rms": 0.001619,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13522272256,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "pass": true
+    }
+  ],
+  "muse_pe_vit_multitile": [
+    {
+      "label": "ui_ocr_1920x1072_default",
+      "size": [
+        1920,
+        1072
+      ],
+      "force_kv_tile": null,
+      "n_out": 2622,
+      "grid": [
+        38,
+        69
+      ],
+      "d_model": 6656,
+      "finite": true,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13522272256,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "py_ref_device": "cpu",
+      "mean_cosine_vs_untiled_fp32": 0.99987525,
+      "rel_rms": 0.020893,
+      "py_grid": [
+        38,
+        69
+      ],
+      "pass": true
+    },
+    {
+      "label": "ui_ocr_1920x1072_tile64",
+      "size": [
+        1920,
+        1072
+      ],
+      "force_kv_tile": "64",
+      "n_out": 2622,
+      "grid": [
+        38,
+        69
+      ],
+      "d_model": 6656,
+      "finite": true,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13522272256,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "pass": true
+    },
+    {
+      "label": "chart_1200x400_wide",
+      "size": [
+        1200,
+        400
+      ],
+      "force_kv_tile": null,
+      "n_out": 602,
+      "grid": [
+        14,
+        43
+      ],
+      "d_model": 6656,
+      "finite": true,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13522272256,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "py_ref_device": "cuda",
+      "mean_cosine_vs_untiled_fp32": 0.99999917,
+      "rel_rms": 0.001652,
+      "py_grid": [
+        14,
+        43
+      ],
+      "pass": true
+    },
+    {
+      "label": "doc_400x1200_tall",
+      "size": [
+        400,
+        1200
+      ],
+      "force_kv_tile": null,
+      "n_out": 602,
+      "grid": [
+        43,
+        14
+      ],
+      "d_model": 6656,
+      "finite": true,
+      "exit_traffic": {
+        "allocations": 2,
+        "frees": 2,
+        "allocated_bytes": 13522272256,
+        "note": "trunk+vision PDX_FINAL_CALLS 2 0 verified"
+      },
+      "py_ref_device": "cuda",
+      "mean_cosine_vs_untiled_fp32": 0.99999911,
+      "rel_rms": 0.00169,
+      "py_grid": [
+        43,
+        14
+      ],
+      "pass": true
+    }
+  ],
+  "muse_1920x1072_default_vs_tile64": {
+    "cosine_default_vs_tile64": 0.99996436,
+    "max_abs_diff": 3.5,
+    "pass": true
+  },
+  "v080_compilation_context": {
+    "note": "Frozen v0.8.0 receipts on identical immutable .pdx/.pdxv weights (no upstream BF16 safetensors re-download required).",
+    "incremental_bf16_vit_to_pdxv_on_fixed_pdx_kl": [
+      {
+        "model_id": "Qwen3.5-2B",
+        "mean_kl": 0.0015159046743065119
+      },
+      {
+        "model_id": "Qwen3.5-9B",
+        "mean_kl": 0.0016721212305128574
+      },
+      {
+        "model_id": "Qwen3.5-27B",
+        "mean_kl": 0.0016348485369235277
+      },
+      {
+        "model_id": "Qwen4-35B-A3B",
+        "mean_kl": 0.02027592808008194
+      },
+      {
+        "model_id": "Muse-Glimmer-30B",
+        "mean_kl": 0.0077994633466005325
+      }
+    ],
+    "full_bf16_trunk_and_vit_to_pdx_pdxv_muse_kl": {
+      "mean_kl": 0.08964680135250092,
+      "median_kl": 0.07520578801631927
+    }
+  },
+  "pass": true
+}

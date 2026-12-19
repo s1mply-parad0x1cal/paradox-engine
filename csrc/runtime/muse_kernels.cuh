@@ -973,11 +973,25 @@ __global__ void muse_argmax_tiles_k(const float *logits, int rows, const int *om
     __shared__ float bv[256];
     __shared__ int bi[256];
     int tid = threadIdx.x;
-    int row0 = blockIdx.x * 256;
-    int r = row0 + tid;
+    int row0 = blockIdx.x * 1024;
     int m_idx = blockIdx.y;
-    bv[tid] = (r < rows) ? logits[size_t(m_idx) * rows + r] : -FLT_MAX;
-    bi[tid] = (r < rows) ? omap[r] : 0x7FFFFFFF;
+    const float *row_logits = logits + size_t(m_idx) * size_t(rows);
+    float best_v = -FLT_MAX;
+    int best_i = 0x7FFFFFFF;
+    #pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        int r = row0 + j * 256 + tid;
+        if (r < rows) {
+            float v = row_logits[r];
+            int idx = omap ? omap[r] : r;
+            if (v > best_v || (v == best_v && idx < best_i)) {
+                best_v = v;
+                best_i = idx;
+            }
+        }
+    }
+    bv[tid] = best_v;
+    bi[tid] = best_i;
     __syncthreads();
     for (int s = 128; s > 0; s >>= 1) {
         if (tid < s) {

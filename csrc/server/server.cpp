@@ -261,17 +261,20 @@ struct Handler {
     std::string chat_family;
     ParadoxEventRing &ring;
     GpuPowerReader &power;
+    GpuPowerReader &vision_power;
+    bool vision_offload = false;
     ParadoxEventRing::TurnReceipt tr{};
     uint64_t turn = 0;
 
-    Handler(Engine &e, const Options &o, ParadoxEventRing &r, GpuPowerReader &pw)
+    Handler(Engine &e, const Options &o, ParadoxEventRing &r, GpuPowerReader &pw,
+            GpuPowerReader &vpw, bool vis_offload)
         : engine(e), tokenizer(o.tokenizer, o.context), context(o.context),
           default_spec_k(o.default_spec_k >= 0 ? o.default_spec_k : e.default_speculative_k()),
           chat_family((o.render_chat_override && View(o.render_chat_override) != "auto")
                           ? std::string(o.render_chat_override)
                           : std::string(e.chat_template_family())),
           is_dflash_model(e.info().spec_mode == "MTP_DFLASH_16"),
-          ring(r), power(pw) {
+          ring(r), power(pw), vision_power(vpw), vision_offload(vis_offload) {
         warm(prompt, max_input_bytes);
         warm(content, 4 * max_input_bytes);
         warm(reasoning, 4 * max_input_bytes);
@@ -759,7 +762,8 @@ struct Handler {
         int cached = 0;
         MultimodalBeginStats mm{};
         bool aborted_prefill = false;
-        auto pw_before_mm = !req_images.empty() ? power.sample_active() : GpuPowerReader::Sample{};
+        const GpuPowerReader &vit_pw = vision_offload ? vision_power : power;
+        auto pw_before_mm = !req_images.empty() ? vit_pw.sample_active() : GpuPowerReader::Sample{};
         try {
             mm = engine.begin_multimodal(tokens, boundary, req_images, cfg, k);
             cached = mm.cached_tokens;
@@ -789,7 +793,7 @@ struct Handler {
         tr.images_cached = mm.images_cached;
         tr.vit_ms = mm.vit_ms;
         if (mm.images_encoded > 0 && mm.vit_ms > 0.0) {
-            auto pw_after_mm = power.sample_active();
+            auto pw_after_mm = vit_pw.sample_active();
             double avg_w = 0.0;
             if (pw_before_mm.valid && pw_after_mm.valid)
                 avg_w = 0.5 * (pw_before_mm.watts + pw_after_mm.watts);
@@ -797,8 +801,10 @@ struct Handler {
                 avg_w = pw_after_mm.watts;
             else if (pw_before_mm.valid)
                 avg_w = pw_before_mm.watts;
-            if (avg_w > 0.0)
+            if (avg_w > 0.0) {
                 tr.j_per_image = (avg_w * (mm.vit_ms / 1000.0)) / double(mm.images_encoded);
+                tr.j_per_image_available = true;
+            }
         }
 
         if (aborted_prefill) {
@@ -1271,13 +1277,13 @@ struct Handler {
             "\"completion_tokens\":%d,\"steps\":%d,\"spec_k\":%d,\"ring_pos\":%d,"
             "\"pp_tok_s\":%.2f,\"tg_tok_s\":%.2f,\"total_joules\":%.4f,\"j_per_tok\":%.4f,"
             "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"visual_tokens\":%d,"
-            "\"images_encoded\":%d,\"images_cached\":%d,\"vit_ms\":%.3f,\"j_per_image\":%.4f,"
+            "\"images_encoded\":%d,\"images_cached\":%d,\"vit_ms\":%.3f,\"j_per_image\":%.4f,\"j_per_image_available\":%s,"
             "\"reasoning_effort\":\"%s\",\"atem_to_self\":%s,\"tool_calls_count\":%d,"
             "\"last_tool_name\":\"%s\",\"aborted\":%s,\"finish_reason\":\"%s\",",
             (unsigned long long)tr.turn_id, tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens,
             tr.steps, tr.spec_k, tr.ring_pos, tr.pp_tok_s, tr.tg_tok_s, tr.total_joules, tr.j_per_tok,
             tr.prefix_reuse_pct, (unsigned long long)tr.pdxe_h2d_bytes, tr.visual_tokens,
-            tr.images_encoded, tr.images_cached, tr.vit_ms, tr.j_per_image,
+            tr.images_encoded, tr.images_cached, tr.vit_ms, tr.j_per_image, tr.j_per_image_available ? "true" : "false",
             tr.reasoning_effort, tr.atem_to_self ? "true" : "false", tr.tool_calls_count,
             tr.last_tool_name, tr.aborted ? "true" : "false", tr.finish_reason);
         if (rn > 0) {
@@ -1393,6 +1399,12 @@ static void build_state_json(std::string &out,
     json_append_escaped(out, info.vision_operator);
     out += ",\"vision_device_bdf\":";
     json_append_escaped(out, info.vision_device_bdf);
+    out += ",\"vision_role\":";
+    json_append_escaped(out, info.vision_role);
+    out += ",\"trunk_role\":\"trunk\",\"trunk_pid\":";
+    out += std::to_string(long(getpid()));
+    out += ",\"vision_worker_pid\":";
+    out += std::to_string(info.vision_worker_pid);
     out += ",\"vision_arena_bytes\":";
     out += std::to_string(info.vision_arena_bytes);
     out += ",\"spec_mode\":";
@@ -1424,7 +1436,7 @@ static void build_state_json(std::string &out,
             "\"completion_tokens\":%d,\"steps\":%d,\"spec_k\":%d,\"ring_pos\":%d,"
             "\"pp_tok_s\":%.2f,\"tg_tok_s\":%.2f,\"total_joules\":%.4f,\"j_per_tok\":%.4f,"
             "\"prefix_reuse_pct\":%.2f,\"pdxe_h2d_bytes\":%llu,\"visual_tokens\":%d,"
-            "\"images_encoded\":%d,\"images_cached\":%d,\"vit_ms\":%.3f,\"j_per_image\":%.4f,"
+            "\"images_encoded\":%d,\"images_cached\":%d,\"vit_ms\":%.3f,\"j_per_image\":%.4f,\"j_per_image_available\":%s,"
             "\"reasoning_effort\":\"%s\",\"atem_to_self\":%s,\"tool_calls_count\":%d,"
             "\"last_tool_name\":\"%s\",\"aborted\":%s,\"detached\":%s,"
             "\"finish_reason\":\"%s\",",
@@ -1432,7 +1444,7 @@ static void build_state_json(std::string &out,
             tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens, tr.steps, tr.spec_k, tr.ring_pos,
             tr.pp_tok_s, tr.tg_tok_s, tr.total_joules, tr.j_per_tok, tr.prefix_reuse_pct,
             (unsigned long long)tr.pdxe_h2d_bytes, tr.visual_tokens,
-            tr.images_encoded, tr.images_cached, tr.vit_ms, tr.j_per_image,
+            tr.images_encoded, tr.images_cached, tr.vit_ms, tr.j_per_image, tr.j_per_image_available ? "true" : "false",
             tr.reasoning_effort, tr.atem_to_self ? "true" : "false", tr.tool_calls_count,
             tr.last_tool_name, tr.aborted ? "true" : "false", tr.detached ? "true" : "false",
             tr.finish_reason);
@@ -1465,6 +1477,7 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
     Fd listener{fd};
     auto ring = std::make_unique<ParadoxEventRing>();
     GpuPowerReader power;
+    GpuPowerReader vision_power;
     InstanceBeacon beacon;
 
     // Shared work queue between HTTP/observer multiplexer (main thread) and dedicated GPU inference worker thread.
@@ -1501,7 +1514,10 @@ void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
             cached_info.device_pseudonym =
                 compute_device_pseudonym(cached_info.backend, cached_info.arch, cached_info.device_bdf);
             power.init(cached_info);
-            handler = std::make_unique<Handler>(*engine, opts, *ring, power);
+            if (cached_info.vision_enabled && cached_info.vision_offload)
+                vision_power.init_for_bdf("auto", cached_info.vision_device_bdf, true);
+            handler = std::make_unique<Handler>(*engine, opts, *ring, power, vision_power,
+                                                cached_info.vision_enabled && cached_info.vision_offload);
             engine_ready.store(true, std::memory_order_release);
         } catch (const std::exception &e) {
             engine_error = e.what();

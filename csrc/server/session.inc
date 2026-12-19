@@ -105,6 +105,8 @@ class ServingEngine final : public server::Engine {
             inf.vision_operator = r.vision_engine.vision_operator();
             inf.vision_device_bdf = r.vision_engine.is_cross_device() ? r.vision_engine.device_bdf() : r.inventory.pci_bdf;
             inf.vision_arena_bytes = r.vision_engine.arena_bytes();
+            inf.vision_worker_pid = r.vision_engine.is_cross_device() ? int(r.vision_engine.worker_pid()) : 0;
+            inf.vision_role = r.vision_engine.is_cross_device() ? "offload_worker" : "co_resident";
         }
         inf.spec_mode = r.is_muse_dflash ? "MTP_DFLASH_16" : "MTP";
         inf.chat_family = r.chat_template_family;
@@ -290,6 +292,7 @@ class ServingEngine final : public server::Engine {
         if (!images.empty())
             require(r.has_vision, "vision sidecar not loaded (--vision PATH.pdxv required)");
         r.configure_sampler(p);
+        r.validate_speculative_mode(k, k != 0);
         r.coexist.reset_metrics();
 
         req_keys_buf.clear();
@@ -318,18 +321,28 @@ class ServingEngine final : public server::Engine {
             return true;
         };
 
+        auto mark_dirty = [&]() {
+            valid = false;
+            saved.clear();
+            saved_visuals.clear();
+            cached_prefix_len = 0;
+        };
+
         int cached = 0;
+        const bool ring_ok = (cur_ring_pos <= r.RING) || (cur_ring_pos - checkpoint.position <= 16);
         const bool swa_ok = !r.is_muse_dflash || (cur_ring_pos <= muse::kSwaWindow) || (cur_ring_pos - checkpoint.position <= 16);
-        if (valid && swa_ok && int(saved.size()) <= boundary &&
+        if (valid && ring_ok && swa_ok && int(saved.size()) <= boundary &&
             std::equal(saved.begin(), saved.end(), prompt.begin()) &&
             visuals_prefix_match(int(saved.size()))) {
             checkpoint.copy(false);
             cached = int(saved.size());
         } else {
-            valid = false;
-            saved_visuals.clear();
+            mark_dirty();
             r.reset();
         }
+        // Invalidate session checkpoint BEFORE any trunk or DFlash ring mutation.
+        // It is only re-marked valid after BOTH trunk and DFlash commits complete cleanly.
+        mark_dirty();
         // Count from immutable token IDs so changing penalty settings across turns
         // never reuses a frequency table from a different decode.
         const int eff_vocab = (r.S.vocab_size > 0) ? r.S.vocab_size : vocab;
@@ -368,6 +381,7 @@ class ServingEngine final : public server::Engine {
         }
 
         int pos = cached;
+        try {
         if (images.empty()) {
             int limit = serve_opts.prefill_chunk ? serve_opts.prefill_chunk
                                                  : (serve_opts.coexist ? Runtime::default_coexist_chunk : 512);
@@ -388,10 +402,10 @@ class ServingEngine final : public server::Engine {
             extend(boundary);
             checkpoint.position = pos;
             checkpoint.copy(true);
-            valid = true;
             saved.assign(prompt.begin(), prompt.begin() + pos);
             saved_visuals.clear();
             cached_prefix_len = int(saved.size());
+            valid = true;
             extend(root);
         } else {
             std::span<const Runtime::VisualSpan> active_spans(spans_buf.data(), images.size());
@@ -400,7 +414,6 @@ class ServingEngine final : public server::Engine {
             cur_ring_pos = pos;
             checkpoint.position = pos;
             checkpoint.copy(true);
-            valid = true;
             saved.assign(prompt.begin(), prompt.begin() + pos);
             saved_visuals.clear();
             for (const auto &rk : req_keys_buf) {
@@ -408,7 +421,14 @@ class ServingEngine final : public server::Engine {
                     saved_visuals.push_back(rk);
             }
             cached_prefix_len = int(saved.size());
+            valid = true;
             r.prefill_multimodal_range(prompt.data(), pos, root, root, active_spans, true, prefill_cb, prefill_cb_ctx, true);
+        }
+        } catch (...) {
+            mark_dirty();
+            if (r.is_muse_dflash)
+                r.muse_df_ctx_synced = false;
+            throw;
         }
         cur_ring_pos = root;
         if (!r.use_replay)
@@ -444,7 +464,16 @@ class ServingEngine final : public server::Engine {
             *draft_count_out = 0;
         if (r.is_muse_dflash) {
             MuseVerdict mv{};
-            r.muse_run_step(draft_count, draft_count != 0, mv);
+            try {
+                r.muse_run_step(draft_count, draft_count != 0, mv);
+            } catch (...) {
+                valid = false;
+                saved.clear();
+                saved_visuals.clear();
+                cached_prefix_len = 0;
+                r.muse_df_ctx_synced = false;
+                throw;
+            }
             const int actual_k = r.muse_last_draft_k;
             if (capture_drafts && draft_ids && actual_k > 0) {
                 PDX_CHECK(pdx::backend::memcpy_d2h_async(draft_ids, r.ids() + 1, size_t(actual_k) * sizeof(int), r.stream));
@@ -550,7 +579,8 @@ int serve_main(int argc, char **argv) {
         vision::VisionEngine ve{};
         if (opts.vision != nullptr)
             ve.init(opts.vision, opts.vision_device ? opts.vision_device : "same", encoder::model_sha,
-                    opts.allow_pdxv_dev_mismatch, engine.encoder_stream(), opts.self_exe ? opts.self_exe : "");
+                    opts.allow_pdxv_dev_mismatch, engine.encoder_stream(), opts.self_exe ? opts.self_exe : "",
+                    inv.pci_bdf);
         size_t need_vram = encoder::arena_bytes + (ve.has_local_arena() ? ve.arena_bytes() : 0) + (opts.vram_reserve_mib << 20);
         require(inv.free_vram_bytes >= need_vram, "insufficient encoder VRAM");
         server::EngineInfo info;
@@ -572,6 +602,8 @@ int serve_main(int argc, char **argv) {
             info.vision_operator = ve.vision_operator();
             info.vision_device_bdf = ve.is_cross_device() ? ve.device_bdf() : inv.pci_bdf;
             info.vision_arena_bytes = ve.arena_bytes();
+            info.vision_worker_pid = ve.is_cross_device() ? int(ve.worker_pid()) : 0;
+            info.vision_role = ve.is_cross_device() ? "offload_worker" : "co_resident";
         }
         info.spec_mode = "NONE";
         info.chat_family = "NONE";
