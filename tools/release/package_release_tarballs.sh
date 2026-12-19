@@ -34,6 +34,16 @@ test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.35'
 
 probe_version=$(python3 tools/paradox-probe --version)
 probe_version=${probe_version#paradox-probe }
+# Apply the same compiler diagnostics to the shipped binaries as to the
+# qualification matrix. Pascal is an intentional CUDA 12.9 release target.
+if [[ $backend == cuda ]]; then
+    export NVCC_PREPEND_FLAGS='-Wno-deprecated-gpu-targets -Werror all-warnings -Xcompiler=-Werror'
+else
+    export HIPCC_COMPILE_FLAGS_APPEND="$HIPCC_COMPILE_FLAGS_APPEND -Werror"
+fi
+printf '%s\n' '#!/bin/sh' 'exec /usr/bin/g++ -Werror "$@"' > "/work/$backend-werror-g++"
+chmod +x "/work/$backend-werror-g++"
+
 engine="paradox-engine-$version-$vendor"
 probe="paradox-probe-v$probe_version-$vendor"
 stage=/work/stage
@@ -44,7 +54,7 @@ for arch in "${architectures[@]}"; do
     target="$backend-$arch"
     build="/work/build/$target"
     make -j"$RELEASE_JOBS" PARADOX_BACKEND="$backend" PARADOX_ARCH="$arch" \
-        PARADOX_REPRODUCIBLE=1 BUILD_DIR="$build" CXX_HOST=/usr/bin/g++ "${compiler[@]}" all primitives
+        PARADOX_REPRODUCIBLE=1 BUILD_DIR="$build" CXX_HOST="/work/$backend-werror-g++" "${compiler[@]}" all primitives
     install -Dm755 "$build/paradox-run" "$stage/$engine/bin/$target/paradox-run"
     install -Dm755 "$build/paradox-run" "$stage/$probe/bin/$target/paradox-run"
     install -Dm755 "$build/paradox-primitives" "$stage/$probe/bin/$target/paradox-primitives"
@@ -70,7 +80,7 @@ install -Dm644 /inputs/panel_muse.bin "$stage/$probe/panels/panel_muse.bin"
 for tree in "$engine" "$probe"; do
     receipt="$stage/$tree/elf-portability.json"
     if ! python3 tools/check_elf_portability.py "$stage/$tree" \
-        --max-glibc 2.35 --max-glibcxx 3.4.30 --json "$receipt"; then
+        --max-glibc 2.34 --max-glibcxx 3.4.30 --json "$receipt"; then
         if [[ -f $receipt ]]; then cat "$receipt" >&2; fi
         exit 1
     fi
@@ -84,5 +94,5 @@ pack() {
     (cd "$dist" && sha256sum -- "$name" > "$name.SHA256SUMS")
 }
 
-pack "$engine" "paradox-engine-$version-linux-x86_64-$vendor.tar.gz"
-pack "$probe" "paradox-probe-v$probe_version-$version-linux-x86_64-$vendor.tar.gz"
+pack "$engine" "paradox-engine-$version-$vendor.tar.gz"
+pack "$probe" "paradox-probe-v$probe_version-$version-$vendor.tar.gz"

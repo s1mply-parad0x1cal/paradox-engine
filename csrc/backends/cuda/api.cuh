@@ -223,9 +223,9 @@ class StaticArena {
 
 namespace kernels {
 
-inline __global__ void fixed_count_k(pdx::Cursor *cur, int n) { cur->count = n; }
+__global__ void fixed_count_k(pdx::Cursor *cur, int n) { cur->count = n; }
 
-inline __global__ void count_different_k(const uint32_t *a, const uint32_t *b, int n, unsigned *counts) {
+__global__ void count_different_k(const uint32_t *a, const uint32_t *b, int n, unsigned *counts) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     bool different = i < n && a[i] != b[i];
     unsigned changed = __ballot_sync(~0u, different);

@@ -44,15 +44,6 @@ PDX_DEVICE uint32_t float_to_order_key(float f) {
     return u ^ mask;
 }
 
-PDX_DEVICE float order_key_to_float(uint32_t k) {
-    uint32_t mask = (k & 0x80000000u) ? 0x80000000u : 0xFFFFFFFFu;
-    union {
-        uint32_t bits;
-        float flt;
-    } cvt{k ^ mask};
-    return cvt.flt;
-}
-
 PDX_DEVICE double warp_sum_d(double v) {
     for (int d = 16; d > 0; d >>= 1) {
 #if defined(__CUDACC__)

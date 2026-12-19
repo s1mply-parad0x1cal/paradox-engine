@@ -525,6 +525,89 @@ __global__ void muse_attn_split_k(const float *q_in, MuseAttnState st, const Mus
     }
 }
 
+#ifdef PARADOX_BACKEND_HIP
+// Global NoPE decode/verify: one Wave32 per (4 Q heads, token, split).
+// Each group of eight lanes covers a 32-element scale group. Fold the
+// 16,8 XOR steps locally, then the 4,2,1 butterfly within each octet.
+// This keeps the original four warp sums and their left-to-right merge.
+__global__ void muse_global_wave32_k(const float *q_in, MuseAttnState st,
+                                     const MuseKvRow2 *batch_k, const MuseKvRow2 *batch_v,
+                                     const pdx::Cursor *cur, int fixed_pos,
+                                     float *part_m, float *part_l, float *part_o) {
+    constexpr int splits = 16;
+    int t = blockIdx.y, sp = blockIdx.z, q0 = blockIdx.x * 4;
+    int lane = threadIdx.x, group = lane / 8, d = group * 32 + lane % 8;
+    int kv = q0 / 16;
+    int base = fixed_pos >= 0 ? fixed_pos : cur->pos;
+    int pos = base + t;
+    int lo = max(0, pos - st.ring_cap);
+    int count = pos + 1 - lo;
+    int begin = lo + (count * sp) / splits;
+    int end = lo + (count * (sp + 1)) / splits;
+    float q[4][4], out[4][4] = {};
+#pragma unroll
+    for (int h = 0; h < 4; ++h)
+#pragma unroll
+        for (int j = 0; j < 4; ++j)
+            q[h][j] = q_in[(t * 32 + q0 + h) * 128 + d + j * 8];
+
+    float peak = -FLT_MAX, sum = 0.0f;
+    // Keep every lane active through all shuffles. Only the owning four
+    // lanes publish maxima and denominators, even for empty splits.
+#pragma unroll 2
+    for (int p = begin; p < end; ++p) {
+        int slot = p & (st.ring_cap - 1); // Muse global ring is 65536 rows.
+        const auto &rk = p < base ? st.kv_ring_k[slot] : batch_k[p - base];
+        const auto &rv = p < base ? st.kv_ring_v[slot] : batch_v[p - base];
+        float ks = v2_fp16_to_f32(rk.s[kv][group]);
+        float vs = v2_fp16_to_f32(rv.s[kv][group]);
+        float k[4], v[4];
+#pragma unroll
+        for (int j = 0; j < 4; ++j) {
+            k[j] = float(rk.q[kv][d + j * 8]) * ks;
+            v[j] = float(rv.q[kv][d + j * 8]) * vs;
+        }
+        float partial = 0.0f;
+#pragma unroll
+        for (int h = 0; h < 4; ++h) {
+            float dot = (q[h][0] * k[0] + q[h][2] * k[2]) + (q[h][1] * k[1] + q[h][3] * k[3]);
+#pragma unroll
+            for (int mask = 4; mask > 0; mask >>= 1)
+                dot += v2::v2_shfl_xor(dot, mask);
+            if (lane % 4 == h)
+                partial = dot;
+        }
+        int src = lane % 4;
+        float score = (__shfl(partial, src, 32) + __shfl(partial, src + 8, 32) +
+                       __shfl(partial, src + 16, 32) + __shfl(partial, src + 24, 32)) * kAttnScale;
+        // One exponent is always exp(0) = 1. Preserve the exact double
+        // exponential for the other and the original ordered recurrence.
+        float scale = pdx::portable_exp_exact(-fabsf(score - peak));
+        float alpha = score > peak ? scale : 1.0f;
+        float beta = score > peak ? 1.0f : scale;
+        peak = fmaxf(peak, score);
+        sum = sum * alpha + beta;
+#pragma unroll
+        for (int h = 0; h < 4; ++h) {
+            float a = __shfl(alpha, h, 32), b = __shfl(beta, h, 32);
+#pragma unroll
+            for (int j = 0; j < 4; ++j)
+                out[h][j] = fmaf(b, v[j], out[h][j] * a);
+        }
+    }
+    int index = (t * 32 + q0) * splits + sp;
+    if (lane < 4) {
+        part_m[index + lane * splits] = peak;
+        part_l[index + lane * splits] = sum;
+    }
+#pragma unroll
+    for (int h = 0; h < 4; ++h)
+#pragma unroll
+        for (int j = 0; j < 4; ++j)
+            part_o[(index + h * splits) * 128 + d + j * 8] = out[h][j];
+}
+#endif
+
 // Batched Global Attention Split-KV for m > 16 prefill: 8 query tokens x 4 Q heads = 32 rows per CTA.
 // Grid: dim3(8, (m + 7) / 8, n_splits), Block: 128 (d = 0..127).
 __global__ void muse_attn_global_batch_split_k(const float *q_in, MuseAttnState st, const MuseKvRow2 *batch_k,

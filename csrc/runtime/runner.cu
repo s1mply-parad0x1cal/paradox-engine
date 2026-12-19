@@ -709,6 +709,7 @@ struct Runtime {
     }
 
     void sync_slice(bool is_prefill, bool do_yield = true) {
+        auto wait = muse_trace ? Clock::now() : Clock::time_point{};
         CU(pdx::backend::stream_sync(stream));
         auto now = Clock::now();
         double ms = std::chrono::duration<double, std::milli>(now - coexist.last_sync).count();
@@ -729,6 +730,11 @@ struct Runtime {
 #endif
         }
         coexist.last_sync = Clock::now();
+        if (muse_trace) {
+            muse_trace->sync_ms += MuseTrace::elapsed(wait, now);
+            muse_trace->yield_ms += MuseTrace::elapsed(now, coexist.last_sync);
+            muse_mark("pacing");
+        }
     }
 
     void reset() {
@@ -1145,6 +1151,7 @@ struct Runtime {
     }
 
 #include "runner_v2.inc"
+#include "muse_trace.inc"
 #include "runner_muse.inc"
 
     void step(int k, bool hot, int maxpos, bool allow_sync = false) {
@@ -1432,8 +1439,11 @@ struct Runtime {
                     chunk_vis_slices.push_back({ov.lo - p, cnt, vis_stage + dev_off});
                     dev_off += elems;
                 }
+                vision_engine.trace.begin(pdx::vision::VisionTrace::Upload, stream);
                 CU(pdx::backend::memcpy_h2d_async(vis_stage, host_vis_stage.data(),
                                                   need_vis_elems * sizeof(uint16_t), stream));
+                vision_engine.trace.end(stream);
+                vision_engine.trace.h2d_bytes += need_vis_elems * sizeof(uint16_t);
                 h2d += need_vis_elems * sizeof(uint16_t);
             }
 
@@ -1610,8 +1620,11 @@ struct Runtime {
                     chunk_vis_slices.push_back({ov.lo - p, cnt, vis_stage + dev_off});
                     dev_off += elems;
                 }
+                vision_engine.trace.begin(pdx::vision::VisionTrace::Upload, stream);
                 CU(pdx::backend::memcpy_h2d_async(vis_stage, host_vis_stage.data(),
                                                   need_vis_elems * sizeof(uint16_t), stream));
+                vision_engine.trace.end(stream);
+                vision_engine.trace.h2d_bytes += need_vis_elems * sizeof(uint16_t);
                 h2d += need_vis_elems * sizeof(uint16_t);
             }
 
@@ -1723,7 +1736,7 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
     }
 }
 
-Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared = false) {
+Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared = false, Clock::time_point *first_token = nullptr) {
     r.validate_speculative_mode(k, hot);
     const int max_k = r.is_muse_dflash ? 15 : 8;
     require(!prompt.empty() && length > 0 && k >= 0 && k <= max_k, "invalid generation shape");
@@ -1784,6 +1797,7 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
                 r.coexist.max_slice_ms = std::max(r.coexist.max_slice_ms, ms);
             }
             r.coexist.last_sync = Clock::now();
+            if (first_token && steps == 0) *first_token = Clock::now();
             for (int j = 0; j < mv.count && int(tokens.size()) < length; j++)
                 tokens.push_back(mv.ids[j]);
             total += mv.count;
@@ -1825,6 +1839,7 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
             r.d2h += sizeof(v);
             require(v.count >= 1 && v.count <= k + 1, "invalid verifier receipt");
         }
+        if (first_token && steps == 0) *first_token = Clock::now();
         for (int j = 0; j < v.count && int(tokens.size()) < length; j++)
             tokens.push_back(v.ids[j]);
         total += v.count;
@@ -1886,6 +1901,12 @@ struct Prefix {
             muse_ext_host.assign(ext_bytes, 0);
         }
         copy(true);
+    }
+    bool can_restore(int current) const {
+        // The checkpoint holds the first 16 overwritten rows only. Older
+        // slots survive in place until their own ring wraps.
+        return current - position <= 16 ||
+               (current <= r.RING && (!r.is_muse_dflash || current <= muse::kSwaWindow));
     }
     void copy_muse(bool save) {
         size_t at = r.muse_ckpt_off;
@@ -2906,6 +2927,8 @@ static Tokens read_i32_tokens(const string &path, int vocab_size) {
     return tokens;
 }
 
+#include "muse_audit.inc"
+
 static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
     require(r.has_vision, "vision-eval requires --vision PATH.pdxv");
     require(pargc >= 4, "vision-eval requires subcommand (vit-dump|mm-score|mm-generate)");
@@ -2965,7 +2988,9 @@ static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
     } else if (sub == "mm-generate") {
         require(pargc == 10, "vision-eval mm-generate TOKENS.i32 IMAGE_SPEC SPAN_START LENGTH K full|hot");
         Tokens tokens = read_i32_tokens(pargv[4], r.S.vocab_size);
+        auto start = Clock::now();
         auto img = load_image_or_raw(pargv[5]);
+        auto loaded = Clock::now();
         int span_start = std::stoi(pargv[6]);
         int length = std::stoi(pargv[7]);
         int k = std::stoi(pargv[8]);
@@ -2973,6 +2998,7 @@ static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
         require(dm == "hot" || dm == "full", "unknown draft mode");
         int n_out = 0, gh = 0, gw = 0;
         auto bf16 = r.vision_engine.encode_rgb_bf16(img, n_out, &gh, &gw);
+        auto encoded = Clock::now();
         int pos = int(tokens.size()) - 1;
         require(pos >= span_start + n_out, "prompt too short for visual span");
         Tokens pref_toks(tokens.begin(), tokens.begin() + pos);
@@ -2984,7 +3010,15 @@ static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
         if (r.is_muse_dflash)
             r.muse_df_ctx_synced = false;
         CU(pdx::backend::stream_sync(r.stream));
-        generate(r, tokens, length, k, dm == "hot", false, true);
+        auto decoded = Clock::now(), first = decoded;
+        r.vision_engine.trace.upload_end();
+        generate(r, tokens, length, k, dm == "hot", false, true, &first);
+        if (r.vision_engine.trace.enabled) {
+            auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+            auto end = Clock::now();
+            std::fprintf(stderr, R"(PDX_MM {"image_decode_ms":%.6f,"vit_wall_ms":%.6f,"trunk_wall_ms":%.6f,"ttft_ms":%.6f,"decode_ms":%.6f,"request_wall_ms":%.6f})" "\n",
+                         ms(start, loaded), ms(loaded, encoded), ms(encoded, decoded), ms(start, first), ms(decoded, end), ms(start, end));
+        }
     } else {
         require(false, "unknown vision-eval subcommand");
     }
@@ -3242,6 +3276,14 @@ int main(int argc, char **argv) try {
             int from = pargc == 7 ? std::stoi(pargv[5]) : 0, end = pargc == 7 ? std::stoi(pargv[6]) : 64;
             require(from >= 0 && from < end && end <= 64, "invalid panel range");
             score(r, panel(pargv[3], r.S.vocab_size), pargv[4], from, end);
+        } else if (mode == "muse-trace") {
+            muse_trace_run(r, pargc, pargv);
+        } else if (mode == "muse-projections") {
+            muse_trace_projections(r);
+        } else if (mode == "muse-cache-parity") {
+            muse_cache_parity(r, pargc, pargv);
+        } else if (mode == "muse-cache-isolate") {
+            muse_cache_isolate(r, pargc, pargv);
         } else if (mode == "prefill-parity") {
             require(pargc == 4 || pargc == 5, "prefill-parity TOKENS.i32 [OUT_LOGITS.f32]");
             require(r.is_muse_dflash, "prefill-parity requires Muse DFlash model");

@@ -329,9 +329,7 @@ class ServingEngine final : public server::Engine {
         };
 
         int cached = 0;
-        const bool ring_ok = (cur_ring_pos <= r.RING) || (cur_ring_pos - checkpoint.position <= 16);
-        const bool swa_ok = !r.is_muse_dflash || (cur_ring_pos <= muse::kSwaWindow) || (cur_ring_pos - checkpoint.position <= 16);
-        if (valid && ring_ok && swa_ok && int(saved.size()) <= boundary &&
+        if (valid && checkpoint.can_restore(cur_ring_pos) && int(saved.size()) <= boundary &&
             std::equal(saved.begin(), saved.end(), prompt.begin()) &&
             visuals_prefix_match(int(saved.size()))) {
             checkpoint.copy(false);
@@ -380,6 +378,7 @@ class ServingEngine final : public server::Engine {
             stats.vit_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - vit_t0).count();
         }
 
+        auto trunk_start = Clock::now();
         int pos = cached;
         try {
         if (images.empty()) {
@@ -451,6 +450,10 @@ class ServingEngine final : public server::Engine {
         }
         r.h2d = r.d2h = 0;
         r.coexist.last_sync = Clock::now();
+        if (!images.empty() && r.vision_engine.trace.enabled) {
+            stats.trunk_wall_ms = pdx::vision::VisionTrace::since(trunk_start);
+            r.vision_engine.trace.upload_end();
+        }
         stats.cached_tokens = cached;
         return stats;
     }

@@ -5,6 +5,7 @@
 #include "pdx_v2_kernels.cuh"
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -587,13 +588,19 @@ __global__ void vis_copy_f32_slice_k(const float *src_chunk, float *dst_all, int
 // Shared-memory tiled FlashAttention-2 in FP32 (BQ=32, BK=16, Block=256, 0 warp intrinsics).
 // Grid: dim3((chunk_rows + 31) / 32, nh), Block: 256. Handles hd up to 128.
 // Uses CTA-wide binary search on monotonically non-decreasing win_id[] when window-masked.
+template<int Dim = 0>
 __global__ void vis_flash_attn_k(
     const float *Q_chunk, const float *K_tile, const float *V_tile,
     const int32_t *win_id, float *ctx_chunk, float *m_buf, float *l_buf,
     int chunk_off, int chunk_rows, int k_off, int k_len, bool is_first_k, bool is_last_k,
-    int nh, int n_kv_heads, int hd, float scale) {
-    __shared__ alignas(16) float Qs[32][128];
-    __shared__ alignas(16) float KV[16][128];
+    int nh, int n_kv_heads, int runtime_hd, float scale) {
+    constexpr int stride = Dim ? Dim : 128;
+    const int hd = Dim ? Dim : runtime_hd;
+    // Adjacent lanes read different K rows at the same dimension. An odd
+    // float4 pitch distributes them over LDS banks. Preserve the original
+    // reduction order and the generic path for arbitrary head widths.
+    __shared__ alignas(16) float Qs[32][stride];
+    __shared__ alignas(16) float KV[16][Dim ? Dim + 4 : stride];
     __shared__ float Ps[32][17];
     __shared__ float s_m[32];
     __shared__ float s_l[32];
@@ -612,7 +619,7 @@ __global__ void vis_flash_attn_k(
     const int q_grp = tid >> 5;    // 0..7 -> rows q_grp*4 + 0..3
     const int d_base = col4 * 4;
 
-    // Load Qs[32][128] cooperatively (4 rows per q_grp, 4 dims per thread)
+    // Load Qs[32][stride] cooperatively (4 rows per q_grp, 4 dims per thread)
     #pragma unroll
     for (int u = 0; u < 4; ++u) {
         const int r = q_grp * 4 + u;
@@ -625,7 +632,7 @@ __global__ void vis_flash_attn_k(
             if (d_base + 2 < hd) qv.z = qp[2];
             if (d_base + 3 < hd) qv.w = qp[3];
         }
-        *reinterpret_cast<float4 *>(&Qs[r][d_base]) = qv;
+        if (d_base < stride) *reinterpret_cast<float4 *>(&Qs[r][d_base]) = qv;
     }
 
     float4 o[4];
@@ -703,7 +710,7 @@ __global__ void vis_flash_attn_k(
 
     #pragma unroll 1
     for (int kb = kt_beg; kb < kt_end; kb += 16) {
-        // 1. Load K_tile[kb..kb+15] into KV[16][128]
+        // 1. Load K_tile[kb..kb+15] into KV[16][Dim ? Dim + 4 : stride]
         #pragma unroll
         for (int s = 0; s < 2; ++s) {
             const int kr = ld_kr + s * 8;
@@ -716,7 +723,7 @@ __global__ void vis_flash_attn_k(
                 if (ld_kd + 2 < hd) kv.z = kp[2];
                 if (ld_kd + 3 < hd) kv.w = kp[3];
             }
-            *reinterpret_cast<float4 *>(&KV[kr][ld_kd]) = kv;
+            if (ld_kd < stride) *reinterpret_cast<float4 *>(&KV[kr][ld_kd]) = kv;
         }
         if (tid < 16) {
             const int gk = kb + tid;
@@ -789,7 +796,7 @@ __global__ void vis_flash_attn_k(
                 if (ld_kd + 2 < hd) vv.z = vp[2];
                 if (ld_kd + 3 < hd) vv.w = vp[3];
             }
-            *reinterpret_cast<float4 *>(&KV[vr][ld_kd]) = vv;
+            if (ld_kd < stride) *reinterpret_cast<float4 *>(&KV[vr][ld_kd]) = vv;
         }
         __syncthreads();
 
@@ -839,6 +846,21 @@ __global__ void vis_flash_attn_k(
         m_buf[qr * nh + h] = s_m[tid];
         l_buf[qr * nh + h] = s_l[tid];
     }
+}
+
+// Only specialize aligned checkpoint layouts. The generic fallback also
+// covers non-multiple-of-four dimensions and Gemma.
+static inline void vis_tiled_attention(
+    const float *q, const float *k, const float *v, const int32_t *windows,
+    float *out, float *maxima, float *denoms, int c0, int cn, int k0, int kn,
+    bool first, bool last, int heads, int hd, float scale, vis_stream_t stream) {
+    auto launch = [&]<int Dim>() {
+        vis_flash_attn_k<Dim><<<dim3((cn + 31) / 32, heads), 256, 0, stream>>>(
+            q, k, v, windows, out, maxima, denoms, c0, cn, k0, kn, first, last, heads, heads, hd, scale);
+    };
+    if (hd == 72) launch.template operator()<72>();
+    else if (hd == 96) launch.template operator()<96>();
+    else launch.template operator()<0>();
 }
 
 // Gemma4 PatchEmbedder + PosTable (RGB CHW [3, H, W] -> x[n_p, H])
@@ -1062,6 +1084,8 @@ __global__ void vis_pixel_shuffle_pe_k(
 // Host Engine + Cross-Device (--vision-device) Pipe Bridge
 // ---------------------------------------------------------------------------
 
+#include "vision_trace.inc"
+
 class VisionEngine {
   public:
     VisionEngine() = default;
@@ -1072,7 +1096,7 @@ class VisionEngine {
     void reset() {
         if (worker_pid_ > 0) {
             uint32_t quit_cmd = 0xFFFFFFFFu;
-            (void)write(pipe_w_, &quit_cmd, sizeof(quit_cmd));
+            (void)write_exact(pipe_w_, &quit_cmd, sizeof(quit_cmd));
             close(pipe_w_);
             close(pipe_r_);
             int st = 0;
@@ -1091,6 +1115,7 @@ class VisionEngine {
         is_worker_ = false;
     }
 
+    VisionTrace trace;
     bool is_active() const { return active_; }
     bool is_cross_device() const { return worker_pid_ > 0; }
     bool has_local_arena() const { return arena_ != nullptr; }
@@ -1362,6 +1387,8 @@ class VisionEngine {
             encode_via_worker_into(img, dst, n_out, grid_h_out, grid_w_out);
             return;
         }
+        trace.image_start();
+        auto start = VisionTrace::Clock::now();
         int oh = 0, ow = 0;
         pdx::image::preprocess_image_chw_view_into(img, mapped_->meta, oh, ow, resample_stage_, chw_stage_);
         const auto &pp = mapped_->meta.preprocessor;
@@ -1370,7 +1397,10 @@ class VisionEngine {
             : std::max(1, pp.patch_size * pp.merge_size);
         if (grid_h_out) *grid_h_out = oh / factor;
         if (grid_w_out) *grid_w_out = ow / factor;
+        double resize = VisionTrace::since(start);
+        auto encode = VisionTrace::Clock::now();
         encode_chw_stage_on_gpu(chw_stage_.size(), oh, ow, dst, n_out);
+        if (trace.enabled) trace.image_end(resize, VisionTrace::since(encode), dst.size() * sizeof(uint16_t));
     }
 
     // Encode raw RGB bytes into [n_out, d_model] BF16 visual embeddings on host
@@ -1613,11 +1643,14 @@ class VisionEngine {
     void encode_via_worker_into(pdx::image::RgbImageView img, std::vector<uint16_t> &dst, int &n_out,
                                 int *grid_h_out = nullptr, int *grid_w_out = nullptr) {
         uint32_t hdr[3]{uint32_t(img.width), uint32_t(img.height), uint32_t(img.size)};
+        auto send = VisionTrace::Clock::now();
         if (!write_exact(pipe_w_, hdr, sizeof(hdr)) || (img.size > 0 && !write_exact(pipe_w_, img.data, img.size)))
             throw std::runtime_error("failed writing image to --vision-device worker");
+        double send_ms = VisionTrace::since(send);
         uint32_t resp[4]{};
         if (!read_exact(pipe_r_, resp, sizeof(resp)) || int32_t(resp[0]) != 0)
             throw std::runtime_error("--vision-device worker returned encoding error");
+        auto receive = VisionTrace::Clock::now();
         n_out = int(resp[1]);
         if (grid_h_out) *grid_h_out = int(resp[2]);
         if (grid_w_out) *grid_w_out = int(resp[3]);
@@ -1625,6 +1658,9 @@ class VisionEngine {
         dst.resize(size_t(n_out) * size_t(dm));
         if (!dst.empty() && !read_exact(pipe_r_, dst.data(), dst.size() * sizeof(uint16_t)))
             throw std::runtime_error("truncated embedding response from --vision-device worker");
+        if (trace.enabled)
+            std::fprintf(stderr, R"(PDX_IPC {"rgb_bytes":%zu,"bf16_bytes":%zu,"write_ms":%.6f,"read_ms":%.6f})" "\n",
+                         img.size, dst.size() * sizeof(uint16_t), send_ms, VisionTrace::since(receive));
     }
 
     void build_entry_map() {
@@ -1660,6 +1696,8 @@ class VisionEngine {
     void linear_tiled(
         const float *X, float *Out, int M, int K_act, const pdx::PdxvTensorDesc &w_desc,
         const pdx::PdxvTensorDesc *bias_desc, float *dequant_f32, int out_stride, int act_mode = 0) {
+        if (!trace.merger)
+            trace.begin(trace.kv ? VisionTrace::KV : VisionTrace::Linear, stream_);
         const int rows = w_desc.rows;
         const int c_pad = ((w_desc.cols + 127) / 128) * 128;
         const int blocks = c_pad / 128;
@@ -1692,6 +1730,7 @@ class VisionEngine {
             vis_matmul_f32w_tile_k<<<grid, blk, 0, stream_>>>(
                 X, dequant_f32, b_ptr, b_f16, Out, M, K_act, c_pad, r0, cur_r, out_stride, act_mode);
         }
+        if (!trace.merger) trace.end(stream_);
     }
 
     const float *transform_for_weight(const pdx::PdxvTensorDesc &w) const {
@@ -1872,6 +1911,9 @@ class VisionEngine {
         const bool multi_tile = plan.multi_tile;
         const bool ln1_is_q8 = plan.ln1_is_q8;
         deq_rows_ = deq_rows;
+        trace.rows = n_tok;
+        trace.tile = kv_tile;
+        trace.chunk = chunk_sz;
 
         float *dequant_f32 = reinterpret_cast<float *>(bump(size_t(deq_rows) * max_cols_pad * sizeof(float)));
 
@@ -1955,10 +1997,13 @@ class VisionEngine {
                 d_out_f32, d_out_bf16, int(n_el));
             if (n_el > bf16_stage_.size())
                 bf16_stage_.assign(n_el, 0);
+            if (trace.merger) trace.end(stream_);
             vis_sync(stream_);
+            auto copy_start = VisionTrace::Clock::now();
             vis_d2h(bf16_stage_.data(), d_out_bf16, n_el * sizeof(uint16_t));
             std::memcpy(dst.data() + size_t(row_off) * size_t(m.d_model),
                         bf16_stage_.data(), n_el * sizeof(uint16_t));
+            trace.d2h_ms += VisionTrace::since(copy_start);
         };
 
         if (m.vision_operator == "GEMMA4_BIDIR_VIT") {
@@ -2085,6 +2130,8 @@ class VisionEngine {
 
                 snapshot_ln1(n1w, &n1b, true);
                 auto compute_kv_tile_qwen = [&](int k0, int kn_tot) {
+                    trace.kv_rows += kn_tot;
+                    trace.kv = true;
                     for (int s0 = 0; s0 < kn_tot; s0 += chunk_sz) {
                         int sn = std::min(chunk_sz, kn_tot - s0);
                         const float *h_in = get_ln1_rows(k0 + s0, sn, n1w, &n1b, true);
@@ -2092,6 +2139,7 @@ class VisionEngine {
                         vis_scatter_qkv_qwen_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_q_chunk, s0, sn, H, d_K, d_V);
                         vis_rope_2d_k<<<dim3(sn, m.num_heads), 64, 0, stream_>>>(d_K + size_t(s0) * H, d_pa, d_pb, d_inv_freq, k0 + s0, m.num_heads, m.head_dim, 1);
                     }
+                    trace.kv = false;
                 };
 
                 int loaded_k0 = -1;
@@ -2121,10 +2169,12 @@ class VisionEngine {
                             compute_kv_tile_qwen(k0, kn_tot);
                             loaded_k0 = k0;
                         }
-                        vis_flash_attn_k<<<dim3((cn + 31) / 32, m.num_heads), 256, 0, stream_>>>(
+                        trace.begin(VisionTrace::Attention, stream_);
+                        vis_tiled_attention(
                             d_kv_tmp, d_K, d_V, nullptr, d_ctx_acc, d_m_buf, d_l_buf,
                             c0, cn, k0, kn_tot, ti == 0, ti + 1 == n_act,
-                            m.num_heads, m.num_heads, m.head_dim, attn_scale);
+                            m.num_heads, m.head_dim, attn_scale, stream_);
+                        trace.end(stream_);
                     }
                     linear_tiled(d_ctx_acc, d_h_chunk, cn, H, projw, &projb, dequant_f32, H);
                     vis_add_resid_chunk_k<<<(cn * H + 255) / 256, 256, 0, stream_>>>(d_x, d_h_chunk, c0, cn, H);
@@ -2137,6 +2187,7 @@ class VisionEngine {
                     vis_add_resid_chunk_k<<<(cn * H + 255) / 256, 256, 0, stream_>>>(d_x, d_kv_tmp, c0, cn, H);
                 }
                 vis_sync(stream_);
+                trace.drain();
             }
 
             const auto &mnw = find(vp + "merger.norm.weight");
@@ -2149,7 +2200,9 @@ class VisionEngine {
             n_out = n_tok / (ms * ms);
             dst.resize(size_t(n_out) * size_t(m.d_model));
             const int out_chunk = std::max(1, (chunk_sz / (ms * ms)));
+            trace.merger = true;
             for (int o0 = 0; o0 < n_out; o0 += out_chunk) {
+                trace.begin(VisionTrace::Merger, stream_);
                 int on = std::min(out_chunk, n_out - o0);
                 int tok0 = o0 * (ms * ms);
                 int tokn = on * (ms * ms);
@@ -2195,6 +2248,8 @@ class VisionEngine {
 
                 snapshot_ln1(n1w, &n1b, true);
                 auto compute_kv_tile_pe = [&](int k0, int kn_tot) {
+                    trace.kv_rows += kn_tot;
+                    trace.kv = true;
                     for (int s0 = 0; s0 < kn_tot; s0 += chunk_sz) {
                         int sn = std::min(chunk_sz, kn_tot - s0);
                         const float *h_in = get_ln1_rows(k0 + s0, sn, n1w, &n1b, true);
@@ -2205,6 +2260,7 @@ class VisionEngine {
                         linear_tiled(h_in, d_kv_tmp, sn, H, vw, &vb, dequant_f32, H);
                         vis_copy_f32_slice_k<<<(sn * H + 255) / 256, 256, 0, stream_>>>(d_kv_tmp, d_V, s0, sn, H);
                     }
+                    trace.kv = false;
                 };
 
                 int loaded_k0 = -1;
@@ -2239,10 +2295,12 @@ class VisionEngine {
                             compute_kv_tile_pe(k0, kn_tot);
                             loaded_k0 = k0;
                         }
-                        vis_flash_attn_k<<<dim3((cn + 31) / 32, m.num_heads), 256, 0, stream_>>>(
+                        trace.begin(VisionTrace::Attention, stream_);
+                        vis_tiled_attention(
                             d_q_chunk, d_K, d_V, is_global ? nullptr : d_win, d_ctx_acc, d_m_buf, d_l_buf,
                             c0, cn, k0, kn_tot, ti == 0, ti + 1 == n_act,
-                            m.num_heads, m.num_heads, m.head_dim, attn_scale);
+                            m.num_heads, m.head_dim, attn_scale, stream_);
+                        trace.end(stream_);
                     }
                     linear_tiled(d_ctx_acc, d_h_chunk, cn, H, ow_w, &ob, dequant_f32, H);
                     vis_add_resid_chunk_k<<<(cn * H + 255) / 256, 256, 0, stream_>>>(d_x, d_h_chunk, c0, cn, H);
@@ -2256,6 +2314,7 @@ class VisionEngine {
                     vis_add_resid_chunk_k<<<(cn * H + 255) / 256, 256, 0, stream_>>>(d_x, d_kv_tmp, c0, cn, H);
                 }
                 vis_sync(stream_);
+                trace.drain();
             }
 
             const auto &lnpost_w = find(vp + "ln_post.weight");
@@ -2274,7 +2333,9 @@ class VisionEngine {
             const int flat_dim = H * ds * ds; // 6144
             const int out_chunk = std::max(1, std::min({n_out, chunk_sz, 288}));
             dst.resize(size_t(n_out) * size_t(m.d_model));
+            trace.merger = true;
             for (int o0 = 0; o0 < n_out; o0 += out_chunk) {
+                trace.begin(VisionTrace::Merger, stream_);
                 int on = std::min(out_chunk, n_out - o0);
                 vis_pixel_shuffle_pe_k<<<on, 256, 0, stream_>>>(d_x, d_inv, d_mlp_a, o0, on, gh, gw, ds, H);
                 linear_tiled(d_mlp_a, d_q_chunk, on, flat_dim, a1w, nullptr, dequant_f32, 4096, 1);

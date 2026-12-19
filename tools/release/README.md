@@ -23,34 +23,58 @@ All four panels are parameterized (positional arguments `[PANEL_QWEN4] [PANEL_MU
 | `panel_qwen4.bin` | `.p0-cache/v0.5/panel_64x256.bin` | `06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45` |
 | `panel_muse.bin` | `.p0-cache/v0.8/panel_64x256.bin` | `052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d` |
 
-From a fresh checkout without untracked panels, extract all four from a published probe kit and pass them in:
+For v0.8.2, extract all four panels from a published probe kit and pass them
+to the build as external inputs. The older kit name includes `linux-x86_64`.
+Run these Bash commands from the repository root with the GitHub CLI installed.
 
-```sh
-gh release download v0.8.0 --repo s1mply-parad0x1cal/paradox-engine \
-  --pattern paradox-probe-v0.2.7-v0.8.0-linux-x86_64-rocm.tar.gz
+```bash
+set -euo pipefail
+inputs=$(mktemp -d)
+kit=paradox-probe-v0.2.7-v0.8.1-linux-x86_64-rocm.tar.gz
+gh release download v0.8.1 --repo s1mply-parad0x1cal/paradox-engine \
+  --pattern "$kit" --dir "$inputs"
 for p in panel_9b.bin panel_27b.bin panel_qwen4.bin panel_muse.bin; do
-  tar -xOf paradox-probe-v0.2.7-v0.8.0-linux-x86_64-rocm.tar.gz \
-    "paradox-probe-v0.2.7-rocm/panels/$p" > "$p"
+  tar -xOf "$inputs/$kit" "paradox-probe-v0.2.7-rocm/panels/$p" > "$inputs/$p"
 done
-RELEASE_JOBS=4 tools/release/build_release_tarballs.sh v0.8.1 build/lts-release \
-  panel_qwen4.bin panel_muse.bin panel_9b.bin panel_27b.bin
-(cd build/lts-release && sha256sum --strict -c SHA256SUMS)
+panels=("$inputs/panel_qwen4.bin" "$inputs/panel_muse.bin" "$inputs/panel_9b.bin" "$inputs/panel_27b.bin")
+VERIFY_PANELS_ONLY=1 tools/release/build_release_tarballs.sh v0.8.2 "$inputs" "${panels[@]}"
 ```
 
-To verify all 4 panel SHA-256 digests without invoking Docker:
+The panel check runs without Docker. To compile, export a clean source tree.
+Use the public build commit and epoch from the release evidence for an exact
+repeat. For a new local build the defaults below use the current commit.
+CUDA line information can include source timestamps, so the export and
+packaging steps use the same epoch.
 
-```sh
-VERIFY_PANELS_ONLY=1 tools/release/build_release_tarballs.sh v0.8.1 /tmp/unused \
-  panel_qwen4.bin panel_muse.bin panel_9b.bin panel_27b.bin
+```bash
+ref=${BUILD_REF:-HEAD}
+epoch=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct "$ref")}
+src=$(mktemp -d)
+out=$(mktemp -d)
+git archive --format=tar --mtime="@$epoch" "$ref" | tar -xf - -C "$src"
+SOURCE_DATE_EPOCH="$epoch" RELEASE_JOBS=4 \
+  "$src/tools/release/build_release_tarballs.sh" v0.8.2 "$out" "${panels[@]}"
+(cd "$out" && sha256sum --strict --check SHA256SUMS)
+printf 'Verified release archives in %s\n' "$out"
 ```
+
+Each backend produces an engine and a probe kit for Linux x86-64.
+
+| Backend | Engine | Probe kit |
+|---|---|---|
+| CUDA | `paradox-engine-v0.8.2-cuda.tar.gz` | `paradox-probe-v0.2.7-v0.8.2-cuda.tar.gz` |
+| ROCm | `paradox-engine-v0.8.2-rocm.tar.gz` | `paradox-probe-v0.2.7-v0.8.2-rocm.tar.gz` |
 
 The engine archives retain `bin/<backend>-<arch>/paradox-run`. Probe kits also
 include `paradox-primitives`, the probe CLI and the four panels. Each staged
 tree must pass the ELF audit before packaging. Its `elf-portability.json`
 lists the dynamic dependencies and symbol versions for every ELF. Release mode
-enforces `GLIBC_2.35` and `GLIBCXX_3.4.30`. The Radeon executables require a
+enforces `GLIBC_2.34` and `GLIBCXX_3.4.30` ceilings. The Radeon executables require a
 compatible host-provided HIP runtime exposing `libamdhip64.so.7`.
 
+The host, CUDA and HIP compilers treat warnings as errors. CUDA disables the
+legacy target deprecation warning to retain Pascal support. HIP linker occupancy
+advisories are separate from compiler warnings and spill checks.
 CUDA compilation uses stable intermediate filenames and a stable seed per
 object. Archive order, ownership and timestamps are normalized. `SOURCE_DATE_EPOCH`
 defaults to the checkout's HEAD commit time. Use the same source tree, panels,

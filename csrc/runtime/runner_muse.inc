@@ -41,6 +41,19 @@ bool muse_df_ctx_synced = false;
 int muse_tap_slots[8]{};
 int muse_num_taps = 0;
 
+// Host-only, CLI replay diagnostics. These are never set by the serving path.
+struct MuseAudit {
+    static constexpr int rows = 104;
+    bool legacy_splits = false;
+    bool serial_k = false;
+    int pos = 0;
+    float *raw = nullptr;
+    float *ctx = nullptr;
+    U16 *res = nullptr;
+    float *scores = nullptr;
+};
+MuseAudit *muse_audit = nullptr;
+
 size_t muse_tail_cap = 0;
 size_t muse_stage_off = 0;
 size_t muse_ckpt_off = 0;
@@ -79,10 +92,6 @@ void init_muse(const MappedPdxImage &image) {
         tail_at += bytes;
         return p;
     };
-    auto tail_alloc = [&](size_t bytes, size_t align = 256) -> uint8_t * {
-        return tail_alloc_named("muse_tail_item", "HYBRID_STATE", bytes, align);
-    };
-
     const size_t diag_start_off = muse_tail_base_off + tail_at;
     for (const auto &e : tensors) {
         by_name[e.name] = &e;
@@ -283,7 +292,7 @@ void muse_project(Group g, int m, float *out, const float *raw, size_t ws_off) {
     while (p.split < profile.projection.split_k_max && groups * p.split < goal &&
            p.blocks % (2 * p.split) == 0)
         p.split *= 2;
-    if (p.split > 1 && size_t(m) * p.rows * p.blocks * 4 > (8ull << 20))
+    if ((muse_audit && muse_audit->serial_k) || (p.split > 1 && size_t(m) * p.rows * p.blocks * 4 > (8ull << 20)))
         p.split = 1;
     Geometry cfg{};
     CU(ops.configure_projection(p, m, cfg));
@@ -308,7 +317,7 @@ void muse_project_q8(Group g, int m, float *out, int *pre_x, float *pre_dx, size
     while (p.split < profile.projection.split_k_max && groups * p.split < goal &&
            p.blocks % (2 * p.split) == 0)
         p.split *= 2;
-    if (p.split > 1 && size_t(m) * p.rows * p.blocks * 4 > (8ull << 20))
+    if ((muse_audit && muse_audit->serial_k) || (p.split > 1 && size_t(m) * p.rows * p.blocks * 4 > (8ull << 20)))
         p.split = 1;
     Geometry cfg{};
     CU(ops.configure_projection(p, m, cfg));
@@ -335,7 +344,9 @@ void muse_df_commit_taps(const U16 *taps_bf16, int count, int fixed_pos) {
     {
         size_t loff = off;
         float *enc_raw = muse_ws<float>(loff, size_t(count) * H);
+        muse_mark("df_commit");
         muse_project(muse_df_enc_fc, count, enc_raw, taps_f32, loff);
+        muse_mark("encoder_fc");
         muse::muse_f32_to_bf16_k<<<(size_t(count) * H + 255) / 256, 256, 0, stream>>>(enc_raw, enc_bf16, count * H);
     }
     float *enc_norm_f32 = muse_ws<float>(off, size_t(count) * H);
@@ -375,7 +386,9 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
         // 1. Attention block
         muse::muse_rmsnorm_1p_k<<<m, 256, 0, stream>>>(res_bf16, ml.in_norm, norm_in, muse::kPreEps, H);
         float *raw_qkv = muse_ws<float>(off, size_t(m) * 8704);
+        muse_mark("trunk_other");
         muse_project(ml.attn_in, m, raw_qkv, norm_in, off);
+        muse_mark("qkv");
 
         muse::MuseKvRow2 *bk = tentative ? (muse_tent_k + size_t(l) * 16) : muse_pref_k;
         muse::MuseKvRow2 *bv = tentative ? (muse_tent_v + size_t(l) * 16) : muse_pref_v;
@@ -383,10 +396,21 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
         muse::muse_trunk_prep_qkv_k<<<dim3(36, m), 128, 0, stream>>>(
             raw_qkv, v2_cursor, fixed_pos, ml.is_swa, q_buf, bk, bv);
 
-        int n_splits = (m <= 16) ? 16 : 8;
+        // M must not change the softmax reduction tree. Otherwise a prefix
+        // boundary can flip the rounded BF16 context, even with identical KV.
+        // Allocate the output first so the partials can be reclaimed before o_proj.
+        const int n_splits = (muse_audit && muse_audit->legacy_splits && m > 16) ? 8 : 16;
+        float *ctx_out = muse_ws<float>(off, size_t(m) * 4096);
+        const size_t partials = off;
         float *part_m = muse_ws<float>(off, size_t(m) * 32 * n_splits);
         float *part_l = muse_ws<float>(off, size_t(m) * 32 * n_splits);
         float *part_o = muse_ws<float>(off, size_t(m) * 32 * n_splits * 128);
+#ifdef PARADOX_BACKEND_HIP
+        if (!ml.is_swa && (m == 1 || m == 5) && RING == 65536 && pdx::compiled_arch_str() == "gfx1030") {
+            muse::muse_global_wave32_k<<<dim3(8, m, n_splits), 32, 0, stream>>>(
+                q_buf, muse_attn_host[l], bk, bv, v2_cursor, fixed_pos, part_m, part_l, part_o);
+        } else
+#endif
         if (!ml.is_swa && m > 16) {
             muse::muse_attn_global_batch_split_k<<<dim3(8, (m + 7) / 8, n_splits), 128, 0, stream>>>(
                 q_buf, muse_attn_host[l], bk, bv, v2_cursor, fixed_pos, m, part_m, part_l, part_o, n_splits);
@@ -395,8 +419,16 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
                 q_buf, muse_attn_host[l], bk, bv, v2_cursor, fixed_pos, m, part_m, part_l, part_o, n_splits);
         }
 
-        float *ctx_out = muse_ws<float>(off, size_t(m) * 4096);
+        off = partials;
         muse::muse_attn_reduce_gate_k<<<dim3(32, m), 128, 0, stream>>>(part_m, part_l, part_o, raw_qkv, ctx_out, n_splits);
+
+        if (muse_audit && muse_audit->raw) {
+            size_t row = size_t(l) * MuseAudit::rows + muse_audit->pos;
+            CU(pdx::backend::memcpy_d2h_async(muse_audit->raw + row * 8704, raw_qkv,
+                                               size_t(m) * 8704 * sizeof(float), stream));
+            CU(pdx::backend::memcpy_d2h_async(muse_audit->ctx + row * 4096, ctx_out,
+                                               size_t(m) * 4096 * sizeof(float), stream));
+        }
 
         if (!tentative) {
             // Immediate ring commit after attention using pref_k/v (no overwrite during causal reads!)
@@ -405,7 +437,9 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
         }
 
         float *attn_proj = muse_ws<float>(off, size_t(m) * H);
+        muse_mark(ml.is_swa ? "swa" : "global");
         muse_project(ml.attn_out, m, attn_proj, ctx_out, off);
+        muse_mark("out");
         muse::muse_postnorm_res_1p_k<<<m, 256, 0, stream>>>(res_bf16, attn_proj, ml.post_attn_norm, muse::kPostEps, H);
 
         // 2. Dense SwiGLU MLP block
@@ -414,17 +448,26 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
         muse::muse_rmsnorm_1p_k<<<m, 256, 0, stream>>>(res_bf16, ml.pre_ffn_norm, norm_in, muse::kPreEps, H);
         {
             float *gu = muse_ws<float>(off, size_t(m) * (2 * muse::kInter));
+            muse_mark("trunk_other");
             muse_project(ml.mlp_gu, m, gu, norm_in, off);
+            muse_mark("gate_up");
             int *dn_q8 = muse_ws<int>(off, size_t(m) * (muse::kInter / 128) * 32);
             float *dn_dx = muse_ws<float>(off, size_t(m) * (muse::kInter / 128));
             int qpt = muse::kInter / 4;
             muse::muse_swiglu_q8_k<<<(size_t(m) * qpt + 255) / 256, 256, 0, stream>>>(
                 gu, ml.mlp_dn.diag, dn_q8, dn_dx, m, muse::kInter);
             float *mlp_out = muse_ws<float>(off, size_t(m) * H);
+            muse_mark("trunk_other");
             muse_project_q8(ml.mlp_dn, m, mlp_out, dn_q8, dn_dx, off);
+            muse_mark("down");
             muse::muse_postnorm_res_1p_k<<<m, 256, 0, stream>>>(res_bf16, mlp_out, ml.post_ffn_norm, muse::kPostEps, H);
         }
 
+        if (muse_audit && muse_audit->res) {
+            size_t row = size_t(l) * MuseAudit::rows + muse_audit->pos;
+            CU(pdx::backend::memcpy_d2h_async(muse_audit->res + row * H, res_bf16,
+                                               size_t(m) * H * sizeof(U16), stream));
+        }
         if (capture_taps) {
             while (tap_idx < muse_num_taps && l == muse_tap_slots[tap_idx]) {
                 muse::muse_capture_tap_k<<<(size_t(m) * H + 255) / 256, 256, 0, stream>>>(
@@ -432,6 +475,7 @@ void muse_trunk_forward(const int *tokens, int m, int fixed_pos, bool tentative,
                 ++tap_idx;
             }
         }
+        muse_mark("trunk_other");
         if (allow_sync && coexist.enabled && ((l + 1) % 2 == 0) && (l + 1 < L))
             sync_slice(fixed_pos >= 0, true);
     }
@@ -456,6 +500,7 @@ void muse_logits_into(const float *hidden, int m, bool hot, bool canonical, floa
     if (canonical)
         g.p.row_ids = omap;
     muse_project(g, m, logits_out, hidden, ws_off);
+    muse_mark(hot ? "draft_head" : "head");
     if (apply_softcap) {
         muse::muse_softcap_k<<<std::min<size_t>(512, (size_t(m) * g.p.rows + 255) / 256), 256, 0, stream>>>(
             logits_out, size_t(m) * g.p.rows);
@@ -508,7 +553,9 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
         muse::muse_rmsnorm_0shift_k<<<blk, 256, 0, stream>>>(res_bf16, dl.in_norm, nn_h, muse::kPreEps, H);
 
         float *raw_qkv = muse_ws<float>(off, size_t(blk) * 6144);
+        muse_mark("draft_other");
         muse_project(dl.qkv, blk, raw_qkv, nn_h, off);
+        muse_mark("draft_tile");
 
         float *q_buf = muse_ws<float>(off, size_t(blk) * 4096);
         float *bk_buf = muse_ws<float>(off, size_t(blk) * 1024);
@@ -527,7 +574,9 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
         float *ctx = muse_ws<float>(off, size_t(blk) * 4096);
         muse::muse_df_attn_reduce_k<<<dim3(32, blk), 128, 0, stream>>>(part_m, part_l, part_o, ctx, n_splits);
         float *ao = muse_ws<float>(off, size_t(blk) * H);
+        muse_mark("draft_attn");
         muse_project(dl.out, blk, ao, ctx, off);
+        muse_mark("draft_tile");
         muse::muse_residual_add_bf16_k<<<(size_t(blk) * H + 255) / 256, 256, 0, stream>>>(res_bf16, ao, blk * H);
 
         off = base_off;
@@ -535,16 +584,21 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
         muse::muse_rmsnorm_0shift_k<<<blk, 256, 0, stream>>>(res_bf16, dl.ff_norm, fn, muse::kPreEps, H);
         {
             float *gu = muse_ws<float>(off, size_t(blk) * (2 * muse::kInter));
+            muse_mark("draft_other");
             muse_project(dl.gu, blk, gu, fn, off);
+            muse_mark("draft_tile");
             int *dn_q8 = muse_ws<int>(off, size_t(blk) * (muse::kInter / 128) * 32);
             float *dn_dx = muse_ws<float>(off, size_t(blk) * (muse::kInter / 128));
             int qpt = muse::kInter / 4;
             muse::muse_swiglu_q8_k<<<(size_t(blk) * qpt + 255) / 256, 256, 0, stream>>>(
                 gu, dl.dn.diag, dn_q8, dn_dx, blk, muse::kInter);
             float *mo = muse_ws<float>(off, size_t(blk) * H);
+            muse_mark("draft_other");
             muse_project_q8(dl.dn, blk, mo, dn_q8, dn_dx, off);
+            muse_mark("draft_tile");
             muse::muse_residual_add_bf16_k<<<(size_t(blk) * H + 255) / 256, 256, 0, stream>>>(res_bf16, mo, blk * H);
         }
+        muse_mark("draft_other");
         if (coexist.enabled && (il + 1 < muse::kDflashLayers))
             sync_slice(false, true);
     }
@@ -554,6 +608,7 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
     size_t l_off = muse_stage_off;
     int draft_rows = hot ? head.p.section[0].rows : head.p.rows;
     float *dlogits = muse_ws<float>(l_off, size_t(k_req) * draft_rows);
+    muse_mark("draft_other");
     muse_logits_into(v2_draft_h + H, k_req, hot, false, dlogits,
 #ifdef PDX_SERVER
                      (config.temperature > 0 || config.penalties()) ? nullptr : v2_ids,
@@ -591,10 +646,12 @@ void muse_dflash_draft(int k_req, int fixed_pos, bool hot) {
 
 void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false) {
     validate_speculative_mode(k, hot);
+    if (muse_trace) muse_trace->begin(stream);
     // Commit anchor token first if K > 0 and DFlash ring is behind cursor (first decode step after prefill).
     int eff_k = (k > 0 && muse_df_ctx_synced) ? k : 0;
     if (eff_k > 0) {
         muse_dflash_draft(eff_k, -1, hot);
+        muse_mark("draft_select");
         if (spec_p_min > 0.0f) {
             bool read_eff_k = true;
 #ifdef PDX_SERVER
@@ -613,6 +670,7 @@ void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false
 
     int m = eff_k + 1;
     muse_trunk_forward(v2_ids, m, -1, true, (k > 0 || force_df_commit), coexist.enabled);
+    muse_mark("trunk_other");
     if (coexist.enabled)
         sync_slice(false, true);
 
@@ -651,6 +709,8 @@ void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false
         {
             muse_logits_into(v2_target_h, m, false, false, tlogits, v2_top, 0, l_off);
         }
+        if (muse_audit && muse_audit->scores)
+            CU(pdx::backend::memcpy_d2h_async(muse_audit->scores, tlogits, size_t(S.vocab_size) * sizeof(float), stream));
         muse::muse_verify_greedy_k<<<1, 1, 0, stream>>>(v2_ids, v2_top, eff_k, muse_vote_ptr, v2_cursor);
     }
 
@@ -658,24 +718,36 @@ void muse_run_step(int k, bool hot, MuseVerdict &v, bool force_df_commit = false
     if (config.penalties())
         sampling::count(v2_hist_ptr, v2_ids, m, &v2_cursor->count, stream);
 #endif
+    muse_mark("select");
     // Commit accepted trunk KV rows & accepted DFlash taps atomically before any interruptible coexist sync.
     muse::muse_commit_trunk_kv_k<<<dim3(m, L), 128, 0, stream>>>(
         muse_attn_dev, muse_tent_k, muse_tent_v, v2_cursor, -1, -1, 16);
+    muse_mark("kv_commit");
+    auto wait = muse_trace ? Clock::now() : Clock::time_point{};
     CU(pdx::backend::memcpy_d2h_async(&v, muse_vote_ptr, sizeof(MuseVerdict), stream));
+    muse_mark("verdict_copy");
     CU(pdx::backend::stream_sync(stream));
+    if (muse_trace) {
+        muse_trace->sync_ms += MuseTrace::elapsed(wait);
+        muse_trace->ready = MuseTrace::elapsed(muse_trace->start);
+    }
     d2h += sizeof(MuseVerdict);
     require(v.count >= 1 && v.count <= eff_k + 1, "invalid Muse verdict count");
 
     if (k > 0 || force_df_commit) {
         muse_df_commit_taps(muse_taps_bf16, v.count, -1);
+        muse_mark("df_commit");
         muse_df_ctx_synced = true;
     } else {
         muse_df_ctx_synced = false;
     }
     muse::muse_finish_step_k<<<1, 256, 0, stream>>>(v2_cursor, muse_vote_ptr, v2_ids);
     host_last_tok = v.ids[v.count - 1];
+    muse_mark("finish");
     if (coexist.enabled)
         sync_slice(false, true);
+    if (muse_trace)
+        muse_trace->end(k, m, v.count, coexist.enabled);
 }
 
 int muse_pref(const int *tokens, int m, int pos, bool use_mtp) {

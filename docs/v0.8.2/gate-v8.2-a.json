@@ -1,0 +1,254 @@
+{
+  "gate": "V8.2-A",
+  "status": "PASS",
+  "decision": "PAUSED_FOR_PHASE_B_APPROVAL",
+  "runtime_commit": "fc95f6149e4f64eb8b46e4592cd5aedd3e946b4c",
+  "evidence": {
+    "baseline": "deaaf50a2e5f70f9ba08e4820397688a7aa0649b",
+    "csrc": "642709c47ebc9b0dd083ca61b67707bd2d6e160b",
+    "native_sha256": {
+      "cuda-sm_61": "6f3052a457128711cb231cf5e28f973574109e6792ef8834fc3b59663fec0887",
+      "hip-gfx1030": "cf9ac4d2b743a53d222e6089a76a819303a0a5b47528378fbd65d34f414bb7f4"
+    },
+    "receipt_sha256": {
+      "receipts/a1/muse-and-qwen-cache-parity.json": "6516e31bddb8ef0f556a24df26b06383ca75e98d8c6cd7bae584f87db82e7982",
+      "receipts/a1/muse-cache-isolation.json": "8ae3c85257855ae5b3bbe9bb9878c62425f5a3fa8342a7a25edcf5a8eff90273",
+      "receipts/a2/multimodal-stage-trace.json": "f91a72f82de1a100081d1f6ac03e010355f78a23e1cf1814f4d3c911c5c6c400",
+      "receipts/a2/muse-critical-path-trace.json": "675c2f028d9d5a29725d49a2bfc13a44e355bd6070d617adf275e4b9b0e3f348",
+      "receipts/a3/artifacts.json": "7bcc3a4b63aafc88fc9b89577ef666d274ec8b8f47bf2964ec75e8c8e33e84ce",
+      "receipts/a3/jammy.json": "0efa50d84e2f0286a1d6abc0e1841a08bd0adbc93e651acc02c2942bc352c9d0"
+    },
+    "host": {
+      "log_sha256": "66fe883cf8b326e0a9c9a8b225f132e687018c11166abca1bd334d35f21443ff",
+      "ui_release_tests": 11,
+      "asan_ubsan_server": 250000,
+      "asan_ubsan_image": 250000
+    },
+    "pinned_artifacts": 14,
+    "guarded_runs": 23,
+    "max_runner_rss_anon_kib": 1217972,
+    "max_junction_c": 93.0,
+    "board_min_free_mib": 861.94921875,
+    "soft_pauses": 0,
+    "balanced_exit_traffic": true,
+    "router_vram_bytes_pre_post": 0
+  },
+  "report_sha256": "d383f7b00e3e25256fd72df14a71facda08040bea563b7c887c7769cf8316176",
+  "parity": {
+    "http_pairs": 39,
+    "runtime_pairs": 120,
+    "hits": 80,
+    "guarded_misses": 40,
+    "divergences": 0,
+    "outcome": "Six tokens terminating with 200008. The prior fresh result changed.",
+    "mechanism": {
+      "dispatch": "Server chunk(n) caps n<64 at 9. A 16-row extension becomes 9+7. Muse internally subdivides 75 into 64+11 and 91 into 64+27.",
+      "first_difference_split_vs_fresh": {
+        "qkv": [
+          1,
+          64
+        ],
+        "context": [
+          0,
+          64
+        ],
+        "hidden": [
+          0,
+          64
+        ]
+      },
+      "earliest_trunk_kv_split_vs_fresh": {
+        "rows": 9464,
+        "q_diff": 2702,
+        "fp16_scale_diff": 2696,
+        "first_layer": 1,
+        "first_pos": 64
+      },
+      "cause": "M>16 used 8 attention splits, smaller batches 16. The 27-row and 11-row tails reduce attention differently starting at position 64. Splitting fresh reproduces the restored result even with projection split=1.",
+      "fix": "Use 16 attention splits for every M. Match the sequential oracle, including the decision to terminate on output 6.",
+      "partitions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        64
+      ],
+      "vocab": 202048,
+      "fixed_prefill_logit_mismatches": 0,
+      "fixed_teacher_logit_mismatches": 0
+    }
+  },
+  "decoder": {
+    "cells": 16,
+    "projections": 48,
+    "matched_prompts": 8,
+    "ks": [
+      0,
+      3,
+      4,
+      7,
+      15
+    ],
+    "selection_controls": 4,
+    "global_64k_ms": 171.287154,
+    "step_64k_ms": 276.904692
+  },
+  "vision": {
+    "http_cells": 12,
+    "cli_smoke": "PASS",
+    "muse_wide_offload": {
+      "image_decode_ms": 5.937384,
+      "vit_wall_ms": 51422.489985,
+      "trunk_wall_ms": 30706.015581,
+      "ttft_ms": 82194.852868,
+      "decode_ms": 279.167925,
+      "request_wall_ms": 82417.217657,
+      "resize_ms": 25.128917,
+      "vit_encode_ms": 51334.205754,
+      "projection_ms": 27029.893123,
+      "kv_projection_ms": 10001.91079,
+      "attention_ms": 21718.26994,
+      "merger_ms": 334.730236,
+      "d2h_ms": 44.267781,
+      "d2h_bytes": 34904064,
+      "premerge_rows": 10488,
+      "kv_rows": 2117480,
+      "chunk_rows": 1024,
+      "kv_tile": 2048,
+      "h2d_bytes": 34904064,
+      "h2d_ms": 11.944738,
+      "ipc": {
+        "rgb_bytes": 6174720,
+        "bf16_bytes": 34904064,
+        "write_ms": 2.281942,
+        "read_ms": 16.54747
+      },
+      "image_decode_resize_ms": 31.066301000000003,
+      "vision_transfer_ms": 75.041931,
+      "vision_transfer_bytes": 110886912,
+      "trunk_prefill_ms": 30694.070843,
+      "vit_other_ms": 2251.3124549999993
+    },
+    "muse_wide_same": {
+      "image_decode_ms": 5.638436,
+      "vit_wall_ms": 17779.995402,
+      "trunk_wall_ms": 13467.82462,
+      "ttft_ms": 31311.480598,
+      "decode_ms": 277.949386,
+      "request_wall_ms": 31532.99665,
+      "resize_ms": 18.0504,
+      "vit_encode_ms": 17758.227315,
+      "projection_ms": 9822.284685,
+      "kv_projection_ms": 3812.47626,
+      "attention_ms": 6772.656212,
+      "merger_ms": 188.357916,
+      "d2h_ms": 3.681327,
+      "d2h_bytes": 34904064,
+      "premerge_rows": 10488,
+      "kv_rows": 2117480,
+      "chunk_rows": 1024,
+      "kv_tile": 2048,
+      "h2d_bytes": 34904064,
+      "h2d_ms": 2.888768,
+      "ipc": {},
+      "image_decode_resize_ms": 23.688836,
+      "vision_transfer_ms": 6.570095,
+      "vision_transfer_bytes": 69808128,
+      "trunk_prefill_ms": 13464.935851999999,
+      "vit_other_ms": 974.9285019999988
+    }
+  },
+  "jammy": {
+    "targets": 10,
+    "programs": 20,
+    "spills": 0,
+    "unmasked_warps": 0,
+    "forbidden_dt_needed": 0,
+    "glibc_max": "2.34",
+    "glibcxx_max": "3.4.30",
+    "compiler_warnings_as_errors": true,
+    "linker_advisories_per_hip_arch": 11
+  },
+  "planned_experiments_only": [
+    {
+      "rank": 1,
+      "target": "Global NoPE at 64K, K=4",
+      "units": "ms/step",
+      "baseline_ms": 171.287,
+      "assumed_cost_reduction_pct": [
+        15,
+        30
+      ],
+      "projected_savings_ms": [
+        25.69,
+        51.39
+      ],
+      "mechanism": "Prototype one Wave32 per query head with four contiguous 32-wide dimension groups, reusing K/V across a small set of heads and query rows. Preserve each of the 16 split boundaries. Compare head grouping and M=5 reuse independently. Keep the current dispatch as fallback.",
+      "required_invariance": "Match the four ascending sub-sums, key order, portable exp, causal tail and final reduction. Require zero logit differences on A1 including wrap. Reject any K=0 or SWA regression."
+    },
+    {
+      "rank": 2,
+      "target": "PE_VIT projections at 1920 \u00d7 1072, offload",
+      "units": "ms TTFT",
+      "baseline_ms": 27029.893,
+      "assumed_cost_reduction_pct": [
+        10,
+        20
+      ],
+      "projected_savings_ms": [
+        2702.99,
+        5405.98
+      ],
+      "mechanism": "Amortize repeated weight dequantization across adjacent input chunks and retain the most reused projected KV rows in the existing vision workspace. Measure tile hits before changing loop order. Keep attention traversal unchanged.",
+      "required_invariance": "Preserve K accumulation and active-tile order, exact BF16 embeddings, window masks, resolution limits and zero arena growth. Check Qwen and Muse across both placements."
+    },
+    {
+      "rank": 3,
+      "target": "PE_VIT attention at 1920 \u00d7 1072, offload",
+      "units": "ms TTFT",
+      "baseline_ms": 21718.27,
+      "assumed_cost_reduction_pct": [
+        10,
+        20
+      ],
+      "projected_savings_ms": [
+        2171.83,
+        4343.65
+      ],
+      "mechanism": "Profile the existing 32-query by 16-key kernel, then parallelize independent online softmax rows and vectorize shared-memory reads. Keep the current dot, max and denominator reduction order per row.",
+      "required_invariance": "Require bitwise BF16 outputs, window and edge-mask tests, the 12 image cells and unchanged zero-spill resource audit."
+    },
+    {
+      "rank": 4,
+      "target": "DFlash M=16 projections, K=4 at 64K",
+      "units": "ms/step",
+      "baseline_ms": 15.129,
+      "assumed_cost_reduction_pct": [
+        25,
+        40
+      ],
+      "projected_savings_ms": [
+        3.78,
+        6.05
+      ],
+      "mechanism": "Evaluate a 16-active-row Wave32 projection variant for the five draft layers. Retain the frozen prefill path for other batches. Benchmark M=10 and M=16 separately.",
+      "required_invariance": "Keep each block dot and FP32 accumulation order, check projection bits and draft IDs, greedy equivalence, stochastic replay and rollback. Do not alter the draft head or K policy."
+    }
+  ],
+  "privacy_scope": "New documentation and source changes, including commit patches",
+  "privacy_findings": 0,
+  "performance_kernels_modified": false,
+  "pushed": false
+}

@@ -56,6 +56,7 @@ struct MultimodalBeginStats {
     int images_encoded = 0;
     int images_cached = 0;
     double vit_ms = 0.0;
+    double trunk_wall_ms = 0.0;
 };
 using PrefillProgressFn = void (*)(void *ctx, int pos, int chunk, int total);
 struct Engine {

@@ -1,8 +1,15 @@
-# Paradox Engine (`paradox-inference v0.8.1`)
+# Paradox Engine (`paradox-inference v0.8.2`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine serves Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
+
+## New in v0.8.2
+
+- **Muse prefix reuse.** Muse now sums attention scores in the same order across prefill chunk sizes. This fixes a case where a cached conversation stopped earlier than a fresh replay. The [cache investigation](docs/v0.8.2/p2a-trace-and-cache-report.md) covers 159 comparisons, including cache reuse and cases where the worker rebuilt the prefix.
+- **Decoder and vision kernels.** Muse groups four query heads in one Wave32 workgroup for greedy and K=4 global attention on gfx1030. The Muse and Qwen vision encoders use padded shared-memory tiles on CUDA and HIP. Both changes preserve the existing model files and arena sizes.
+- **Vision placement.** On a 16 GB RX 6900 XT, serving Muse with its vision encoder on the same GPU left about 862 MiB free during the [initial measurements](docs/v0.8.2/receipts/a2/multimodal-stage-trace.json). If the GPU also drives a desktop, use `--vision-device` with the PCI address of a second supported GPU to leave more room for other applications.
+- **Linux packages.** The [Ubuntu 22.04 build guide](tools/release/README.md) lists the shorter archive names, four verified evaluation panels and steps to reproduce a build. The model files and `paradox-probe v0.2.7` remain compatible.
 
 ## New in v0.8.1
 
@@ -19,7 +26,7 @@ Paradox Engine serves Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), an
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-All 10 target architectures share a unified `.pdx v2` + `.pdxv v1` kernel tile union compiled with **zero register/LDS/local-memory spills**, **zero unmasked CUDA warp collectives**, and **zero forbidden `DT_NEEDED` libraries** ([`docs/v0.8.1/receipts/compile-matrix.json`](docs/v0.8.1/receipts/compile-matrix.json)), matching the `support_level` tiers declared in `profiles/*.json`. See [`docs/hardware-qualification.md`](docs/hardware-qualification.md) for promoting `L1`/`L2` targets to `L4`/`L6` via `paradox-probe v0.2.7`:
+The [v0.8.2 baseline build audit](docs/v0.8.2/receipts/a3/jammy.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.7`.
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
@@ -88,7 +95,7 @@ The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fix
 
 ## Source and release packages
 
-Build v0.8.1 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.8.2 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 

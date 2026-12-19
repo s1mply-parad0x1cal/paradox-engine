@@ -490,6 +490,8 @@ struct Handler {
     // Unified turn execution for both /v1/chat/completions (fd >= 0) and detached /v1/paradox/turns (fd == -1).
     void execute_turn(int fd, char *body, size_t bytes, bool detached, uint64_t assigned_turn_id,
                       uint64_t pre_start_seq, bool &started) {
+        auto request_start = Time::now();
+        double image_decode_ms = 0, ttft_ms = 0;
         clear_explicit_abort();
         active_client.store(detached ? -1 : fd, std::memory_order_release);
 
@@ -661,11 +663,13 @@ struct Handler {
                     } else {
                         demand(false, "invalid image_url field");
                     }
+                    auto image_start = Time::now();
                     pdx::image::decode_data_image_uri_into(uri, encoded_img_buf);
                     if (decoded_images_used >= decoded_images.size())
                         decoded_images.emplace_back();
                     auto &slot = decoded_images[decoded_images_used++];
                     pdx::image::decode_image_rgb_into(encoded_img_buf.data(), encoded_img_buf.size(), slot);
+                    image_decode_ms += std::chrono::duration<double, std::milli>(Time::now() - image_start).count();
                     int n_vis = 0, gh = 0, gw = 0;
                     engine.compute_image_grid(slot.height, slot.width, n_vis, gh, gw);
                     demand(n_vis > 0, "invalid image grid");
@@ -1019,6 +1023,7 @@ struct Handler {
             const bool want_drafts = (ring.active_observers.load(std::memory_order_relaxed) > 0);
             int n = engine.next_with_drafts(ids, draft_ids, &draft_n, &step_h2d, want_drafts);
             auto step_now = Time::now();
+            if (!steps && n > 0) ttft_ms = std::chrono::duration<double, std::milli>(step_now - request_start).count();
             double step_dt = std::max(1e-6, std::chrono::duration<double>(step_now - step_prev_tp).count());
             step_prev_tp = step_now;
             if (std::chrono::duration<double>(step_now - last_pw_sample_tp).count() >= 0.05) {
@@ -1248,6 +1253,11 @@ struct Handler {
         }
 
         auto decode_t1 = Time::now();
+        if (!req_images.empty() && std::getenv("PDX_MM_TRACE"))
+            std::fprintf(stderr, R"(PDX_MM {"image_decode_ms":%.6f,"vit_wall_ms":%.6f,"trunk_wall_ms":%.6f,"ttft_ms":%.6f,"decode_ms":%.6f,"request_wall_ms":%.6f})" "\n",
+                         image_decode_ms, mm.vit_ms, mm.trunk_wall_ms, ttft_ms,
+                         std::chrono::duration<double, std::milli>(decode_t1 - decode_t0).count(),
+                         std::chrono::duration<double, std::milli>(decode_t1 - request_start).count());
         double decode_s = std::max(1e-6, std::chrono::duration<double>(decode_t1 - decode_t0).count());
         auto after = traffic();
         tr.completion_tokens = generated;

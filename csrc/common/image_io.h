@@ -22,7 +22,15 @@
 #define STBI_ONLY_JPEG
 #define STBI_MAX_DIMENSIONS 8192
 #define STBI_FAILURE_USERMSG
+// NVCC diagnoses stb's STBI_NOTUSED and STBI_FAILURE_USERMSG temporaries.
+#if defined(__NVCC__)
+#pragma nv_diag_push
+#pragma nv_diag_suppress 550
+#endif
 #include "third_party/stb_image.h"
+#if defined(__NVCC__)
+#pragma nv_diag_pop
+#endif
 
 namespace pdx::image {
 
