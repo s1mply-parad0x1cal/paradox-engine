@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "model_id": "EmbeddingGemma-2-270M-idp-v2-v0.7",
+  "arch": "sm_61",
+  "offload": false,
+  "telemetry": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 50.0,
+      "core_mhz": 5.0,
+      "mem_mhz": 1000.0,
+      "power_w": 35.0,
+      "busy_pct": 0,
+      "free_mib": 14933.66796875
+    },
+    "rss_anon_peak_kib": 306068,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 50.0,
+    "board_min_free_mib": 14933.66796875,
+    "samples": 188,
+    "exit_traffic": [
+      [
+        2,
+        578797568,
+        2
+      ]
+    ]
+  },
+  "mrl": [
+    {
+      "dim": 768,
+      "count": 4,
+      "max_norm_error": 5.960464477539063e-08,
+      "http": 200,
+      "vector_digest": "8c1b40d0c3ecb8ee0b7aed4f8cb3160278cef8528ae81cf82322d359a92142eb"
+    },
+    {
+      "dim": 512,
+      "count": 4,
+      "max_norm_error": 5.960464477539063e-08,
+      "http": 200,
+      "vector_digest": "3582f812c46f95ed7dd28b07ef2258995063f3a23881d98b46a7d2f834013ca7"
+    },
+    {
+      "dim": 256,
+      "count": 4,
+      "max_norm_error": 0.0,
+      "http": 200,
+      "vector_digest": "69ea24ff48e9d56beca501fd346b42d9d7fc9229c77b38addac5a71fba811dd3"
+    },
+    {
+      "dim": 128,
+      "count": 4,
+      "max_norm_error": 1.1920928955078125e-07,
+      "http": 200,
+      "vector_digest": "160bd2309a5d4fe60c55ee6008477c8d6d28096bcc12206398ce10e1874bdea3"
+    }
+  ],
+  "fixtures": {
+    "scene_lighthouse": "3f254cb381bb3e6e5171f29225c81715cf662ea40f83c469e3db1117b409d153",
+    "ui_ocr_panel": "7d75caa66cb6a9fc0155e0d7853353d37559504c78401decf5b66ca0c6bb2b08"
+  }
+}

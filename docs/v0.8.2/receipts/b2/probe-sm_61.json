@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "arch": "sm_61",
+  "full_sha256": true,
+  "probe_version": "0.2.7",
+  "probe_sha256": "f505e9420888e8adf40005e8caba62e7e7de1c11d34f851dd0c5df0b4cfd7224",
+  "telemetry": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 51.0,
+      "core_mhz": 73.0,
+      "mem_mhz": 1000.0,
+      "power_w": 35.0,
+      "busy_pct": 11,
+      "free_mib": 14367.96484375
+    },
+    "rss_anon_peak_kib": 49020,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 51.0,
+    "board_min_free_mib": 13866.5546875,
+    "samples": 12610,
+    "exit_traffic": []
+  },
+  "child_peak_rss_anon_kib": 278696,
+  "child_pauses": 0,
+  "zip_sha256": "0539e77be80f29c7efce055a73db27f6e40bf1fe736324715bf66444c21c2057",
+  "zip_payloads": 6,
+  "pii_hits": 0,
+  "outer_sha256_ok": true,
+  "inner_sha256_ok": true,
+  "stages": {
+    "stage0_inventory": "PASS",
+    "stage1_primitives": "PASS",
+    "stage2_microbench": "PASS",
+    "stage3_operators": "PASS",
+    "stage4_qualify": "PASS"
+  },
+  "models": {
+    "Qwen3.5-9B-idp-v2-v0.5.1": {
+      "mm_check": {
+        "generated_tokens": 16,
+        "traffic": [
+          2,
+          5662367744,
+          2
+        ]
+      },
+      "status": "PASS",
+      "pdxv_sha256": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316",
+      "vit_repeat_0_ulp": true
+    },
+    "Qwen3.5-2B-idp-v2-v0.6": {
+      "mm_check": {
+        "generated_tokens": 16,
+        "traffic": [
+          2,
+          2238332928,
+          2
+        ]
+      },
+      "status": "PASS",
+      "pdxv_sha256": "af4c6a69caf2452946a440c20aa720b45698cada436b80541ade9518675b9e24",
+      "vit_repeat_0_ulp": true
+    },
+    "EmbeddingGemma-2-270M-idp-v2-v0.7": {
+      "mm_check": {
+        "l2_norm": 0.9999999998839405,
+        "traffic": [
+          2,
+          578797568,
+          2
+        ]
+      },
+      "status": "PASS",
+      "pdxv_sha256": "883754462bf34927ab21f3b8b643fa5bbfbe5cae781b4b63bd37751bd9e14ac7",
+      "vit_repeat_0_ulp": true
+    }
+  }
+}

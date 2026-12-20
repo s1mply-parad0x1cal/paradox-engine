@@ -1,0 +1,184 @@
+{
+  "status": "EXCLUDED",
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "phase": "greedy K=0, attempt 1",
+  "reason": "Board headroom fell below 768 MiB. Clean interruption. No rows counted toward parity.",
+  "exit_code": 1,
+  "completed_rows": 41,
+  "telemetry": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 44.0,
+      "core_mhz": 8.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 0,
+      "free_mib": 14937.04296875
+    },
+    "rss_anon_peak_kib": 95632,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": "RuntimeError: junction, VRAM or RssAnon guard",
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 90.0,
+    "board_min_free_mib": 670.3359375,
+    "samples": 25399,
+    "exit_traffic": [
+      [
+        1,
+        13522272256,
+        1
+      ]
+    ]
+  },
+  "thermal_stop": {
+    "phase": "27B K=6 attempt 1",
+    "reason": "Radeon junction reached 100 C. Clean interruption. No rows counted toward the golden check.",
+    "exit_code": 1,
+    "completed_rows": 24,
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 58.0,
+        "core_mhz": 42.0,
+        "mem_mhz": 1000.0,
+        "power_w": 36.0,
+        "busy_pct": 7,
+        "free_mib": 14729.21875
+      },
+      "rss_anon_peak_kib": 100540,
+      "soft_pauses": 244,
+      "soft_pause_s": 13.629266646974429,
+      "abort": "RuntimeError: junction, VRAM or RssAnon guard",
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 100.0,
+      "board_min_free_mib": 1399.9921875,
+      "samples": 1192,
+      "exit_traffic": [
+        [
+          1,
+          13705961472,
+          1
+        ]
+      ]
+    }
+  },
+  "placement_stop": {
+    "phase": "Muse same-device reverse block attempt 1",
+    "reason": "Transient board headroom below 768 MiB during startup. No rows used. Raised admission to 15100 MiB for retry.",
+    "exit_code": 0,
+    "completed_rows": 0,
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 46.0,
+        "mem_mhz": 1000.0,
+        "power_w": 35.0,
+        "busy_pct": 7,
+        "free_mib": 15038.08203125
+      },
+      "rss_anon_peak_kib": 389860,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": "RuntimeError: junction, VRAM or RssAnon guard",
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 70.0,
+      "board_min_free_mib": 765.31640625,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          2,
+          14709604352,
+          2
+        ]
+      ]
+    }
+  },
+  "placement_retry_stop": {
+    "phase": "Muse same-device reverse block attempt 2",
+    "reason": "Board headroom below 768 MiB during the medium request. No rows used. Retry after 10 readings at 15175 MiB or more, or 90 quiet readings at 15110 MiB or more within a 30 MiB span, ending at or above 15135 MiB.",
+    "exit_code": 0,
+    "completed_rows": 1,
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 45.0,
+        "core_mhz": 21.0,
+        "mem_mhz": 1000.0,
+        "power_w": 34.0,
+        "busy_pct": 3,
+        "free_mib": 15114.3046875
+      },
+      "rss_anon_peak_kib": 982544,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": "RuntimeError: junction, VRAM or RssAnon guard",
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 85.0,
+      "board_min_free_mib": 750.58984375,
+      "samples": 269,
+      "exit_traffic": [
+        [
+          2,
+          14709604352,
+          2
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "model_id": "Qwen3.5-27B-idp-v2-v0.5.1",
+  "arch": "gfx1030",
+  "offload": false,
+  "telemetry": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 45.0,
+      "core_mhz": 25.0,
+      "mem_mhz": 1000.0,
+      "power_w": 34.0,
+      "busy_pct": 2,
+      "free_mib": 14921.22265625
+    },
+    "rss_anon_peak_kib": 952896,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 92.0,
+    "board_min_free_mib": 1134.8515625,
+    "samples": 470,
+    "exit_traffic": [
+      [
+        2,
+        14202494976,
+        2
+      ]
+    ]
+  },
+  "turns": [
+    {
+      "http": 200,
+      "message_sha256": "2eb1d989235c6265310ed702abf61098ef15d1a0ecbefe9ae5234a74ad24eb53",
+      "turn_id": 1,
+      "spec_k": 6,
+      "images_encoded": 1,
+      "completion_tokens": 256,
+      "cached_tokens": 0,
+      "finish_reason": "length"
+    },
+    {
+      "http": 200,
+      "message_sha256": "5402285cf66a0e02bdf3e80cf618637c1f302300a49919cb664bdd8f39370a76",
+      "turn_id": 2,
+      "spec_k": 6,
+      "images_encoded": 0,
+      "completion_tokens": 64,
+      "cached_tokens": 320,
+      "finish_reason": "length"
+    },
+    {
+      "http": 200,
+      "message_sha256": "e3be9646cce2c2a769239a925671d3ceb705600256c21fa0abf993f501892e85",
+      "turn_id": 3,
+      "spec_k": 6,
+      "images_encoded": 1,
+      "completion_tokens": 255,
+      "cached_tokens": 0,
+      "finish_reason": "stop"
+    }
+  ],
+  "ocr_matches": [
+    "PX-4092",
+    "4092",
+    "14.8"
+  ],
+  "gtt_delta_bytes": 0,
+  "process_samples": 398,
+  "fixtures": {
+    "scene_lighthouse": "3f254cb381bb3e6e5171f29225c81715cf662ea40f83c469e3db1117b409d153",
+    "ui_ocr_panel": "7d75caa66cb6a9fc0155e0d7853353d37559504c78401decf5b66ca0c6bb2b08"
+  }
+}

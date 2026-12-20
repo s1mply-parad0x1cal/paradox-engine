@@ -1,0 +1,163 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "primitives": {
+    "report": {
+      "schema_version": 1,
+      "support_level": "L2",
+      "status": "PASS",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "device_name": "AMD Radeon RX 6900 XT",
+      "seed": 1346656308,
+      "inject_1mad_bitflip": -1,
+      "passed_count": 7,
+      "total_count": 7,
+      "tests": [
+        {
+          "name": "1mad_exhaustive_65536",
+          "status": "PASS",
+          "detail": "65536 1MAD states + 9 trellis rates (8..16) 0-bit parity",
+          "first_divergence": null
+        },
+        {
+          "name": "q6_unpack_and_dot",
+          "status": "PASS",
+          "detail": "256 Q6 tiles (32,768 weights) 0-bit parity",
+          "first_divergence": null
+        },
+        {
+          "name": "folded_q8_and_linear_proj",
+          "status": "PASS",
+          "detail": "FWHT-128 Q8, epilogue (4096), and split=1 linear projections (M=1,4,8 x R=10,12,16,24) 0-ULP parity",
+          "first_divergence": null
+        },
+        {
+          "name": "bf16_fp16_rsqrt_ulp_sweep",
+          "status": "PASS",
+          "detail": "65536 FP16 + 65536 BF16 0-bit exact; 16384 rsqrt max_ulp=1",
+          "first_divergence": null
+        },
+        {
+          "name": "gdn_state_update_and_rollback",
+          "status": "PASS",
+          "detail": "GDN state + conv1d 0-bit rollback parity for accepted_count in {1,3,5,9}",
+          "first_divergence": null
+        },
+        {
+          "name": "causal_split_kv_perturbation",
+          "status": "PASS",
+          "detail": "prefix tokens 0..3 0-bit causal; suffix tokens 4..7 diff_elements=16372",
+          "first_divergence": null
+        },
+        {
+          "name": "graph_capture_and_replay",
+          "status": "PASS",
+          "detail": "captured 2 kernels, 5 replays, 0 post-capture allocs, 0-bit parity",
+          "first_divergence": null
+        }
+      ]
+    },
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 40.0,
+        "core_mhz": 28.0,
+        "mem_mhz": 1000.0,
+        "power_w": 35.0,
+        "busy_pct": 3,
+        "free_mib": 14761.4296875
+      },
+      "rss_anon_peak_kib": 61180,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 40.0,
+      "board_min_free_mib": 14568.01953125,
+      "samples": 3,
+      "exit_traffic": [
+        [
+          131,
+          339375376,
+          131
+        ]
+      ]
+    }
+  },
+  "stochastic": {
+    "report": {
+      "schema_version": 1,
+      "suite": "verify_stochastic_202k",
+      "status": "PASS",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "vocab_size": 202048,
+      "hot_vocab_size": 32768,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "canary_corrupted_bytes": 0
+    },
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 40.0,
+        "core_mhz": 36.0,
+        "mem_mhz": 1000.0,
+        "power_w": 41.0,
+        "busy_pct": 4,
+        "free_mib": 14761.4296875
+      },
+      "rss_anon_peak_kib": 104908,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 40.0,
+      "board_min_free_mib": 14482.06640625,
+      "samples": 3,
+      "exit_traffic": [
+        [
+          12,
+          33640976,
+          12
+        ]
+      ]
+    }
+  }
+}

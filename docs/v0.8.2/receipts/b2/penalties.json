@@ -1,0 +1,2913 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "checks": 12,
+  "prompts": [
+    {
+      "prompt_name": "repeat_hello",
+      "prompt_len": 11,
+      "modes": {
+        "zero_pen": {
+          "k0_tokens": [
+            47244,
+            47244,
+            47244,
+            47244,
+            47244,
+            47244
+          ],
+          "hot_k4_tokens": [
+            47244,
+            47244,
+            47244,
+            47244,
+            47244,
+            47244
+          ],
+          "oracle_tokens": [
+            47244,
+            47244,
+            47244,
+            47244,
+            47244,
+            47244
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": false
+        },
+        "presence": {
+          "k0_tokens": [
+            47244,
+            47244,
+            47244,
+            47244,
+            47244,
+            47244
+          ],
+          "hot_k4_tokens": [
+            47244,
+            47244,
+            47244,
+            47244,
+            47244,
+            47244
+          ],
+          "oracle_tokens": [
+            47244,
+            47244,
+            47244,
+            47244,
+            47244,
+            47244
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": false
+        },
+        "frequency": {
+          "k0_tokens": [
+            368,
+            25681,
+            368,
+            25681,
+            368,
+            25681
+          ],
+          "hot_k4_tokens": [
+            368,
+            25681,
+            368,
+            25681,
+            368,
+            25681
+          ],
+          "oracle_tokens": [
+            368,
+            25681,
+            368,
+            25681,
+            368,
+            25681
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": true
+        },
+        "repetition": {
+          "k0_tokens": [
+            368,
+            53,
+            1045,
+            10016,
+            328,
+            2170
+          ],
+          "hot_k4_tokens": [
+            368,
+            53,
+            1045,
+            10016,
+            328,
+            2170
+          ],
+          "oracle_tokens": [
+            368,
+            53,
+            1045,
+            10016,
+            328,
+            2170
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": true
+        }
+      },
+      "all_penalties_changed_token": false,
+      "changed_modes": {
+        "presence": false,
+        "frequency": true,
+        "repetition": true
+      },
+      "pass": true
+    },
+    {
+      "prompt_name": "repeat_a",
+      "prompt_len": 13,
+      "modes": {
+        "zero_pen": {
+          "k0_tokens": [
+            352,
+            352,
+            352,
+            352,
+            352,
+            352
+          ],
+          "hot_k4_tokens": [
+            352,
+            352,
+            352,
+            352,
+            352,
+            352
+          ],
+          "oracle_tokens": [
+            352,
+            352,
+            352,
+            352,
+            352,
+            352
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": false
+        },
+        "presence": {
+          "k0_tokens": [
+            352,
+            352,
+            352,
+            352,
+            352,
+            352
+          ],
+          "hot_k4_tokens": [
+            352,
+            352,
+            352,
+            352,
+            352,
+            352
+          ],
+          "oracle_tokens": [
+            352,
+            352,
+            352,
+            352,
+            352,
+            352
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": false
+        },
+        "frequency": {
+          "k0_tokens": [
+            368,
+            45,
+            368,
+            45,
+            368,
+            45
+          ],
+          "hot_k4_tokens": [
+            368,
+            45,
+            368,
+            45,
+            368,
+            45
+          ],
+          "oracle_tokens": [
+            368,
+            45,
+            368,
+            45,
+            368,
+            45
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": true
+        },
+        "repetition": {
+          "k0_tokens": [
+            368,
+            629,
+            3721,
+            954,
+            220,
+            703
+          ],
+          "hot_k4_tokens": [
+            368,
+            629,
+            3721,
+            954,
+            220,
+            703
+          ],
+          "oracle_tokens": [
+            368,
+            629,
+            3721,
+            954,
+            220,
+            703
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": true
+        }
+      },
+      "all_penalties_changed_token": false,
+      "changed_modes": {
+        "presence": false,
+        "frequency": true,
+        "repetition": true
+      },
+      "pass": true
+    },
+    {
+      "prompt_name": "repeat_12",
+      "prompt_len": 24,
+      "modes": {
+        "zero_pen": {
+          "k0_tokens": [
+            220,
+            29,
+            24,
+            220,
+            30,
+            24
+          ],
+          "hot_k4_tokens": [
+            220,
+            29,
+            24,
+            220,
+            30,
+            24
+          ],
+          "oracle_tokens": [
+            220,
+            29,
+            24,
+            220,
+            30,
+            24
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": false
+        },
+        "presence": {
+          "k0_tokens": [
+            220,
+            29,
+            24,
+            220,
+            30,
+            24
+          ],
+          "hot_k4_tokens": [
+            220,
+            29,
+            24,
+            220,
+            30,
+            24
+          ],
+          "oracle_tokens": [
+            220,
+            29,
+            24,
+            220,
+            30,
+            24
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": false
+        },
+        "frequency": {
+          "k0_tokens": [
+            2599,
+            430,
+            33866,
+            378,
+            24,
+            24663
+          ],
+          "hot_k4_tokens": [
+            2599,
+            430,
+            33866,
+            378,
+            24,
+            24663
+          ],
+          "oracle_tokens": [
+            2599,
+            430,
+            33866,
+            378,
+            24,
+            24663
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": true
+        },
+        "repetition": {
+          "k0_tokens": [
+            2599,
+            430,
+            33866,
+            378,
+            24,
+            24663
+          ],
+          "hot_k4_tokens": [
+            2599,
+            430,
+            33866,
+            378,
+            24,
+            24663
+          ],
+          "oracle_tokens": [
+            2599,
+            430,
+            33866,
+            378,
+            24,
+            24663
+          ],
+          "k0_eq_hot_k4": true,
+          "k0_eq_oracle": true,
+          "traffic_ok": true,
+          "changed_vs_zero_pen": true
+        }
+      },
+      "all_penalties_changed_token": false,
+      "changed_modes": {
+        "presence": false,
+        "frequency": true,
+        "repetition": true
+      },
+      "pass": true
+    }
+  ],
+  "presence_flip": [
+    26,
+    198,
+    198
+  ],
+  "unique_logit_histories": 42,
+  "telemetry": [
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 8.0,
+        "mem_mhz": 1000.0,
+        "power_w": 35.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 94544,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 70.0,
+      "board_min_free_mib": 1802.62109375,
+      "samples": 42,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 94808,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1802.01953125,
+      "samples": 40,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 15.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 103744,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 46,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 14.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 104592,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 47,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 4.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105300,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 48,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 48,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 17.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 18.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105444,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 50,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 6.0,
+        "mem_mhz": 1000.0,
+        "power_w": 51.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97052,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 68.0,
+      "board_min_free_mib": 1801.984375,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 16.0,
+        "mem_mhz": 1000.0,
+        "power_w": 53.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97316,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1801.39453125,
+      "samples": 40,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 33.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97056,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 67.0,
+      "board_min_free_mib": 1801.9921875,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 16.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97316,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 68.0,
+      "board_min_free_mib": 1801.2265625,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 11.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 104596,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 47,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 9.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 48,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 9.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 17.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 17.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 50,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 49.0,
+        "core_mhz": 13.0,
+        "mem_mhz": 1000.0,
+        "power_w": 45.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97052,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 69.0,
+      "board_min_free_mib": 1801.98828125,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 40.0,
+        "mem_mhz": 1000.0,
+        "power_w": 52.0,
+        "busy_pct": 6,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97316,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1801.22265625,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 11.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 48,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 40.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 4,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 71.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 8.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 25.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 3,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 50,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 6.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 94448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 68.0,
+      "board_min_free_mib": 1802.44140625,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 47.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 6,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 94712,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1802.0234375,
+      "samples": 40,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 44.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 48,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 25.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105300,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 42.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105300,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 19.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 50,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 21.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 51,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 18.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.59765625,
+      "samples": 52,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 96960,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 67.0,
+      "board_min_free_mib": 1801.8046875,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 29.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 3,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97228,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 65.0,
+      "board_min_free_mib": 1801.390625,
+      "samples": 40,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 12.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 96960,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1801.80859375,
+      "samples": 42,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 50.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97312,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 65.0,
+      "board_min_free_mib": 1801.22265625,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 38.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 71.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 14.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 71.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 4.0,
+        "mem_mhz": 1000.0,
+        "power_w": 45.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105444,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 50,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 6.0,
+        "mem_mhz": 1000.0,
+        "power_w": 51.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.59765625,
+      "samples": 51,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 9.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 52,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 11.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 96960,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 67.0,
+      "board_min_free_mib": 1801.8125,
+      "samples": 42,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 4.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97516,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1801.05078125,
+      "samples": 43,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 32.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105304,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 71.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 49,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 15.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 71.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 50,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 13.0,
+        "mem_mhz": 1000.0,
+        "power_w": 51.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105444,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.61328125,
+      "samples": 51,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 18.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 72.0,
+      "board_min_free_mib": 1802.61328125,
+      "samples": 52,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 24.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 3,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 95108,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 68.0,
+      "board_min_free_mib": 1802.421875,
+      "samples": 43,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 29.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 4,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 95400,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 65.0,
+      "board_min_free_mib": 1802.19140625,
+      "samples": 41,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 46.0,
+        "core_mhz": 38.0,
+        "mem_mhz": 1000.0,
+        "power_w": 45.0,
+        "busy_pct": 6,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 56,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 57,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 7.0,
+        "mem_mhz": 1000.0,
+        "power_w": 45.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 58,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 36.0,
+        "mem_mhz": 1000.0,
+        "power_w": 51.0,
+        "busy_pct": 4,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 59,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 12.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 60,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 18.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 2,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105444,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 61,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 33.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97620,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 68.0,
+      "board_min_free_mib": 1801.7890625,
+      "samples": 44,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 14.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97912,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 66.0,
+      "board_min_free_mib": 1801.3828125,
+      "samples": 42,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97616,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 67.0,
+      "board_min_free_mib": 1801.796875,
+      "samples": 44,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 11.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97908,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 67.0,
+      "board_min_free_mib": 1801.23046875,
+      "samples": 46,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 7.0,
+        "mem_mhz": 1000.0,
+        "power_w": 45.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 57,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 32.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 3,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 73.0,
+      "board_min_free_mib": 1802.61328125,
+      "samples": 58,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 11.0,
+        "mem_mhz": 1000.0,
+        "power_w": 51.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.609375,
+      "samples": 59,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 12.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105444,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 60,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 105448,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 74.0,
+      "board_min_free_mib": 1802.6015625,
+      "samples": 61,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 43.0,
+        "mem_mhz": 1000.0,
+        "power_w": 48.0,
+        "busy_pct": 5,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97612,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 69.0,
+      "board_min_free_mib": 1801.79296875,
+      "samples": 43,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 48.0,
+        "core_mhz": 10.0,
+        "mem_mhz": 1000.0,
+        "power_w": 46.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97912,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 69.0,
+      "board_min_free_mib": 1801.2265625,
+      "samples": 46,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 16.0,
+        "mem_mhz": 1000.0,
+        "power_w": 49.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 104596,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 70.0,
+      "board_min_free_mib": 1802.60546875,
+      "samples": 47,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 47.0,
+        "core_mhz": 20.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 1,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 94492,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 60.0,
+      "board_min_free_mib": 1802.4453125,
+      "samples": 37,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 46.0,
+        "core_mhz": 12.0,
+        "mem_mhz": 1000.0,
+        "power_w": 50.0,
+        "busy_pct": 0,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 96996,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 59.0,
+      "board_min_free_mib": 1801.81640625,
+      "samples": 37,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    },
+    {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 46.0,
+        "core_mhz": 25.0,
+        "mem_mhz": 1000.0,
+        "power_w": 47.0,
+        "busy_pct": 3,
+        "free_mib": 14943.31640625
+      },
+      "rss_anon_peak_kib": 97272,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 63.0,
+      "board_min_free_mib": 1801.39453125,
+      "samples": 38,
+      "exit_traffic": [
+        [
+          1,
+          13522272256,
+          1
+        ]
+      ]
+    }
+  ]
+}

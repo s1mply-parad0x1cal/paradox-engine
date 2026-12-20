@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "install": "paradox-engine-v0.8.2",
+  "sha256sums_sha256": "741af06b1590fad6666925d01b00237ad315e98814e4ab7d3af6c19d7080322e",
+  "checked_files": 28,
+  "rollback": "paradox-engine-v0.8.1",
+  "rollback_checked_files": 28,
+  "rollback_unchanged": true,
+  "atomic_symlink": true,
+  "probe_version": "0.2.7",
+  "ui_sha256": "712a000a66586f2e2793a9ed0232423c3481885016ae59bfc84f441f4e81cd58",
+  "ui_unchanged": true,
+  "router_restarted": false,
+  "pre": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "post": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  }
+}

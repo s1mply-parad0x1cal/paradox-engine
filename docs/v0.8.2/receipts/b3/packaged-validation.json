@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "release": "v0.8.2",
+  "preview_only": false,
+  "internal_commit": "b7611fbb42962a27187ee23c42e35715a7553ef0",
+  "public_base": "2f9e260eae5c6e3d270c9e0ef8f34d90cea5cdde",
+  "source_tree": "75c8dd0c98d5a49150a0df943a27196a9222800c",
+  "csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+  "source_date_epoch": 1797718915,
+  "source_mtime_epoch": 1797718915,
+  "exported_files": 400,
+  "shared_paths": 399,
+  "shared_matches": 395,
+  "shared_counts": {
+    "csrc/": 82,
+    "profiles/": 11,
+    "tools/": 10,
+    "manifests/": 3,
+    "ui/": 17,
+    "docs/v0.8.2/": 8
+  },
+  "unchanged_preexisting_differences": [
+    "compiler/v5/encode_v5.py",
+    "docs/v0.7/embeddinggemma2/p0-results.md",
+    "docs/v0.7/embeddinggemma2/p1-results.md",
+    "docs/v0.7/embeddinggemma2/p2-results.md"
+  ],
+  "public_only": [
+    "compiler/v3/__init__.py"
+  ],
+  "allowlist": [
+    "README.md",
+    "Makefile",
+    "csrc",
+    "tools/release",
+    "docs/v0.8.2"
+  ],
+  "readme_local_links": 29,
+  "release_delta_privacy_hits": 0,
+  "external_panels_sha256": {
+    "panel_qwen4.bin": "06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45",
+    "panel_muse.bin": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+    "panel_9b.bin": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+    "panel_27b.bin": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74"
+  },
+  "release_scripts_sha256": {
+    "tools/release/Dockerfile.ubuntu2204": "99569b77d2a1f6d605d8c7848353a3763d1c9d4431eaaaf96ee595b10fbd60d1",
+    "tools/release/README.md": "58fe7f1f8d788d7dc5cb06d7facf891e4e8033002082fbf878aa663f55df1d98",
+    "tools/release/build_release_tarballs.sh": "972f860e47867e4e3133667ec373b4fb9a7384e75be9eb1658b8e52a2d779f58",
+    "tools/release/package_release_tarballs.sh": "e80a70aa330654c7275a5adb101c5af70385176a2f3a24e57a9d9b7730a3e6b7"
+  },
+  "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+  "private_harness_included": false,
+  "build_configuration": {
+    "images": {
+      "cuda": "sha256:23229124558c4cd81495b3a81fa4db9445d104f9f4010d35391b8a6e44f0aa53",
+      "hip": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0"
+    },
+    "jobs_per_backend": 4,
+    "memory_cap_gib_per_backend": 15,
+    "cpus_per_backend": 6,
+    "compiler_containers": 2,
+    "network": "none",
+    "gpu_access": false,
+    "compiler_warnings_as_errors": true
+  },
+  "archives": [
+    {
+      "name": "paradox-engine-v0.8.2-cuda.tar.gz",
+      "directory": "paradox-engine-v0.8.2-cuda",
+      "sha256": "e83a0ef70a8473d04414f0533e14d69bcec62e0d516d6a71d398f1dc816f3b25",
+      "size_bytes": 70536100,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 0,
+      "elf_count": 5
+    },
+    {
+      "name": "paradox-probe-v0.2.7-v0.8.2-cuda.tar.gz",
+      "directory": "paradox-probe-v0.2.7-cuda",
+      "sha256": "542a1439e9a794adf359e08238f4088a0d3cf40f9f0a65b799e8ae27b2d26fab",
+      "size_bytes": 113816630,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 4,
+      "elf_count": 10
+    },
+    {
+      "name": "paradox-engine-v0.8.2-rocm.tar.gz",
+      "directory": "paradox-engine-v0.8.2-rocm",
+      "sha256": "33e7a69567ab67431221510554df934746fb59efeb5f536839a9019924dff2d0",
+      "size_bytes": 20560595,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 0,
+      "elf_count": 5
+    },
+    {
+      "name": "paradox-probe-v0.2.7-v0.8.2-rocm.tar.gz",
+      "directory": "paradox-probe-v0.2.7-rocm",
+      "sha256": "70d9e91e917a45251b1ca025debc376f6588ac0c2e0eff5120d9f66bbabfcf54",
+      "size_bytes": 24862088,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 4,
+      "elf_count": 10
+    }
+  ],
+  "sha256sums_sha256": "44af54bcf10cb24fe18bb240e8dd25cc1f9900c37cc2057d61b5bc9bceaee8cc",
+  "elf_sha256": {
+    "bin/cuda-sm_120/paradox-primitives": "bc517b756d0bde681b7473cfb546881729438143f65e1d1260beb28f3ecfd11b",
+    "bin/cuda-sm_120/paradox-run": "7b6fd54af44af761ac2217f0a76f561369bb3bb1ebfb81110391db25e99b2823",
+    "bin/cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488",
+    "bin/cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+    "bin/cuda-sm_75/paradox-primitives": "29d80f21e558fe01d98c3c67b10023c85e483e379fe78cc6a73a7559916b4f85",
+    "bin/cuda-sm_75/paradox-run": "c3cc39967859be9b44ba5837b3c56a13fd0e6f3eff7668ba1f755efe371c9da5",
+    "bin/cuda-sm_86/paradox-primitives": "e919a69d98688ca846751c7ebe81be5868cfbfd137d435fa5bcc0e6cc7944dba",
+    "bin/cuda-sm_86/paradox-run": "1926e792083e5e4e54b6396fce6aa14b4bcf97d3a154ef27966840a452e11049",
+    "bin/cuda-sm_89/paradox-primitives": "7c61071f8dcfa403520ac069be1982e8c7cc555e71c2937b70e5cafa323a8b74",
+    "bin/cuda-sm_89/paradox-run": "c379ddd7a5598a88ef13810833f9f62e7f3a937fedc110c0737b175c8690e1bb",
+    "bin/hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+    "bin/hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+    "bin/hip-gfx1031/paradox-primitives": "a130428f129552a52be68f310da6de636f21c050b3514f2f56e21266d2366f69",
+    "bin/hip-gfx1031/paradox-run": "cd2c43b2013c7267ce919c0bd409005c8d4ba864a4fb5e08412cf4d1c9fd05cf",
+    "bin/hip-gfx1100/paradox-primitives": "4e736ecf691dcb9b0e26799d9c56c7821620a0edd1f5d9776a21615505377e2b",
+    "bin/hip-gfx1100/paradox-run": "393221c1abaeeda699b4c6701f3b00df3be9ad5c64838e17adffab6e09b7c28d",
+    "bin/hip-gfx1101/paradox-primitives": "f661da97e00a05e8e128dee72260e083ae818205d84d0ba4f2b475913f4b4050",
+    "bin/hip-gfx1101/paradox-run": "e3ee97d7b32b8e5bc104b1bf99571bbe57e8438d6c500fa40a4ecb729980d094",
+    "bin/hip-gfx1201/paradox-primitives": "0ce497e496ef4da83fd0dbb72f863025ff4ad274cec7d2e56a0dc05662ac0a47",
+    "bin/hip-gfx1201/paradox-run": "5dc756e0aacfbc4c63b3d242fa1f582d46c3eeb9823f6fe64591f0d1324ae604"
+  },
+  "elf_count": 30,
+  "kit_runner_identity": true,
+  "unique_program_targets": 20,
+  "host_literal_hits": 0,
+  "abi": {
+    "schema_version": 1,
+    "status": "PASS",
+    "report_only": false,
+    "ceilings": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30"
+    },
+    "max_required": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30"
+    },
+    "elf_count": 30,
+    "forbidden_needed_count": 0,
+    "build_host_path_count": 0,
+    "files_over_abi_ceiling": 0
+  },
+  "abi_sha256": "36e0bf304096a32461cedb0e6f91b3bd9d6409a97a15d4b653b65e7498847415",
+  "isa": {
+    "schema_version": 1,
+    "release": "v0.8.2",
+    "source_tree": "75c8dd0c98d5a49150a0df943a27196a9222800c",
+    "csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "method": "Each distinct program and target disassembled once. All 30 archive copies bound by SHA-256. CUDA resource usage, PTX warp operations, SASS local memory opcodes and ptxas logs. HIP LLVM metadata and disassembly for every embedded offload bundle.",
+    "tools": {
+      "cuobjdump": "Cuda compilation tools, release 12.9, V12.9.82",
+      "llvm_readelf": "AMD LLVM version 24.0.0git",
+      "llvm_objdump": "AMD LLVM version 24.0.0git"
+    },
+    "architectures": [
+      "gfx1030",
+      "gfx1031",
+      "gfx1100",
+      "gfx1101",
+      "gfx1201",
+      "sm_120",
+      "sm_61",
+      "sm_75",
+      "sm_86",
+      "sm_89"
+    ],
+    "elf_occurrences": 30,
+    "unique_program_targets": 20,
+    "kit_runner_identity": true,
+    "all_pass": true,
+    "kernel_counts": {
+      "cuda/paradox-primitives": [
+        226
+      ],
+      "cuda/paradox-run": [
+        361
+      ],
+      "hip/paradox-primitives": [
+        398
+      ],
+      "hip/paradox-run": [
+        534
+      ]
+    },
+    "total_spills": 0,
+    "total_unmasked_cuda_warp_ops": 0,
+    "total_non_wave32_kernels": 0,
+    "compiler_warnings": 0,
+    "linker_occupancy_advisories": 55
+  },
+  "isa_sha256": "c2b368cfd2c5f12ae254e38828a98eea0f8b7996506a1914e9f4ed421ca8508a",
+  "static_status": "PASS"
+}

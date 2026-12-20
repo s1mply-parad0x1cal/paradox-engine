@@ -1,0 +1,122 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "model_id": "Muse-Glimmer-30B-idp-v2-v0.8",
+  "panel_sha256": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+  "parity": {
+    "status": "OK",
+    "expected_rows": 64,
+    "expected_len": 640,
+    "total_tokens": 40960,
+    "divergences": 0,
+    "pass": true
+  },
+  "runs": [
+    {
+      "k": 0,
+      "hot": false,
+      "prompts": 64,
+      "tokens_sha256": "6ebcfbe6a4f9f34eb81d6d964838678d5cfe7b5b8e6828c17d5e6e3d00c1b3b0",
+      "telemetry": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 44.0,
+          "core_mhz": 57.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 4,
+          "free_mib": 14666.61328125
+        },
+        "rss_anon_peak_kib": 95964,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 91.0,
+        "board_min_free_mib": 1245.7734375,
+        "samples": 40031,
+        "exit_traffic": [
+          [
+            1,
+            13522272256,
+            1
+          ]
+        ],
+        "active_samples": 37346,
+        "peak_process_vram": 13696737280,
+        "gtt_delta_bytes": 0
+      }
+    },
+    {
+      "k": 4,
+      "hot": true,
+      "prompts": 64,
+      "tokens_sha256": "6ebcfbe6a4f9f34eb81d6d964838678d5cfe7b5b8e6828c17d5e6e3d00c1b3b0",
+      "telemetry": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 59.0,
+          "core_mhz": 52.0,
+          "mem_mhz": 1000.0,
+          "power_w": 69.0,
+          "busy_pct": 8,
+          "free_mib": 14732.07421875
+        },
+        "rss_anon_peak_kib": 95344,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 89.0,
+        "board_min_free_mib": 1426.41015625,
+        "samples": 26906,
+        "exit_traffic": [
+          [
+            1,
+            13522272256,
+            1
+          ]
+        ],
+        "active_samples": 24200,
+        "peak_process_vram": 13696770048,
+        "gtt_delta_bytes": 0
+      }
+    }
+  ],
+  "coexist": true
+}

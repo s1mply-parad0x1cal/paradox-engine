@@ -1,0 +1,3738 @@
+{
+  "status": "PASS",
+  "schema_version": 1,
+  "receipt_fingerprint": {
+    "git_csrc_tree": "c5873182a1b11aa85736c701f4ba90fc430b4060",
+    "binaries": {
+      "hip-gfx1030/paradox-run": "9f4114a7b7743c4af89d7f29a489747807602887962629fe08fdec588f1654e0",
+      "hip-gfx1030/paradox-primitives": "90a7126005f0cd00e1b54def71dc83714a7736f4d57fd3ca2a633984414c4915",
+      "cuda-sm_61/paradox-run": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "cuda-sm_61/paradox-primitives": "2b4ec7b44b4f869f0482acc854d01d652f30f485a9e5d0b679a45213561bd488"
+    },
+    "manifest_sha256": "39df054da22a11a3a3f5fc0ae8946d9c31206a5dd55be9b5b663a8a9d5732564",
+    "profiles": {
+      "gfx1030": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+      "sm_61": "d1e911a43b4096be5d8bbe8173ba99c246cd15bffef851761b4a747af3568893"
+    },
+    "primitives_tree": "c9005ea59cc28900b6db02a14bd86426057edadb"
+  },
+  "model_sha256": "ba2abb25967510b23706a6ec4dfbe7933210f3965b6fd45c2bb6cb3e5818e700",
+  "panel_sha256": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+  "arena_bytes": 13522272256,
+  "coexist": false,
+  "sampling": {
+    "bench": [],
+    "stochastic-bench": [
+      "--temperature",
+      "0.6",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "20",
+      "--seed",
+      "42"
+    ]
+  },
+  "ks": [
+    0,
+    3,
+    4,
+    7,
+    15
+  ],
+  "repetitions": 3,
+  "depths": {
+    "4096": {
+      "runs": {
+        "bench": {
+          "metrics": {
+            "pp2048": {
+              "tok_s": 159.310484,
+              "avg_w": 211.811168,
+              "j_per_tok": 1.329994
+            },
+            "pp512": {
+              "tok_s": 154.486754,
+              "avg_w": 207.81494,
+              "j_per_tok": 1.345196
+            },
+            "k0_t0": {
+              "tok_s": 18.765164,
+              "avg_w": 212.411009,
+              "j_per_tok": 11.319432
+            },
+            "hot_k3_t0": {
+              "tok_s": 23.606132,
+              "avg_w": 195.991027,
+              "j_per_tok": 8.303572
+            },
+            "hot_k4_t0": {
+              "tok_s": 25.22953,
+              "avg_w": 197.312979,
+              "j_per_tok": 7.820716
+            },
+            "hot_k7_t0": {
+              "tok_s": 21.744005,
+              "avg_w": 189.09916,
+              "j_per_tok": 8.696317
+            },
+            "hot_k15_t0": {
+              "tok_s": 12.163485,
+              "avg_w": 199.855327,
+              "j_per_tok": 16.430419
+            }
+          },
+          "trials": {
+            "pp2048": [
+              {
+                "rep": 0,
+                "seconds": 12.8554,
+                "tok_s": 159.31048431009538,
+                "avg_w": 211.63709126350855,
+                "j_per_tok": 1.3284567690570839,
+                "sensors": {
+                  "samples": 252,
+                  "wall_s": 12.855400085449219,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2720.679463028908,
+                  "start_c": 63.0,
+                  "peak_c": 84.0,
+                  "core_mhz": 2447.07198837466,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2720.679463028908
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 12.8597,
+                "tok_s": 159.25721439846964,
+                "avg_w": 211.81116760663744,
+                "j_per_tok": 1.3299941758159548,
+                "sensors": {
+                  "samples": 252,
+                  "wall_s": 12.859699964523315,
+                  "max_gap_s": 0.0519,
+                  "amd_j": 2723.8280720710754,
+                  "start_c": 58.0,
+                  "peak_c": 84.0,
+                  "core_mhz": 2447.064790323673,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2723.8280720710754
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 12.8545,
+                "tok_s": 159.32163833676924,
+                "avg_w": 211.97544722987556,
+                "j_per_tok": 1.3304874933674,
+                "sensors": {
+                  "samples": 252,
+                  "wall_s": 12.85450005531311,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 2724.8383864164352,
+                  "start_c": 67.0,
+                  "peak_c": 85.0,
+                  "core_mhz": 2447.3682760865063,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2724.8383864164352
+                }
+              }
+            ],
+            "pp512": [
+              {
+                "rep": 0,
+                "seconds": 3.311,
+                "tok_s": 154.6360616128058,
+                "avg_w": 207.50131735950035,
+                "j_per_tok": 1.3418688706588,
+                "sensors": {
+                  "samples": 65,
+                  "wall_s": 3.311000108718872,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 687.0368617773056,
+                  "start_c": 56.0,
+                  "peak_c": 84.0,
+                  "core_mhz": 2447.59561607222,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 687.0368617773056
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 3.31453,
+                "tok_s": 154.4713730151786,
+                "avg_w": 207.97772207893502,
+                "j_per_tok": 1.3463835921138525,
+                "sensors": {
+                  "samples": 65,
+                  "wall_s": 3.3145298957824707,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 689.3483991622925,
+                  "start_c": 67.0,
+                  "peak_c": 84.0,
+                  "core_mhz": 2447.4305224171867,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 689.3483991622925
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 3.3142,
+                "tok_s": 154.48675396777503,
+                "avg_w": 207.81494026472987,
+                "j_per_tok": 1.3451958496589214,
+                "sensors": {
+                  "samples": 65,
+                  "wall_s": 3.314199924468994,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 688.7402750253677,
+                  "start_c": 65.0,
+                  "peak_c": 84.0,
+                  "core_mhz": 2447.4494701081853,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 688.7402750253677
+                }
+              }
+            ],
+            "k0_t0": [
+              {
+                "rep": 0,
+                "seconds": 6.82148,
+                "unix_us": 1797720747571223,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 18.764256437019533,
+                "avg_w": 212.17133836599643,
+                "j_per_tok": 11.307207353413105,
+                "sensors": {
+                  "samples": 134,
+                  "wall_s": 6.82148003578186,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1447.3225412368774,
+                  "start_c": 57.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2452.0510800062953,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1447.3225412368774
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 6.82115,
+                "unix_us": 1797720755316211,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 18.76516423183774,
+                "avg_w": 212.41100915376256,
+                "j_per_tok": 11.319432461634278,
+                "sensors": {
+                  "samples": 134,
+                  "wall_s": 6.821150064468384,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1448.8873550891876,
+                  "start_c": 58.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2451.903501372965,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1448.8873550891876
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 6.81953,
+                "unix_us": 1797720763061207,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 18.769621953419076,
+                "avg_w": 212.69405517960627,
+                "j_per_tok": 11.331824141554534,
+                "sensors": {
+                  "samples": 134,
+                  "wall_s": 6.819530010223389,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1450.4734901189804,
+                  "start_c": 61.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2451.843946802842,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1450.4734901189804
+                }
+              }
+            ],
+            "hot_k3_t0": [
+              {
+                "rep": 0,
+                "seconds": 5.42232,
+                "unix_us": 1797720770804347,
+                "steps": 52,
+                "drafts_accepted": 77,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 23.60613169270718,
+                "avg_w": 196.01521179959187,
+                "j_per_tok": 8.303571900352836,
+                "sensors": {
+                  "samples": 106,
+                  "wall_s": 5.4223198890686035,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1062.857203245163,
+                  "start_c": 61.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.4425916259074,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695078400,
+                  "vram_span_bytes": 557056,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1062.857203245163
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 5.42038,
+                "unix_us": 1797720777155313,
+                "steps": 52,
+                "drafts_accepted": 77,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 23.614580527564488,
+                "avg_w": 195.85103329549878,
+                "j_per_tok": 8.293648623861372,
+                "sensors": {
+                  "samples": 107,
+                  "wall_s": 5.420380115509033,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1061.5870238542557,
+                  "start_c": 57.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2453.7758725398094,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695078400,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1061.5870238542557
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 5.42579,
+                "unix_us": 1797720783503930,
+                "steps": 52,
+                "drafts_accepted": 77,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 23.591034669605715,
+                "avg_w": 195.9910266059657,
+                "j_per_tok": 8.307860564440489,
+                "sensors": {
+                  "samples": 106,
+                  "wall_s": 5.425790071487427,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1063.4061522483826,
+                  "start_c": 60.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.2274052854777,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695078400,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1063.4061522483826
+                }
+              }
+            ],
+            "hot_k4_t0": [
+              {
+                "rep": 0,
+                "seconds": 5.07765,
+                "unix_us": 1797720789868416,
+                "steps": 48,
+                "drafts_accepted": 81,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 25.208511811566375,
+                "avg_w": 197.3780861607826,
+                "j_per_tok": 7.8298190562054515,
+                "sensors": {
+                  "samples": 99,
+                  "wall_s": 5.07765007019043,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1002.2168391942978,
+                  "start_c": 63.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2451.85126242839,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695283200,
+                  "vram_span_bytes": 204800,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1002.2168391942978
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 5.07342,
+                "unix_us": 1797720795881111,
+                "steps": 48,
+                "drafts_accepted": 81,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 25.229529587536614,
+                "avg_w": 197.3129792366846,
+                "j_per_tok": 7.820715743117034,
+                "sensors": {
+                  "samples": 99,
+                  "wall_s": 5.07342004776001,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1001.0516151189804,
+                  "start_c": 62.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.175999646796,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695283200,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1001.0516151189804
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 5.07118,
+                "unix_us": 1797720801887780,
+                "steps": 48,
+                "drafts_accepted": 81,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 25.2406737682354,
+                "avg_w": 196.5883663599672,
+                "j_per_tok": 7.7885546227917075,
+                "sensors": {
+                  "samples": 100,
+                  "wall_s": 5.071180105209351,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 996.9349917173386,
+                  "start_c": 56.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.219241040615,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695283200,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 996.9349917173386
+                }
+              }
+            ],
+            "hot_k7_t0": [
+              {
+                "rep": 0,
+                "seconds": 5.88487,
+                "unix_us": 1797720807892524,
+                "steps": 42,
+                "drafts_accepted": 87,
+                "timed_h2d": 0,
+                "timed_d2h": 2856,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 21.75069287851728,
+                "avg_w": 189.0991603960472,
+                "j_per_tok": 8.693937312811613,
+                "sensors": {
+                  "samples": 115,
+                  "wall_s": 5.8848700523376465,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1112.8239760398865,
+                  "start_c": 59.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2454.5322153760167,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695926272,
+                  "vram_span_bytes": 643072,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1112.8239760398865
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 5.88668,
+                "unix_us": 1797720814714650,
+                "steps": 42,
+                "drafts_accepted": 87,
+                "timed_h2d": 0,
+                "timed_d2h": 2856,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 21.7440051098412,
+                "avg_w": 189.09275142955687,
+                "j_per_tok": 8.6963165467605,
+                "sensors": {
+                  "samples": 115,
+                  "wall_s": 5.8866798877716064,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1113.128517985344,
+                  "start_c": 59.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2454.580763309002,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695926272,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1113.128517985344
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 5.90311,
+                "unix_us": 1797720821532094,
+                "steps": 42,
+                "drafts_accepted": 87,
+                "timed_h2d": 0,
+                "timed_d2h": 2856,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 21.683485484769893,
+                "avg_w": 191.00112623239224,
+                "j_per_tok": 8.808598892763257,
+                "sensors": {
+                  "samples": 116,
+                  "wall_s": 5.903110027313232,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1127.500658273697,
+                  "start_c": 54.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2454.338725943618,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695926272,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1127.500658273697
+                }
+              }
+            ],
+            "hot_k15_t0": [
+              {
+                "rep": 0,
+                "seconds": 10.5233,
+                "unix_us": 1797720828371734,
+                "steps": 38,
+                "drafts_accepted": 91,
+                "timed_h2d": 0,
+                "timed_d2h": 2584,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 12.163484838406202,
+                "avg_w": 199.81240779414918,
+                "j_per_tok": 16.42723367922008,
+                "sensors": {
+                  "samples": 206,
+                  "wall_s": 10.523299932479858,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2102.6859109401703,
+                  "start_c": 60.0,
+                  "peak_c": 80.0,
+                  "core_mhz": 2450.6401366475843,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696155648,
+                  "vram_span_bytes": 229376,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2102.6859109401703
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 10.525,
+                "unix_us": 1797720839830773,
+                "steps": 38,
+                "drafts_accepted": 91,
+                "timed_h2d": 0,
+                "timed_d2h": 2584,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 12.161520190023753,
+                "avg_w": 199.85532722110702,
+                "j_per_tok": 16.43341655470431,
+                "sensors": {
+                  "samples": 207,
+                  "wall_s": 10.525000095367432,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2103.4773190021515,
+                  "start_c": 55.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2450.603961429424,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696155648,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2103.4773190021515
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 10.5187,
+                "unix_us": 1797720851292539,
+                "steps": 38,
+                "drafts_accepted": 91,
+                "timed_h2d": 0,
+                "timed_d2h": 2584,
+                "token_sha256": "bdaba4231222f0a0c13efe4983f11f256e671dd9994248c67f1b4bf9cd04990f",
+                "tok_s": 12.168804129787901,
+                "avg_w": 199.9385551242766,
+                "j_per_tok": 16.430419373326004,
+                "sensors": {
+                  "samples": 206,
+                  "wall_s": 10.518699884414673,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 2103.0936797857285,
+                  "start_c": 58.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2450.6206187749503,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696155648,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2103.0936797857285
+                }
+              }
+            ]
+          },
+          "telemetry": {
+            "pre": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "baseline": {
+              "junction_c": 51.0,
+              "core_mhz": 68.0,
+              "mem_mhz": 1000.0,
+              "power_w": 35.0,
+              "busy_pct": 10,
+              "free_mib": 14894.61328125
+            },
+            "rss_anon_peak_kib": 185104,
+            "soft_pauses": 0,
+            "soft_pause_s": 0.0,
+            "abort": null,
+            "post": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "junction_peak_c": 85.0,
+            "board_min_free_mib": 1679.41796875,
+            "samples": 3929,
+            "exit_traffic": [
+              [
+                1,
+                13522272256,
+                1
+              ]
+            ]
+          },
+          "gtt_telemetry": {
+            "status": "OK",
+            "baseline_bytes": 10555392,
+            "end_bytes": 10555392,
+            "peak_active_bytes": 10555392,
+            "valid_active_samples": 3899,
+            "gtt_delta_bytes": 0,
+            "pass": true
+          },
+          "gtt_delta_bytes": 0,
+          "peak_vram_bytes": 13696155648,
+          "checkpoint_sha256": "50ab6c6acd55b39d56ff2b6f084ca4bb23e3b1ab106e66d674531fe75e49bf3c"
+        },
+        "stochastic-bench": {
+          "metrics": {
+            "k0_t0_6": {
+              "tok_s": 18.631488,
+              "avg_w": 213.11696,
+              "j_per_tok": 11.438448
+            },
+            "hot_k3_t0_6": {
+              "tok_s": 25.428359,
+              "avg_w": 196.570808,
+              "j_per_tok": 7.723712
+            },
+            "hot_k4_t0_6": {
+              "tok_s": 27.39814,
+              "avg_w": 196.884347,
+              "j_per_tok": 7.186925
+            },
+            "hot_k7_t0_6": {
+              "tok_s": 24.576724,
+              "avg_w": 189.143503,
+              "j_per_tok": 7.696042
+            },
+            "hot_k15_t0_6": {
+              "tok_s": 13.987038,
+              "avg_w": 198.923274,
+              "j_per_tok": 14.222311
+            }
+          },
+          "trials": {
+            "k0_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 6.87516,
+                "unix_us": 1797720888717561,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "00892311a0704cda53a3f1f4aed65f2b19add740d2563e8e402ba0b4b6542271",
+                "tok_s": 18.61774853239779,
+                "avg_w": 212.95813951359756,
+                "j_per_tok": 11.43844751920551,
+                "sensors": {
+                  "samples": 135,
+                  "wall_s": 6.875159978866577,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1464.1212824583054,
+                  "start_c": 60.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2451.8262121586067,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695184896,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1464.1212824583054
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 6.86952,
+                "unix_us": 1797720896523875,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "00892311a0704cda53a3f1f4aed65f2b19add740d2563e8e402ba0b4b6542271",
+                "tok_s": 18.633034040224064,
+                "avg_w": 213.11695963055107,
+                "j_per_tok": 11.437587629072368,
+                "sensors": {
+                  "samples": 135,
+                  "wall_s": 6.869519948959351,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1464.0112165212631,
+                  "start_c": 61.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2452.0754038778873,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695184896,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1464.0112165212631
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 6.87009,
+                "unix_us": 1797720904328421,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "00892311a0704cda53a3f1f4aed65f2b19add740d2563e8e402ba0b4b6542271",
+                "tok_s": 18.631488088220095,
+                "avg_w": 213.36038180843858,
+                "j_per_tok": 11.451601761393249,
+                "sensors": {
+                  "samples": 135,
+                  "wall_s": 6.870090007781982,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1465.8050254583359,
+                  "start_c": 60.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2451.972192706597,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695184896,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1465.8050254583359
+                }
+              }
+            ],
+            "hot_k3_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 5.03375,
+                "unix_us": 1797720912130456,
+                "steps": 48,
+                "drafts_accepted": 80,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 25.42835857958778,
+                "avg_w": 196.57613945149416,
+                "j_per_tok": 7.730587046593428,
+                "sensors": {
+                  "samples": 99,
+                  "wall_s": 5.033750057220459,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 989.5151419639587,
+                  "start_c": 61.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.1892161341893,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695737856,
+                  "vram_span_bytes": 552960,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 989.5151419639587
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 5.03596,
+                "unix_us": 1797720918095818,
+                "steps": 48,
+                "drafts_accepted": 80,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 25.417199501187458,
+                "avg_w": 196.31381712768157,
+                "j_per_tok": 7.72366039454937,
+                "sensors": {
+                  "samples": 99,
+                  "wall_s": 5.035959959030151,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 988.6285305023193,
+                  "start_c": 63.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.5445494054234,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695737856,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 988.6285305023193
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 5.02941,
+                "unix_us": 1797720924066904,
+                "steps": 48,
+                "drafts_accepted": 80,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 25.450301327591106,
+                "avg_w": 196.57080824565278,
+                "j_per_tok": 7.72371241170913,
+                "sensors": {
+                  "samples": 99,
+                  "wall_s": 5.029409885406494,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 988.6351886987686,
+                  "start_c": 59.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.482769510735,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695737856,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 988.6351886987686
+                }
+              }
+            ],
+            "hot_k4_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 4.67135,
+                "unix_us": 1797720930031180,
+                "steps": 44,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2992,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 27.401072495103126,
+                "avg_w": 196.98766662357733,
+                "j_per_tok": 7.189049503766,
+                "sensors": {
+                  "samples": 91,
+                  "wall_s": 4.671350002288818,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 920.198336482048,
+                  "start_c": 61.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.317919807532,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695938560,
+                  "vram_span_bytes": 200704,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 920.198336482048
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 4.67242,
+                "unix_us": 1797720935635637,
+                "steps": 44,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2992,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 27.394797556726495,
+                "avg_w": 196.8843465912308,
+                "j_per_tok": 7.186924677342176,
+                "sensors": {
+                  "samples": 91,
+                  "wall_s": 4.672420024871826,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 919.9263586997986,
+                  "start_c": 60.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.32329980023,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695938560,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 919.9263586997986
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 4.67185,
+                "unix_us": 1797720941243465,
+                "steps": 44,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2992,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 27.39813992315678,
+                "avg_w": 196.70095996617243,
+                "j_per_tok": 7.179354529827833,
+                "sensors": {
+                  "samples": 91,
+                  "wall_s": 4.671849966049194,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 918.9573798179626,
+                  "start_c": 61.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.2801229885404,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695938560,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 918.9573798179626
+                }
+              }
+            ],
+            "hot_k7_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 5.20793,
+                "unix_us": 1797720946852168,
+                "steps": 37,
+                "drafts_accepted": 93,
+                "timed_h2d": 0,
+                "timed_d2h": 2516,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 24.577903312832547,
+                "avg_w": 189.70916303956088,
+                "j_per_tok": 7.718687823973596,
+                "sensors": {
+                  "samples": 102,
+                  "wall_s": 5.207930088043213,
+                  "max_gap_s": 0.0515,
+                  "amd_j": 987.9920414686203,
+                  "start_c": 60.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2454.516102122531,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696581632,
+                  "vram_span_bytes": 643072,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 987.9920414686203
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 5.20818,
+                "unix_us": 1797720952996662,
+                "steps": 37,
+                "drafts_accepted": 93,
+                "timed_h2d": 0,
+                "timed_d2h": 2516,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 24.576723538740982,
+                "avg_w": 189.14350345096474,
+                "j_per_tok": 7.696042279712856,
+                "sensors": {
+                  "samples": 102,
+                  "wall_s": 5.208179950714111,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 985.0934118032455,
+                  "start_c": 58.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2454.321894474126,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696581632,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 985.0934118032455
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 5.20996,
+                "unix_us": 1797720959143150,
+                "steps": 37,
+                "drafts_accepted": 93,
+                "timed_h2d": 0,
+                "timed_d2h": 2516,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 24.568326820167528,
+                "avg_w": 188.9290027804605,
+                "j_per_tok": 7.689941775985062,
+                "sensors": {
+                  "samples": 102,
+                  "wall_s": 5.209959983825684,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 984.312547326088,
+                  "start_c": 59.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2454.488518432689,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696581632,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 984.312547326088
+                }
+              }
+            ],
+            "hot_k15_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 9.15543,
+                "unix_us": 1797720965287793,
+                "steps": 33,
+                "drafts_accepted": 97,
+                "timed_h2d": 0,
+                "timed_d2h": 2244,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 13.980774250909022,
+                "avg_w": 198.8389248776051,
+                "j_per_tok": 14.222311390563846,
+                "sensors": {
+                  "samples": 180,
+                  "wall_s": 9.15543007850647,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1820.4558579921722,
+                  "start_c": 57.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2450.788954535335,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696815104,
+                  "vram_span_bytes": 233472,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1820.4558579921722
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 9.15058,
+                "unix_us": 1797720975378098,
+                "steps": 33,
+                "drafts_accepted": 97,
+                "timed_h2d": 0,
+                "timed_d2h": 2244,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 13.98818435552719,
+                "avg_w": 198.92327397464896,
+                "j_per_tok": 14.220807284116745,
+                "sensors": {
+                  "samples": 180,
+                  "wall_s": 9.150579929351807,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1820.2633323669434,
+                  "start_c": 58.0,
+                  "peak_c": 80.0,
+                  "core_mhz": 2450.939991723361,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696815104,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1820.2633323669434
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 9.15133,
+                "unix_us": 1797720985465516,
+                "steps": 33,
+                "drafts_accepted": 97,
+                "timed_h2d": 0,
+                "timed_d2h": 2244,
+                "token_sha256": "e34eb3af9d65639d5cd54eb8ae7ade56e59b6831dcff21d1239615cb1b3649c6",
+                "tok_s": 13.987037949675075,
+                "avg_w": 199.02779110219987,
+                "j_per_tok": 14.22944527771324,
+                "sensors": {
+                  "samples": 179,
+                  "wall_s": 9.15132999420166,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1821.3689955472946,
+                  "start_c": 61.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2450.622900527988,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696815104,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1821.3689955472946
+                }
+              }
+            ]
+          },
+          "telemetry": {
+            "pre": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "baseline": {
+              "junction_c": 54.0,
+              "core_mhz": 57.0,
+              "mem_mhz": 1000.0,
+              "power_w": 41.0,
+              "busy_pct": 7,
+              "free_mib": 14904.40234375
+            },
+            "rss_anon_peak_kib": 184644,
+            "soft_pauses": 0,
+            "soft_pause_s": 0.0,
+            "abort": null,
+            "post": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "junction_peak_c": 84.0,
+            "board_min_free_mib": 1748.75390625,
+            "samples": 2597,
+            "exit_traffic": [
+              [
+                1,
+                13522272256,
+                1
+              ]
+            ]
+          },
+          "gtt_telemetry": {
+            "status": "OK",
+            "baseline_bytes": 10555392,
+            "end_bytes": 10555392,
+            "peak_active_bytes": 10555392,
+            "valid_active_samples": 2567,
+            "gtt_delta_bytes": 0,
+            "pass": true
+          },
+          "gtt_delta_bytes": 0,
+          "peak_vram_bytes": 13696815104,
+          "checkpoint_sha256": "edb7d4bc801b4681ca7caea5e99a67ad7603d8ab0b21088021de7560e2d92d5f"
+        }
+      },
+      "peak_vram_bytes": 13696815104,
+      "gtt_delta_bytes": 0,
+      "pp2048": {
+        "tok_s": 159.310484,
+        "avg_w": 211.811168,
+        "j_per_tok": 1.329994
+      },
+      "pp512": {
+        "tok_s": 154.486754,
+        "avg_w": 207.81494,
+        "j_per_tok": 1.345196
+      },
+      "k0_t0": {
+        "tok_s": 18.765164,
+        "avg_w": 212.411009,
+        "j_per_tok": 11.319432
+      },
+      "hot_k3_t0": {
+        "tok_s": 23.606132,
+        "avg_w": 195.991027,
+        "j_per_tok": 8.303572
+      },
+      "hot_k4_t0": {
+        "tok_s": 25.22953,
+        "avg_w": 197.312979,
+        "j_per_tok": 7.820716
+      },
+      "hot_k7_t0": {
+        "tok_s": 21.744005,
+        "avg_w": 189.09916,
+        "j_per_tok": 8.696317
+      },
+      "hot_k15_t0": {
+        "tok_s": 12.163485,
+        "avg_w": 199.855327,
+        "j_per_tok": 16.430419
+      },
+      "k0_t0_6": {
+        "tok_s": 18.631488,
+        "avg_w": 213.11696,
+        "j_per_tok": 11.438448
+      },
+      "hot_k3_t0_6": {
+        "tok_s": 25.428359,
+        "avg_w": 196.570808,
+        "j_per_tok": 7.723712
+      },
+      "hot_k4_t0_6": {
+        "tok_s": 27.39814,
+        "avg_w": 196.884347,
+        "j_per_tok": 7.186925
+      },
+      "hot_k7_t0_6": {
+        "tok_s": 24.576724,
+        "avg_w": 189.143503,
+        "j_per_tok": 7.696042
+      },
+      "hot_k15_t0_6": {
+        "tok_s": 13.987038,
+        "avg_w": 198.923274,
+        "j_per_tok": 14.222311
+      }
+    },
+    "32768": {
+      "runs": {
+        "bench": {
+          "metrics": {
+            "pp2048": {
+              "tok_s": 72.835388,
+              "avg_w": 217.171713,
+              "j_per_tok": 2.981679
+            },
+            "pp512": {
+              "tok_s": 71.776338,
+              "avg_w": 214.654947,
+              "j_per_tok": 2.990609
+            },
+            "k0_t0": {
+              "tok_s": 14.302779,
+              "avg_w": 189.697997,
+              "j_per_tok": 13.260535
+            },
+            "hot_k3_t0": {
+              "tok_s": 21.336747,
+              "avg_w": 176.162997,
+              "j_per_tok": 8.255879
+            },
+            "hot_k4_t0": {
+              "tok_s": 30.511206,
+              "avg_w": 194.937764,
+              "j_per_tok": 6.389055
+            },
+            "hot_k7_t0": {
+              "tok_s": 26.147476,
+              "avg_w": 177.31351,
+              "j_per_tok": 6.779776
+            },
+            "hot_k15_t0": {
+              "tok_s": 20.00125,
+              "avg_w": 187.158576,
+              "j_per_tok": 9.359596
+            }
+          },
+          "trials": {
+            "pp2048": [
+              {
+                "rep": 0,
+                "seconds": 28.1157,
+                "tok_s": 72.84186415419143,
+                "avg_w": 216.99233439458143,
+                "j_per_tok": 2.9789508672547527,
+                "sensors": {
+                  "samples": 551,
+                  "wall_s": 28.115700006484985,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 6100.8913761377335,
+                  "start_c": 68.0,
+                  "peak_c": 89.0,
+                  "core_mhz": 2445.6090728090335,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 6100.8913761377335
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 28.1182,
+                "tok_s": 72.835387755973,
+                "avg_w": 217.17171315052497,
+                "j_per_tok": 2.981678547221236,
+                "sensors": {
+                  "samples": 552,
+                  "wall_s": 28.118200063705444,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 6106.477664709091,
+                  "start_c": 58.0,
+                  "peak_c": 89.0,
+                  "core_mhz": 2445.931694453409,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 6106.477664709091
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 28.1203,
+                "tok_s": 72.829948471389,
+                "avg_w": 217.50292409182478,
+                "j_per_tok": 2.9864489630563185,
+                "sensors": {
+                  "samples": 551,
+                  "wall_s": 28.12030005455017,
+                  "max_gap_s": 0.0521,
+                  "amd_j": 6116.24747633934,
+                  "start_c": 64.0,
+                  "peak_c": 89.0,
+                  "core_mhz": 2445.7719961536,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 6116.24747633934
+                }
+              }
+            ],
+            "pp512": [
+              {
+                "rep": 0,
+                "seconds": 7.13327,
+                "tok_s": 71.77633820113356,
+                "avg_w": 214.65494728355498,
+                "j_per_tok": 2.9906087808776647,
+                "sensors": {
+                  "samples": 139,
+                  "wall_s": 7.133270025253296,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1531.1916958093643,
+                  "start_c": 70.0,
+                  "peak_c": 88.0,
+                  "core_mhz": 2446.0461495453255,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1531.1916958093643
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 7.13827,
+                "tok_s": 71.72606247732293,
+                "avg_w": 214.596217669335,
+                "j_per_tok": 2.9918862162157893,
+                "sensors": {
+                  "samples": 140,
+                  "wall_s": 7.138269901275635,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1531.8457427024841,
+                  "start_c": 72.0,
+                  "peak_c": 88.0,
+                  "core_mhz": 2445.779679819763,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1531.8457427024841
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 7.13102,
+                "tok_s": 71.79898527840336,
+                "avg_w": 214.6764310487115,
+                "j_per_tok": 2.9899646940175444,
+                "sensors": {
+                  "samples": 140,
+                  "wall_s": 7.1310200691223145,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1530.8619233369827,
+                  "start_c": 69.0,
+                  "peak_c": 88.0,
+                  "core_mhz": 2445.6137546136424,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1530.8619233369827
+                }
+              }
+            ],
+            "k0_t0": [
+              {
+                "rep": 0,
+                "seconds": 8.95072,
+                "unix_us": 1797721431624471,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 14.300525544313754,
+                "avg_w": 189.6979967903679,
+                "j_per_tok": 13.265106670558453,
+                "sensors": {
+                  "samples": 175,
+                  "wall_s": 8.950720071792603,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1697.933653831482,
+                  "start_c": 60.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2456.5284611057773,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1697.933653831482
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 8.94634,
+                "unix_us": 1797721441499486,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 14.307526876912794,
+                "avg_w": 189.72545747536918,
+                "j_per_tok": 13.260534759610891,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.946340084075928,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1697.348449230194,
+                  "start_c": 55.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2456.860951500746,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1697.348449230194
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 8.94931,
+                "unix_us": 1797721451374203,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 14.302778649974131,
+                "avg_w": 189.64921117620287,
+                "j_per_tok": 13.259606109932065,
+                "sensors": {
+                  "samples": 175,
+                  "wall_s": 8.949310064315796,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1697.2295820713043,
+                  "start_c": 60.0,
+                  "peak_c": 74.0,
+                  "core_mhz": 2456.695078037753,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694509056,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1697.2295820713043
+                }
+              }
+            ],
+            "hot_k3_t0": [
+              {
+                "rep": 0,
+                "seconds": 5.99904,
+                "unix_us": 1797721461249158,
+                "steps": 35,
+                "drafts_accepted": 93,
+                "timed_h2d": 0,
+                "timed_d2h": 2380,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 21.336747212887396,
+                "avg_w": 176.5460555876911,
+                "j_per_tok": 8.274272260256112,
+                "sensors": {
+                  "samples": 117,
+                  "wall_s": 5.999039888381958,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1059.1068493127823,
+                  "start_c": 61.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2456.656585815393,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695070208,
+                  "vram_span_bytes": 561152,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1059.1068493127823
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 5.99872,
+                "unix_us": 1797721468173135,
+                "steps": 35,
+                "drafts_accepted": 93,
+                "timed_h2d": 0,
+                "timed_d2h": 2380,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 21.33788541555532,
+                "avg_w": 176.1629971817961,
+                "j_per_tok": 8.255878862924874,
+                "sensors": {
+                  "samples": 118,
+                  "wall_s": 5.998719930648804,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1056.7524944543839,
+                  "start_c": 55.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.7094344279544,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695070208,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1056.7524944543839
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 5.99939,
+                "unix_us": 1797721475101986,
+                "steps": 35,
+                "drafts_accepted": 93,
+                "timed_h2d": 0,
+                "timed_d2h": 2380,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 21.335502442748346,
+                "avg_w": 175.93694101331306,
+                "j_per_tok": 8.246205660514534,
+                "sensors": {
+                  "samples": 118,
+                  "wall_s": 5.999389886856079,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1055.5143245458603,
+                  "start_c": 55.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2457.5657607230223,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695070208,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1055.5143245458603
+                }
+              }
+            ],
+            "hot_k4_t0": [
+              {
+                "rep": 0,
+                "seconds": 4.19265,
+                "unix_us": 1797721482030344,
+                "steps": 32,
+                "drafts_accepted": 100,
+                "timed_h2d": 0,
+                "timed_d2h": 2176,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 30.52961730647681,
+                "avg_w": 194.80504601571505,
+                "j_per_tok": 6.380854501388967,
+                "sensors": {
+                  "samples": 82,
+                  "wall_s": 4.192650079727173,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 816.7493761777878,
+                  "start_c": 57.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.395271059284,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695275008,
+                  "vram_span_bytes": 204800,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 816.7493761777878
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 4.19518,
+                "unix_us": 1797721487153354,
+                "steps": 32,
+                "drafts_accepted": 100,
+                "timed_h2d": 0,
+                "timed_d2h": 2176,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 30.511205717037175,
+                "avg_w": 194.9377638458963,
+                "j_per_tok": 6.38905475102365,
+                "sensors": {
+                  "samples": 82,
+                  "wall_s": 4.1951799392700195,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 817.7990081310272,
+                  "start_c": 60.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2449.995238539065,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695275008,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 817.7990081310272
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 4.19658,
+                "unix_us": 1797721492274976,
+                "steps": 32,
+                "drafts_accepted": 100,
+                "timed_h2d": 0,
+                "timed_d2h": 2176,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 30.501027026769417,
+                "avg_w": 195.1739733788034,
+                "j_per_tok": 6.398931196890771,
+                "sensors": {
+                  "samples": 82,
+                  "wall_s": 4.196579933166504,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 819.0631932020187,
+                  "start_c": 57.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.1996412341696,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695275008,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 819.0631932020187
+                }
+              }
+            ],
+            "hot_k7_t0": [
+              {
+                "rep": 0,
+                "seconds": 4.89531,
+                "unix_us": 1797721497396507,
+                "steps": 20,
+                "drafts_accepted": 108,
+                "timed_h2d": 0,
+                "timed_d2h": 1360,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 26.14747584933334,
+                "avg_w": 177.71264948704905,
+                "j_per_tok": 6.796550860628486,
+                "sensors": {
+                  "samples": 96,
+                  "wall_s": 4.895309925079346,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 869.9585101604462,
+                  "start_c": 54.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2456.33243668622,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695918080,
+                  "vram_span_bytes": 643072,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 869.9585101604462
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 4.89422,
+                "unix_us": 1797721503218515,
+                "steps": 20,
+                "drafts_accepted": 108,
+                "timed_h2d": 0,
+                "timed_d2h": 1360,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 26.153299197829277,
+                "avg_w": 177.31351042804548,
+                "j_per_tok": 6.7797760078683496,
+                "sensors": {
+                  "samples": 96,
+                  "wall_s": 4.8942201137542725,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 867.8113290071487,
+                  "start_c": 61.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2455.847573859061,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695918080,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 867.8113290071487
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 4.89622,
+                "unix_us": 1797721509038293,
+                "steps": 20,
+                "drafts_accepted": 108,
+                "timed_h2d": 0,
+                "timed_d2h": 1360,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 26.1426161406146,
+                "avg_w": 176.70002409757686,
+                "j_per_tok": 6.759079624898732,
+                "sensors": {
+                  "samples": 96,
+                  "wall_s": 4.896219968795776,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 865.1621919870377,
+                  "start_c": 61.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2455.564812683532,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695918080,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 865.1621919870377
+                }
+              }
+            ],
+            "hot_k15_t0": [
+              {
+                "rep": 0,
+                "seconds": 6.39932,
+                "unix_us": 1797721514861096,
+                "steps": 14,
+                "drafts_accepted": 114,
+                "timed_h2d": 0,
+                "timed_d2h": 952,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 20.00212522580524,
+                "avg_w": 187.2225544769395,
+                "j_per_tok": 9.360133104026318,
+                "sensors": {
+                  "samples": 125,
+                  "wall_s": 6.399319887161255,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1198.0970373153687,
+                  "start_c": 58.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.2375697229577,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695918080,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1198.0970373153687
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 6.40114,
+                "unix_us": 1797721522188160,
+                "steps": 14,
+                "drafts_accepted": 114,
+                "timed_h2d": 0,
+                "timed_d2h": 952,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 19.9964381344573,
+                "avg_w": 187.15857589772287,
+                "j_per_tok": 9.359595675952733,
+                "sensors": {
+                  "samples": 125,
+                  "wall_s": 6.401139974594116,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1198.0282465219498,
+                  "start_c": 60.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.173579586542,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695918080,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1198.0282465219498
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 6.3996,
+                "unix_us": 1797721529520203,
+                "steps": 14,
+                "drafts_accepted": 114,
+                "timed_h2d": 0,
+                "timed_d2h": 952,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 20.001250078129882,
+                "avg_w": 187.13356664504278,
+                "j_per_tok": 9.356093539856374,
+                "sensors": {
+                  "samples": 126,
+                  "wall_s": 6.399600028991699,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1197.579973101616,
+                  "start_c": 54.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.3658539152343,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695918080,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1197.579973101616
+                }
+              }
+            ]
+          },
+          "telemetry": {
+            "pre": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "baseline": {
+              "junction_c": 54.0,
+              "core_mhz": 20.0,
+              "mem_mhz": 1000.0,
+              "power_w": 41.0,
+              "busy_pct": 2,
+              "free_mib": 14898.8671875
+            },
+            "rss_anon_peak_kib": 185112,
+            "soft_pauses": 0,
+            "soft_pause_s": 0.0,
+            "abort": null,
+            "post": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "junction_peak_c": 89.0,
+            "board_min_free_mib": 1702.23828125,
+            "samples": 10607,
+            "exit_traffic": [
+              [
+                1,
+                13522272256,
+                1
+              ]
+            ]
+          },
+          "gtt_telemetry": {
+            "status": "OK",
+            "baseline_bytes": 10555392,
+            "end_bytes": 10555392,
+            "peak_active_bytes": 10555392,
+            "valid_active_samples": 10578,
+            "gtt_delta_bytes": 0,
+            "pass": true
+          },
+          "gtt_delta_bytes": 0,
+          "peak_vram_bytes": 13695918080,
+          "checkpoint_sha256": "1bc3d28414f219a2115d7c492e959e27957659ffdd92e4aeda09c9a8c799d7e9"
+        },
+        "stochastic-bench": {
+          "metrics": {
+            "k0_t0_6": {
+              "tok_s": 14.271045,
+              "avg_w": 189.63282,
+              "j_per_tok": 13.285303
+            },
+            "hot_k3_t0_6": {
+              "tok_s": 14.263475,
+              "avg_w": 177.20272,
+              "j_per_tok": 12.414546
+            },
+            "hot_k4_t0_6": {
+              "tok_s": 30.414637,
+              "avg_w": 194.430224,
+              "j_per_tok": 6.394176
+            },
+            "hot_k7_t0_6": {
+              "tok_s": 26.068556,
+              "avg_w": 177.071867,
+              "j_per_tok": 6.792546
+            },
+            "hot_k15_t0_6": {
+              "tok_s": 19.939496,
+              "avg_w": 186.923842,
+              "j_per_tok": 9.374552
+            }
+          },
+          "trials": {
+            "k0_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 8.97053,
+                "unix_us": 1797721855775912,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 14.268945090200914,
+                "avg_w": 189.86148509966512,
+                "j_per_tok": 13.30592303071171,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.970530033111572,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1703.158147931099,
+                  "start_c": 61.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2456.7889741643417,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695176704,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1703.158147931099
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 8.96558,
+                "unix_us": 1797721865673895,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 14.276823139161104,
+                "avg_w": 189.63282003090387,
+                "j_per_tok": 13.282564207911491,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.965579986572266,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1700.168218612671,
+                  "start_c": 60.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.0669491108056,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695176704,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1700.168218612671
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 8.96921,
+                "unix_us": 1797721875564713,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 14.271045053020277,
+                "avg_w": 189.5951519593574,
+                "j_per_tok": 13.285302600823343,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.969209909439087,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1700.5187329053879,
+                  "start_c": 59.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2456.961530631126,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695176704,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1700.5187329053879
+                }
+              }
+            ],
+            "hot_k3_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 8.9823,
+                "unix_us": 1797721885459976,
+                "steps": 52,
+                "drafts_accepted": 77,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "db06c9874247381cbae8f52d621d848dea37b1cdad75de4a8f491ec8f1695457",
+                "tok_s": 14.250247709384011,
+                "avg_w": 177.2240522027967,
+                "j_per_tok": 12.436559407040477,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.982300043106079,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1591.879604101181,
+                  "start_c": 59.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.2342210965685,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695733760,
+                  "vram_span_bytes": 557056,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1591.879604101181
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 8.96748,
+                "unix_us": 1797721895372000,
+                "steps": 52,
+                "drafts_accepted": 77,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "db06c9874247381cbae8f52d621d848dea37b1cdad75de4a8f491ec8f1695457",
+                "tok_s": 14.273798213098885,
+                "avg_w": 177.2027201752643,
+                "j_per_tok": 12.414545696228743,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.967479944229126,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1589.061849117279,
+                  "start_c": 56.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.7130684275216,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695733760,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1589.061849117279
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 8.97397,
+                "unix_us": 1797721905264511,
+                "steps": 52,
+                "drafts_accepted": 77,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "db06c9874247381cbae8f52d621d848dea37b1cdad75de4a8f491ec8f1695457",
+                "tok_s": 14.263475362632146,
+                "avg_w": 176.8555445390935,
+                "j_per_tok": 12.399190242402256,
+                "sensors": {
+                  "samples": 176,
+                  "wall_s": 8.97396993637085,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1587.0963510274887,
+                  "start_c": 57.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.6393451671242,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695733760,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1587.0963510274887
+                }
+              }
+            ],
+            "hot_k4_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 4.21249,
+                "unix_us": 1797721915164831,
+                "steps": 32,
+                "drafts_accepted": 100,
+                "timed_h2d": 0,
+                "timed_d2h": 2176,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 30.385828809089162,
+                "avg_w": 194.4302242796739,
+                "j_per_tok": 6.39871387090534,
+                "sensors": {
+                  "samples": 83,
+                  "wall_s": 4.212490081787109,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 819.0353754758835,
+                  "start_c": 54.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.6839163551513,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695934464,
+                  "vram_span_bytes": 200704,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 819.0353754758835
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 4.2085,
+                "unix_us": 1797721920306246,
+                "steps": 32,
+                "drafts_accepted": 100,
+                "timed_h2d": 0,
+                "timed_d2h": 2176,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 30.414637044077462,
+                "avg_w": 194.4765310977493,
+                "j_per_tok": 6.394175633788109,
+                "sensors": {
+                  "samples": 83,
+                  "wall_s": 4.208499908447266,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 818.4544811248779,
+                  "start_c": 57.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.7955398191043,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695934464,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 818.4544811248779
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 4.20756,
+                "unix_us": 1797721925444635,
+                "steps": 32,
+                "drafts_accepted": 100,
+                "timed_h2d": 0,
+                "timed_d2h": 2176,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 30.421431898772685,
+                "avg_w": 194.2322545072926,
+                "j_per_tok": 6.384717693552375,
+                "sensors": {
+                  "samples": 83,
+                  "wall_s": 4.207560062408447,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 817.243864774704,
+                  "start_c": 58.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2452.967594263666,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695934464,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 817.243864774704
+                }
+              }
+            ],
+            "hot_k7_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 4.9082,
+                "unix_us": 1797721930581765,
+                "steps": 20,
+                "drafts_accepted": 108,
+                "timed_h2d": 0,
+                "timed_d2h": 1360,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 26.078806894584574,
+                "avg_w": 177.646569112544,
+                "j_per_tok": 6.8119132071733475,
+                "sensors": {
+                  "samples": 96,
+                  "wall_s": 4.908200025558472,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 871.9248905181885,
+                  "start_c": 61.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2455.607553946927,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696577536,
+                  "vram_span_bytes": 643072,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 871.9248905181885
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 4.91281,
+                "unix_us": 1797721936416647,
+                "steps": 20,
+                "drafts_accepted": 108,
+                "timed_h2d": 0,
+                "timed_d2h": 1360,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 26.05433550249246,
+                "avg_w": 176.4702818434817,
+                "j_per_tok": 6.773163791745901,
+                "sensors": {
+                  "samples": 96,
+                  "wall_s": 4.9128100872039795,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 866.9649653434753,
+                  "start_c": 57.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2457.378550762772,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696577536,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 866.9649653434753
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 4.91013,
+                "unix_us": 1797721942256161,
+                "steps": 20,
+                "drafts_accepted": 108,
+                "timed_h2d": 0,
+                "timed_d2h": 1360,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 26.06855622967213,
+                "avg_w": 177.0718666724893,
+                "j_per_tok": 6.792545974254608,
+                "sensors": {
+                  "samples": 96,
+                  "wall_s": 4.910130023956299,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 869.4458847045898,
+                  "start_c": 60.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2455.408043782203,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696577536,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 869.4458847045898
+                }
+              }
+            ],
+            "hot_k15_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 6.41915,
+                "unix_us": 1797721948095079,
+                "steps": 14,
+                "drafts_accepted": 114,
+                "timed_h2d": 0,
+                "timed_d2h": 952,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 19.940334779526886,
+                "avg_w": 186.9517323027078,
+                "j_per_tok": 9.375556346960366,
+                "sensors": {
+                  "samples": 126,
+                  "wall_s": 6.419150114059448,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1200.0712124109268,
+                  "start_c": 57.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.513736511178,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696577536,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1200.0712124109268
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 6.41942,
+                "unix_us": 1797721955446701,
+                "steps": 14,
+                "drafts_accepted": 114,
+                "timed_h2d": 0,
+                "timed_d2h": 952,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 19.939496091547213,
+                "avg_w": 186.9238420974722,
+                "j_per_tok": 9.374551956541836,
+                "sensors": {
+                  "samples": 126,
+                  "wall_s": 6.419420003890991,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1199.942650437355,
+                  "start_c": 55.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2453.472791883855,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696577536,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1199.942650437355
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 6.41989,
+                "unix_us": 1797721962795226,
+                "steps": 14,
+                "drafts_accepted": 114,
+                "timed_h2d": 0,
+                "timed_d2h": 952,
+                "token_sha256": "4f7244108badb103c587ad07719aa0656c71973ec59d151e32478c95eefa6648",
+                "tok_s": 19.938036321494607,
+                "avg_w": 186.6860961433652,
+                "j_per_tok": 9.363314076326787,
+                "sensors": {
+                  "samples": 126,
+                  "wall_s": 6.4198899269104,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1198.5042017698288,
+                  "start_c": 54.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.647372114278,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696577536,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1198.5042017698288
+                }
+              }
+            ]
+          },
+          "telemetry": {
+            "pre": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "baseline": {
+              "junction_c": 54.0,
+              "core_mhz": 22.0,
+              "mem_mhz": 1000.0,
+              "power_w": 67.0,
+              "busy_pct": 2,
+              "free_mib": 14948.6796875
+            },
+            "rss_anon_peak_kib": 184600,
+            "soft_pauses": 0,
+            "soft_pause_s": 0.0,
+            "abort": null,
+            "post": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "junction_peak_c": 90.0,
+            "board_min_free_mib": 1788.5390625,
+            "samples": 8493,
+            "exit_traffic": [
+              [
+                1,
+                13522272256,
+                1
+              ]
+            ]
+          },
+          "gtt_telemetry": {
+            "status": "OK",
+            "baseline_bytes": 10555392,
+            "end_bytes": 10555392,
+            "peak_active_bytes": 10555392,
+            "valid_active_samples": 8463,
+            "gtt_delta_bytes": 0,
+            "pass": true
+          },
+          "gtt_delta_bytes": 0,
+          "peak_vram_bytes": 13696577536,
+          "checkpoint_sha256": "9e36de59542c3471617616a3e8cea7fe6996b861d1495cf599fc408893201281"
+        }
+      },
+      "peak_vram_bytes": 13696577536,
+      "gtt_delta_bytes": 0,
+      "pp2048": {
+        "tok_s": 72.835388,
+        "avg_w": 217.171713,
+        "j_per_tok": 2.981679
+      },
+      "pp512": {
+        "tok_s": 71.776338,
+        "avg_w": 214.654947,
+        "j_per_tok": 2.990609
+      },
+      "k0_t0": {
+        "tok_s": 14.302779,
+        "avg_w": 189.697997,
+        "j_per_tok": 13.260535
+      },
+      "hot_k3_t0": {
+        "tok_s": 21.336747,
+        "avg_w": 176.162997,
+        "j_per_tok": 8.255879
+      },
+      "hot_k4_t0": {
+        "tok_s": 30.511206,
+        "avg_w": 194.937764,
+        "j_per_tok": 6.389055
+      },
+      "hot_k7_t0": {
+        "tok_s": 26.147476,
+        "avg_w": 177.31351,
+        "j_per_tok": 6.779776
+      },
+      "hot_k15_t0": {
+        "tok_s": 20.00125,
+        "avg_w": 187.158576,
+        "j_per_tok": 9.359596
+      },
+      "k0_t0_6": {
+        "tok_s": 14.271045,
+        "avg_w": 189.63282,
+        "j_per_tok": 13.285303
+      },
+      "hot_k3_t0_6": {
+        "tok_s": 14.263475,
+        "avg_w": 177.20272,
+        "j_per_tok": 12.414546
+      },
+      "hot_k4_t0_6": {
+        "tok_s": 30.414637,
+        "avg_w": 194.430224,
+        "j_per_tok": 6.394176
+      },
+      "hot_k7_t0_6": {
+        "tok_s": 26.068556,
+        "avg_w": 177.071867,
+        "j_per_tok": 6.792546
+      },
+      "hot_k15_t0_6": {
+        "tok_s": 19.939496,
+        "avg_w": 186.923842,
+        "j_per_tok": 9.374552
+      }
+    },
+    "65536": {
+      "runs": {
+        "bench": {
+          "metrics": {
+            "pp2048": {
+              "tok_s": 44.798908,
+              "avg_w": 221.007577,
+              "j_per_tok": 4.933325
+            },
+            "pp512": {
+              "tok_s": 44.425163,
+              "avg_w": 218.561293,
+              "j_per_tok": 4.916733
+            },
+            "k0_t0": {
+              "tok_s": 11.250769,
+              "avg_w": 173.821087,
+              "j_per_tok": 15.453917
+            },
+            "hot_k3_t0": {
+              "tok_s": 11.956583,
+              "avg_w": 166.52685,
+              "j_per_tok": 13.931532
+            },
+            "hot_k4_t0": {
+              "tok_s": 20.911923,
+              "avg_w": 195.371301,
+              "j_per_tok": 9.342579
+            },
+            "hot_k7_t0": {
+              "tok_s": 10.424556,
+              "avg_w": 172.922837,
+              "j_per_tok": 16.588028
+            },
+            "hot_k15_t0": {
+              "tok_s": 6.121005,
+              "avg_w": 184.910793,
+              "j_per_tok": 30.209223
+            }
+          },
+          "trials": {
+            "pp2048": [
+              {
+                "rep": 0,
+                "seconds": 45.7345,
+                "tok_s": 44.78019875586264,
+                "avg_w": 220.42073462083954,
+                "j_per_tok": 4.922281292732805,
+                "sensors": {
+                  "samples": 897,
+                  "wall_s": 45.73449993133545,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 10080.832087516785,
+                  "start_c": 66.0,
+                  "peak_c": 90.0,
+                  "core_mhz": 2444.6704284657308,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 10080.832087516785
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 45.7154,
+                "tok_s": 44.79890802661685,
+                "avg_w": 221.00757722696028,
+                "j_per_tok": 4.933325095684268,
+                "sensors": {
+                  "samples": 896,
+                  "wall_s": 45.715399980545044,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 10103.44979596138,
+                  "start_c": 69.0,
+                  "peak_c": 91.0,
+                  "core_mhz": 2444.5901147197164,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 10103.44979596138
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 45.6893,
+                "tok_s": 44.82449939044809,
+                "avg_w": 221.17403627616844,
+                "j_per_tok": 4.934222117008176,
+                "sensors": {
+                  "samples": 896,
+                  "wall_s": 45.68930006027222,
+                  "max_gap_s": 0.052,
+                  "amd_j": 10105.286895632744,
+                  "start_c": 59.0,
+                  "peak_c": 90.0,
+                  "core_mhz": 2444.6899624407492,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 10105.286895632744
+                }
+              }
+            ],
+            "pp512": [
+              {
+                "rep": 0,
+                "seconds": 11.5264,
+                "tok_s": 44.419766796224316,
+                "avg_w": 218.06679931838997,
+                "j_per_tok": 4.9092288196552545,
+                "sensors": {
+                  "samples": 226,
+                  "wall_s": 11.526400089263916,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 2513.5251556634903,
+                  "start_c": 62.0,
+                  "peak_c": 90.0,
+                  "core_mhz": 2445.151484740189,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2513.5251556634903
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 11.5179,
+                "tok_s": 44.45254777346565,
+                "avg_w": 218.56129294180593,
+                "j_per_tok": 4.916732648387551,
+                "sensors": {
+                  "samples": 226,
+                  "wall_s": 11.517899990081787,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2517.3671159744263,
+                  "start_c": 61.0,
+                  "peak_c": 90.0,
+                  "core_mhz": 2444.8609651267057,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2517.3671159744263
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 11.525,
+                "tok_s": 44.42516268980477,
+                "avg_w": 218.78473556998495,
+                "j_per_tok": 4.924793120007962,
+                "sensors": {
+                  "samples": 226,
+                  "wall_s": 11.525000095367432,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2521.4940774440765,
+                  "start_c": 60.0,
+                  "peak_c": 90.0,
+                  "core_mhz": 2444.9877164680356,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2521.4940774440765
+                }
+              }
+            ],
+            "k0_t0": [
+              {
+                "rep": 0,
+                "seconds": 11.3768,
+                "unix_us": 1797723070134951,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 11.250966879966247,
+                "avg_w": 173.9983150609627,
+                "j_per_tok": 15.465187740512192,
+                "sensors": {
+                  "samples": 223,
+                  "wall_s": 11.376800060272217,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1979.5440307855606,
+                  "start_c": 56.0,
+                  "peak_c": 73.0,
+                  "core_mhz": 2459.9315834997947,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1979.5440307855606
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 11.3801,
+                "unix_us": 1797723082438860,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 11.247704325972531,
+                "avg_w": 173.82108689929967,
+                "j_per_tok": 15.453916804865003,
+                "sensors": {
+                  "samples": 223,
+                  "wall_s": 11.380100011825562,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1978.1013510227203,
+                  "start_c": 61.0,
+                  "peak_c": 73.0,
+                  "core_mhz": 2459.7625096741467,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1978.1013510227203
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 11.377,
+                "unix_us": 1797723094745742,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 11.25076909554364,
+                "avg_w": 173.33023295813686,
+                "j_per_tok": 15.4060785965994,
+                "sensors": {
+                  "samples": 223,
+                  "wall_s": 11.377000093460083,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1971.9780603647232,
+                  "start_c": 59.0,
+                  "peak_c": 72.0,
+                  "core_mhz": 2459.7042397432597,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13694521344,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1971.9780603647232
+                }
+              }
+            ],
+            "hot_k3_t0": [
+              {
+                "rep": 0,
+                "seconds": 10.7045,
+                "unix_us": 1797723107049338,
+                "steps": 43,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2924,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 11.957587930309684,
+                "avg_w": 167.4614076027716,
+                "j_per_tok": 14.004614356905222,
+                "sensors": {
+                  "samples": 210,
+                  "wall_s": 10.704499959945679,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1792.5906376838684,
+                  "start_c": 56.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2459.157708806912,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695078400,
+                  "vram_span_bytes": 557056,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1792.5906376838684
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 10.7084,
+                "unix_us": 1797723118685160,
+                "steps": 43,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2924,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 11.953232975981473,
+                "avg_w": 166.526850204269,
+                "j_per_tok": 13.931532208807766,
+                "sensors": {
+                  "samples": 210,
+                  "wall_s": 10.708400011062622,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1783.236122727394,
+                  "start_c": 56.0,
+                  "peak_c": 74.0,
+                  "core_mhz": 2458.9597864910907,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695078400,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1783.236122727394
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 10.7054,
+                "unix_us": 1797723130323927,
+                "steps": 43,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2924,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 11.956582659218713,
+                "avg_w": 166.1445306814514,
+                "j_per_tok": 13.895653584040701,
+                "sensors": {
+                  "samples": 210,
+                  "wall_s": 10.705399990081787,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1778.6436587572098,
+                  "start_c": 59.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2458.709073299716,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695078400,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1778.6436587572098
+                }
+              }
+            ],
+            "hot_k4_t0": [
+              {
+                "rep": 0,
+                "seconds": 6.12091,
+                "unix_us": 1797723141957768,
+                "steps": 38,
+                "drafts_accepted": 91,
+                "timed_h2d": 0,
+                "timed_d2h": 2584,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 20.911923227101852,
+                "avg_w": 195.37130113391524,
+                "j_per_tok": 9.342579303309321,
+                "sensors": {
+                  "samples": 120,
+                  "wall_s": 6.120909929275513,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1195.8501508235931,
+                  "start_c": 61.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.1548250168457,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695283200,
+                  "vram_span_bytes": 204800,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1195.8501508235931
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 6.12188,
+                "unix_us": 1797723149008348,
+                "steps": 38,
+                "drafts_accepted": 91,
+                "timed_h2d": 0,
+                "timed_d2h": 2584,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 20.90860977346828,
+                "avg_w": 195.424937808245,
+                "j_per_tok": 9.346625142730772,
+                "sensors": {
+                  "samples": 120,
+                  "wall_s": 6.121880054473877,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1196.3680182695389,
+                  "start_c": 57.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.162360605936,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695283200,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1196.3680182695389
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 6.11393,
+                "unix_us": 1797723156058552,
+                "steps": 38,
+                "drafts_accepted": 91,
+                "timed_h2d": 0,
+                "timed_d2h": 2584,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 20.935797433074963,
+                "avg_w": 195.30873710418976,
+                "j_per_tok": 9.32893708627671,
+                "sensors": {
+                  "samples": 120,
+                  "wall_s": 6.113929986953735,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1194.1039470434189,
+                  "start_c": 56.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.4781695342413,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695283200,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1194.1039470434189
+                }
+              }
+            ],
+            "hot_k7_t0": [
+              {
+                "rep": 0,
+                "seconds": 12.2756,
+                "unix_us": 1797723163104250,
+                "steps": 33,
+                "drafts_accepted": 98,
+                "timed_h2d": 0,
+                "timed_d2h": 2244,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 10.427188895043827,
+                "avg_w": 173.88082524813328,
+                "j_per_tok": 16.675714518874884,
+                "sensors": {
+                  "samples": 241,
+                  "wall_s": 12.275599956512451,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 2134.491458415985,
+                  "start_c": 54.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.178437329704,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695717376,
+                  "vram_span_bytes": 434176,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2134.491458415985
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 12.2787,
+                "unix_us": 1797723176307291,
+                "steps": 33,
+                "drafts_accepted": 98,
+                "timed_h2d": 0,
+                "timed_d2h": 2244,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 10.424556345541465,
+                "avg_w": 172.92283654462463,
+                "j_per_tok": 16.58802838344127,
+                "sensors": {
+                  "samples": 241,
+                  "wall_s": 12.278700113296509,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 2123.2676330804825,
+                  "start_c": 57.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2456.4989954583248,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695717376,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2123.2676330804825
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 12.2828,
+                "unix_us": 1797723189512615,
+                "steps": 33,
+                "drafts_accepted": 98,
+                "timed_h2d": 0,
+                "timed_d2h": 2244,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 10.421076627479076,
+                "avg_w": 172.53233293268468,
+                "j_per_tok": 16.55609483551234,
+                "sensors": {
+                  "samples": 241,
+                  "wall_s": 12.28279995918274,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2119.1801389455795,
+                  "start_c": 56.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2456.0452502559456,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695717376,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2119.1801389455795
+                }
+              }
+            ],
+            "hot_k15_t0": [
+              {
+                "rep": 0,
+                "seconds": 20.9155,
+                "unix_us": 1797723202722687,
+                "steps": 30,
+                "drafts_accepted": 101,
+                "timed_h2d": 0,
+                "timed_d2h": 2040,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 6.1198632593052995,
+                "avg_w": 184.8638503642847,
+                "j_per_tok": 30.207186424173415,
+                "sensors": {
+                  "samples": 410,
+                  "wall_s": 20.915499925613403,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 3866.519862294197,
+                  "start_c": 56.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2453.8979204674465,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695950848,
+                  "vram_span_bytes": 233472,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 3866.519862294197
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 20.9116,
+                "unix_us": 1797723224563378,
+                "steps": 30,
+                "drafts_accepted": 101,
+                "timed_h2d": 0,
+                "timed_d2h": 2040,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 6.121004609881597,
+                "avg_w": 184.91079251629708,
+                "j_per_tok": 30.209222881123424,
+                "sensors": {
+                  "samples": 410,
+                  "wall_s": 20.91160011291504,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 3866.780528783798,
+                  "start_c": 54.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2453.92792480614,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695950848,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 3866.780528783798
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 20.9101,
+                "unix_us": 1797723246403165,
+                "steps": 30,
+                "drafts_accepted": 101,
+                "timed_h2d": 0,
+                "timed_d2h": 2040,
+                "token_sha256": "ec06d048279c5679ec8de43a2fd5b335c568415d908c4cd52fbdcb431224c472",
+                "tok_s": 6.121443704238621,
+                "avg_w": 184.96584878818499,
+                "j_per_tok": 30.21604995895177,
+                "sensors": {
+                  "samples": 410,
+                  "wall_s": 20.910099983215332,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 3867.6543947458267,
+                  "start_c": 59.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2453.9782485533387,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695950848,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 3867.6543947458267
+                }
+              }
+            ]
+          },
+          "telemetry": {
+            "pre": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "baseline": {
+              "junction_c": 55.0,
+              "core_mhz": 65.0,
+              "mem_mhz": 1000.0,
+              "power_w": 74.0,
+              "busy_pct": 5,
+              "free_mib": 14944.6640625
+            },
+            "rss_anon_peak_kib": 185116,
+            "soft_pauses": 0,
+            "soft_pause_s": 0.0,
+            "abort": null,
+            "post": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "junction_peak_c": 91.0,
+            "board_min_free_mib": 1750.109375,
+            "samples": 25451,
+            "exit_traffic": [
+              [
+                1,
+                13522272256,
+                1
+              ]
+            ]
+          },
+          "gtt_telemetry": {
+            "status": "OK",
+            "baseline_bytes": 10555392,
+            "end_bytes": 10555392,
+            "peak_active_bytes": 10555392,
+            "valid_active_samples": 25422,
+            "gtt_delta_bytes": 0,
+            "pass": true
+          },
+          "gtt_delta_bytes": 0,
+          "peak_vram_bytes": 13695950848,
+          "checkpoint_sha256": "caee7f8329f3e58d11b820a48f960dfbdc5b835d35815523fbca785451a5fc7b"
+        },
+        "stochastic-bench": {
+          "metrics": {
+            "k0_t0_6": {
+              "tok_s": 11.245234,
+              "avg_w": 175.659264,
+              "j_per_tok": 15.624892
+            },
+            "hot_k3_t0_6": {
+              "tok_s": 9.851458,
+              "avg_w": 168.992972,
+              "j_per_tok": 17.14975
+            },
+            "hot_k4_t0_6": {
+              "tok_s": 16.506459,
+              "avg_w": 197.448979,
+              "j_per_tok": 11.962065
+            },
+            "hot_k7_t0_6": {
+              "tok_s": 7.587433,
+              "avg_w": 175.645093,
+              "j_per_tok": 23.136438
+            },
+            "hot_k15_t0_6": {
+              "tok_s": 4.225371,
+              "avg_w": 186.096061,
+              "j_per_tok": 44.042939
+            }
+          },
+          "trials": {
+            "k0_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 11.3826,
+                "unix_us": 1797724190168551,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "17a9cac3cfa928f68f281b518dda3a8b5d404a4cfaf0acd7c978065287144de2",
+                "tok_s": 11.245233953578268,
+                "avg_w": 175.9541964067203,
+                "j_per_tok": 15.647001843899488,
+                "sensors": {
+                  "samples": 224,
+                  "wall_s": 11.38260006904602,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2002.8162360191345,
+                  "start_c": 56.0,
+                  "peak_c": 74.0,
+                  "core_mhz": 2460.1804653692857,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695180800,
+                  "vram_span_bytes": 659456,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2002.8162360191345
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 11.3856,
+                "unix_us": 1797724202474220,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "17a9cac3cfa928f68f281b518dda3a8b5d404a4cfaf0acd7c978065287144de2",
+                "tok_s": 11.242270938729623,
+                "avg_w": 175.65926380911995,
+                "j_per_tok": 15.624891515821218,
+                "sensors": {
+                  "samples": 223,
+                  "wall_s": 11.385600090026855,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1999.986114025116,
+                  "start_c": 59.0,
+                  "peak_c": 73.0,
+                  "core_mhz": 2460.0190390497532,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695180800,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1999.986114025116
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 11.3779,
+                "unix_us": 1797724214784859,
+                "steps": 128,
+                "drafts_accepted": 0,
+                "timed_h2d": 0,
+                "timed_d2h": 8704,
+                "token_sha256": "17a9cac3cfa928f68f281b518dda3a8b5d404a4cfaf0acd7c978065287144de2",
+                "tok_s": 11.2498791516888,
+                "avg_w": 175.47269224096914,
+                "j_per_tok": 15.597740195691586,
+                "sensors": {
+                  "samples": 223,
+                  "wall_s": 11.377899885177612,
+                  "max_gap_s": 0.0514,
+                  "amd_j": 1996.510745048523,
+                  "start_c": 61.0,
+                  "peak_c": 73.0,
+                  "core_mhz": 2460.1587924455807,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695180800,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1996.510745048523
+                }
+              }
+            ],
+            "hot_k3_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 13.0038,
+                "unix_us": 1797724227085838,
+                "steps": 52,
+                "drafts_accepted": 79,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "42114edb9bdc53d011ac470cf89e1ac762d21a0d454c9a7276bc43ada11e355d",
+                "tok_s": 9.843276580691798,
+                "avg_w": 169.4576072594598,
+                "j_per_tok": 17.2155690100044,
+                "sensors": {
+                  "samples": 255,
+                  "wall_s": 13.00379991531372,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2203.5928332805634,
+                  "start_c": 60.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2459.690727952405,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695741952,
+                  "vram_span_bytes": 561152,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2203.5928332805634
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 12.9897,
+                "unix_us": 1797724241016098,
+                "steps": 52,
+                "drafts_accepted": 79,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "42114edb9bdc53d011ac470cf89e1ac762d21a0d454c9a7276bc43ada11e355d",
+                "tok_s": 9.85396121542453,
+                "avg_w": 168.99297163739902,
+                "j_per_tok": 17.14975002873689,
+                "sensors": {
+                  "samples": 255,
+                  "wall_s": 12.989700078964233,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 2195.168003678322,
+                  "start_c": 57.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2459.849747023604,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695741952,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2195.168003678322
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 12.993,
+                "unix_us": 1797724254930530,
+                "steps": 52,
+                "drafts_accepted": 79,
+                "timed_h2d": 0,
+                "timed_d2h": 3536,
+                "token_sha256": "42114edb9bdc53d011ac470cf89e1ac762d21a0d454c9a7276bc43ada11e355d",
+                "tok_s": 9.851458477641806,
+                "avg_w": 168.11115209769864,
+                "j_per_tok": 17.064595306292176,
+                "sensors": {
+                  "samples": 255,
+                  "wall_s": 12.993000030517578,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 2184.2681992053986,
+                  "start_c": 54.0,
+                  "peak_c": 75.0,
+                  "core_mhz": 2459.4025609344526,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695741952,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2184.2681992053986
+                }
+              }
+            ],
+            "hot_k4_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 7.75183,
+                "unix_us": 1797724268845941,
+                "steps": 48,
+                "drafts_accepted": 80,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 16.512230015364114,
+                "avg_w": 197.4489786023611,
+                "j_per_tok": 11.957741529680789,
+                "sensors": {
+                  "samples": 152,
+                  "wall_s": 7.751830101013184,
+                  "max_gap_s": 0.0521,
+                  "amd_j": 1530.590915799141,
+                  "start_c": 60.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.934847235299,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695942656,
+                  "vram_span_bytes": 200704,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1530.590915799141
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 7.75454,
+                "unix_us": 1797724277521430,
+                "steps": 48,
+                "drafts_accepted": 80,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 16.506459441823758,
+                "avg_w": 197.46392115736862,
+                "j_per_tok": 11.962827149778605,
+                "sensors": {
+                  "samples": 152,
+                  "wall_s": 7.754539966583252,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 1531.2418751716614,
+                  "start_c": 58.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2452.911669177256,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695942656,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1531.2418751716614
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 7.7604,
+                "unix_us": 1797724286199845,
+                "steps": 48,
+                "drafts_accepted": 80,
+                "timed_h2d": 0,
+                "timed_d2h": 3264,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 16.493995154888925,
+                "avg_w": 197.30224637824,
+                "j_per_tok": 11.96206525620073,
+                "sensors": {
+                  "samples": 153,
+                  "wall_s": 7.760400056838989,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 1531.1443527936935,
+                  "start_c": 56.0,
+                  "peak_c": 79.0,
+                  "core_mhz": 2450.9373538014142,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13695942656,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 1531.1443527936935
+                }
+              }
+            ],
+            "hot_k7_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 16.87,
+                "unix_us": 1797724294884791,
+                "steps": 45,
+                "drafts_accepted": 83,
+                "timed_h2d": 0,
+                "timed_d2h": 3060,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 7.587433313574392,
+                "avg_w": 176.2953073086651,
+                "j_per_tok": 23.23517058044672,
+                "sensors": {
+                  "samples": 331,
+                  "wall_s": 16.869999885559082,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2974.10183429718,
+                  "start_c": 60.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.5116022014104,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696585728,
+                  "vram_span_bytes": 643072,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2974.10183429718
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 16.8605,
+                "unix_us": 1797724312681978,
+                "steps": 45,
+                "drafts_accepted": 83,
+                "timed_h2d": 0,
+                "timed_d2h": 3060,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 7.591708430948074,
+                "avg_w": 175.64509309542598,
+                "j_per_tok": 23.136438219808042,
+                "sensors": {
+                  "samples": 332,
+                  "wall_s": 16.86050009727478,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 2961.4640921354294,
+                  "start_c": 54.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.0813874738055,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696585728,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2961.4640921354294
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 16.8721,
+                "unix_us": 1797724330468317,
+                "steps": 45,
+                "drafts_accepted": 83,
+                "timed_h2d": 0,
+                "timed_d2h": 3060,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 7.586488937358124,
+                "avg_w": 174.85105974618367,
+                "j_per_tok": 23.04769191518426,
+                "sensors": {
+                  "samples": 332,
+                  "wall_s": 16.872100114822388,
+                  "max_gap_s": 0.0512,
+                  "amd_j": 2950.104565143585,
+                  "start_c": 57.0,
+                  "peak_c": 76.0,
+                  "core_mhz": 2457.3173766419036,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696585728,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 2950.104565143585
+                }
+              }
+            ],
+            "hot_k15_t0_6": [
+              {
+                "rep": 0,
+                "seconds": 30.2949,
+                "unix_us": 1797724348265736,
+                "steps": 43,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2924,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 4.225133603345778,
+                "avg_w": 186.0873031047373,
+                "j_per_tok": 44.04293936584145,
+                "sensors": {
+                  "samples": 595,
+                  "wall_s": 30.294899940490723,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 5637.496238827705,
+                  "start_c": 59.0,
+                  "peak_c": 77.0,
+                  "core_mhz": 2454.4639655235915,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696585728,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 5637.496238827705
+                }
+              },
+              {
+                "rep": 1,
+                "seconds": 30.2932,
+                "unix_us": 1797724379484214,
+                "steps": 43,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2924,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 4.225370710258408,
+                "avg_w": 186.09606061807762,
+                "j_per_tok": 44.042540496215224,
+                "sensors": {
+                  "samples": 596,
+                  "wall_s": 30.29320001602173,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 5637.445183515549,
+                  "start_c": 54.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2454.4542329584337,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696585728,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 5637.445183515549
+                }
+              },
+              {
+                "rep": 2,
+                "seconds": 30.2914,
+                "unix_us": 1797724410700790,
+                "steps": 43,
+                "drafts_accepted": 85,
+                "timed_h2d": 0,
+                "timed_d2h": 2924,
+                "token_sha256": "3466ff347a5e17571846975d0a69846d66dccb76301c6850bbbe1abfa75f7c75",
+                "tok_s": 4.225621793644401,
+                "avg_w": 186.2958532859511,
+                "j_per_tok": 44.087204767391086,
+                "sensors": {
+                  "samples": 595,
+                  "wall_s": 30.29139995574951,
+                  "max_gap_s": 0.0513,
+                  "amd_j": 5643.162210226059,
+                  "start_c": 58.0,
+                  "peak_c": 78.0,
+                  "core_mhz": 2454.610444840645,
+                  "mem_mhz": 1000.0,
+                  "vram_peak_bytes": 13696585728,
+                  "vram_span_bytes": 0,
+                  "gtt_peak_bytes": 10555392,
+                  "gtt_span_bytes": 0,
+                  "board_j": 5643.162210226059
+                }
+              }
+            ]
+          },
+          "telemetry": {
+            "pre": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "baseline": {
+              "junction_c": 53.0,
+              "core_mhz": 52.0,
+              "mem_mhz": 1000.0,
+              "power_w": 41.0,
+              "busy_pct": 4,
+              "free_mib": 14934.23828125
+            },
+            "rss_anon_peak_kib": 185236,
+            "soft_pauses": 0,
+            "soft_pause_s": 0.0,
+            "abort": null,
+            "post": {
+              "health_http": 200,
+              "running_models": 0,
+              "gpu_fds": 0,
+              "router_gpu_vram_bytes": 0
+            },
+            "junction_peak_c": 92.0,
+            "board_min_free_mib": 1085.7109375,
+            "samples": 23016,
+            "exit_traffic": [
+              [
+                1,
+                13522272256,
+                1
+              ]
+            ]
+          },
+          "gtt_telemetry": {
+            "status": "OK",
+            "baseline_bytes": 10555392,
+            "end_bytes": 10555392,
+            "peak_active_bytes": 10555392,
+            "valid_active_samples": 22987,
+            "gtt_delta_bytes": 0,
+            "pass": true
+          },
+          "gtt_delta_bytes": 0,
+          "peak_vram_bytes": 13696585728,
+          "checkpoint_sha256": "255c1e6f09f9f254ecd8f3c0282680d189f66e7d52cb496ce4c210f8780e76d0"
+        }
+      },
+      "peak_vram_bytes": 13696585728,
+      "gtt_delta_bytes": 0,
+      "pp2048": {
+        "tok_s": 44.798908,
+        "avg_w": 221.007577,
+        "j_per_tok": 4.933325
+      },
+      "pp512": {
+        "tok_s": 44.425163,
+        "avg_w": 218.561293,
+        "j_per_tok": 4.916733
+      },
+      "k0_t0": {
+        "tok_s": 11.250769,
+        "avg_w": 173.821087,
+        "j_per_tok": 15.453917
+      },
+      "hot_k3_t0": {
+        "tok_s": 11.956583,
+        "avg_w": 166.52685,
+        "j_per_tok": 13.931532
+      },
+      "hot_k4_t0": {
+        "tok_s": 20.911923,
+        "avg_w": 195.371301,
+        "j_per_tok": 9.342579
+      },
+      "hot_k7_t0": {
+        "tok_s": 10.424556,
+        "avg_w": 172.922837,
+        "j_per_tok": 16.588028
+      },
+      "hot_k15_t0": {
+        "tok_s": 6.121005,
+        "avg_w": 184.910793,
+        "j_per_tok": 30.209223
+      },
+      "k0_t0_6": {
+        "tok_s": 11.245234,
+        "avg_w": 175.659264,
+        "j_per_tok": 15.624892
+      },
+      "hot_k3_t0_6": {
+        "tok_s": 9.851458,
+        "avg_w": 168.992972,
+        "j_per_tok": 17.14975
+      },
+      "hot_k4_t0_6": {
+        "tok_s": 16.506459,
+        "avg_w": 197.448979,
+        "j_per_tok": 11.962065
+      },
+      "hot_k7_t0_6": {
+        "tok_s": 7.587433,
+        "avg_w": 175.645093,
+        "j_per_tok": 23.136438
+      },
+      "hot_k15_t0_6": {
+        "tok_s": 4.225371,
+        "avg_w": 186.096061,
+        "j_per_tok": 44.042939
+      }
+    }
+  },
+  "fresh_snapshot": true,
+  "energy_method": "Board power integrated per trial, then median J/token. Decode uses unix_us + seconds. Prefill estimates the end from stdout flush. Thermal pauses inside each window count."
+}
