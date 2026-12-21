@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "engine": "libFuzzer",
+  "targets": {
+    "image_io": {
+      "status": "PASS",
+      "stats": {
+        "number_of_executed_units": 250000,
+        "average_exec_per_sec": 830,
+        "new_units_added": 3961,
+        "slowest_unit_time_sec": 0,
+        "peak_rss_mb": 413
+      },
+      "seed": 1362069201,
+      "binary_sha256": "8e5f4936bd091462885145d79bf9eaf6d8de434581f463c7eba6ad0a69792b75",
+      "sanitizers": [
+        "address",
+        "undefined",
+        "leak"
+      ],
+      "source_sha256": {
+        "csrc/common/image_io.h": "edae8e6ca014ce59fc0a068c4a672b96ac24f8494a3df03305a1ff56570332bb",
+        "csrc/common/json.h": "f0d2560470ceb4979537a7275eacc4623a0345f70d6db3b0c40395e02cfe07c2",
+        "csrc/common/pdx_descriptors.h": "9562cb03bdb4baaf3a1673ce18ed5e0ed2ace24c411e22b55d575cd3f34bb3cd",
+        "csrc/common/pdxv_image.h": "1010a5353ae0a42cb75c7d002d8306453ef8bd00f502864a722db88d974ef5ab",
+        "csrc/common/sha256.h": "0783d1667240e477c30e5911e8b695b45a0d735d02e2dfd5003cdb40644d2abc",
+        "csrc/common/third_party/stb_image.h": "aeb5ed2071b1f6d446eb8af375ab3271cb71b39cb07bfd2c2e2ff82de454b114",
+        "tests/fuzz/fuzz_image_io.cpp": "a0c9294be8802034297a57810e940f7d8ad83c18a9c319725de34075ed107b21",
+        "tests/fuzz/run_image_fuzz.sh": "f7a01c9023573c7f1177df1a871efd27a38e9d90c643578ec8a218a5b845f6b0",
+        "tests/fuzz/v91_gate.py": "dc0698faa3ca08a02e2359ec3388f4941892f87421bf0ec85fd2d911924869ba"
+      }
+    },
+    "server_surface": {
+      "status": "PASS",
+      "stats": {
+        "number_of_executed_units": 250000,
+        "average_exec_per_sec": 5000,
+        "new_units_added": 3129,
+        "slowest_unit_time_sec": 0,
+        "peak_rss_mb": 970
+      },
+      "seed": 2146357262,
+      "binary_sha256": "59efd99e8fd6042e1aad4c88d7eb9f6cafc1573769751b43a987668d27c9fcae",
+      "sanitizers": [
+        "address",
+        "undefined",
+        "leak"
+      ],
+      "source_sha256": {
+        "csrc/common/json.h": "f0d2560470ceb4979537a7275eacc4623a0345f70d6db3b0c40395e02cfe07c2",
+        "csrc/common/sha256.h": "0783d1667240e477c30e5911e8b695b45a0d735d02e2dfd5003cdb40644d2abc",
+        "csrc/server/chat_template.h": "66b0cd0f517530edeb4991e6610f1c3e3efe637bb1e8d8fb268b547a887f9d23",
+        "csrc/server/gemma_chat.h": "7b167bd5d6e15e584198f9d8c4faa6da3eedc605500c14bce1545283fff91155",
+        "csrc/server/gemma_tool.h": "9a741c1f03e182ee024d907c074a447e4496b45e5f752cee9b47285f22dce0e9",
+        "csrc/server/http_parse.h": "ba2dc50095ddcb0c01f5d73089b3e5f592fb520b259038e3ab46b175f1d978f4",
+        "csrc/server/json.h": "eb3757ee45f3a2e1ad1409809b47988307e0e71538243c4952bad52719a92b9e",
+        "csrc/server/responses.h": "92cb2b051495e396e0a28438fcf3b147cfa7254c3403d850be1384561e5a06e4",
+        "csrc/server/tokenizer.h": "2507c883d1ef3f8bd53101c930ccb2d361fd5895dd526145833ced1485cbe06a",
+        "csrc/server/tool_parse.h": "2cab4e5913b5c2a71389a46437e536c977ee420d77e8ab646099923d0454a022",
+        "csrc/server/unicode.inc": "7c7b78b5820d98dc5c05113ddf1492c005a1d47ae310f7e4bf05dc4b856849ee",
+        "tests/fuzz/fuzz_server_surface.cpp": "89dfd389aa120b5fa7a6832f440218ae80797c64bc5e03ddb02158b429edabf7",
+        "tests/fuzz/run_fuzz.sh": "9decf7524265d1a199b452cb9fcf735d22bfb050c315a86019c8fb7eae5f9197",
+        "tests/fuzz/v91_gate.py": "dc0698faa3ca08a02e2359ec3388f4941892f87421bf0ec85fd2d911924869ba"
+      }
+    },
+    "audio_io": {
+      "status": "PASS",
+      "stats": {
+        "number_of_executed_units": 250000,
+        "average_exec_per_sec": 250000,
+        "new_units_added": 40,
+        "slowest_unit_time_sec": 0,
+        "peak_rss_mb": 405
+      },
+      "seed": 90912,
+      "binary_sha256": "65133233f77f80d42fa7b24ede350dfe9ed2a1cd4f287e913978871743135e25",
+      "sanitizers": [
+        "address",
+        "undefined",
+        "leak"
+      ],
+      "source_sha256": {
+        "csrc/common/audio_io.h": "9c395102eecbd548a036f46af5f35ab6c09284e60671ccb3697da1bab822a963",
+        "tests/fuzz/fuzz_audio_io.cpp": "d038405c4bceda009dd9518e833bcf7626a61562b5738dcb5e82a833ddc33711",
+        "tests/fuzz/v91_gate.py": "dc0698faa3ca08a02e2359ec3388f4941892f87421bf0ec85fd2d911924869ba",
+        "tools/v9/audio_fuzz.py": "a63a7d7bc9eff41e462499ab8c7cda1769ef2478ea5c5ef0ec0d477a4637dd86"
+      }
+    }
+  },
+  "clang": "23.1.7"
+}

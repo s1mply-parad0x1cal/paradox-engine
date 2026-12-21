@@ -14,6 +14,9 @@ use std::time::Duration;
 
 /// Read only route IDs. No provider commands are evaluated and no Pi credentials are used.
 pub fn pi_routes() -> Vec<String> {
+    if let Ok(list) = std::env::var("PARADOX_UI_MODELS") {
+        return routes(list.split(',').map(str::trim));
+    }
     let dir = std::env::var_os("PI_CODING_AGENT_DIR")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".pi/agent")));
@@ -26,17 +29,19 @@ fn pi_model_ids(data: &[u8]) -> Vec<String> {
     let Some(models) = config.pointer("/providers/llama-local/models").and_then(|v| v.as_array()) else {
         return vec![];
     };
-    let mut routes: Vec<_> = models
-        .iter()
-        .filter_map(|m| m.get("id")?.as_str())
-        .filter(|id| {
-            id.ends_with("-pdx")
-                && !id.to_ascii_lowercase().starts_with("embeddinggemma")
-                && id.len() <= 96
-                && id.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
-        })
-        .map(str::to_owned)
-        .collect();
+    routes(models.iter().filter_map(|m| m.get("id")?.as_str()))
+}
+
+pub(crate) fn safe_route(id: &str) -> bool {
+    id.len() <= 96
+        && id.ends_with("-pdx")
+        && id.as_bytes()[0].is_ascii_alphanumeric()
+        && !id.to_ascii_lowercase().starts_with("embeddinggemma")
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+}
+
+fn routes<'a>(ids: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut routes: Vec<_> = ids.filter(|id| safe_route(id)).map(str::to_owned).collect();
     routes.sort();
     routes.dedup();
     routes
@@ -351,6 +356,7 @@ impl TapManager {
         state.selected_idx = state.instances.iter().position(|i| Some(i.beacon.pid) == selected).unwrap_or(0);
         if changed {
             state.pi_picker = false;
+            state.harness_picker = false;
             state.effort_picker = None;
             state.diagnostics = false;
             state.copy_status = "Copy";

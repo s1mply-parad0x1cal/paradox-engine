@@ -1,6 +1,8 @@
 #include "../../csrc/common/json.h"
 #include "../../csrc/server/chat_template.h"
+#include "../../csrc/server/gemma_chat.h"
 #include "../../csrc/server/http_parse.h"
+#include "../../csrc/server/responses.h"
 #include "../../csrc/server/tokenizer.h"
 #include "../../csrc/server/tool_parse.h"
 
@@ -112,8 +114,11 @@ struct FuzzEnv {
     std::unique_ptr<Tokenizer> tok_nfc;
     std::unique_ptr<Tokenizer> tok_raw;
     Json json{16384};
+    Json chat{32768};
+    ResponseStore responses;
     std::string prompt;
     std::string scratch;
+    std::string normalized;
     std::vector<int> ids;
 
     FuzzEnv() {
@@ -148,6 +153,62 @@ FuzzEnv &env() {
     return instance;
 }
 
+// Each input sees the same chain, including under single-case crash replay.
+bool normalize(FuzzEnv &e) {
+    constexpr View id = "resp_test";
+    constexpr View prior = R"({"role":"user","content":"first"},{"role":"assistant","content":"second"})";
+    assert(e.responses.put(id, prior));
+    bool ok = true;
+    try {
+        auto r = normalize_responses(e.json, e.responses, e.normalized);
+        assert(r.length && r.start + r.length == e.normalized.size() - 2);
+        if (e.json.field(0, "previous_response_id") >= 0 &&
+            e.json[e.json.field(0, "previous_response_id")].type != 'n')
+            assert(View(e.normalized).substr(r.start, r.length).starts_with(prior));
+    } catch (const std::runtime_error &) {
+        ok = false;
+    }
+    assert(e.responses.get(id) == prior);
+    assert(e.responses.erase(id));
+    if (ok) {
+        // Rejected requests are expected. Invalid JSON from the adapter is not.
+        e.chat.parse(e.normalized.data(), e.normalized.size());
+        int ms = e.chat.field(0, "messages");
+        assert(ms >= 0 && e.chat[ms].type == '[');
+    }
+    return ok;
+}
+
+void render(FuzzEnv &e, const Json &j) {
+    for (bool wire : {false, true}) {
+        try {
+            bool thinking = true;
+            render_chat_gemma4(j, j.field(0, "messages"), thinking, e.prompt, e.scratch, wire);
+        } catch (const std::runtime_error &) {
+        }
+        try {
+            bool thinking = true;
+            render_chat(j, j.field(0, "messages"), thinking, e.prompt, e.scratch, wire);
+            e.ids.clear();
+            e.tok_nfc->encode(e.prompt, e.ids);
+        } catch (const std::runtime_error &) {
+        }
+        try {
+            bool thinking = true;
+            render_chat_qwen4(j, j.field(0, "messages"), thinking, e.prompt, e.scratch, wire);
+            e.ids.clear();
+            e.tok_raw->encode(e.prompt, e.ids);
+        } catch (const std::runtime_error &) {
+        }
+        try {
+            render_chat_muse_atem(j, j.field(0, "messages"), e.prompt, e.scratch, wire);
+            e.ids.clear();
+            e.tok_raw->encode(e.prompt, e.ids);
+        } catch (const std::runtime_error &) {
+        }
+    }
+}
+
 void exercise_input(const uint8_t *data, size_t size) {
     if (size > 65536)
         return;
@@ -163,6 +224,12 @@ void exercise_input(const uint8_t *data, size_t size) {
         bool ok_single = false;
         try {
             ok_single = try_parse_http_request(buf.data(), buf.size(), 65536, scan, body_off, clen, line, req);
+            if (ok_single) {
+                (void)req.header("X-Paradox-Client");
+                (void)req.header("User-Agent");
+                if (req.bytes)
+                    raw = raw.substr(body_off, req.bytes);
+            }
         } catch (const std::exception &) {
         }
 
@@ -184,7 +251,6 @@ void exercise_input(const uint8_t *data, size_t size) {
                 }
             } catch (const std::exception &) {
             }
-            (void)ok_single;
         }
     }
 
@@ -201,32 +267,21 @@ void exercise_input(const uint8_t *data, size_t size) {
             // Invariant: any parsed JSON AST serialized via compact_json MUST re-parse cleanly as valid UTF-8 JSON.
             std::string serialized;
             compact_json(e.json, 0, serialized);
-            Json check(16384);
-            check.parse(serialized.data(), serialized.size());
+            e.chat.parse(serialized.data(), serialized.size());
 
             if (e.json[0].type == '{') {
-                for (bool wire : {false, true}) {
-                    try {
-                        bool thinking = true;
-                        render_chat(e.json, e.json.field(0, "messages"), thinking, e.prompt, e.scratch, wire);
-                        e.ids.clear();
-                        e.tok_nfc->encode(e.prompt, e.ids);
-                    } catch (const std::exception &) {
-                    }
-                    try {
-                        bool thinking = true;
-                        render_chat_qwen4(e.json, e.json.field(0, "messages"), thinking, e.prompt, e.scratch, wire);
-                        e.ids.clear();
-                        e.tok_raw->encode(e.prompt, e.ids);
-                    } catch (const std::exception &) {
-                    }
-                    try {
-                        render_chat_muse_atem(e.json, e.json.field(0, "messages"), e.prompt, e.scratch, wire);
-                        e.ids.clear();
-                        e.tok_raw->encode(e.prompt, e.ids);
-                    } catch (const std::exception &) {
-                    }
+                render(e, e.json);
+                bool rewritten = false;
+                try {
+                    rewritten = wire::normalize_chat(e.json, e.normalized);
+                } catch (const std::runtime_error &) {
                 }
+                if (rewritten) {
+                    e.chat.parse(e.normalized.data(), e.normalized.size());
+                    render(e, e.chat);
+                }
+                if (normalize(e))
+                    render(e, e.chat);
             }
         }
     }
@@ -307,6 +362,28 @@ static void expect_http_fail(std::string s) {
 
 int main() {
     auto &e = env();
+    {
+        std::string follow = R"({"previous_response_id":"resp_test","input":"third"})";
+        e.json.parse(follow.data(), follow.size());
+        assert(normalize(e));
+        const int messages = e.chat.field(0, "messages");
+        int m = messages + 1;
+        for (auto expected : {"first", "second", "third"}) {
+            assert(e.chat.str(e.chat.field(m, "content")) == expected);
+            m = e.chat[m].end;
+        }
+        assert(m == e.chat[messages].end);
+        std::string chat = R"({"messages":[{"role":"tool","content":[{"type":"text","text":"OK"},{"type":"text","text":"!"}]}]})";
+        exercise_input(reinterpret_cast<const uint8_t *>(chat.data()), chat.size());
+        e.json.parse(chat.data(), chat.size());
+        assert(wire::normalize_chat(e.json, e.normalized));
+        e.chat.parse(e.normalized.data(), e.normalized.size());
+        assert(e.chat.str(e.chat.field(e.chat.field(0, "messages") + 1, "content")) == "OK!");
+
+        std::string missing = R"({"previous_response_id":"resp_gone","input":"third"})";
+        e.json.parse(missing.data(), missing.size());
+        assert(!normalize(e));
+    }
 
     // 1. Verify raw invalid UTF-8 inside JSON strings is strictly rejected (Bug 3A regression)
     expect_json_fail(std::string("{\"msg\":\"hello\xffworld\"}"));

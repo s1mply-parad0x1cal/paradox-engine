@@ -22,6 +22,17 @@ cat > "${OUT_DIR}/corpus/seed_tools.json" <<'EOF'
 {"messages":[{"role":"developer","content":"Be concise."},{"role":"user","content":"Run ls"},{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","function":{"name":"bash","arguments":"{\"cmd\":\"ls -la\"}"}}]},{"role":"tool","content":"ok"}],"tools":[{"type":"function","function":{"name":"bash","parameters":{"type":"object","properties":{"cmd":{"type":"string"}}}}}],"reasoning_effort":"medium","preserve_thinking":true}
 EOF
 
+cat > "${OUT_DIR}/corpus/seed_tool_parts.json" <<'EOF'
+{"messages":[{"role":"user","content":"Check"},{"role":"assistant","tool_calls":[{"id":"c1","type":"function","function":{"name":"bash","arguments":"{}"}}]},{"role":"tool","tool_call_id":"c1","content":[{"type":"text","text":"OK"},{"type":"text","text":"!"}]}]}
+EOF
+cat > "${OUT_DIR}/corpus/seed_responses.json" <<'EOF'
+{"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"Check"}]},{"type":"function_call","call_id":"c1","name":"bash","arguments":"{}"},{"type":"function_call_output","call_id":"c1","output":[{"type":"input_text","text":"OK"}]}],"tools":[{"type":"function","name":"bash","parameters":{"type":"object","additionalProperties":false}}],"stream":true,"store":false}
+EOF
+printf '%s' '{"previous_response_id":"resp_test","input":"Again"}' > "${OUT_DIR}/corpus/seed_chain.json"
+printf '%s' '{"previous_response_id":"resp_gone","input":"Again"}' > "${OUT_DIR}/corpus/seed_evicted.json"
+printf 'POST /v1/responses HTTP/1.1\r\nContent-Length: 15\r\nX-Paradox-Client: codex\r\n\r\n{"input":"abc"}' > "${OUT_DIR}/corpus/seed_response_http.txt"
+printf 'DELETE /v1/responses/resp_test HTTP/1.1\r\nHost: localhost\r\n\r\n' > "${OUT_DIR}/corpus/seed_delete_http.txt"
+
 cat > "${OUT_DIR}/corpus/seed_tool_xml.txt" <<'EOF'
 <function=bash>
 <parameter=command>

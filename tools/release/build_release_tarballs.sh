@@ -51,6 +51,11 @@ if ! docker buildx version >/dev/null 2>&1; then
     docker_build=(env DOCKER_BUILDKIT=0 docker build)
 fi
 
+# Resolve only checksummed crates before entering the offline build. Keep Cargo
+# configuration, credentials and the working checkout out of the container.
+rust_sysroot=$(rustc --print sysroot)
+cargo vendor --manifest-path "$repo/ui/Cargo.toml" --locked --versioned-dirs "$work/vendor" >/dev/null
+
 for backend in cuda hip; do
     base=$ubuntu_image
     if [[ $backend == cuda ]]; then base=$cuda_image; fi
@@ -59,6 +64,19 @@ for backend in cuda hip; do
         --build-arg "CUDA_IMAGE=$cuda_image" --build-arg "BASE_IMAGE=$base" \
         --build-arg "RELEASE_BACKEND=$backend" \
         --file "$repo/tools/release/Dockerfile.ubuntu2204" "$repo/tools/release"
+
+    if [[ $backend == cuda ]]; then
+        "${docker_build[@]}" --platform linux/amd64 --tag paradox-release-jammy:ui \
+            --file "$repo/tools/release/Dockerfile.ui" "$repo/tools/release"
+        mkdir -p "$work/ui-build"
+        docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
+            --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$jobs" --env NVIDIA_VISIBLE_DEVICES=void \
+            --mount "type=bind,src=$repo,dst=/src,readonly" \
+            --mount "type=bind,src=$rust_sysroot,dst=/opt/rust,readonly" \
+            --mount "type=bind,src=$work/vendor,dst=/vendor,readonly" \
+            --mount "type=bind,src=$work/ui-build,dst=/work" \
+            --workdir /src --entrypoint /bin/bash paradox-release-jammy:ui tools/release/build_ui.sh
+    fi
 
     docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
         --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$jobs" --env NVIDIA_VISIBLE_DEVICES=void \

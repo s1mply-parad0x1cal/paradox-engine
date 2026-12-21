@@ -263,13 +263,14 @@ fn standby_is_stable_and_only_offers_configured_pi_models() {
     assert!(pm.data() == before.data());
     state.pi_models = vec!["Qwen3.5-2B-pdx".into(), "Qwen3.5-9B-pdx".into()];
     let hits = renderer.render_workbench(&mut pm, &state, 1);
-    assert_eq!(hits.at(100., 770.), Some(Action::Picker));
+    assert_eq!(hits.at(100., 770.), Some(Action::HarnessPicker));
+    assert_eq!(hits.at(198., 770.), Some(Action::Picker));
     assert_eq!(hits.at(1240., 770.), Some(Action::Copy));
     state.pi_picker = true;
     let hits = renderer.render_workbench(&mut pm, &state, 1);
-    assert_eq!(hits.at(120., 722.), Some(Action::Pick(1)));
+    assert_eq!(hits.at(198., 722.), Some(Action::Pick(1)));
     state.pi_index = 1;
-    assert_eq!(state.pi_command().as_deref(), Some("pi --model llama-local/Qwen3.5-9B-pdx"));
+    assert_eq!(state.launch_command().as_deref(), Some("pi --model llama-local/Qwen3.5-9B-pdx"));
     state.pi_picker = false;
     state.diagnostics = true;
     renderer.render_workbench(&mut pm, &state, 1);

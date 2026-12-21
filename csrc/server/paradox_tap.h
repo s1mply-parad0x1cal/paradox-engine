@@ -22,6 +22,63 @@
 
 namespace pdx::server {
 
+// Only these labels may cross the observer boundary. No raw HTTP field survives.
+enum class ClientTag : uint8_t { Http, Pi, Codex, OpenCode, Freehand, Hermes, Cline, Aider, Goose, OpenAiSdk };
+enum class WireSurface : uint8_t { Chat, Responses, Embeddings };
+
+inline constexpr const char *client_name(ClientTag tag) {
+    constexpr const char *names[]{"http", "pi", "codex", "opencode", "freehand", "hermes", "cline", "aider",
+                                  "goose", "openai-sdk"};
+    return names[static_cast<size_t>(tag)];
+}
+
+inline constexpr const char *surface_name(WireSurface surface) {
+    return surface == WireSurface::Responses ? "responses" :
+           surface == WireSurface::Embeddings ? "embeddings" : "chat_completions";
+}
+
+inline ClientTag infer_client_tag(std::string_view explicit_tag, std::string_view user_agent) {
+    auto match = [](std::string_view name) {
+        auto eq = [name](std::string_view label) {
+            if (name.size() != label.size())
+                return false;
+            for (size_t i = 0; i < label.size(); ++i) {
+                char c = name[i];
+                if ((c >= 'A' && c <= 'Z' ? char(c + 'a' - 'A') : c) != label[i])
+                    return false;
+            }
+            return true;
+        };
+        for (int i = 1; i <= int(ClientTag::OpenAiSdk); ++i)
+            if (eq(client_name(ClientTag(i))))
+                return ClientTag(i);
+        if (eq("pi-coding-agent") || eq("pi-ai")) return ClientTag::Pi;
+        if (eq("codex_cli_rs") || eq("codex-cli")) return ClientTag::Codex;
+        if (eq("hermes-agent")) return ClientTag::Hermes;
+        if (eq("cline-cli")) return ClientTag::Cline;
+        if (eq("openai") || eq("openai-python") || eq("openai-js") || eq("openai-node"))
+            return ClientTag::OpenAiSdk;
+        return ClientTag::Http;
+    };
+    if (!explicit_tag.empty())
+        return match(explicit_tag);
+    // Match complete product names, never substrings like "pi" in "api".
+    ClientTag fallback = ClientTag::Http;
+    while (!user_agent.empty()) {
+        size_t end = user_agent.find_first_of(" \t");
+        auto product = user_agent.substr(0, end);
+        auto tag = match(product.substr(0, product.find('/')));
+        if (tag == ClientTag::OpenAiSdk)
+            fallback = tag;
+        else if (tag != ClientTag::Http)
+            return tag;
+        if (end == std::string_view::npos)
+            break;
+        user_agent.remove_prefix(end + 1);
+    }
+    return fallback;
+}
+
 // Resolve runtime discovery root:
 //   PARADOX_RUNTIME_DIR -> $XDG_RUNTIME_DIR/paradox -> /tmp/paradox-<uid>
 inline std::string resolve_runtime_dir() {
@@ -395,7 +452,8 @@ inline std::string_view bounded_snprintf_view(const char *buf, size_t cap, int n
 // Pre-allocated, zero-steady-state-allocation event ring + turn receipt history for /v1/paradox/*.
 struct ParadoxEventRing {
     static constexpr size_t kCapacity = 4096;
-    static constexpr size_t kSlotBytes = 1024;
+    // Allow the complete 16-bin receipt plus media and client labels in one SSE frame.
+    static constexpr size_t kSlotBytes = 1536;
     static constexpr size_t kMaxReceipts = 32;
     static constexpr size_t kTextPreviewCap = 4096;
 
@@ -411,6 +469,9 @@ struct ParadoxEventRing {
         uint64_t end_seq = 0;
         int prompt_tokens = 0;
         int cached_tokens = 0;
+        ClientTag client_tag = ClientTag::Http;
+        WireSurface wire_surface = WireSurface::Chat;
+        int queued_requests = 0;
         int completion_tokens = 0;
         int steps = 0;
         int spec_k = 0;
@@ -458,6 +519,10 @@ struct ParadoxEventRing {
     uint64_t active_turn_start_seq = 0;
     int ring_pos = 0;
     int cached_prefix = 0;
+    int cached_tokens = 0;
+    ClientTag client_tag = ClientTag::Http;
+    WireSurface wire_surface = WireSurface::Chat;
+    std::atomic<int> queued_requests{0};
     double last_watts = 0.0;
     int last_pstate = -1;
     std::chrono::steady_clock::time_point last_active_tp = std::chrono::steady_clock::now();
@@ -528,15 +593,30 @@ struct ParadoxEventRing {
         return seq;
     }
 
-    // Batches carry only numeric summaries. Never put token IDs,
+    void publish_cache(uint64_t turn, int cached) {
+        char buf[160];
+        {
+            std::lock_guard<std::mutex> lk(mu);
+            cached_tokens = cached;
+            int n = snprintf(buf, sizeof(buf),
+                R"({"type":"turn_cache","turn_id":%llu,"cached_tokens":%d,"queued_requests":%d})",
+                (unsigned long long)turn, cached, queued_requests.load(std::memory_order_relaxed));
+            publish_locked(bounded_snprintf_view(buf, sizeof(buf), n));
+        }
+        signal_observers();
+    }
+
+    // Batches carry numeric summaries and allowlisted routing labels. Never put token IDs,
     // input text or vector coordinates on the local telemetry stream.
     uint64_t publish_batch(uint64_t id, int count, int tokens, int dim, double ms,
                            double p95, double joules, bool metered, bool aborted,
                            int visual_tokens = 0, int images_encoded = 0, double vit_ms = 0.0,
-                           double j_per_image = 0.0) {
+                           double j_per_image = 0.0, ClientTag client = ClientTag::Http, int queued = 0) {
         char payload[kSlotBytes];
         int n = snprintf(payload, sizeof(payload),
-            R"({"type":"batch","topology":"ENCODER","turn_id":%llu,"batch":%d,"prompt_tokens":%d,"dim":%d,"ms":%.5f,"p95_ms":%.5f,"vectors_s":%.5f,"j_per_vec":%.8f,"metered":%s,"aborted":%s,"visual_tokens":%d,"images_encoded":%d,"vit_ms":%.3f,"j_per_image":%.4f})",
+            R"({"type":"batch","topology":"ENCODER","client_tag":"%s","wire_surface":"embeddings","queued_requests":%d,"cached_tokens":0,)"
+            R"("turn_id":%llu,"batch":%d,"prompt_tokens":%d,"dim":%d,"ms":%.5f,"p95_ms":%.5f,"vectors_s":%.5f,"j_per_vec":%.8f,"metered":%s,"aborted":%s,"visual_tokens":%d,"images_encoded":%d,"vit_ms":%.3f,"j_per_image":%.4f})",
+            client_name(client), queued,
             (unsigned long long)id, count, tokens, dim, ms, p95, aborted || ms <= 0 ? 0 : count * 1000.0 / ms,
             metered && !aborted ? joules / count : 0.0, metered ? "true" : "false", aborted ? "true" : "false",
             visual_tokens, images_encoded, vit_ms, j_per_image);
@@ -574,10 +654,13 @@ struct ParadoxEventRing {
 };
 
 inline void append_turn_media_json(std::string &out, const ParadoxEventRing::TurnReceipt &tr) {
+    char buf[192];
+    int n = snprintf(buf, sizeof(buf), R"(,"client_tag":"%s","wire_surface":"%s","queued_requests":%d)",
+                     client_name(tr.client_tag), surface_name(tr.wire_surface), tr.queued_requests);
+    out.append(bounded_snprintf_view(buf, sizeof(buf), n));
     if (!tr.visual_token_budget && !tr.audio_frames)
         return;
-    char buf[192];
-    const int n = snprintf(buf, sizeof(buf),
+    n = snprintf(buf, sizeof(buf),
         R"(,"visual_token_budget":%d,"audio_frames":%d,"audio_ms":%.10g,"audio_embed_ms":%.8g)",
         tr.visual_token_budget, tr.audio_frames, tr.audio_ms, tr.audio_embed_ms);
     out.append(bounded_snprintf_view(buf, sizeof(buf), n));
@@ -611,10 +694,12 @@ class TurnObserverGuard {
         if (payload.empty() || payload.size() > sizeof(buf) - 42) {
             const int n = snprintf(buf, sizeof(buf),
                 R"({"type":"turn_receipt","turn_id":%llu,"prompt_tokens":%d,"cached_tokens":%d,)"
+                R"("client_tag":"%s","wire_surface":"%s","queued_requests":%d,)"
                 R"("completion_tokens":%d,"steps":%d,"spec_k":%d,"ring_pos":%d,"total_joules":%.10g,)"
                 R"("pdxe_h2d_bytes":%llu,"visual_tokens":%d,"visual_token_budget":%d,"audio_frames":%d,)"
                 R"("audio_ms":%.10g,"audio_embed_ms":%.8g,"aborted":%s,"finish_reason":"%s"})",
-                (unsigned long long)tr.turn_id, tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens,
+                (unsigned long long)tr.turn_id, tr.prompt_tokens, tr.cached_tokens,
+                client_name(tr.client_tag), surface_name(tr.wire_surface), tr.queued_requests, tr.completion_tokens,
                 tr.steps, tr.spec_k, tr.ring_pos, tr.total_joules, (unsigned long long)tr.pdxe_h2d_bytes,
                 tr.visual_tokens, tr.visual_token_budget, tr.audio_frames, tr.audio_ms, tr.audio_embed_ms,
                 tr.aborted ? "true" : "false", tr.finish_reason);

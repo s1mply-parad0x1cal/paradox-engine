@@ -3,6 +3,97 @@
 use serde::Deserialize;
 use std::collections::{BTreeMap, VecDeque};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Client {
+    Pi,
+    Codex,
+    OpenCode,
+    Freehand,
+    Hermes,
+    Cline,
+    Aider,
+    Goose,
+    #[serde(rename = "openai-sdk")]
+    OpenAiSdk,
+    #[serde(other)]
+    #[default]
+    Http,
+}
+
+impl Client {
+    pub const HARNESSES: [Self; 8] = [
+        Self::Pi, Self::Codex, Self::OpenCode, Self::Freehand, Self::Hermes, Self::Cline, Self::Aider, Self::Goose,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Pi => "Pi",
+            Self::Codex => "Codex CLI",
+            Self::OpenCode => "OpenCode",
+            Self::Freehand => "Freehand",
+            Self::Hermes => "Hermes",
+            Self::Cline => "Cline CLI",
+            Self::Aider => "Aider",
+            Self::Goose => "Goose",
+            Self::OpenAiSdk => "OpenAI SDK",
+            Self::Http => "HTTP",
+        }
+    }
+
+    fn command(self, id: &str) -> Option<String> {
+        // Nothing here is executed. Copy only a single validated route argument.
+        if !crate::tap::safe_route(id) {
+            return None;
+        }
+        let api = "http://127.0.0.1:18080/v1";
+        Some(match self {
+            Self::Pi => format!("pi --model llama-local/{id}"),
+            Self::Codex => format!("codex -c model_provider='\"paradox\"' -m {id}"),
+            Self::OpenCode => format!("opencode -m paradox/{id}"),
+            Self::Freehand => format!(
+                "PARADOX_API_KEY=local-pdx freehand --provider openai-chat --api-base {api} --api-key-env PARADOX_API_KEY --model {id}"
+            ),
+            Self::Hermes => format!("hermes --model {id}"),
+            Self::Cline => format!("cline --provider openai --model {id}"),
+            Self::Aider => format!("aider --model openai/{id} --openai-api-base {api} --openai-api-key local-pdx"),
+            Self::Goose => format!(
+                "OPENAI_API_KEY=local-pdx OPENAI_HOST=http://127.0.0.1:18080 GOOSE_PROVIDER=openai GOOSE_MODEL={id} goose session"
+            ),
+            Self::OpenAiSdk | Self::Http => return None,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WireSurface {
+    Responses,
+    Embeddings,
+    #[serde(other)]
+    #[default]
+    ChatCompletions,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(default)]
+pub struct TurnSource {
+    pub client_tag: Client,
+    pub wire_surface: WireSurface,
+    pub queued_requests: u32,
+}
+
+impl TurnSource {
+    pub fn label(self) -> String {
+        let endpoint = match self.wire_surface {
+            WireSurface::ChatCompletions => "Chat",
+            WireSurface::Responses => "Responses",
+            WireSurface::Embeddings => "Embeddings",
+        };
+        format!("{} · {endpoint}", self.client_tag.label())
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReasoningEffort {
     Off,
@@ -105,6 +196,8 @@ impl TurnMedia {
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct TurnReceipt {
     pub turn_id: u64,
+    #[serde(flatten)]
+    pub source: TurnSource,
     #[serde(default)]
     pub batch: u32,
     #[serde(default)]
@@ -244,6 +337,8 @@ pub struct ParadoxStateSnapshot {
 #[derive(Debug, Clone, Default)]
 pub struct ActiveTurn {
     pub turn_id: u64,
+    pub source: TurnSource,
+    pub cached_tokens: Option<u32>,
     pub start_seq: u64,
     pub user_preview: String,
     pub prompt_tokens: u32,
@@ -400,6 +495,7 @@ impl InstanceState {
                 self.pdxe_pulse_bytes = 0;
                 self.active_turn = Some(ActiveTurn {
                     turn_id: tid,
+                    source: TurnSource::deserialize(&v).unwrap_or_default(),
                     start_seq: self.last_seq,
                     user_preview,
                     prompt_tokens: pt,
@@ -412,6 +508,14 @@ impl InstanceState {
                     media: TurnMedia::from_event(&v),
                     ..ActiveTurn::default()
                 });
+                true
+            }
+            "turn_cache" => {
+                let Some(at) = self.active_turn.as_mut() else { return false };
+                if v["turn_id"].as_u64() != Some(at.turn_id) {
+                    return false;
+                }
+                at.cached_tokens = v["cached_tokens"].as_u64().and_then(|n| n.try_into().ok());
                 true
             }
             "prefill_chunk" => {
@@ -494,6 +598,7 @@ impl InstanceState {
             "turn_receipt" => {
                 let mut tr = TurnReceipt {
                     turn_id: v.get("turn_id").and_then(|x| x.as_u64()).unwrap_or(0),
+                    source: TurnSource::deserialize(&v).unwrap_or_default(),
                     prompt_tokens: v.get("prompt_tokens").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
                     cached_tokens: v.get("cached_tokens").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
                     completion_tokens: v.get("completion_tokens").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
@@ -675,6 +780,8 @@ pub struct AppState {
     pub think_expanded: bool,
     pub diagnostics: bool,
     pub pi_models: Vec<String>,
+    pub harness_index: usize,
+    pub harness_picker: bool,
     pub pi_index: usize,
     pub pi_picker: bool,
     pub effort_picker: Option<u32>,
@@ -699,6 +806,8 @@ impl AppState {
             think_expanded: false,
             diagnostics: false,
             pi_models: Vec::new(),
+            harness_index: 0,
+            harness_picker: false,
             pi_index: 0,
             pi_picker: false,
             effort_picker: None,
@@ -720,8 +829,8 @@ impl AppState {
         }
     }
 
-    pub fn pi_command(&self) -> Option<String> {
-        self.pi_models.get(self.pi_index).map(|id| format!("pi --model llama-local/{id}"))
+    pub fn launch_command(&self) -> Option<String> {
+        Client::HARNESSES.get(self.harness_index)?.command(self.pi_models.get(self.pi_index)?)
     }
 
     pub fn select_pid(&mut self, pid: u32) -> bool {

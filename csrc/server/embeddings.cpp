@@ -423,6 +423,7 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
     append_integer(metadata, info.vision_arena_bytes);
     metadata += R"(,"max_ctx":)";
     append_integer(metadata, info.max_ctx);
+    append_capabilities(metadata, info.max_ctx, false, info.vision_enabled, false);
     metadata += R"(,"spec_k":0,"state_bytes":0,"busy":false,"latest_seq":)";
     uint64_t requests = 0;
     std::array<double, 100> times{};
@@ -449,12 +450,16 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
             reply =
                 R"({"object":"list","data":[{"object":"model","owned_by":"local","task":"embedding","id":)";
             quote(reply, info.model_id);
+            append_capabilities(reply, info.max_ctx, false, info.vision_enabled, false);
             reply += "}]}";
             return client.respond("200 OK", reply, keep);
         }
         if (r.line == "GET /v1/paradox/state HTTP/1.1") {
             reply = metadata;
             append_integer(reply, ring->next_seq - 1);
+            reply += R"(,"client_tag":)";
+            quote(reply, client_name(ring->client_tag));
+            reply += R"(,"wire_surface":"embeddings","cached_tokens":0,"queued_requests":0)";
             reply += R"(,"turns":[)";
             uint64_t cursor = ring->next_seq > 65 ? ring->next_seq - 65 : 0;
             char buf[ParadoxEventRing::kSlotBytes];
@@ -496,6 +501,8 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
                                   false);
         auto start = Clock::now();
         batch->parse(r, tokenizer, info);
+        ring->client_tag = infer_client_tag(r.header("X-Paradox-Client"), r.header("User-Agent"));
+        ring->wire_surface = WireSurface::Embeddings;
         processing = true;
         auto &b = *batch;
         MultimodalBeginStats mm_stats{};
@@ -514,8 +521,10 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
         ++requests;
         int bytes =
             std::snprintf(note, sizeof(note),
-                          R"({"type":"batch_start","turn_id":%llu,"batch":%d,"dim":%d,"prompt_tokens":%d,"images_encoded":%d})",
-                          (unsigned long long)requests, b.count, b.dim, job.tokens, int(b.req_images.size()));
+                          R"({"type":"batch_start","turn_id":%llu,"batch":%d,"dim":%d,"prompt_tokens":%d,"images_encoded":%d,)"
+                          R"("client_tag":"%s","wire_surface":"embeddings","cached_tokens":0,"queued_requests":0})",
+                          (unsigned long long)requests, b.count, b.dim, job.tokens, int(b.req_images.size()),
+                          client_name(ring->client_tag));
         ring->publish(bounded_snprintf_view(note, sizeof(note), bytes));
         pump();
         auto before = traffic();
@@ -536,7 +545,7 @@ void serve_embeddings(int fd, const Options &opts, const EngineInfo &info, void 
                            ? ((mm_stats.vit_ms * (p0 + p1) / 2000.0) / double(mm_stats.images_encoded))
                            : 0.0;
         ring->publish_batch(requests, b.count, job.tokens, b.dim, ms, p95, total_j, p0 > 0 && p1 > 0, !ok,
-                            mm_stats.visual_tokens, mm_stats.images_encoded, mm_stats.vit_ms, j_img);
+                            mm_stats.visual_tokens, mm_stats.images_encoded, mm_stats.vit_ms, j_img, ring->client_tag);
         auto after = traffic();
         if (std::getenv("PDX_REPORT_TRAFFIC"))
             std::fprintf(

@@ -190,7 +190,20 @@ impl Renderer {
             };
             let kind = if inst.encoder() { "BATCH" } else { "TURN" };
             let tag = if aborted { "   STOPPED" } else { "" };
-            self.label(pm, area(x, text_y + 14, 158, 20), &format!("{kind}  {id:02}{tag}"), 12., Mono, tone, -1);
+            let (source, cached, input) = match turn {
+                Turn::Live(t) => (t.source, t.cached_tokens, t.prompt_tokens),
+                Turn::Done(t) => (t.source, Some(t.cached_tokens), t.prompt_tokens),
+            };
+            let mut header = format!("{kind} {id:02}{tag}   {}", source.label());
+            if !inst.encoder() {
+                let count = cached.map_or_else(|| "…".to_string(), |n| n.to_string());
+                header += &format!("   cache {count}/{input}");
+            }
+            if source.queued_requests > 0 && width >= 620 {
+                header += &format!("   {} queued", source.queued_requests);
+            }
+            let left = self.label(pm, area(x, text_y + 14, width, 20), &header,
+                                  if width < 500 { 10. } else { 12. }, Mono, tone, -1);
             let stats = match turn {
                 Turn::Done(t) if inst.encoder() => format!("{} inputs   ·   {}d", t.batch, t.dim),
                 Turn::Done(t) => format!("{} tokens   ·   {:.1} t/s", t.completion_tokens, t.tg_tok_s),
@@ -199,8 +212,8 @@ impl Renderer {
             };
             self.label(
                 pm,
-                area(x + 144, text_y + 14, width - 144, 20),
-                &stats,
+                area(x + left + 10, text_y + 14, width - left - 10, 20),
+                if width - left >= 190 { &stats } else { "" },
                 12.,
                 Mono,
                 if invert { INVERT_SLATE_RGBA } else { SLATE_RGBA },
@@ -312,7 +325,7 @@ impl Renderer {
                 };
                 (
                     format!("{} tokens  ·  {:.0} t/s", t.prompt_tokens, t.pp_tok_s),
-                    format!("{} cached  ·  {:.1}%", t.cached_tokens, t.prefix_reuse_pct),
+                    format!("{} / {}  ·  {:.1}%", t.cached_tokens, t.prompt_tokens, t.prefix_reuse_pct),
                     format!("{} steps  ·  {}", t.steps, t.finish_reason),
                     format!("{:.1} J  ·  {:.2} J/tok", t.total_joules, t.j_per_tok),
                     r5.0,
@@ -323,7 +336,7 @@ impl Renderer {
             }
             Turn::Live(t) => (
                 format!("{} tokens", t.prompt_tokens),
-                "Pending".into(),
+                t.cached_tokens.map_or_else(|| "Pending".into(), |n| format!("{n} / {}", t.prompt_tokens)),
                 format!("{} steps", t.steps),
                 format!("{:.2} J/tok", inst.inst_j_per_tok),
                 if t.visual_tokens > 0 { "Vision (.pdxv)" } else { "Ring  /  Engram H2D" },

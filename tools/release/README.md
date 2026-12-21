@@ -6,6 +6,15 @@ digest-pinned Ubuntu 22.04 images, a signed Ubuntu package snapshot, CUDA
 The compiler containers run with networking disabled and the source mounted
 read-only. They cross-compile the five CUDA and five HIP targets without GPUs.
 
+The Wayland UI requires the official x86-64 Linux GNU Rust toolchain on the
+build host. Use `rustup toolchain install 1.100.1 --profile minimal` and
+`export RUSTUP_TOOLCHAIN=1.100.1` to match this release. Cargo vendors the
+crates pinned by `ui/Cargo.lock` before the offline build. Docker must be able
+to mount the toolchain returned by `rustc --print sysroot`. The UI links in a
+Jammy container with a signed Ubuntu 20.04 snapshot supplying the older
+`libm` link interface. This avoids Jammy's GLIBC 2.35 default for `hypotf`.
+The kits use the destination system's math library and `libxkbcommon.so.0`.
+
 ## Scope Boundaries
 
 1. **Clean-checkout runner build:** `make PARADOX_BACKEND=<cuda|hip> PARADOX_ARCH=<target> all primitives` compiles `paradox-run` and `paradox-primitives` with zero external evaluation panels or qualification scripts required.
@@ -23,21 +32,21 @@ All four panels are parameterized (positional arguments `[PANEL_QWEN4] [PANEL_MU
 | `panel_qwen4.bin` | `.p0-cache/v0.5/panel_64x256.bin` | `06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45` |
 | `panel_muse.bin` | `.p0-cache/v0.8/panel_64x256.bin` | `052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d` |
 
-For v0.9.0, extract all four panels from a published probe kit and pass them
-to the build as external inputs. The older kit name includes `linux-x86_64`.
+For v0.9.1, extract all four panels from a published probe kit and pass them
+to the build as external inputs.
 Run these Bash commands from the repository root with the GitHub CLI installed.
 
 ```bash
 set -euo pipefail
 inputs=$(mktemp -d)
-kit=paradox-probe-v0.2.7-v0.8.1-linux-x86_64-rocm.tar.gz
-gh release download v0.8.1 --repo s1mply-parad0x1cal/paradox-engine \
+kit=paradox-probe-v0.2.8-v0.9.0-linux-x86_64-rocm.tar.gz
+gh release download v0.9.0 --repo s1mply-parad0x1cal/paradox-engine \
   --pattern "$kit" --dir "$inputs"
 for p in panel_9b.bin panel_27b.bin panel_qwen4.bin panel_muse.bin; do
-  tar -xOf "$inputs/$kit" "paradox-probe-v0.2.7-rocm/panels/$p" > "$inputs/$p"
+  tar -xOf "$inputs/$kit" "paradox-probe-v0.2.8-rocm/panels/$p" > "$inputs/$p"
 done
 panels=("$inputs/panel_qwen4.bin" "$inputs/panel_muse.bin" "$inputs/panel_9b.bin" "$inputs/panel_27b.bin")
-VERIFY_PANELS_ONLY=1 tools/release/build_release_tarballs.sh v0.9.0 "$inputs" "${panels[@]}"
+VERIFY_PANELS_ONLY=1 tools/release/build_release_tarballs.sh v0.9.1 "$inputs" "${panels[@]}"
 ```
 
 The panel check runs without Docker. To compile, export a clean source tree.
@@ -53,7 +62,7 @@ src=$(mktemp -d)
 out=$(mktemp -d)
 git archive --format=tar --mtime="@$epoch" "$ref" | tar -xf - -C "$src"
 SOURCE_DATE_EPOCH="$epoch" RELEASE_JOBS=4 \
-  "$src/tools/release/build_release_tarballs.sh" v0.9.0 "$out" "${panels[@]}"
+  "$src/tools/release/build_release_tarballs.sh" v0.9.1 "$out" "${panels[@]}"
 (cd "$out" && sha256sum --strict --check SHA256SUMS)
 printf 'Verified release archives in %s\n' "$out"
 ```
@@ -62,10 +71,11 @@ Each backend produces an engine and a probe kit for Linux x86-64.
 
 | Backend | Engine | Probe kit |
 |---|---|---|
-| CUDA | `paradox-engine-v0.9.0-cuda.tar.gz` | `paradox-probe-v0.2.8-v0.9.0-cuda.tar.gz` |
-| ROCm | `paradox-engine-v0.9.0-rocm.tar.gz` | `paradox-probe-v0.2.8-v0.9.0-rocm.tar.gz` |
+| CUDA | `paradox-engine-v0.9.1-linux-x86_64-cuda.tar.gz` | `paradox-probe-v0.2.8-v0.9.1-linux-x86_64-cuda.tar.gz` |
+| ROCm | `paradox-engine-v0.9.1-linux-x86_64-rocm.tar.gz` | `paradox-probe-v0.2.8-v0.9.1-linux-x86_64-rocm.tar.gz` |
 
-The engine archives retain `bin/<backend>-<arch>/paradox-run`. Probe kits also
+The engine archives include `bin/<backend>-<arch>/paradox-run` and the
+same CPU-only `bin/paradox-ui` executable. Probe kits also
 include `paradox-primitives`, the probe CLI and the four panels. Each staged
 tree must pass the ELF audit before packaging. Its `elf-portability.json`
 lists the dynamic dependencies and symbol versions for every ELF. Release mode

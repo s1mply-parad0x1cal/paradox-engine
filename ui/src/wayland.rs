@@ -228,6 +228,7 @@ impl WaylandApp {
         if !self.state.client_visible {
             self.state.effort_picker = None;
             self.state.pi_picker = false;
+            self.state.harness_picker = false;
             self.renderer.hover = None;
         }
         if self.state.hud_visible && self.hud.is_none() {
@@ -345,7 +346,15 @@ impl WaylandApp {
         self.state.dirty_client = true;
         if self.state.pi_picker && !matches!(action, Some(Action::Pick(_))) {
             self.state.pi_picker = false;
-            return;
+            if action != Some(Action::HarnessPicker) {
+                return;
+            }
+        }
+        if self.state.harness_picker && !matches!(action, Some(Action::PickHarness(_))) {
+            self.state.harness_picker = false;
+            if action != Some(Action::Picker) {
+                return;
+            }
         }
         if self.state.effort_picker.take().is_some() && !matches!(action, Some(Action::SetEffort(..))) {
             return;
@@ -368,13 +377,19 @@ impl WaylandApp {
             Action::Receipts => self.state.toggle_global_invert(),
             Action::Next => self.next_instance(),
             Action::Picker => self.state.pi_picker = true,
+            Action::HarnessPicker => self.state.harness_picker = true,
+            Action::PickHarness(idx) => {
+                self.state.harness_index = idx;
+                self.state.copy_status = "Copy";
+                self.state.harness_picker = false;
+            }
             Action::Pick(idx) => {
                 self.state.pi_index = idx;
                 self.state.copy_status = "Copy";
                 self.state.pi_picker = false;
             }
             Action::Copy => {
-                if let (Some(text), Some(manager), Some(seat)) = (self.state.pi_command(), &self.clipboard, &self.seat)
+                if let (Some(text), Some(manager), Some(seat)) = (self.state.launch_command(), &self.clipboard, &self.seat)
                 {
                     let device = manager.get_data_device(qh, seat);
                     let source = manager.create_copy_paste_source(qh, ["text/plain;charset=utf-8", "text/plain"]);
@@ -538,6 +553,7 @@ impl WindowHandler for WaylandApp {
                 self.state.dirty_hud = self.state.hud_visible;
                 self.state.effort_picker = None;
                 self.state.pi_picker = false;
+                self.state.harness_picker = false;
                 self.renderer.hover = None;
                 self.client = None;
                 if !self.state.hud_visible {
@@ -686,12 +702,16 @@ impl KeyboardHandler for WaylandApp {
             self.draw_client_if_dirty(qh);
             return;
         }
-        if self.state.pi_picker {
-            let n = self.state.pi_models.len();
+        if self.state.pi_picker || self.state.harness_picker {
+            let (index, picker, n) = if self.state.harness_picker {
+                (&mut self.state.harness_index, &mut self.state.harness_picker, crate::state::Client::HARNESSES.len())
+            } else {
+                (&mut self.state.pi_index, &mut self.state.pi_picker, self.state.pi_models.len())
+            };
             match event.keysym {
-                Keysym::Up if n > 0 => self.state.pi_index = (self.state.pi_index + n - 1) % n,
-                Keysym::Down if n > 0 => self.state.pi_index = (self.state.pi_index + 1) % n,
-                _ => self.state.pi_picker = false,
+                Keysym::Up if n > 0 => *index = (*index + n - 1) % n,
+                Keysym::Down if n > 0 => *index = (*index + 1) % n,
+                _ => *picker = false,
             }
             self.state.copy_status = "Copy";
         } else {

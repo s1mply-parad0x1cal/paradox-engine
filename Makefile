@@ -115,7 +115,7 @@ ifeq ($(PARADOX_BACKEND),hip)
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
 endif
 
-$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/gemma_chat.h csrc/server/gemma_tool.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(OBJ_DIR)
+$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/turn_queue.h csrc/server/responses.h csrc/server/response_events.h csrc/server/gemma_chat.h csrc/server/gemma_tool.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(OBJ_DIR)
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/telemetry.o: csrc/server/telemetry.cpp csrc/server/telemetry.h | $(OBJ_DIR)

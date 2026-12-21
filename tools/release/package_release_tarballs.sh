@@ -61,11 +61,13 @@ for arch in "${architectures[@]}"; do
 done
 
 for tree in "$engine" "$probe"; do
-    install -m644 LICENSE NOTICE README.md "$stage/$tree/"
+    install -m644 LICENSE NOTICE README.md CHANGELOG.md "$stage/$tree/"
+    install -Dm644 docs/harnesses.md "$stage/$tree/docs/harnesses.md"
     install -Dm644 manifests/models.json "$stage/$tree/manifests/models.json"
     mkdir -p "$stage/$tree/profiles"
     install -m644 profiles/*.json "$stage/$tree/profiles/"
 done
+install -Dm755 /work/ui-build/ui/release/paradox-ui "$stage/$engine/bin/paradox-ui"
 install -Dm644 tools/llama_swap_pdx.py "$stage/$engine/tools/llama_swap_pdx.py"
 install -Dm755 tools/cold_mirror.py "$stage/$engine/tools/cold_mirror.py"
 install -Dm644 manifests/upstream_preservation.json "$stage/$engine/manifests/upstream_preservation.json"
@@ -94,5 +96,5 @@ pack() {
     (cd "$dist" && sha256sum -- "$name" > "$name.SHA256SUMS")
 }
 
-pack "$engine" "paradox-engine-$version-$vendor.tar.gz"
-pack "$probe" "paradox-probe-v$probe_version-$version-$vendor.tar.gz"
+pack "$engine" "paradox-engine-$version-linux-x86_64-$vendor.tar.gz"
+pack "$probe" "paradox-probe-v$probe_version-$version-linux-x86_64-$vendor.tar.gz"

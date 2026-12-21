@@ -1,0 +1,102 @@
+{
+  "gate": "V9.1-A3",
+  "status": "PASS",
+  "version": "0.9.1",
+  "binary_sha256": "d3397463b9d567fafc80bf560d8b9d43a25c51471923ac8225f993e737076e3e",
+  "compiler": "rustc 1.100.1",
+  "max_required": {
+    "GLIBC": "2.34",
+    "GLIBCXX": null
+  },
+  "forbidden_needed": 0,
+  "host_paths": 0,
+  "source_sha256": {
+    "csrc/server/paradox_tap.h": "1b916af8d9d60212ad4964192fffcde1a2a79ed3f48c1d62206a09f476ac82f5",
+    "tools/release/Dockerfile.ui": "1d9b8e081744dfba3bd9321ddf39d98bbc8c53f067e9b380ac8760f3d38941c9",
+    "tools/release/build_ui.sh": "6ee9383494173eb01fd2333972d2b335408c4e50bc55aa05361811bdb205a80b",
+    "ui/Cargo.lock": "058afcd572b7ecafc94e0d11dc0040a6b9ecaadced17055c126d2ed4e377e245",
+    "ui/Cargo.toml": "b98cf4fcb16fddbd1478a5edd7f73a79a6730e383e30f81e8895b9e9ddede9dd",
+    "ui/src/render.rs": "0dc61ee84e4f1b4e30555a04d64ad7510f823ae766ebd84cf4422078258837e4",
+    "ui/src/render/alpine.rs": "1feec2c0fd92aa623fcd60a6583d2f0eb961e9856f41ed6c61acdd630eaba8ca",
+    "ui/src/render/turns.rs": "13d34658dde6958d16fce9323575c9d3bff474723452f7ed5cf674ce5a694eba",
+    "ui/src/state.rs": "64026fc25d7d62c5dbcfe42b60b70e1ee731292a8dd0d5b6d0ee9c6acf292425",
+    "ui/src/tap.rs": "a5367d5df046d19df04a86baae79d1c1e9f9a0a385b06cdfd1c8ba4b86e8a5ec",
+    "ui/src/wayland.rs": "d4aaf39c6f6b5b301a1ce8720cf1907c2d33e8ca94750a7b907d4ffb81ed6a94",
+    "ui/tests/golden_raster.rs": "6d1d37ccdc6e9e8ead7589af68bd6c74a8788ce3d8de9d837f9a3e2cc1832fe5",
+    "ui/tests/wayland_mock.rs": "1b18be05d09bba9af8340d857b8ccb29ab561dedc0b386f24b7f4b67ddd890a1",
+    "ui/tests/harnesses.rs": "00b11a22e5f13e9a11979ce4805635eeda62ed4275e59246b9e9bc386eaf11e7"
+  },
+  "tap_fixture": {
+    "client_tags_per_header": 10,
+    "unknown_and_sdk_fallback_checks": 3,
+    "slot_bytes": 1536,
+    "full_sse_bytes": 998,
+    "fallback_sse_bytes": 492,
+    "histogram_bins": 16
+  },
+  "scope": "Release tests with a mock compositor. Both environments launch the same Jammy ELF via PARADOX_TEST_UI. Raster timings come from each native release test executable. No live client accounts or desktop state used.",
+  "platforms": {
+    "host": {
+      "passed": 16,
+      "failed": 0,
+      "hud_ms": 1.62,
+      "workbench_1080p_ms": 1.6,
+      "idle": {
+        "both": {
+          "gpu_fds": 0,
+          "forbidden_libraries": 0,
+          "anonymous_bytes": 13635584,
+          "seconds": 3,
+          "surface_commits": 0
+        },
+        "hud": {
+          "gpu_fds": 0,
+          "forbidden_libraries": 0,
+          "anonymous_bytes": 3661824,
+          "seconds": 5,
+          "surface_commits": 0
+        }
+      }
+    },
+    "jammy": {
+      "passed": 16,
+      "failed": 0,
+      "hud_ms": 0.49,
+      "workbench_1080p_ms": 0.99,
+      "idle": {
+        "both": {
+          "gpu_fds": 0,
+          "forbidden_libraries": 0,
+          "anonymous_bytes": 6057984,
+          "seconds": 3,
+          "surface_commits": 0
+        },
+        "hud": {
+          "gpu_fds": 0,
+          "forbidden_libraries": 0,
+          "anonymous_bytes": 1130496,
+          "seconds": 5,
+          "surface_commits": 0
+        }
+      }
+    }
+  },
+  "tests": [
+    "tap::tests::commands_only_use_safe_local_pdx_ids",
+    "audio_only_and_legacy_turns_are_distinct",
+    "budget_changes_hud_live_turn_and_inverted_receipt_pixels",
+    "media_survives_disconnect_and_snapshot_replay",
+    "encoder_receipts_and_dual_lane",
+    "external_turns_are_visible_after_switching_from_a_scrolled_history",
+    "golden_hud_and_workbench_invariants_and_frame_budget",
+    "grid_tracks_last_24_verifications_and_resets_at_next_turn",
+    "multimodal_pdxv_and_dflash_atem_receipts",
+    "scroll_clips_turn_pixels_and_clicks_at_both_edges",
+    "split_view_keeps_focus_drafts_controls_and_scroll_local",
+    "standby_is_stable_and_only_offers_configured_pi_models",
+    "launchers_follow_the_selected_route_and_reject_shell_syntax",
+    "observer_cache_belongs_to_its_turn_and_matches_the_snapshot",
+    "both_hud_and_workbench_xdg_toplevel_zero_idle_commits_and_invert_ctl",
+    "hud_zero_idle_commits_zero_gpu_fds_and_ctl_lifecycle"
+  ]
+}

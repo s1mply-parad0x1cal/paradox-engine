@@ -4,6 +4,13 @@ Public releases are listed newest first. For binaries and checksums, see [GitHub
 
 <!-- Add each release here and replace the single "New in" section in README.md. -->
 
+## v0.9.1
+
+- **Added** native `/v1/responses` with streaming, function calls, optional in-memory history and deletion. The default queue holds eight waiting requests per worker.
+- **Improved** model capability discovery, cache and reasoning usage reports, tool-result arrays and malformed-request recovery.
+- **Added** a Workbench selector for eight [coding clients](docs/harnesses.md), per-turn attribution and cache counts. Both Linux engine kits include the Wayland UI.
+- **Fixed** truncation of multibyte characters at the end of turn previews. Existing model files and GPU arena sizes are unchanged.
+
 ## v0.9.0
 
 - **Added** Gemma 4 12B IT with a 256K context, the official four-layer speculative assistant and an optional BF16 sidecar for images and 16 kHz WAV audio. The HUD and Workbench show visual token budgets and audio duration.

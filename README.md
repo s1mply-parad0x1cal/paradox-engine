@@ -1,16 +1,14 @@
-# Paradox Engine (`paradox-inference v0.9.0`)
+# Paradox Engine (`paradox-inference v0.9.1`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine serves Gemma 4 12B IT, Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
 
-## New in v0.9.0
+## New in v0.9.1
 
-**Gemma 4 12B IT** accepts text, images and speech in one request. The decoder and its four-layer assistant share a 262,144-token context. On a 16 GiB RX 6900 XT the two static arenas together use just under 10 GiB. The [native evaluation](docs/v0.9/p2-results.md) measured 0.022065 nats mean KL against BF16. Greedy decoding with and without four speculative drafts produced identical results across 40,960 tokens.
+**Use the native [Responses API](docs/harnesses.md#codex-cli) or Chat Completions with the same local worker.** Stream text and tool calls, continue a turn with `previous_response_id`, or use `store: false` and send the full history. A bounded queue lets a background title request wait for the active turn.
 
-At 32K, four drafts improved throughput from 18.14 to 59.75 tokens/s on the paced 64-token test. At 256K, ordinary greedy decoding was faster at 13.48 versus 10.12 tokens/s. These are single samples on repeated inputs. See the [depth measurements](docs/v0.9/p2-results.md#populated-context-and-energy) before choosing a draft length.
-
-The Workbench and HUD show the requested visual budget and audio duration. Disconnected streams now leave a terminal receipt. Probe 0.2.8 adds a synthetic Gemma image and audio check.
+The Workbench now offers eight coding clients and shows the client, endpoint and cached token count for each turn. See the [client setup guide](docs/harnesses.md) for configuration examples, routing and history limits.
 
 See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
@@ -18,7 +16,7 @@ See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-The [v0.8.2 baseline build audit](docs/v0.8.2/receipts/a3/jammy.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.7`.
+The [v0.9.1 build audit](docs/v0.9.1/receipts/jammy.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
@@ -87,7 +85,7 @@ The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fix
 
 ## Source and release packages
 
-Build v0.9.0 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.9.1 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 

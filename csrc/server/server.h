@@ -115,6 +115,7 @@ struct Options {
     int prefill_chunk = 0;
     int yield_budget_ms = 0;
     int coexist_yield_us = 0;
+    int max_queue_depth = 8;
 };
 Options options(int argc, char **argv);
 int listen_local(int port);

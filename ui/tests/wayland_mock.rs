@@ -200,6 +200,27 @@ fn read_rss_anon_bytes(pid: u32) -> u64 {
     0
 }
 
+fn assert_cpu_only(ui_pid: u32) {
+    let mut gpu_fds = Vec::new();
+    for ent in fs::read_dir(format!("/proc/{ui_pid}/fd")).unwrap().flatten() {
+        if let Ok(target) = fs::read_link(ent.path()) {
+            let s = target.to_string_lossy();
+            if s.starts_with("/dev/dri") || s.starts_with("/dev/kfd") || s.starts_with("/dev/nvidia") {
+                gpu_fds.push(s.to_string());
+            }
+        }
+    }
+    assert!(gpu_fds.is_empty(), "paradox-ui opened GPU FDs: {:?}", gpu_fds);
+
+    let maps = fs::read_to_string(format!("/proc/{ui_pid}/maps")).unwrap();
+    for forbidden in ["libcuda", "libamdhip64", "libvulkan", "libGL", "libEGL", "libdrm", "libnvidia"] {
+        assert!(!maps.contains(forbidden), "paradox-ui mapped forbidden GPU library: {forbidden}");
+    }
+    let rss = read_rss_anon_bytes(ui_pid);
+    assert!(rss <= 64 * 1024 * 1024, "paradox-ui RssAnon {} > 64 MiB", rss);
+    eprintln!("UI_CPU_ONLY gpu_fds=0 forbidden_libraries=0 anonymous_bytes={rss}");
+}
+
 #[test]
 fn hud_zero_idle_commits_zero_gpu_fds_and_ctl_lifecycle() {
     let stamp = std::process::id();
@@ -260,11 +281,13 @@ fn hud_zero_idle_commits_zero_gpu_fds_and_ctl_lifecycle() {
         }
     });
 
-    let ui_bin = PathBuf::from(env!("CARGO_BIN_EXE_paradox-ui"));
+    let ui_bin = std::env::var_os("PARADOX_TEST_UI").map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_paradox-ui")));
     let mut child = Command::new(&ui_bin)
         .args(["--hud", "--anchor", "top", "--runtime-dir"])
         .arg(&rt_dir)
         .env("XDG_RUNTIME_DIR", &tmp_dir)
+        .env("PARADOX_UI_MODELS", "Qwen3.5-9B-pdx,gemma-4-12b-it-pdx")
         .env("WAYLAND_DISPLAY", &sock_name)
         .spawn()
         .expect("spawn paradox-ui");
@@ -292,25 +315,7 @@ fn hud_zero_idle_commits_zero_gpu_fds_and_ctl_lifecycle() {
         commits_after - commits_before
     );
 
-    // Zero-GPU FD & Zero-GPU library audit + RssAnon <= 64 MiB
-    let ui_pid = child.id();
-    let mut gpu_fds = Vec::new();
-    for ent in fs::read_dir(format!("/proc/{ui_pid}/fd")).unwrap().flatten() {
-        if let Ok(target) = fs::read_link(ent.path()) {
-            let s = target.to_string_lossy();
-            if s.starts_with("/dev/dri") || s.starts_with("/dev/kfd") || s.starts_with("/dev/nvidia") {
-                gpu_fds.push(s.to_string());
-            }
-        }
-    }
-    assert!(gpu_fds.is_empty(), "paradox-ui opened GPU FDs: {:?}", gpu_fds);
-
-    let maps = fs::read_to_string(format!("/proc/{ui_pid}/maps")).unwrap();
-    for forbidden in ["libcuda", "libamdhip64", "libvulkan", "libGL", "libEGL", "libdrm", "libnvidia"] {
-        assert!(!maps.contains(forbidden), "paradox-ui mapped forbidden GPU library: {forbidden}");
-    }
-    let rss = read_rss_anon_bytes(ui_pid);
-    assert!(rss <= 64 * 1024 * 1024, "paradox-ui RssAnon {} > 64 MiB", rss);
+    assert_cpu_only(child.id());
 
     // Verify ctl ping + ctl quit over ui.sock
     let ping_out = Command::new(&ui_bin)
@@ -423,11 +428,13 @@ fn both_hud_and_workbench_xdg_toplevel_zero_idle_commits_and_invert_ctl() {
         }
     });
 
-    let ui_bin = PathBuf::from(env!("CARGO_BIN_EXE_paradox-ui"));
+    let ui_bin = std::env::var_os("PARADOX_TEST_UI").map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_paradox-ui")));
     let mut child = Command::new(&ui_bin)
         .args(["--both", "--runtime-dir"])
         .arg(&rt_dir)
         .env("XDG_RUNTIME_DIR", &tmp_dir)
+        .env("PARADOX_UI_MODELS", "Qwen3.5-9B-pdx,gemma-4-12b-it-pdx")
         .env("WAYLAND_DISPLAY", &sock_name)
         .spawn()
         .expect("spawn paradox-ui --both");
@@ -470,8 +477,7 @@ fn both_hud_and_workbench_xdg_toplevel_zero_idle_commits_and_invert_ctl() {
     let commits_after = commits.load(Ordering::Relaxed);
     assert_eq!(commits_after - commits_before, 0, "--both emitted idle commits");
 
-    let rss = read_rss_anon_bytes(child.id());
-    assert!(rss <= 64 * 1024 * 1024, "paradox-ui --both RssAnon {} > 64 MiB", rss);
+    assert_cpu_only(child.id());
 
     let _ = Command::new(&ui_bin).args(["ctl", "quit", "--runtime-dir"]).arg(&rt_dir).output();
     let status = child.wait().unwrap();

@@ -1,0 +1,31 @@
+{
+  "gate": "V9.1-A",
+  "status": "PASS",
+  "baseline": "v0.9.0",
+  "csrc_tree": "5cda081eeacf8b6124bbd43918a9664c94d11985",
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "loopback_tests": [
+    "test_abort_does_not_cancel_next_turn",
+    "test_fifo_cancel_detached_and_full",
+    "test_no_waiting_slots",
+    "test_responses_delete_is_serialized",
+    "test_abort_and_terminal_receipt",
+    "test_chat_telemetry_and_tool_parts",
+    "test_codex_exec_interactive_placeholder",
+    "test_history_expiry",
+    "test_incomplete_and_replaced_instructions",
+    "test_malformed_and_recovery",
+    "test_sse_channels_and_usage",
+    "test_tool_chain_and_stateless_replay"
+  ],
+  "renderer_checks": "24/24 schema and reasoning histories, bounded eviction PASS",
+  "host_binary_sha256": {
+    "test-host": "48ec3df11a12f1349bcd48f339dd9fdecdc4c991fb19baed89e31b7c81c60e38",
+    "renderers": "763c13b8de3a4bd103aa02136cbdc6d859245e7af0a9c5cf29c8bf430ad8561c"
+  },
+  "receipts": {
+    "jammy.json": "4de88620072a7913f92f69b18e02906786c61dec136d79d124e0ba87bd9da9d1",
+    "fuzz.json": "ef80fe86b36bf4bc4b2296e1c7ab4de29d0cf70267d1cfa0bdf3b8cb73f6caaf",
+    "ui.json": "d73d0b90923d10625b034033b3256068299a2b1237e6215d20c7ed2735fd9cad"
+  }
+}

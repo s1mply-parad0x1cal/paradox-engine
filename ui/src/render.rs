@@ -27,6 +27,8 @@ pub enum Action {
     Next,
     Picker,
     Pick(usize),
+    HarnessPicker,
+    PickHarness(usize),
     Copy,
     Focus(u32),
     Effort(u32),

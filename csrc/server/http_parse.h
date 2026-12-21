@@ -9,7 +9,39 @@ struct Request {
     View line;
     char *body = nullptr;
     size_t bytes = 0;
+    View headers;
+
+    // Borrow header data only while processing the current HTTP buffer.
+    View header(View key) const {
+        View rest = headers;
+        while (!rest.empty()) {
+            auto end = rest.find("\r\n");
+            auto h = rest.substr(0, end);
+            if (h.size() > key.size() && h[key.size()] == ':' &&
+                !strncasecmp(h.data(), key.data(), key.size()))
+                return trim(h.substr(key.size() + 1));
+            if (end == View::npos)
+                break;
+            rest.remove_prefix(end + 2);
+        }
+        return {};
+    }
 };
+
+inline void append_capabilities(std::string &out, int context, bool decoder, bool vision, bool audio) {
+    out += R"(,"context_length":)";
+    out += std::to_string(context);
+    out += R"(,"max_model_len":)";
+    out += std::to_string(context);
+    out += R"(,"capabilities":{"tools":)";
+    out += decoder ? "true" : "false";
+    out += R"(,"reasoning":)";
+    out += decoder ? "true" : "false";
+    out += R"(,"vision":)";
+    out += vision ? "true" : "false";
+    out += R"(,"audio":)";
+    out += audio ? "true}" : "false}";
+}
 
 inline int parse_http_int(View v) {
     int n = 0;
@@ -70,7 +102,8 @@ inline bool try_parse_http_request(char *buf, size_t used, size_t cap, size_t &s
             demand(content_len == 0, "unexpected GET body");
     }
     if (used >= body_off + content_len) {
-        out = {req_line, buf + body_off, content_len};
+        auto headers = data.substr(req_line.size() + 2, body_off - req_line.size() - 4);
+        out = {req_line, buf + body_off, content_len, headers};
         return true;
     }
     demand(used < cap, "request too large");

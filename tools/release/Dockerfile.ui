@@ -1,0 +1,15 @@
+# Extend the already pinned Jammy CUDA image with host-only build dependencies.
+FROM paradox-release-jammy:cuda
+RUN set -eu; \
+    apt-get -o Acquire::Retries=2 update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pkg-config libxkbcommon-dev libx11-data fontconfig-config fonts-dejavu-core fonts-liberation; \
+    echo 'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20240401T000000Z focal main' > /etc/apt/sources.list; \
+    apt-get -o Acquire::Retries=2 update; \
+    cd /tmp; \
+    apt-get download libc6/focal; \
+    dpkg-deb -x libc6_*.deb /tmp/focal; \
+    mkdir /opt/ui-libm; \
+    cp -L /tmp/focal/lib/x86_64-linux-gnu/libm.so.6 /opt/ui-libm/libm.so; \
+    rm -rf /tmp/focal /tmp/libc6_*.deb /var/lib/apt/lists/*
+# Jammy's default libm exports hypotf at GLIBC_2.35. Link to the older Ubuntu
+# libm interface without bundling it or changing the installed runtime.

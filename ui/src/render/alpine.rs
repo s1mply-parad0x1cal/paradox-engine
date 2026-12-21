@@ -1,5 +1,6 @@
 //! Static Alpine engraving. The cache key is the physical width, including output scale.
 use super::*;
+use crate::state::Client;
 use tiny_skia::{LineJoin, PixmapPaint};
 
 const PEAKS: &[(&[(f32, f32)], usize, f32, f32, f32, f32)] = &[
@@ -285,7 +286,7 @@ impl Renderer {
             self.label(
                 pm,
                 area(0, t + 54, a.w, 22),
-                "Send a prompt from Pi or another local client.",
+                "Send a prompt from your local client.",
                 15.,
                 Sans,
                 SLATE_RGBA,
@@ -304,7 +305,7 @@ impl Renderer {
         let y = a.y + h;
         self.rect(pm, area(0, y, a.w, 60), PLATE_ALT_RGBA);
         self.rect(pm, area(0, y, a.w, 1), SEAM_RGBA);
-        let Some(cmd) = state.pi_command() else {
+        let Some(cmd) = state.launch_command() else {
             self.label(
                 pm,
                 area(20, y, a.w - 40, 60),
@@ -316,8 +317,13 @@ impl Renderer {
             );
             return;
         };
-        self.label(pm, area(18, y, 42, 60), ">_ Pi", 13., Mono, BODY, -1);
-        let picker = area(66, y + 13, 174, 34);
+        let client = Client::HARNESSES[state.harness_index];
+        let arrow = if state.harness_picker { "⌃" } else { "⌄" };
+        self.button(
+            pm, hits, area(16, y + 13, 122, 34), &format!(">_  {}  {arrow}", client.label()),
+            Action::HarnessPicker, true,
+        );
+        let picker = area(148, y + 13, 174, 34);
         self.rounded(
             pm,
             picker,
@@ -326,22 +332,41 @@ impl Renderer {
         );
         self.rounded(pm, picker.inset(1), 6, PLATE_ALT_RGBA);
         let name = short_name(&state.pi_models[state.pi_index]);
-        self.label(pm, area(77, y, 140, 60), &name, 13., Strong, BONE_RGBA, -1);
-        self.label(pm, area(212, y, 22, 60), if state.pi_picker { "⌃" } else { "⌄" }, 15., Sans, SLATE_RGBA, 0);
+        self.label(pm, area(159, y, 140, 60), &name, 13., Strong, BONE_RGBA, -1);
+        self.label(pm, area(294, y, 22, 60), if state.pi_picker { "⌃" } else { "⌄" }, 15., Sans, SLATE_RGBA, 0);
         hits.actions.push((picker, Action::Picker));
-        self.label(pm, area(250, y, a.w - 360, 60), &cmd, if a.w < 720 { 11. } else { 13. }, Mono, BODY, 1);
+        // Keep the selected model visible even for long commands. Copy always uses the full command.
+        let room = (a.w - 442).max(0);
+        let compact = room < cmd.len() as i32 * 8;
+        let len = (room / 7) as usize;
+        let preview = if compact && len >= 12 && cmd.len() > len {
+            let left = len / 2;
+            format!("{}…{}", &cmd[..left], &cmd[cmd.len() - (len - left - 1)..])
+        } else {
+            cmd
+        };
+        self.label(pm, area(332, y, room, 60), &preview, if compact { 11. } else { 13. }, Mono, BODY, 1);
         self.button(pm, hits, area(a.w - 98, y + 14, 80, 32), state.copy_status, Action::Copy, true);
-        if state.pi_picker {
+        if state.harness_picker {
+            let py = y - 4 * 32 - 6;
+            self.rounded(pm, area(16, py - 4, 260, 136), 7, RAISED);
+            for (idx, harness) in Client::HARNESSES.iter().enumerate() {
+                let x = 20 + 126 * (idx as i32 / 4);
+                let row = py + 32 * (idx as i32 % 4);
+                self.button(pm, hits, area(x, row, 126, 32), harness.label(),
+                            Action::PickHarness(idx), idx == state.harness_index);
+            }
+        } else if state.pi_picker {
             let count = state.pi_models.len().min(((h - 10).max(0) / 32) as usize);
             let start = (state.pi_index + 1).saturating_sub(count);
             let py = y - 32 * count as i32 - 6;
-            self.rounded(pm, area(66, py - 4, 210, 32 * count as i32 + 8), 7, RAISED);
+            self.rounded(pm, area(148, py - 4, 210, 32 * count as i32 + 8), 7, RAISED);
             for n in 0..count {
                 let idx = start + n;
                 self.button(
                     pm,
                     hits,
-                    area(70, py + 32 * n as i32, 202, 32),
+                    area(152, py + 32 * n as i32, 202, 32),
                     &short_name(&state.pi_models[idx]),
                     Action::Pick(idx),
                     idx == state.pi_index,
