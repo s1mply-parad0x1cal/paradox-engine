@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "release": "v0.9.1",
+  "source_ref": "3ee0cc02ab99160086db3b4d0dc6af662f7986c6",
+  "source_tree": "435ebdedc98158a761463f3075c9806b0b14469b",
+  "csrc_tree": "5cda081eeacf8b6124bbd43918a9664c94d11985",
+  "source_date_epoch": 1797879995,
+  "source_mtime_epoch": 1797879995,
+  "exported_files": 600,
+  "shared_files": 147,
+  "mismatched_blobs": 0,
+  "external_panels_sha256": {
+    "panel_qwen4.bin": "06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45",
+    "panel_muse.bin": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+    "panel_9b.bin": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+    "panel_27b.bin": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74"
+  },
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "release_scripts_sha256": {
+    "tools/release/Dockerfile.ubuntu2204": "99569b77d2a1f6d605d8c7848353a3763d1c9d4431eaaaf96ee595b10fbd60d1",
+    "tools/release/Dockerfile.ui": "1d9b8e081744dfba3bd9321ddf39d98bbc8c53f067e9b380ac8760f3d38941c9",
+    "tools/release/README.md": "90091c34289248341233921dcc7d7632e651017861df32b336ce1a8f22e7cb0c",
+    "tools/release/build_release_tarballs.sh": "ac96350b91e16b2da707028dcb754e8067487a3e6714f8df11a7d0cd28c00dd6",
+    "tools/release/build_ui.sh": "6ee9383494173eb01fd2333972d2b335408c4e50bc55aa05361811bdb205a80b",
+    "tools/release/package_release_tarballs.sh": "dc9faa0fe7e6cbc98ea558fa9a140c77b99671e12977474b4492a0dffe28ddef"
+  },
+  "guide_repack": {
+    "original_clean_build_ref": "3ee0cc02ab99160086db3b4d0dc6af662f7986c6",
+    "supplemental_guide_ref": "cb39f2bd433f95186bb40ee1dd4dac2b625dfd73",
+    "supplemental_tree": "9469a60835da08c9cf4fb84e84ed63fa7fc23ae7",
+    "only_changed_path": "docs/harnesses.md",
+    "original_guide_sha256": "74d354cb3ffa7fa891c322a78a327538f3996e7f441a458ddff76bb1bbb7424b",
+    "final_guide_sha256": "f9ec8c40c86e1edb9cb66a18914a7ee93a20f9f3476c38d2b6ccb638d810d66d",
+    "original_sha256sums_sha256": "c7279cbaa1323de4cbb4e946fdb6c6fa90960c10969bbede8f3934fb974bad85",
+    "original_archive_sha256": {
+      "paradox-engine-v0.9.1-linux-x86_64-cuda.tar.gz": "961fe10a874a62c316a002c7876ee83e2eb4ba698604fbda5796c9ab56e3d6c8",
+      "paradox-engine-v0.9.1-linux-x86_64-rocm.tar.gz": "aef17b5db6fc51c287a0de4e569f366d7ef3bd24e8189738d9091dbf66f26dc7",
+      "paradox-probe-v0.2.8-v0.9.1-linux-x86_64-cuda.tar.gz": "1c1b8ce082d5ae1c5d4d5b2f71bdbf491ecef04fc5b740502210206012c6210b",
+      "paradox-probe-v0.2.8-v0.9.1-linux-x86_64-rocm.tar.gz": "89d64e46f9c26ce9a054c51bb391082a719f89f58da1b8b9040395d6883641ab"
+    },
+    "original_validation_sha256": "718697125854291deff6d72581065378cccde3585ed6093986f5e5e10ec8a1b2",
+    "jammy_pack_tail_sha256": "1cc6ee6cac9bb931dd5fdd9e6611a24c3dcd835dfc774e9195d63bb2f78a051e",
+    "epoch": 1797879995,
+    "images": {
+      "cuda": "sha256:23229124558c4cd81495b3a81fa4db9445d104f9f4010d35391b8a6e44f0aa53",
+      "hip": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0"
+    },
+    "changed_guide_copies": 4,
+    "identical_other_files": 120,
+    "identical_elfs": 32,
+    "rebuilt_binaries": 0,
+    "method": "Extracted the four checksum-verified original archives and replaced only the guide. Invoked the unchanged pack function and archive commands from tools/release/package_release_tarballs.sh inside the same offline Ubuntu 22.04 images using the original epoch. Compared member order, names, types, modes, owner and group IDs, timestamps and every uncompressed file against the original archives. Rechecked the refreshed cleanroom copies, ABI and ISA."
+  },
+  "archives": [
+    {
+      "name": "paradox-engine-v0.9.1-linux-x86_64-cuda.tar.gz",
+      "directory": "paradox-engine-v0.9.1-cuda",
+      "sha256": "54e6b3fde60b610c4388a73220e85860cdb945596de688fe17c1c103693ad6ae",
+      "size_bytes": 73841784,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 0,
+      "elf_count": 6
+    },
+    {
+      "name": "paradox-engine-v0.9.1-linux-x86_64-rocm.tar.gz",
+      "directory": "paradox-engine-v0.9.1-rocm",
+      "sha256": "05830b6cbe88ca9f401a6302207a1399d7d26cb5501e37cbf7e90aa3672bcce6",
+      "size_bytes": 22880606,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 0,
+      "elf_count": 6
+    },
+    {
+      "name": "paradox-probe-v0.2.8-v0.9.1-linux-x86_64-cuda.tar.gz",
+      "directory": "paradox-probe-v0.2.8-cuda",
+      "sha256": "eaa2eb1eb0b7eee6e7acee8ef35c7c4989cfb84e28bf6f7ab8384cf48a9a480c",
+      "size_bytes": 115516606,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 4,
+      "elf_count": 10
+    },
+    {
+      "name": "paradox-probe-v0.2.8-v0.9.1-linux-x86_64-rocm.tar.gz",
+      "directory": "paradox-probe-v0.2.8-rocm",
+      "sha256": "e74118d01672a7d4f99dbf71c676a13a06a3115f47ac122bd0f0c2a11e992a05",
+      "size_bytes": 25568603,
+      "compiler_output_matches": true,
+      "shipped_source_matches": true,
+      "normalized_ownership_and_mtime": true,
+      "panels": 4,
+      "elf_count": 10
+    }
+  ],
+  "sha256sums_sha256": "a3c6948988e229662aad93ac8b15180e1dec8da65585b4b511883b53fa23fa49",
+  "abi_sha256": "e18c1d88489f5fcdacd452ffa1957968cd1324189092c0be908c315991a2a852",
+  "abi": {
+    "schema_version": 1,
+    "status": "PASS",
+    "report_only": false,
+    "ceilings": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30"
+    },
+    "max_required": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30"
+    },
+    "elf_count": 32,
+    "forbidden_needed_count": 0,
+    "build_host_path_count": 0,
+    "files_over_abi_ceiling": 0
+  },
+  "elf_sha256": {
+    "bin/cuda-sm_120/paradox-run": "2a793490312dc0f9836ba464a65bb6439c4178f6389b537def51e5450038ad8b",
+    "bin/cuda-sm_61/paradox-run": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+    "bin/cuda-sm_75/paradox-run": "2ada6b4e3f0a421e4c8153a995f7ee5a06e150eccbdc3326dfbf60e71dd9fba1",
+    "bin/cuda-sm_86/paradox-run": "433e16c18b42e75be7297b9beca4c7af424c7376300a2800260a433085be6dff",
+    "bin/cuda-sm_89/paradox-run": "39c151a1817e313133278b5a32e63b26d0d9f8756765f82473300055532d664b",
+    "bin/paradox-ui": "d3397463b9d567fafc80bf560d8b9d43a25c51471923ac8225f993e737076e3e",
+    "bin/hip-gfx1030/paradox-run": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+    "bin/hip-gfx1031/paradox-run": "0df4cfe46e733d2253e8ef641a647cf69ed0cf538f07c7a66a105d60266eb929",
+    "bin/hip-gfx1100/paradox-run": "b3418c2f319d12c794366d9e0c1a4d6da029a4a35ef84ba9f7310827b40a6821",
+    "bin/hip-gfx1101/paradox-run": "23978b0cddb857557f4845a9498db98660bc848e98772db2f0092b5a567c5e9d",
+    "bin/hip-gfx1201/paradox-run": "107dcb8401594a079ec1ce910a4d1522eb346370b803a2f3dc81e35f37788512",
+    "bin/cuda-sm_120/paradox-primitives": "87ef6f24bb41c31972c2fbf973fcbcccc798889805f8ac8ec9e9f1a8c5842317",
+    "bin/cuda-sm_61/paradox-primitives": "5788484ef731d5a8117983178db7c2ce4ec9cf1e623336e496e0944086cc9e22",
+    "bin/cuda-sm_75/paradox-primitives": "ac6d2140c2736ae3a9e01c5b34ba17d8ed5af8ce7f6433d72c348bb99bdbf01e",
+    "bin/cuda-sm_86/paradox-primitives": "fc490373e187af0b49ee0f2a2a709e9fa58ceb41ac423e4b4c22f91797030746",
+    "bin/cuda-sm_89/paradox-primitives": "e27c29c287525dc80dabc4bc9e5c0a1046be3cdfba2f09bf2ee7f244b08d9858",
+    "bin/hip-gfx1030/paradox-primitives": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7",
+    "bin/hip-gfx1031/paradox-primitives": "474697d4bd846047d73cc5cdbf7fcc1794f6e27783d2491231c726e25b2b638a",
+    "bin/hip-gfx1100/paradox-primitives": "545b412eac92ac74d60a286996d8250e35d02df94044db9b7f7aa40d32d26dec",
+    "bin/hip-gfx1101/paradox-primitives": "181bb389f118cbc28376cc642c3173e306193efb6463ccd60e1746ca80f03278",
+    "bin/hip-gfx1201/paradox-primitives": "fc2ec02160c3e14afd51990600ce3a156821f2c15d492dda4c347e7ca7343de5"
+  },
+  "elf_count": 32,
+  "unique_program_targets": 21,
+  "kit_runner_identity": true,
+  "host_literal_hits": 0,
+  "build_configuration": {
+    "images": {
+      "cuda": "sha256:23229124558c4cd81495b3a81fa4db9445d104f9f4010d35391b8a6e44f0aa53",
+      "hip": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+      "ui": "sha256:48a984ca9018c5bd36f49898bd0832e4bcda2e563fa0264467ba17508e3f298f"
+    },
+    "jobs_per_backend": 4,
+    "compiler_containers": 3,
+    "network": "none",
+    "gpu_access": false,
+    "compiler_warnings_as_errors": true,
+    "cargo_net_offline": true,
+    "clean_git_archive": true,
+    "rustc": "1.100.1",
+    "panels_inside_source_tree": false
+  },
+  "isa_sha256": "93165a00240ca0bbf80e715b0baee6cce0145b45290a83d2c920a38dda73b2fc",
+  "isa": {
+    "schema_version": 1,
+    "release": "v0.9.1",
+    "source_tree": "435ebdedc98158a761463f3075c9806b0b14469b",
+    "csrc_tree": "5cda081eeacf8b6124bbd43918a9664c94d11985",
+    "method": "Disassembled each distinct GPU target and program once. SHA-256 binds copies in all kits. CUDA resource usage, PTX warp operations, SASS local instructions and ptxas logs. HIP metadata and LLVM disassembly for every embedded offload bundle. Two CPU-only UI copies covered by the ABI report.",
+    "architectures": [
+      "gfx1030",
+      "gfx1031",
+      "gfx1100",
+      "gfx1101",
+      "gfx1201",
+      "sm_120",
+      "sm_61",
+      "sm_75",
+      "sm_86",
+      "sm_89"
+    ],
+    "elf_occurrences": 30,
+    "unique_program_targets": 20,
+    "kit_runner_identity": true,
+    "all_pass": true,
+    "kernel_counts": {
+      "cuda/paradox-primitives": [
+        226
+      ],
+      "cuda/paradox-run": [
+        384
+      ],
+      "hip/paradox-primitives": [
+        398
+      ],
+      "hip/paradox-run": [
+        557
+      ]
+    },
+    "total_spills": 0,
+    "total_unmasked_cuda_warp_ops": 0,
+    "total_non_wave32_kernels": 0,
+    "compiler_warnings": 0,
+    "linker_occupancy_advisories": 55
+  },
+  "static_status": "PASS"
+}

@@ -1,0 +1,170 @@
+{
+  "status": "PASS",
+  "release": "v0.9.1",
+  "scope": "Supplemental phase A vs clean export comparison. Whole ELFs differ across build roots and timestamps. Hardware checks use packaged ELF hashes. The host .text and every nonempty embedded .text* section were compared via pyelftools on cuobjdump --extract-elf all output and HIP offload bundles. Device digest covers sorted [section name, SHA-256] pairs in Python default JSON encoding, preserving duplicates.",
+  "host_text_matches": 20,
+  "device_text_matches": 20,
+  "total_device_text_sections": 2300,
+  "rows": [
+    {
+      "target": "cuda-sm_120/paradox-primitives",
+      "phase_a_sha256": "c0e6eca114af40bff87d1165e86dc46369accf708cd0bbb2636de8508aba84e7",
+      "shipped_sha256": "87ef6f24bb41c31972c2fbf973fcbcccc798889805f8ac8ec9e9f1a8c5842317",
+      "host_text_sha256": "d254cf29ab6753e4c13f2ff9698ddb9881be95ea67b126ddf4c57c1729aec4fd",
+      "device_text_sections": 138,
+      "device_text_list_sha256": "8100f94be44ef8f0738d1176d67c18fefd9cfa613b17a2971e289926ff4e2fed"
+    },
+    {
+      "target": "cuda-sm_120/paradox-run",
+      "phase_a_sha256": "e0a3e0771aa0c5941f83acbf1f6a7cea260ef5dce716d636896a2649f59fc306",
+      "shipped_sha256": "2a793490312dc0f9836ba464a65bb6439c4178f6389b537def51e5450038ad8b",
+      "host_text_sha256": "484c55e296595d83b36bb0933f2470bb0895facfaa2f37158ac7fcedf616e78d",
+      "device_text_sections": 296,
+      "device_text_list_sha256": "17958303f80216041c2d967eff89be445627add5e8861bac20e3fcc3edc71baf"
+    },
+    {
+      "target": "cuda-sm_61/paradox-primitives",
+      "phase_a_sha256": "1aef5a9914d0fc7b655598b12b85047386e8d0532699f0ba47b4ca5b36ca9fd8",
+      "shipped_sha256": "5788484ef731d5a8117983178db7c2ce4ec9cf1e623336e496e0944086cc9e22",
+      "host_text_sha256": "856d6bde29ec6fc18043ecea4933bae00f999220919c2f9f8ece858b13ca010b",
+      "device_text_sections": 138,
+      "device_text_list_sha256": "94a339afdf456a457c578da03516cbdf92821f1e3d36b960cf38ae6f1a8e9bd1"
+    },
+    {
+      "target": "cuda-sm_61/paradox-run",
+      "phase_a_sha256": "d59f27a8f0aed0c3711f9c0446a6710fe37a949233f0f86142046f02315fbe96",
+      "shipped_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+      "host_text_sha256": "1cac7b3a7d90c7477e848dc6b3bcbc45aa6aae95a4c7fe63a74ea24e41dfe84f",
+      "device_text_sections": 296,
+      "device_text_list_sha256": "318e66faf221a67ce98cdf6f277769898d214805e894acc83915e0f8ae5a5153"
+    },
+    {
+      "target": "cuda-sm_75/paradox-primitives",
+      "phase_a_sha256": "07f486bc347b62b9fcd71b595ac5767985e680fe42df32b404961107f9725525",
+      "shipped_sha256": "ac6d2140c2736ae3a9e01c5b34ba17d8ed5af8ce7f6433d72c348bb99bdbf01e",
+      "host_text_sha256": "0d0f66c7c6f9260965c4d70b39003bbe2451f6533b2866be4f6f6569f9791282",
+      "device_text_sections": 138,
+      "device_text_list_sha256": "6b34f7ac0d83f9c2fc9b02685e6fd3b50d23021d04a01ccc0d724c259cec34e6"
+    },
+    {
+      "target": "cuda-sm_75/paradox-run",
+      "phase_a_sha256": "45725b21b2516ced43bc30c75086e9786c393140b2cbbcf749a2caa8fdcd4cc3",
+      "shipped_sha256": "2ada6b4e3f0a421e4c8153a995f7ee5a06e150eccbdc3326dfbf60e71dd9fba1",
+      "host_text_sha256": "751beb6149f9f1fa2cd33acfaec291b939a6651a03b4ace6edb01a5b296782d8",
+      "device_text_sections": 296,
+      "device_text_list_sha256": "105c4c3ac52ca97e5b7ad3a56a1c41cf4d69692f19554ccb38ec4a1dce7e02d4"
+    },
+    {
+      "target": "cuda-sm_86/paradox-primitives",
+      "phase_a_sha256": "4b29db9040cb23719b01357baa3d929d6488504840f33ff440ac79a094e354b5",
+      "shipped_sha256": "fc490373e187af0b49ee0f2a2a709e9fa58ceb41ac423e4b4c22f91797030746",
+      "host_text_sha256": "10782ae78e4262193bc8ac68bf349388c09b05418b157b7ab5a4a6533e486c22",
+      "device_text_sections": 138,
+      "device_text_list_sha256": "c40a629fa4503aca1e38a1b790a08718618b5614c8989260aba84c858cdf621b"
+    },
+    {
+      "target": "cuda-sm_86/paradox-run",
+      "phase_a_sha256": "02b62ee4e1a7f34e0109d5c1292650c7845c7e23a9ae231967041f5a0b5a34cb",
+      "shipped_sha256": "433e16c18b42e75be7297b9beca4c7af424c7376300a2800260a433085be6dff",
+      "host_text_sha256": "74813aa1adb0c75e97ff6a80d30b1bca0c7f1980357ed0d16247139f38f4314f",
+      "device_text_sections": 296,
+      "device_text_list_sha256": "f01895730bd9537dcdbb6deba91bb19420f79db5e6bfb2642bd6888c6c255639"
+    },
+    {
+      "target": "cuda-sm_89/paradox-primitives",
+      "phase_a_sha256": "363893ce8a736e9d537d8445ac86258f894c80551b16caaded790be73b6131e4",
+      "shipped_sha256": "e27c29c287525dc80dabc4bc9e5c0a1046be3cdfba2f09bf2ee7f244b08d9858",
+      "host_text_sha256": "029f2a9dc429b071cf88b34eab288ce59602472d2ad06fb1a7b0c087a8c4e616",
+      "device_text_sections": 138,
+      "device_text_list_sha256": "a88cf314d0668b0371f6fab6909d26d74ec32e60e516047b950bbab796af5ae1"
+    },
+    {
+      "target": "cuda-sm_89/paradox-run",
+      "phase_a_sha256": "5a58b0e853aafe572664144c34339fda0922e255dc2e84e235d31f15d52c3ef7",
+      "shipped_sha256": "39c151a1817e313133278b5a32e63b26d0d9f8756765f82473300055532d664b",
+      "host_text_sha256": "9a29fcfb3bcf00cbb719d0d70cabe688917bee503706b94d2e1be4485fa0f3a6",
+      "device_text_sections": 296,
+      "device_text_list_sha256": "917920bc241073ecbd9f4f138fac9e40573b486cd020c87e6297ae1caa5374b9"
+    },
+    {
+      "target": "hip-gfx1030/paradox-primitives",
+      "phase_a_sha256": "e12b9a94147aaae4c26eb38418208ec55d519bbf4f52e86656c24276fb20af7b",
+      "shipped_sha256": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7",
+      "host_text_sha256": "68873cc33ab3464886bed08ee5a75199390e93275ef572fa388ab3747b47e6c6",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "530a5e08af9e2139021348b653fcbaefb012127c85b308ca40aecaeb1cd26f0f"
+    },
+    {
+      "target": "hip-gfx1030/paradox-run",
+      "phase_a_sha256": "d1d2cdbe0b4208130921233860cd2230ffa82abd584a0745619acd024da7a713",
+      "shipped_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+      "host_text_sha256": "6b15b6e6a8320ba7079392dd7180beadd6a26eacac9d021e01cb41bba6a2b580",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "cdb039183f944b1ce53723c3fe4b8aeef7db6f09f2e4022c3e54f75c51906a3e"
+    },
+    {
+      "target": "hip-gfx1031/paradox-primitives",
+      "phase_a_sha256": "7ebfcefae3ee019cb1f28cdb9c9ac0bb72f76d85308de8e26f62ad643ca0caee",
+      "shipped_sha256": "474697d4bd846047d73cc5cdbf7fcc1794f6e27783d2491231c726e25b2b638a",
+      "host_text_sha256": "720a074a66d6a8270c4f84a61d63e4002170b9304517dd46545a4080677f17a5",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "385b8e495af5729db25cf83817134260206a59974f9ef90fff29004d5cf57034"
+    },
+    {
+      "target": "hip-gfx1031/paradox-run",
+      "phase_a_sha256": "83718e219e12b25de9ab957f255e58c05c67de77ba36e12f67b10e748287cd2b",
+      "shipped_sha256": "0df4cfe46e733d2253e8ef641a647cf69ed0cf538f07c7a66a105d60266eb929",
+      "host_text_sha256": "a6665bac6fda99a73ca2e357f79d9ceba613ed5467652bc46c8c51238ae75b38",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "739f42d603c84c4e2d43642514a82f1e63484c9279c54483a849500b130a8b28"
+    },
+    {
+      "target": "hip-gfx1100/paradox-primitives",
+      "phase_a_sha256": "2f188790b413de36fb090ec0d60457e8ee9318bb107432663029dab100bc592d",
+      "shipped_sha256": "545b412eac92ac74d60a286996d8250e35d02df94044db9b7f7aa40d32d26dec",
+      "host_text_sha256": "ec24a6556c8e501fd0bb1749b6695b59cdc895173a6394235e611cd3de0a81d6",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "8785cfae6e77bda9a8eb812644571489b83c2602f549d03c391be8629b378917"
+    },
+    {
+      "target": "hip-gfx1100/paradox-run",
+      "phase_a_sha256": "7ccf7478e8764151c7ecb7338e0a0a43bfcaeca22dbcd4773477d50061f458b2",
+      "shipped_sha256": "b3418c2f319d12c794366d9e0c1a4d6da029a4a35ef84ba9f7310827b40a6821",
+      "host_text_sha256": "e4aacb68cf4213a3aa2ca7ee5c95947b7889ff9ac5c79602d0b8e2e95c708397",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "8a27bf7957adab1896150f973cd725ef6dbf4dc4b50a45a89f7854dd0368973d"
+    },
+    {
+      "target": "hip-gfx1101/paradox-primitives",
+      "phase_a_sha256": "771947eb70ac3247f0efee79110a5faeeb550333251056e8e0792cb3f6e16694",
+      "shipped_sha256": "181bb389f118cbc28376cc642c3173e306193efb6463ccd60e1746ca80f03278",
+      "host_text_sha256": "e610aa2c27a062fd8ee7e251f35c05d6112387eb82c59395d356a472404d8755",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "f94424f4cde0748b18beb671cf397b22f9ce70a6ea8018cc7af9c5f8ad88c0da"
+    },
+    {
+      "target": "hip-gfx1101/paradox-run",
+      "phase_a_sha256": "603117c8bba8205699baa91d6f010ee4f9ffec961ed69eb6e858945def5b4f28",
+      "shipped_sha256": "23978b0cddb857557f4845a9498db98660bc848e98772db2f0092b5a567c5e9d",
+      "host_text_sha256": "863798662086bb1d8596adcf74c1180d9267de7155ebe7c88b1c809fea4ec888",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "1c639df93f579d7b07651a8ae82e6737791376d96a3d9edafe32d00b9c24783b"
+    },
+    {
+      "target": "hip-gfx1201/paradox-primitives",
+      "phase_a_sha256": "74aab85a74fc997712989a732bd4b9c520fd239e4220caa9a8c217fb0a68bb50",
+      "shipped_sha256": "fc2ec02160c3e14afd51990600ce3a156821f2c15d492dda4c347e7ca7343de5",
+      "host_text_sha256": "61b385350c56b4dfbf10588b405e2f8fa13c2f362aec3f061ba600f9738cfe3f",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "ec961026666dde75fd6367c68dee57a465b491810c8cdf46efb518bd4dbdfb3f"
+    },
+    {
+      "target": "hip-gfx1201/paradox-run",
+      "phase_a_sha256": "e2da8eea9e09a868a6d1f16a83c96627da2db3594294b170c330be8f2286c896",
+      "shipped_sha256": "107dcb8401594a079ec1ce910a4d1522eb346370b803a2f3dc81e35f37788512",
+      "host_text_sha256": "0170e262d3909460b63b3426d724493de5b7fcc6c8cde7159f636655eaec0b84",
+      "device_text_sections": 13,
+      "device_text_list_sha256": "0788dc9939871f0f9b6324e857785cd8c7dee7b3e5412d489edee9116257a4a6"
+    }
+  ]
+}

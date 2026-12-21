@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "gate": "V9.1-B",
+  "scope": "Local hardware, packaging and client qualification",
+  "csrc_tree": "5cda081eeacf8b6124bbd43918a9664c94d11985",
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "frozen_artifacts": 16,
+  "install_elf_sha256": {
+    "bin/cuda-sm_61/paradox-run": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+    "bin/cuda-sm_61/paradox-primitives": "5788484ef731d5a8117983178db7c2ce4ec9cf1e623336e496e0944086cc9e22",
+    "bin/paradox-ui": "d3397463b9d567fafc80bf560d8b9d43a25c51471923ac8225f993e737076e3e",
+    "bin/hip-gfx1030/paradox-run": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+    "bin/hip-gfx1030/paradox-primitives": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7"
+  },
+  "archive_sha256": {
+    "paradox-engine-v0.9.1-linux-x86_64-cuda.tar.gz": "54e6b3fde60b610c4388a73220e85860cdb945596de688fe17c1c103693ad6ae",
+    "paradox-probe-v0.2.8-v0.9.1-linux-x86_64-cuda.tar.gz": "eaa2eb1eb0b7eee6e7acee8ef35c7c4989cfb84e28bf6f7ab8384cf48a9a480c",
+    "paradox-engine-v0.9.1-linux-x86_64-rocm.tar.gz": "05830b6cbe88ca9f401a6302207a1399d7d26cb5501e37cbf7e90aa3672bcce6",
+    "paradox-probe-v0.2.8-v0.9.1-linux-x86_64-rocm.tar.gz": "e74118d01672a7d4f99dbf71c676a13a06a3115f47ac122bd0f0c2a11e992a05"
+  },
+  "archive_index_sha256": "a3c6948988e229662aad93ac8b15180e1dec8da65585b4b511883b53fa23fa49",
+  "legacy_models": 7,
+  "probe_archs": [
+    "sm_61",
+    "gfx1030"
+  ],
+  "mixed_requests": 50,
+  "steady_span_bytes": {
+    "vram": 0,
+    "gtt": 0,
+    "rss_anon": 0,
+    "rss": 0
+  },
+  "harness_rows": {
+    "wire_fixture": 15,
+    "live_cli": 9
+  },
+  "postflight": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "receipts": {
+    "fuzz.json": "ef80fe86b36bf4bc4b2296e1c7ab4de29d0cf70267d1cfa0bdf3b8cb73f6caaf",
+    "gate-v9.1-a.json": "7837c8a72c06c49c8a60d3b00520fccc2217beeb65bd3c024a081a7b92b0d6c1",
+    "harness-matrix.json": "8417ae92ecd3ff853366c4e4fdd17821db2c8d39cfacb6667c1d11c7db10216c",
+    "http.json": "6000a52bb5d46f6d177b99b0ee61f2c453db828f9f7dcc0df79e0ba852c11ff3",
+    "install.json": "0810c458c892923c923d8f8be38236d2ed8dcb2b49be33dd3819452c581cc4b7",
+    "jammy.json": "4de88620072a7913f92f69b18e02906786c61dec136d79d124e0ba87bd9da9d1",
+    "legacy-27b.json": "04363db5d19c8d1960cab2368ddb4373271e7426d4b8ad194cb0287ba1423c38",
+    "legacy-2b.json": "340fe30ccfe43680ed1a8782dab19d7b847a66195b951e27f1a350e2597f996e",
+    "legacy-35b.json": "527a3e420c4e0dfdd6c4a1b3f2b005395a5d7e65fc9023a1b5dc39ffd79fe7e1",
+    "legacy-9b.json": "0b8abe2c7841f294b98d650c7182de8d2f8bd405ebd40a4dc997f371142153aa",
+    "legacy-embedding.json": "cad8fe6f492232e503b247d55a0f579cdc5064a81a525fef4baf3d8e9d0c5634",
+    "legacy-gemma.json": "51e97bad3b794ec3b14877ebce04d266da7ed2df1d712aa704901f7f14d395eb",
+    "legacy-muse.json": "d92d5785070960ca0cbcd992e02f3ad886e1f79171c5943e2135fec01ae7b2df",
+    "packaged-abi.json": "e18c1d88489f5fcdacd452ffa1957968cd1324189092c0be908c315991a2a852",
+    "packaged-code-identity.json": "be12e1d40a3c34d4c6150d95e8c5a4f90a423d03a17bbd9c6e7d5774a3af845f",
+    "packaged-isa.json": "93165a00240ca0bbf80e715b0baee6cce0145b45290a83d2c920a38dda73b2fc",
+    "packaged-validation.json": "e67d506a8430eb06f74bef36344334e3b8e957f8287dc8510035a35a2cfa1f0d",
+    "probe-gfx1030.json": "4ea679d1f5524809015d1da82bff5033587d2235673e5018910582892d0d78dd",
+    "probe-sm_61.json": "6384d36a9ec5adce670f18e8c1088a340d4029a5501648fb3a1be5ae658de8f5",
+    "ui.json": "d73d0b90923d10625b034033b3256068299a2b1237e6215d20c7ed2735fd9cad"
+  }
+}

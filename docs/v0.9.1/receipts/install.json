@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "active": "paradox-engine-v0.9.1",
+  "rollback": "paradox-engine-v0.9.0",
+  "checks": 28,
+  "rollback_checks": 28,
+  "install_sha256sums": "f081c2cc0994a57536b654ca96d26e873a78d72575be2a29f4c03e4970acc189",
+  "rollback_sha256sums": "30c293e67bd843e891fc1067a11e85a23f0e2ed8e4bb36be0f52460b371e9ded",
+  "before": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "after": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "elfs": {
+    "bin/cuda-sm_61/paradox-run": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+    "bin/cuda-sm_61/paradox-primitives": "5788484ef731d5a8117983178db7c2ce4ec9cf1e623336e496e0944086cc9e22",
+    "bin/paradox-ui": "d3397463b9d567fafc80bf560d8b9d43a25c51471923ac8225f993e737076e3e",
+    "bin/hip-gfx1030/paradox-run": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+    "bin/hip-gfx1030/paradox-primitives": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7"
+  }
+}

@@ -1,0 +1,1081 @@
+{
+  "schema_version": 1,
+  "release": "v0.9.1",
+  "source_tree": "435ebdedc98158a761463f3075c9806b0b14469b",
+  "csrc_tree": "5cda081eeacf8b6124bbd43918a9664c94d11985",
+  "method": "Disassembled each distinct GPU target and program once. SHA-256 binds copies in all kits. CUDA resource usage, PTX warp operations, SASS local instructions and ptxas logs. HIP metadata and LLVM disassembly for every embedded offload bundle. Two CPU-only UI copies covered by the ABI report.",
+  "architectures": [
+    "gfx1030",
+    "gfx1031",
+    "gfx1100",
+    "gfx1101",
+    "gfx1201",
+    "sm_120",
+    "sm_61",
+    "sm_75",
+    "sm_86",
+    "sm_89"
+  ],
+  "elf_occurrences": 30,
+  "unique_program_targets": 20,
+  "kit_runner_identity": true,
+  "all_pass": true,
+  "kernel_counts": {
+    "cuda/paradox-primitives": [
+      226
+    ],
+    "cuda/paradox-run": [
+      384
+    ],
+    "hip/paradox-primitives": [
+      398
+    ],
+    "hip/paradox-run": [
+      557
+    ]
+  },
+  "total_spills": 0,
+  "total_unmasked_cuda_warp_ops": 0,
+  "total_non_wave32_kernels": 0,
+  "compiler_warnings": 0,
+  "linker_occupancy_advisories": 55,
+  "by_target": {
+    "cuda-sm_120": {
+      "log_sha256": "d22d3eb0c144a6765db9e67bab0a4ed688b2dce6e7a57982835a87fe1d0c93f7",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 0,
+      "ptxas_records": 454,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "cuda-sm_61": {
+      "log_sha256": "d5dee2b8252066753495c36eb8969f72c23c6c8e4860cfa4b09257da36493f28",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 0,
+      "ptxas_records": 454,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "cuda-sm_75": {
+      "log_sha256": "49dc62f6bec00620ec3dbb5812eafa3be322e1b86b4fcd82778943afdbd30d5b",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 0,
+      "ptxas_records": 454,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "cuda-sm_86": {
+      "log_sha256": "51d9e0031abe3ab807a248729530446ad280917ca26ee74ffa9d1efb9b9c080e",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 0,
+      "ptxas_records": 454,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "cuda-sm_89": {
+      "log_sha256": "7097c9ee8b07405ea738036aad1800d8f875e91f200d60aab3c61a414ca6290c",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 0,
+      "ptxas_records": 454,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "hip-gfx1030": {
+      "log_sha256": "f595f449ddad144309ce0e85ea13c06eece4b5148bb56152a3d19304ae23c3b2",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 11,
+      "ptxas_records": 0,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "hip-gfx1031": {
+      "log_sha256": "f595f449ddad144309ce0e85ea13c06eece4b5148bb56152a3d19304ae23c3b2",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 11,
+      "ptxas_records": 0,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "hip-gfx1100": {
+      "log_sha256": "f595f449ddad144309ce0e85ea13c06eece4b5148bb56152a3d19304ae23c3b2",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 11,
+      "ptxas_records": 0,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "hip-gfx1101": {
+      "log_sha256": "f595f449ddad144309ce0e85ea13c06eece4b5148bb56152a3d19304ae23c3b2",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 11,
+      "ptxas_records": 0,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    },
+    "hip-gfx1201": {
+      "log_sha256": "f595f449ddad144309ce0e85ea13c06eece4b5148bb56152a3d19304ae23c3b2",
+      "compiler_warnings": 0,
+      "linker_occupancy_advisories": 11,
+      "ptxas_records": 0,
+      "stack_frame_bytes": 0,
+      "spill_stores_bytes": 0,
+      "spill_loads_bytes": 0,
+      "lmem_bytes": 0
+    }
+  },
+  "files": [
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_120/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "87ef6f24bb41c31972c2fbf973fcbcccc798889805f8ac8ec9e9f1a8c5842317",
+      "arch": "sm_120",
+      "kernels": 226,
+      "backend": "cuda",
+      "warp_ops": 2655,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-cuda/bin/cuda-sm_120/paradox-run",
+      "program": "paradox-run",
+      "sha256": "2a793490312dc0f9836ba464a65bb6439c4178f6389b537def51e5450038ad8b",
+      "arch": "sm_120",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4262,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_120/paradox-run",
+      "program": "paradox-run",
+      "sha256": "2a793490312dc0f9836ba464a65bb6439c4178f6389b537def51e5450038ad8b",
+      "arch": "sm_120",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4262,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_61/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "5788484ef731d5a8117983178db7c2ce4ec9cf1e623336e496e0944086cc9e22",
+      "arch": "sm_61",
+      "kernels": 226,
+      "backend": "cuda",
+      "warp_ops": 2684,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-cuda/bin/cuda-sm_61/paradox-run",
+      "program": "paradox-run",
+      "sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+      "arch": "sm_61",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4291,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_61/paradox-run",
+      "program": "paradox-run",
+      "sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+      "arch": "sm_61",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4291,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_75/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "ac6d2140c2736ae3a9e01c5b34ba17d8ed5af8ce7f6433d72c348bb99bdbf01e",
+      "arch": "sm_75",
+      "kernels": 226,
+      "backend": "cuda",
+      "warp_ops": 2828,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-cuda/bin/cuda-sm_75/paradox-run",
+      "program": "paradox-run",
+      "sha256": "2ada6b4e3f0a421e4c8153a995f7ee5a06e150eccbdc3326dfbf60e71dd9fba1",
+      "arch": "sm_75",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4495,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_75/paradox-run",
+      "program": "paradox-run",
+      "sha256": "2ada6b4e3f0a421e4c8153a995f7ee5a06e150eccbdc3326dfbf60e71dd9fba1",
+      "arch": "sm_75",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4495,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_86/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "fc490373e187af0b49ee0f2a2a709e9fa58ceb41ac423e4b4c22f91797030746",
+      "arch": "sm_86",
+      "kernels": 226,
+      "backend": "cuda",
+      "warp_ops": 2603,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-cuda/bin/cuda-sm_86/paradox-run",
+      "program": "paradox-run",
+      "sha256": "433e16c18b42e75be7297b9beca4c7af424c7376300a2800260a433085be6dff",
+      "arch": "sm_86",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4270,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_86/paradox-run",
+      "program": "paradox-run",
+      "sha256": "433e16c18b42e75be7297b9beca4c7af424c7376300a2800260a433085be6dff",
+      "arch": "sm_86",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4270,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_89/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "e27c29c287525dc80dabc4bc9e5c0a1046be3cdfba2f09bf2ee7f244b08d9858",
+      "arch": "sm_89",
+      "kernels": 226,
+      "backend": "cuda",
+      "warp_ops": 2603,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-cuda/bin/cuda-sm_89/paradox-run",
+      "program": "paradox-run",
+      "sha256": "39c151a1817e313133278b5a32e63b26d0d9f8756765f82473300055532d664b",
+      "arch": "sm_89",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4270,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_89/paradox-run",
+      "program": "paradox-run",
+      "sha256": "39c151a1817e313133278b5a32e63b26d0d9f8756765f82473300055532d664b",
+      "arch": "sm_89",
+      "kernels": 384,
+      "backend": "cuda",
+      "warp_ops": 4270,
+      "unmasked_warp_ops": 0,
+      "spills_total": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1030/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 398,
+      "max_vgpr": 127,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-rocm/bin/hip-gfx1030/paradox-run",
+      "program": "paradox-run",
+      "sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1030/paradox-run",
+      "program": "paradox-run",
+      "sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+      "backend": "hip",
+      "arch": "gfx1030",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1031/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "474697d4bd846047d73cc5cdbf7fcc1794f6e27783d2491231c726e25b2b638a",
+      "backend": "hip",
+      "arch": "gfx1031",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 398,
+      "max_vgpr": 127,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-rocm/bin/hip-gfx1031/paradox-run",
+      "program": "paradox-run",
+      "sha256": "0df4cfe46e733d2253e8ef641a647cf69ed0cf538f07c7a66a105d60266eb929",
+      "backend": "hip",
+      "arch": "gfx1031",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1031/paradox-run",
+      "program": "paradox-run",
+      "sha256": "0df4cfe46e733d2253e8ef641a647cf69ed0cf538f07c7a66a105d60266eb929",
+      "backend": "hip",
+      "arch": "gfx1031",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 143,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1100/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "545b412eac92ac74d60a286996d8250e35d02df94044db9b7f7aa40d32d26dec",
+      "backend": "hip",
+      "arch": "gfx1100",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 398,
+      "max_vgpr": 130,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-rocm/bin/hip-gfx1100/paradox-run",
+      "program": "paradox-run",
+      "sha256": "b3418c2f319d12c794366d9e0c1a4d6da029a4a35ef84ba9f7310827b40a6821",
+      "backend": "hip",
+      "arch": "gfx1100",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1100/paradox-run",
+      "program": "paradox-run",
+      "sha256": "b3418c2f319d12c794366d9e0c1a4d6da029a4a35ef84ba9f7310827b40a6821",
+      "backend": "hip",
+      "arch": "gfx1100",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1101/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "181bb389f118cbc28376cc642c3173e306193efb6463ccd60e1746ca80f03278",
+      "backend": "hip",
+      "arch": "gfx1101",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 398,
+      "max_vgpr": 130,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-rocm/bin/hip-gfx1101/paradox-run",
+      "program": "paradox-run",
+      "sha256": "23978b0cddb857557f4845a9498db98660bc848e98772db2f0092b5a567c5e9d",
+      "backend": "hip",
+      "arch": "gfx1101",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1101/paradox-run",
+      "program": "paradox-run",
+      "sha256": "23978b0cddb857557f4845a9498db98660bc848e98772db2f0092b5a567c5e9d",
+      "backend": "hip",
+      "arch": "gfx1101",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 147,
+      "max_sgpr": 83,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1201/paradox-primitives",
+      "program": "paradox-primitives",
+      "sha256": "fc2ec02160c3e14afd51990600ce3a156821f2c15d492dda4c347e7ca7343de5",
+      "backend": "hip",
+      "arch": "gfx1201",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 398,
+      "max_vgpr": 130,
+      "max_sgpr": 85,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-engine-v0.9.1-rocm/bin/hip-gfx1201/paradox-run",
+      "program": "paradox-run",
+      "sha256": "107dcb8401594a079ec1ce910a4d1522eb346370b803a2f3dc81e35f37788512",
+      "backend": "hip",
+      "arch": "gfx1201",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 147,
+      "max_sgpr": 85,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1201/paradox-run",
+      "program": "paradox-run",
+      "sha256": "107dcb8401594a079ec1ce910a4d1522eb346370b803a2f3dc81e35f37788512",
+      "backend": "hip",
+      "arch": "gfx1201",
+      "wavefront_size": 32,
+      "non_wave32_kernels": 0,
+      "kernels": 557,
+      "max_vgpr": 147,
+      "max_sgpr": 85,
+      "max_lds_bytes": 37000,
+      "private_segment_fixed_bytes": 0,
+      "vgpr_spills": 0,
+      "sgpr_spills": 0,
+      "scratch_insts": 0,
+      "spills_total": 0,
+      "unmasked_warp_ops": 0,
+      "forbidden_dt_needed": 0,
+      "build_host_paths": 0,
+      "files_over_abi_ceiling": 0,
+      "max_required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "needed_libs": [
+        "libz.so.1",
+        "libamdhip64.so.7",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "pass": true
+    }
+  ]
+}

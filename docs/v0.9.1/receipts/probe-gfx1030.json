@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "probe_version": "0.2.8",
+  "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+  "arch": "gfx1030",
+  "kit_sha256": {
+    "paradox-probe": "e35c2607b0a2f7282169d997552e1e57e89ca2e2dfde9cdfc04a424e44e9f110",
+    "manifests/models.json": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+    "profiles/gfx1030.json": "9834c8c44fefda891df6010b1e9593e6f75fec8730f732fce77da44cabe67600",
+    "bin/hip-gfx1030/paradox-run": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+    "bin/hip-gfx1030/paradox-primitives": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7"
+  },
+  "driver_sha256": "e48f5c6342a37426a3c40211bfdec97a70bbd738b48681d097edbddd62ec6a3e",
+  "tokenizer_sha256": "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb",
+  "controller": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 45.0,
+      "core_mhz": 86.0,
+      "mem_mhz": 1000.0,
+      "power_w": 35.0,
+      "busy_pct": 13,
+      "free_mib": 13219.3515625
+    },
+    "rss_anon_peak_kib": 31740,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 88.0,
+    "board_min_free_mib": 2742.296875,
+    "samples": 17277,
+    "exit_traffic": []
+  },
+  "runner_processes": 4,
+  "child_pause_count": 419,
+  "child_peak_rss_anon_kib": 927232,
+  "process_samples": 6873,
+  "full_sha256": true,
+  "runner_peak_vram_bytes": 10906750976,
+  "zip_sha256": "4941a5cacc162d2ac9942f0ee23537322a43628fc8063e2e7359921117264737",
+  "payloads": 6,
+  "pii_hits": 0,
+  "inner_sha256_ok": true,
+  "outer_sha256_ok": true,
+  "stages": [
+    "stage0_inventory",
+    "stage1_primitives",
+    "stage2_microbench",
+    "stage3_operators",
+    "stage4_qualify"
+  ],
+  "operators": {
+    "status": "PASS",
+    "artifact_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ],
+    "total_rollbacks_verified": 27,
+    "partitions": 5,
+    "seeded_pairs": 3
+  },
+  "qualify": {
+    "status": "PASS",
+    "artifact_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+    "depth": 4096,
+    "energy": {
+      "k0": {
+        "sensor_provenance": "ok_trapezoidal_power_poll",
+        "sensor_source": "amdgpu_hwmon_power1_average",
+        "energy_joules": 479.51266,
+        "avg_watts": 140.456,
+        "duration_sec": 3.41398,
+        "sample_count": 226,
+        "joules_per_generated_token": 7.4923853125
+      },
+      "k4": {
+        "sensor_provenance": "ok_trapezoidal_power_poll",
+        "sensor_source": "amdgpu_hwmon_power1_average",
+        "energy_joules": 190.669284,
+        "avg_watts": 155.744,
+        "duration_sec": 1.22425,
+        "sample_count": 82,
+        "joules_per_generated_token": 2.9792075625
+      }
+    },
+    "summary": {
+      "k0_tok_s": 18.75,
+      "k4_tok_s": 52.28,
+      "k0_vs_full_k4_divergences": 0,
+      "copy_invariant_ok": true
+    },
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ],
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ],
+    "vision_sidecar": {
+      "status": "PASS",
+      "cases": [
+        {
+          "wav": "pcm16",
+          "visual_token_budget": 70,
+          "visual_tokens": 64,
+          "audio_frames": 3,
+          "audio_ms": 80.0625,
+          "audio_embed_ms": 0.11906,
+          "completion_tokens": 8
+        },
+        {
+          "wav": "float32",
+          "visual_token_budget": 70,
+          "visual_tokens": 64,
+          "audio_frames": 3,
+          "audio_ms": 80.0625,
+          "audio_embed_ms": 0.12059,
+          "completion_tokens": 8
+        }
+      ],
+      "equal_messages": true,
+      "pdxv_sha256": "93b90119f8a21bef0c4881fb929b32743cdfa87747bf82089771e1325da91272",
+      "exit_traffic": [
+        2,
+        10737041408,
+        2
+      ]
+    },
+    "support_level": "L4"
+  },
+  "hip_launch_blocking": true,
+  "child_pause_c": 80,
+  "child_resume_c": 61,
+  "runner_peak_gtt_bytes": 10555392
+}

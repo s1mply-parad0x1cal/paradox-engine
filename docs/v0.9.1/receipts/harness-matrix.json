@@ -1,0 +1,1511 @@
+{
+  "status": "PASS",
+  "pending": [],
+  "guards": {
+    "qwen": {
+      "status": "PASS",
+      "model": "Qwen3.5-2B-pdx",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "min_free_mib": 13221.34765625,
+      "peak_c": 46.0,
+      "pascal_peak_c": 52,
+      "soft_pauses": 0,
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0",
+      "clients": "all"
+    },
+    "gemma": {
+      "status": "PASS",
+      "model": "gemma-4-12b-it-pdx",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "min_free_mib": 2690.44921875,
+      "peak_c": 96.0,
+      "pascal_peak_c": 47,
+      "soft_pauses": 334,
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+      "clients": "all"
+    },
+    "muse": {
+      "status": "PASS",
+      "model": "Muse-Glimmer-30B-pdx",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "min_free_mib": 1060.3359375,
+      "peak_c": 87.0,
+      "pascal_peak_c": 38,
+      "soft_pauses": 810,
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a",
+      "clients": "all"
+    }
+  },
+  "rows": [
+    {
+      "client": "aider",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "wire_checks": {
+        "search_replace": true,
+        "sse_frames": 26
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "cline",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "wire_checks": {
+        "plan_act_efforts": [
+          "low",
+          "high"
+        ]
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "codex",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "live_cli",
+      "client_version": "0.179.0-alpha.5.1",
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "live": {
+        "exit": 0,
+        "turn_count": 2,
+        "tag": "codex",
+        "surface": "responses",
+        "tools": [
+          1,
+          0
+        ],
+        "cached": [
+          0,
+          5632
+        ],
+        "reported_file_contents": true,
+        "function_call_outputs": 1
+      },
+      "wire_checks": {
+        "tool": "read",
+        "stateful": true,
+        "stateless": true,
+        "deleted": true,
+        "missing_or_disabled_400": 2,
+        "chained_cached": 75,
+        "image_tokens": 63
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "freehand",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "wire_checks": {
+        "tool": "bash",
+        "array_tool_output": true,
+        "cached_tokens": 73,
+        "prune_cached": 0,
+        "reverted_400": true,
+        "image_tokens": 63
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "goose",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "wire_checks": {
+        "checklist_steps": 2
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "hermes",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "live_cli",
+      "client_version": "1.0.6",
+      "fixture_version": "v0.9.1",
+      "client_revision": "7911d1967194b2fa9bfb659c8576000d875231b2",
+      "version_source": "exported pyproject.toml and exact Git revision",
+      "context_length": 262144,
+      "live": {
+        "exit": 0,
+        "turn_count": 1,
+        "tag": "hermes",
+        "surface": "chat_completions",
+        "tools": [
+          0
+        ],
+        "cached": [
+          0
+        ]
+      },
+      "wire_checks": {
+        "peak_queued": 1,
+        "complete_sse_frames": [
+          119,
+          31
+        ],
+        "tools": 16
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 19,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 16,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "opencode",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "wire_checks": {
+        "peak_queued": 1,
+        "complete_sse_frames": [
+          120,
+          31
+        ],
+        "tools": 1,
+        "reasoning_chars_replayed": 406
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "pi",
+      "model": "gemma-4-12b-it-pdx",
+      "family": "gemma",
+      "execution_mode": "live_cli",
+      "client_version": "1.10.0",
+      "fixture_version": "v0.9.1",
+      "context_length": 262144,
+      "live": {
+        "exit": 0,
+        "turn_count": 4,
+        "tag": "pi",
+        "surface": "chat_completions",
+        "tools": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "cached": [
+          0,
+          1190,
+          1221,
+          1285
+        ],
+        "tools_in_order": [
+          "read",
+          "edit",
+          "bash"
+        ],
+        "check_passed": true
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "aider",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "search_replace": true,
+        "sse_frames": 104
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "cline",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "plan_act_efforts": [
+          "low",
+          "high"
+        ]
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "codex",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "live_cli",
+      "client_version": "0.179.0-alpha.5.1",
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "live": {
+        "exit": 0,
+        "turn_count": 2,
+        "tag": "codex",
+        "surface": "responses",
+        "tools": [
+          1,
+          0
+        ],
+        "cached": [
+          0,
+          0
+        ],
+        "reported_file_contents": true,
+        "function_call_outputs": 1
+      },
+      "wire_checks": {
+        "tool": "read",
+        "stateful": true,
+        "stateless": true,
+        "deleted": true,
+        "missing_or_disabled_400": 2,
+        "chained_cached": 401
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "freehand",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "tool": "bash",
+        "array_tool_output": true,
+        "cached_tokens": 399,
+        "prune_cached": 0,
+        "reverted_400": true,
+        "image_tokens": 391
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "goose",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "checklist_steps": 2
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "hermes",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "live_cli",
+      "client_version": "1.0.6",
+      "fixture_version": "v0.9.1",
+      "client_revision": "7911d1967194b2fa9bfb659c8576000d875231b2",
+      "version_source": "exported pyproject.toml and exact Git revision",
+      "context_length": 65536,
+      "live": {
+        "exit": 0,
+        "turn_count": 1,
+        "tag": "hermes",
+        "surface": "chat_completions",
+        "tools": [
+          0
+        ],
+        "cached": [
+          0
+        ]
+      },
+      "wire_checks": {
+        "peak_queued": 1,
+        "complete_sse_frames": [
+          114,
+          28
+        ],
+        "tools": 16
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 19,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 16,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "opencode",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "peak_queued": 1,
+        "complete_sse_frames": [
+          114,
+          28
+        ],
+        "tools": 1,
+        "reasoning_chars_replayed": 300
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "pi",
+      "model": "Muse-Glimmer-30B-pdx",
+      "family": "muse",
+      "execution_mode": "live_cli",
+      "client_version": "1.10.0",
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "live": {
+        "exit": 0,
+        "turn_count": 4,
+        "tag": "pi",
+        "surface": "chat_completions",
+        "tools": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "cached": [
+          0,
+          1500,
+          1754,
+          0
+        ],
+        "tools_in_order": [
+          "read",
+          "edit",
+          "bash"
+        ],
+        "check_passed": true
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026"
+      },
+      "binary_sha256": "538ce142396fdeed69c21c0717afb4391254bacbd00db480ae8d6b92e1b5eb2a"
+    },
+    {
+      "client": "aider",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "search_replace": true,
+        "sse_frames": 23
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "cline",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "plan_act_efforts": [
+          "low",
+          "high"
+        ]
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "codex",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "live_cli",
+      "client_version": "0.179.0-alpha.5.1",
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "live": {
+        "exit": 0,
+        "turn_count": 2,
+        "tag": "codex",
+        "surface": "responses",
+        "tools": [
+          1,
+          0
+        ],
+        "cached": [
+          0,
+          5758
+        ],
+        "reported_file_contents": true,
+        "function_call_outputs": 1
+      },
+      "wire_checks": {
+        "tool": "read",
+        "stateful": true,
+        "stateless": true,
+        "deleted": true,
+        "missing_or_disabled_400": 2,
+        "chained_cached": 289
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 1
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "responses",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "freehand",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "tool": "bash",
+        "array_tool_output": true,
+        "cached_tokens": 287,
+        "prune_cached": 0,
+        "reverted_400": true,
+        "image_tokens": 300
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 400,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "goose",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "checklist_steps": 2
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "hermes",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "live_cli",
+      "client_version": "1.0.6",
+      "fixture_version": "v0.9.1",
+      "client_revision": "7911d1967194b2fa9bfb659c8576000d875231b2",
+      "version_source": "exported pyproject.toml and exact Git revision",
+      "context_length": 65536,
+      "live": {
+        "exit": 0,
+        "turn_count": 1,
+        "tag": "hermes",
+        "surface": "chat_completions",
+        "tools": [
+          0
+        ],
+        "cached": [
+          0
+        ]
+      },
+      "wire_checks": {
+        "peak_queued": 1,
+        "complete_sse_frames": [
+          122,
+          5
+        ],
+        "tools": 16
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 19,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 16,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "opencode",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "wire_fixture",
+      "client_version": null,
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "wire_checks": {
+        "peak_queued": 1,
+        "complete_sse_frames": [
+          121,
+          5
+        ],
+        "tools": 1,
+        "reasoning_chars_replayed": 307
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 1,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": false,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    },
+    {
+      "client": "pi",
+      "model": "Qwen3.5-2B-pdx",
+      "family": "qwen",
+      "execution_mode": "live_cli",
+      "client_version": "1.10.0",
+      "fixture_version": "v0.9.1",
+      "context_length": 65536,
+      "live": {
+        "exit": 0,
+        "turn_count": 4,
+        "tag": "pi",
+        "surface": "chat_completions",
+        "tools": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "cached": [
+          0,
+          1385,
+          1488,
+          1612
+        ],
+        "tools_in_order": [
+          "read",
+          "edit",
+          "bash"
+        ],
+        "check_passed": true
+      },
+      "same_worker": true,
+      "status": "PASS",
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        },
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 3,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "5e8f75e0687939d9e140cb0cd62494e571c97001a547e1e885f52086ff7bfd47"
+      },
+      "binary_sha256": "46e6fa5dfaa6c882ed49bbfa1df48f36065c12611ed49880a660c3c0442755c0"
+    }
+  ]
+}
