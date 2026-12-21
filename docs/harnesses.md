@@ -40,13 +40,15 @@ model_reasoning_effort = "none"
 web_search = "disabled"
 
 [features]
-multi_agent = false
+multi_agent_v2 = false
 apps = false
 plugins = false
-skills = false
 goals = false
 default_mode_request_user_input = false
 enable_request_compression = false
+
+[agents]
+enabled = false
 
 [model_providers.paradox]
 name = "Paradox"
@@ -54,7 +56,11 @@ base_url = "http://127.0.0.1:18080/v1"
 wire_api = "responses"
 env_key = "PARADOX_API_KEY"
 http_headers = { "X-Paradox-Client" = "codex" }
+request_max_retries = 0
+stream_max_retries = 0
 ```
+
+Older builds use `[features]` with `multi_agent = false`. The tested CLI deprecates that spelling and ignores `features.skills`. For a quick tool check, put a known word in `demo.txt` inside a disposable directory and ask Codex to call `exec_command` with only `cmd` set to `cat demo.txt`. Check that the answer contains the word. An HTTP 200 alone cannot tell you whether the client accepted the generated arguments.
 
 Codex CLI 0.179.0-alpha.5.1 advertises the interactive `message_user.request_user_input` namespace even in headless mode. The adapter omits that exact singleton from the functions offered to the model. Other namespaces and hosted search are unsupported. Use function tools with JSON arguments. Treat tool arguments and model-generated structured output as untrusted and validate them before use.
 
