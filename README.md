@@ -12,23 +12,7 @@ At 32K, four drafts improved throughput from 18.14 to 59.75 tokens/s on the pace
 
 The Workbench and HUD show the requested visual budget and audio duration. Disconnected streams now leave a terminal receipt. Probe 0.2.8 adds a synthetic Gemma image and audio check.
 
-## New in v0.8.2
-
-- **Muse prefix reuse.** Muse now sums attention scores in the same order across prefill chunk sizes. This fixes a case where a cached conversation stopped earlier than a fresh replay. The [cache investigation](docs/v0.8.2/p2a-trace-and-cache-report.md) covers 159 comparisons, including cache reuse and cases where the worker rebuilt the prefix.
-- **Decoder and vision kernels.** Muse groups four query heads in one Wave32 workgroup for greedy and K=4 global attention on gfx1030. The Muse and Qwen vision encoders use padded shared-memory tiles on CUDA and HIP. Both changes preserve the existing model files and arena sizes.
-- **Vision placement.** On a 16 GB RX 6900 XT, serving Muse with its vision encoder on the same GPU left about 862 MiB free during the [initial measurements](docs/v0.8.2/receipts/a2/multimodal-stage-trace.json). If the GPU also drives a desktop, use `--vision-device` with the PCI address of a second supported GPU to leave more room for other applications.
-- **Linux packages.** The [Ubuntu 22.04 build guide](tools/release/README.md) lists the shorter archive names, four verified evaluation panels and steps to reproduce a build. The model files and `paradox-probe v0.2.7` remain compatible.
-
-## New in v0.8.1
-
-- **Multimodal & Speculative Correctness (`V1a`, `V1b`, `R1–R5`, `V1d/V1e`):** Shared CLI/HTTP `/v1/embeddings` image token-span layout (`V1a`; re-embed `v0.8.0` HTTP image-derived index rows on `v0.8.1`, text-only unaffected), zero-arena-growth immutable per-layer `LN1` ViT snapshot fixing multi-tile K/V read-after-write across `PE_VIT`, `QWEN_MROPE_VIT`, and `GEMMA4_BIDIR_VIT` (`V1b`; `359` CUDA / `531` Wave32 HIP zero-spill kernels), `M=1..16` Muse greedy argmax bounds + reconciled `--dump-arena-map` (`R2/R3`), chunked prefill final-row indexing (`R1`), server checkpoint invalidation & fresh-snapshot benchmark prefix restore (`R4`), explicit `T=0` greedy penalties (`R5`), and exact PCI BDF `--vision-device` offload attribution + worker `J/image` (`V1d/V1e`).
-- **4-Panel Public Tarball Reproducibility (`M1`) & Errata:** Clean-checkout Ubuntu 22.04 LTS release packaging (`GLIBC <= 2.34`) parameterized solely on 4 SHA-256-verified evaluation panels. See [`docs/v0.8.1/results.md`](docs/v0.8.1/results.md) and [`docs/v0.8/errata-v0.8.1.md`](docs/v0.8/errata-v0.8.1.md).
-
-## New in v0.8.0
-
-- **`Muse-Glimmer-30B-idp-v2-v0.8` (`12.06 GiB` `.pdx v2`, `64K` `12.59 GiB <= 12.60 GiB` arena):** `52`-layer `3.477 bpw` trunk + `5`-layer `2.452 bpw` `MTP_DFLASH_16` block-diffusion drafter (`0.0341` nats sealed `16,384`-token `KL(BF16 || PDX)`, `0 / 6,139` `p > 0.90` flips, `0 / 40,960` greedy `K=0` vs `Hot K*=4` divergences, `36/36` ring-wrap rollbacks), native `ATEM` `reasoning_effort` (`low|medium|high|xhigh`) and `<|call|>` tool-call protocol, and `--vision` `PE_VIT` co-residency inside `13.70 GiB <= 13.75 GiB` on a single `16 GB` GPU (`0 B` GTT spill).
-- **Additive `.pdxv v1` Companion Vision Sidecars Across All 6 Models:** Zero overhead when `--vision` is omitted (`alloc=1, free=1`); single-GPU co-residency (`alloc=2, free=2`, `0 B` GTT spill) across all 6 models on `RX 6900 XT` and 3 models on `GTX 1070 FE`; and cross-GPU `--vision-device <BDF>` offload (`0`-ULP visual token parity, `32/32` exact greedy token match, `alloc=1, free=1` on trunk GPU).
-- **Air-Gapped Multimodal `/v1/chat/completions` & `/v1/embeddings`:** In-tree `PNG` / `JPEG` / `VP8`+`VP8L` `WebP` decode (`0` external image library `DT_NEEDED`, `250,000`-run ASan+UBSan libFuzzer soak PASS), strict `data:image/{png,jpeg,webp};base64,...` SSRF guard (`0` outbound sockets), `SHA-256` image-digest multi-turn prefix-cache reuse, `paradox-ui v0.8.0` (`16`-bin `DFlash` histogram + `[IMG n | vit ms | J/img]` telemetry), and `paradox-probe v0.2.7` (`--with-vision`). See [`docs/v0.8/results.md`](docs/v0.8/results.md).
+See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
 ---
 
