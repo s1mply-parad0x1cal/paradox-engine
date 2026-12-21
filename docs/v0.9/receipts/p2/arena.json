@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+  "arena_bytes": 10566828032,
+  "image_bytes": 8969617408,
+  "context": 262144,
+  "is_muse_dflash": false,
+  "is_moe_qsa": false,
+  "draft_probs_capacity_bytes": 8388608,
+  "best_tiles_capacity_records": 4096,
+  "best_tiles_capacity_bytes": 32768,
+  "entries": [
+    {
+      "name": "state_0",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 8969617408,
+      "bytes": 178257920,
+      "align": 256
+    },
+    {
+      "name": "state_1",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 9147875328,
+      "bytes": 1140850688,
+      "align": 256
+    },
+    {
+      "name": "state_2",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 10288726016,
+      "bytes": 1568768,
+      "align": 256
+    },
+    {
+      "name": "state_3",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 10290294784,
+      "bytes": 40960,
+      "align": 256
+    },
+    {
+      "name": "state_4",
+      "slab": "HYBRID_STATE",
+      "lifetime": "persistent",
+      "offset": 10290335744,
+      "bytes": 20480,
+      "align": 256
+    },
+    {
+      "name": "scratch_0",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10290356224,
+      "bytes": 17203200,
+      "align": 256
+    },
+    {
+      "name": "scratch_1",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10307559424,
+      "bytes": 15728640,
+      "align": 256
+    },
+    {
+      "name": "scratch_2",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10323288064,
+      "bytes": 17825792,
+      "align": 256
+    },
+    {
+      "name": "scratch_3",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10341113856,
+      "bytes": 16777216,
+      "align": 256
+    },
+    {
+      "name": "scratch_4",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10357891072,
+      "bytes": 4456448,
+      "align": 256
+    },
+    {
+      "name": "scratch_5",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10362347520,
+      "bytes": 4874240,
+      "align": 256
+    },
+    {
+      "name": "scratch_6",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10367221760,
+      "bytes": 62914560,
+      "align": 256
+    },
+    {
+      "name": "scratch_7",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10430136320,
+      "bytes": 31457280,
+      "align": 256
+    },
+    {
+      "name": "scratch_8",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10461593600,
+      "bytes": 8110080,
+      "align": 256
+    },
+    {
+      "name": "scratch_9",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10469703680,
+      "bytes": 5627904,
+      "align": 256
+    },
+    {
+      "name": "scratch_10",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10475331584,
+      "bytes": 16588800,
+      "align": 256
+    },
+    {
+      "name": "scratch_11",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10491920384,
+      "bytes": 37896192,
+      "align": 256
+    },
+    {
+      "name": "scratch_12",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10529816576,
+      "bytes": 1048576,
+      "align": 256
+    },
+    {
+      "name": "scratch_13",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10530865152,
+      "bytes": 8388608,
+      "align": 256
+    },
+    {
+      "name": "scratch_14",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10539253760,
+      "bytes": 9437184,
+      "align": 256
+    },
+    {
+      "name": "scratch_15",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10548690944,
+      "bytes": 16777216,
+      "align": 256
+    },
+    {
+      "name": "scratch_16",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10565468160,
+      "bytes": 311296,
+      "align": 256
+    },
+    {
+      "name": "scratch_17",
+      "slab": "SCRATCHPAD",
+      "lifetime": "reserved",
+      "offset": 10565779456,
+      "bytes": 1048576,
+      "align": 256
+    }
+  ],
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+  "schema": 1,
+  "checks": {
+    "no_overlap": true
+  },
+  "status": "PASS"
+}

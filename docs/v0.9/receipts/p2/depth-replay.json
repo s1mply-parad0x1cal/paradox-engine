@@ -1,0 +1,289 @@
+{
+  "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "fixture_sha256": "6914c5a7920b5439c42f8c546b16011e170bc938be1d25b162d7158ffd0b0a7c",
+  "first_use_sha256": "d1b99f2cecbc6e0b8b376b9abfdfd7d5fafb02cc45dfca0370e6389eeb194256",
+  "runs": [
+    {
+      "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+      "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+      "hardware": "gfx1030",
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 43.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 13988.31640625
+        },
+        "rss_anon_peak_kib": 94660,
+        "soft_pauses": 240,
+        "soft_pause_s": 17.318985182908364,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 89.0,
+        "board_min_free_mib": 3672.515625,
+        "samples": 4182,
+        "exit_traffic": [
+          [
+            1,
+            10566828032,
+            1
+          ]
+        ],
+        "pause_c": 82,
+        "resume_c": 61,
+        "sample_interval": 0.015
+      },
+      "arena_malloc_calls": 1,
+      "arena_bytes": 10566828032,
+      "image_bytes": 8969617408,
+      "k": 0,
+      "rows": [
+        {
+          "tokens_sha256": "0a4c614eb0022398554b072388668a9eb998147ebdeb8ee1e6fe15bf49821d83",
+          "steps": 64,
+          "seconds": 3.38257,
+          "token_s": 18.920524926313426,
+          "accepted": 0,
+          "timed_d2h": 2560,
+          "timed_h2d": 0,
+          "prompt_position": 4024,
+          "k": 0,
+          "tg": 64,
+          "depth": 4096,
+          "sensors": {
+            "samples": 211,
+            "wall_s": 3.3825700283050537,
+            "max_gap_s": 0.0163,
+            "amd_j": 453.0717740058899,
+            "start_c": 60.0,
+            "peak_c": 61.0,
+            "core_mhz": 2465.1178486920235,
+            "mem_mhz": 1000.0,
+            "vram_peak_bytes": 10733010944,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0,
+            "board_j": 453.0717740058899
+          },
+          "joules_per_token": 7.07924646884203
+        },
+        {
+          "tokens_sha256": "0a4c614eb0022398554b072388668a9eb998147ebdeb8ee1e6fe15bf49821d83",
+          "steps": 64,
+          "seconds": 3.38246,
+          "token_s": 18.921140235213425,
+          "accepted": 0,
+          "timed_d2h": 2560,
+          "timed_h2d": 0,
+          "prompt_position": 4024,
+          "k": 0,
+          "tg": 64,
+          "depth": 4096,
+          "sensors": {
+            "samples": 212,
+            "wall_s": 3.382460117340088,
+            "max_gap_s": 0.0162,
+            "amd_j": 457.04323506355286,
+            "start_c": 76.0,
+            "peak_c": 76.0,
+            "core_mhz": 2469.301185072375,
+            "mem_mhz": 1000.0,
+            "vram_peak_bytes": 10733010944,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0,
+            "board_j": 457.04323506355286
+          },
+          "joules_per_token": 7.141300547868013
+        },
+        {
+          "tokens_sha256": "0a4c614eb0022398554b072388668a9eb998147ebdeb8ee1e6fe15bf49821d83",
+          "steps": 64,
+          "seconds": 3.37978,
+          "token_s": 18.936143772671596,
+          "accepted": 0,
+          "timed_d2h": 2560,
+          "timed_h2d": 0,
+          "prompt_position": 4024,
+          "k": 0,
+          "tg": 64,
+          "depth": 4096,
+          "sensors": {
+            "samples": 211,
+            "wall_s": 3.3797800540924072,
+            "max_gap_s": 0.0162,
+            "amd_j": 457.78224539756775,
+            "start_c": 71.0,
+            "peak_c": 71.0,
+            "core_mhz": 2468.937585890063,
+            "mem_mhz": 1000.0,
+            "vram_peak_bytes": 10733010944,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0,
+            "board_j": 457.78224539756775
+          },
+          "joules_per_token": 7.152847584336996
+        }
+      ]
+    },
+    {
+      "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+      "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+      "hardware": "gfx1030",
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 47.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 39.0,
+          "busy_pct": 0,
+          "free_mib": 13988.31640625
+        },
+        "rss_anon_peak_kib": 94884,
+        "soft_pauses": 243,
+        "soft_pause_s": 17.558934560016496,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 90.0,
+        "board_min_free_mib": 3672.33203125,
+        "samples": 3954,
+        "exit_traffic": [
+          [
+            1,
+            10566828032,
+            1
+          ]
+        ],
+        "pause_c": 82,
+        "resume_c": 61,
+        "sample_interval": 0.015
+      },
+      "arena_malloc_calls": 1,
+      "arena_bytes": 10566828032,
+      "image_bytes": 8969617408,
+      "k": 4,
+      "rows": [
+        {
+          "tokens_sha256": "0a4c614eb0022398554b072388668a9eb998147ebdeb8ee1e6fe15bf49821d83",
+          "steps": 33,
+          "seconds": 2.11383,
+          "token_s": 30.27679614727769,
+          "accepted": 32,
+          "timed_d2h": 1320,
+          "timed_h2d": 0,
+          "prompt_position": 4024,
+          "k": 4,
+          "tg": 64,
+          "depth": 4096,
+          "sensors": {
+            "samples": 132,
+            "wall_s": 2.113830089569092,
+            "max_gap_s": 0.0162,
+            "amd_j": 321.85078752040863,
+            "start_c": 63.0,
+            "peak_c": 67.0,
+            "core_mhz": 2453.6512747621655,
+            "mem_mhz": 1000.0,
+            "vram_peak_bytes": 10733203456,
+            "vram_span_bytes": 208896,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0,
+            "board_j": 321.85078752040863
+          },
+          "joules_per_token": 5.028918555006385
+        },
+        {
+          "tokens_sha256": "0a4c614eb0022398554b072388668a9eb998147ebdeb8ee1e6fe15bf49821d83",
+          "steps": 33,
+          "seconds": 2.11101,
+          "token_s": 30.31724150998811,
+          "accepted": 32,
+          "timed_d2h": 1320,
+          "timed_h2d": 0,
+          "prompt_position": 4024,
+          "k": 4,
+          "tg": 64,
+          "depth": 4096,
+          "sensors": {
+            "samples": 132,
+            "wall_s": 2.1110100746154785,
+            "max_gap_s": 0.0163,
+            "amd_j": 325.5435320138931,
+            "start_c": 73.0,
+            "peak_c": 73.0,
+            "core_mhz": 2462.109234660814,
+            "mem_mhz": 1000.0,
+            "vram_peak_bytes": 10733203456,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0,
+            "board_j": 325.5435320138931
+          },
+          "joules_per_token": 5.08661768771708
+        },
+        {
+          "tokens_sha256": "0a4c614eb0022398554b072388668a9eb998147ebdeb8ee1e6fe15bf49821d83",
+          "steps": 33,
+          "seconds": 2.2019,
+          "token_s": 29.065806803215402,
+          "accepted": 32,
+          "timed_d2h": 1320,
+          "timed_h2d": 0,
+          "prompt_position": 4024,
+          "k": 4,
+          "tg": 64,
+          "depth": 4096,
+          "sensors": {
+            "samples": 138,
+            "wall_s": 2.201900005340576,
+            "max_gap_s": 0.0162,
+            "amd_j": 332.12571144104004,
+            "start_c": 83.0,
+            "peak_c": 83.0,
+            "core_mhz": 2395.536192327857,
+            "mem_mhz": 1000.0,
+            "vram_peak_bytes": 10733203456,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0,
+            "board_j": 332.12571144104004
+          },
+          "joules_per_token": 5.189464241266251
+        }
+      ]
+    }
+  ],
+  "method": "Fresh process per K. One cold decode then two repeats with identical 4024-token prefix and root. Use the first warm window for the steady-state table.",
+  "schema": 1,
+  "checks": {
+    "same_tokens": true,
+    "flat_repeats": true
+  },
+  "status": "PASS"
+}

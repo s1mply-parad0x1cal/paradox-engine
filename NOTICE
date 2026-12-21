@@ -44,6 +44,11 @@ repository are derived from the following upstream Apache-2.0 open-weight models
    License: Apache License 2.0
    Source: https://huggingface.co/meta-models/Muse-Glimmer-30B
 
+7. google/gemma-4-12B-it & google/gemma-4-12B-it-assistant (Google LLC)
+   License: Apache License 2.0
+   Source: https://huggingface.co/google/gemma-4-12B-it
+   Source: https://huggingface.co/google/gemma-4-12B-it-assistant
+
 Third-Party C/C++ Components:
 - csrc/common/third_party/stb_image.h (Sean Barrett / contributors): Public Domain or MIT License.
 

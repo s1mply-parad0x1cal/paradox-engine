@@ -95,7 +95,7 @@ PDX_DEVICE double block_inclusive_scan_d(double val, double *sh) {
     return sh[tid];
 }
 
-PDX_DEVICE void block_scan_2d(double v0, double v1, double *sh0, double *sh1, double &o0, double &o1) {
+PDX_DEVICE void block_scan_2d(double v0, double v1, double *sh0, double *sh1) {
     int tid = threadIdx.x;
     sh0[tid] = v0;
     sh1[tid] = v1;
@@ -108,8 +108,6 @@ PDX_DEVICE void block_scan_2d(double v0, double v1, double *sh0, double *sh1, do
         sh1[tid] += a1;
         __syncthreads();
     }
-    o0 = sh0[tid];
-    o1 = sh1[tid];
 }
 
 // ---------------- Candidate & Workspace Structures ----------------
@@ -162,7 +160,7 @@ __global__ void penalize(float *values, int rows, const int *map, const int *his
     int j = blockIdx.x * blockDim.x + threadIdx.x;
     if (j >= rows)
         return;
-    int id = map[j], row = blockIdx.y, n = hist[id];
+    int id = map ? map[j] : j, row = blockIdx.y, n = hist[id];
     for (int i = 0; i <= offset + row; ++i)
         n += inputs[i] == id;
     if (n) {
@@ -200,8 +198,8 @@ __global__ void k_pure_max(const float *logits, int rows, float *block_max) {
     }
 }
 
-__global__ void k_pure_row_max_and_expsum(const float *logits, int rows, const Params *params, float *block_max,
-                                          double *row_sum_ws) {
+__global__ void k_pure_row_max_and_expsum(const float *logits, int rows, const Params *params, const float *block_max,
+                                          float *row_max, double *row_sum_ws) {
     __shared__ float smax[256];
     __shared__ double ssum[8];
     int row = blockIdx.y;
@@ -216,7 +214,7 @@ __global__ void k_pure_row_max_and_expsum(const float *logits, int rows, const P
     }
     float rmax = smax[0];
     if (tid == 0 && blockIdx.x == 0)
-        block_max[row * kReductionBlocks] = rmax;
+        row_max[row] = rmax;
 
     int start = (blockIdx.x * rows) / gridDim.x;
     int end = ((blockIdx.x + 1) * rows) / gridDim.x;
@@ -238,7 +236,7 @@ __global__ void k_pure_row_max_and_expsum(const float *logits, int rows, const P
 }
 
 __global__ void k_pure_normalize(const float *logits, float *probs_out, int rows, const Params *params,
-                                 const float *block_max, const double *row_sum_ws) {
+                                 const float *row_max, const double *row_sum_ws) {
     __shared__ double ssum[256];
     int row = blockIdx.y;
     int tid = threadIdx.x;
@@ -250,7 +248,7 @@ __global__ void k_pure_normalize(const float *logits, float *probs_out, int rows
         __syncthreads();
     }
     double inv_sum = 1.0 / ssum[0];
-    double rmax = double(block_max[row * kReductionBlocks]);
+    double rmax = double(row_max[row]);
     double inv_t = 1.0 / double(params->temperature);
 
     const float *in = logits + size_t(row) * rows;
@@ -326,9 +324,10 @@ __global__ void k_fast_step(FastCtrl *ctrls, int shift, uint32_t bmask, int nbin
         int orig_b = (nbins - 1) - rb;
         local_sum += c.hist[orig_b];
     }
+    // Snapshot the rank before the scan barrier. The winning lane updates it.
+    const uint32_t target = c.rem_k;
     uint32_t incl = block_inclusive_scan_u32(local_sum, sh);
     uint32_t running = incl - local_sum;
-    uint32_t target = c.rem_k;
     for (int r = 0; r < per; ++r) {
         int rb = tid * per + r;
         int orig_b = (nbins - 1) - rb;
@@ -421,9 +420,10 @@ __global__ void k_fast_tie_step(FastCtrl *ctrls, int shift) {
     int tid = threadIdx.x;
     int b0 = tid * 2, b1 = b0 + 1;
     uint32_t c0 = c.hist[b0], c1 = c.hist[b1];
+    // Snapshot the rank before the scan barrier. The winning lane updates it.
+    const uint32_t target = c.tie_rem;
     uint32_t incl = block_inclusive_scan_u32(c0 + c1, sh);
     uint32_t run = incl - (c0 + c1);
-    uint32_t target = c.tie_rem;
     if (run < target && run + c0 >= target) {
         c.tie_val |= (uint32_t(b0) << shift);
         c.tie_mask |= (0x1FFu << shift);
@@ -629,9 +629,9 @@ __global__ void k_full_find_cutoff(const double *exp_buf, int rows, const Params
                     }
                 }
             }
+            cum += chunk_s[cnt - 1];
         }
         __syncthreads();
-        cum += chunk_s[cnt - 1];
         if (*out_end < n_keep && base + cnt >= *out_end)
             break;
     }
@@ -847,11 +847,12 @@ __global__ void k_cdf_pick(const float *probs, int rows, const int *map, const P
                     break;
                 }
             }
+            // Consume this tile before other waves reuse cs for the next one.
+            cum += cs[cnt - 1];
         }
         __syncthreads();
         if (chosen_j >= 0)
             break;
-        cum += cs[cnt - 1];
     }
     if (tid == 0) {
         int j = (chosen_j >= 0) ? chosen_j : fallback_j;
@@ -942,7 +943,7 @@ __global__ void k_verify_pick_n(const float *draft_probs, int draft_rows, const 
     const float *p_row = target_probs + size_t(a) * target_rows;
     const float *q_row = is_bonus ? nullptr : (draft_probs + size_t(a) * draft_rows);
 
-    block_scan_2d(ws_res_sums[tid], ws_p_sums[tid], br, bp, cs[0], cs[1]);
+    block_scan_2d(ws_res_sums[tid], ws_p_sums[tid], br, bp);
     double tot_res = br[255];
     double tot_p = bp[255];
     bool use_p = is_bonus || (tot_res <= 1e-12);
@@ -1003,11 +1004,12 @@ __global__ void k_verify_pick_n(const float *draft_probs, int draft_rows, const 
                     break;
                 }
             }
+            // Consume this tile before other waves reuse cs for the next one.
+            cum += cs[cnt - 1];
         }
         __syncthreads();
         if (chosen_j >= 0)
             break;
-        cum += cs[cnt - 1];
     }
     if (tid == 0) {
         int j = (chosen_j >= 0) ? chosen_j : fallback_j;
@@ -1049,12 +1051,14 @@ void finalize_probs(const float *logits, float *probs_out, int rows, int m, cons
     if (regime == Regime::PureSoftmax) {
         float *bmax = static_cast<float *>(workspace);
         double *rsum = reinterpret_cast<double *>(bmax + kReductionBlocks * 16);
+        // Keep block maxima immutable until every block finishes the reduction.
+        float *row_max = reinterpret_cast<float *>(rsum + kReductionBlocks * m);
         k_pure_max<<<dim3(kReductionBlocks, m), 256, 0, stream>>>(logits, rows, bmax);
-        k_pure_row_max_and_expsum<<<dim3(kReductionBlocks, m), 256, 0, stream>>>(logits, rows, params, bmax, rsum);
+        k_pure_row_max_and_expsum<<<dim3(kReductionBlocks, m), 256, 0, stream>>>(logits, rows, params, bmax, row_max, rsum);
         int g = (rows + 255) / 256;
         if (g > 512)
             g = 512;
-        k_pure_normalize<<<dim3(g, m), 256, 0, stream>>>(logits, probs_out, rows, params, bmax, rsum);
+        k_pure_normalize<<<dim3(g, m), 256, 0, stream>>>(logits, probs_out, rows, params, row_max, rsum);
         return;
     }
 

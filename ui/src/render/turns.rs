@@ -17,6 +17,15 @@ enum Turn<'a> {
     Live(&'a ActiveTurn),
 }
 
+impl Turn<'_> {
+    fn media(self) -> (crate::state::TurnMedia, u32) {
+        match self {
+            Self::Done(t) => (t.media, t.visual_tokens),
+            Self::Live(t) => (t.media, t.visual_tokens),
+        }
+    }
+}
+
 struct Layout {
     height: i32,
     blocks: Vec<(i32, Buffer, Ink)>,
@@ -37,6 +46,15 @@ impl Renderer {
         let w = (width * s) as f32;
         let mut y = 45;
         let mut blocks = Vec::new();
+        let (media, tokens) = turn.media();
+        if let Some(mut line) = media.summary(tokens) {
+            if media.audio_embed_ms > 0. {
+                line += &format!("  ·  {:.2} ms audio projection", media.audio_embed_ms);
+            }
+            let (buf, h) = self.layout_text(&line, w, None, 12. * s as f32, Mono);
+            blocks.push((y, buf, CYAN_RGBA));
+            y += (h + s - 1) / s + 7;
+        }
         if !question.trim().is_empty() {
             let (title, h) = self.layout_text(question.trim(), w, Some(58. * s as f32), 22. * s as f32, Serif);
             blocks.push((y, title, BONE_RGBA));
@@ -317,6 +335,13 @@ impl Renderer {
                 t.k_hist.as_slice(),
                 t.spec_k,
             ),
+        };
+        let (media, tokens) = turn.media();
+        let (row5_name, row5_val) = match (media.visual_token_budget, media.audio_frames) {
+            (0, 0) => (row5_name, row5_val),
+            (budget, 0) => ("Vision budget", format!("{tokens}/{budget} tokens")),
+            (0, frames) => ("Audio", format!("{frames} frames · {:.1} ms", media.audio_ms)),
+            (budget, frames) => ("Vision / Audio", format!("{tokens}/{budget} · {frames} fr · {:.1} ms", media.audio_ms)),
         };
         let w = if a.w > 545 { a.w - 196 } else { a.w };
         for (idx, (name, value)) in [

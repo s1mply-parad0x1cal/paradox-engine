@@ -49,6 +49,9 @@ struct MultimodalImageInput {
     uint8_t image_sha256[32]{};
     const uint8_t *rgb_data = nullptr;
     size_t rgb_bytes = 0;
+    int visual_token_budget = 0;
+    const uint8_t *wav_data = nullptr;
+    size_t wav_bytes = 0;
 };
 struct MultimodalBeginStats {
     int cached_tokens = 0;
@@ -56,6 +59,7 @@ struct MultimodalBeginStats {
     int images_encoded = 0;
     int images_cached = 0;
     double vit_ms = 0.0;
+    double audio_embed_ms = 0.0;
     double trunk_wall_ms = 0.0;
 };
 using PrefillProgressFn = void (*)(void *ctx, int pos, int chunk, int total);

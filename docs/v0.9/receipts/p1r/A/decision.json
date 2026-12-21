@@ -1,0 +1,19 @@
+{
+  "status": "HOLD",
+  "next_tier": "B",
+  "basis": {
+    "bf16_replay_kl": 0.0,
+    "weights_only_kl": 0.032664727684332734,
+    "largest_other_control_kl": 0.0015913032008592373,
+    "weights_dominate": true,
+    "original_mean_kl": 0.034058564807359804,
+    "q4km_mean_kl": 0.04814035374226177
+  },
+  "quality_sha256": "3152716ac7255332ee04e28b23c9c4244eac188fc7f38e8a9138b7c1cb358ce5",
+  "checks": {
+    "mean_kl": false,
+    "high_confidence_flip_pct": true,
+    "min_cosine": true,
+    "incremental_mean_kl": true
+  }
+}

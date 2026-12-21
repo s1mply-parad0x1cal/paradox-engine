@@ -24,12 +24,12 @@ jobs:
           python3 - <<'PY'
           import glob, json, pathlib, re
           m = json.load(open("manifests/models.json"))
-          assert m["schema_version"] == 1 and len(m["models"]) >= 6
+          assert m["schema_version"] == 1 and len(m["models"]) >= 7
           for entry in m["models"]:
               mid = entry["model_id"]
               assert re.fullmatch(r"[0-9a-f]{40}", entry["hf_revision"]), f"Invalid hf_revision on {mid}"
               assert entry["hf_revision"] != "0" * 40, f"Unpinned hf_revision on {mid}"
-              assert ",<0.9.0" in entry["compatible_engine_range"], f"Stale compatible_engine_range on {mid}"
+              assert ",<0.10.0" in entry["compatible_engine_range"], f"Stale compatible_engine_range on {mid}"
               if entry.get("topology") == "ENCODER":
                   qp = "docs/v0.7/embeddinggemma2/p1-results.md"
                   gate = json.load(open("docs/v0.7/embeddinggemma2/receipts/p1/gate.json"))
@@ -45,10 +45,15 @@ jobs:
               assert vs.get("pdxv_format_version") == 1
               assert vs.get("parent_pdx_sha256") == entry["sha256"]
               assert re.fullmatch(r"[0-9a-f]{64}", vs.get("sha256", ""))
-              assert vs.get("hf_repo") in (
-                  "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
-                  "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
-              ), f"Unexpected vision_sidecar hf_repo on {mid}"
+              if entry.get("chat_template_family") == "gemma4_unified":
+                  assert entry["hf_repo"] == vs.get("hf_repo") == "s1mply-parad0x1cal/Gemma-4-12B-IT-IDP-PDX"
+                  assert entry["hf_revision"] == vs["hf_revision"]
+                  assert vs["vision_operator"] == "GEMMA4_UNIFIED_MM"
+              else:
+                  assert vs.get("hf_repo") in (
+                      "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
+                      "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
+                  ), f"Unexpected vision_sidecar hf_repo on {mid}"
               assert re.fullmatch(r"[0-9a-f]{40}", vs.get("hf_revision", "")) and vs["hf_revision"] != "0" * 40
               vrp = vs["receipt_path"]
               assert pathlib.Path(vrp).is_file(), f"Missing {vrp}"

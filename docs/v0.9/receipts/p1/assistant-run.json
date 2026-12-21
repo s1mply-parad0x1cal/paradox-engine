@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "job": "assistant",
+  "args": [],
+  "compiler_sha256": {
+    "viterbi-hip.so": "dd5ed08c9a7ff5a1119ef88a0870a164c30e5ccec54ee19513a034225b657508",
+    "eval.so": "46560365f3fd4d895b356ac48ae482800ae47f5b2abba9dcfc1eb0ad2eb8cbfa",
+    "unpack.so": "44af692dd97f21e90b182123cb51ec4add511f84a037b98c130704442b74d9ea",
+    "q6-hip.so": "94c6c032d6dbe880f3a3ec9a1362159432abd49e0346a7fbfc51fe526146f258"
+  },
+  "flags": [
+    "--offload-arch=gfx1030",
+    "-mno-wavefrontsize64",
+    "-D__AMDGCN_WAVEFRONT_SIZE=32",
+    "-fhip-fp32-correctly-rounded-divide-sqrt",
+    "-std=c++20",
+    "-O3",
+    "-ffp-contract=off",
+    "-Werror",
+    "-fPIC",
+    "-shared"
+  ],
+  "python_sha256": "8f9781a98200d9ecda7e00464e4c64b1327abae788ae8e6979d5c859311410c7",
+  "program_sha256": {
+    "safety.py": "30353d9e16e8b89af8dfaa5b91880667b5b0b442129994399c5756d25fdc3b99",
+    "codec.py": "ba2656975ba6c98b56a9a8c83f2e45448fcbfd589bb280829b7bb6d3ad32c1e2",
+    "common.py": "a567c00c82b087c4602c907aafde9ddb3200f7f52cdaba1a642ea5603f19f836",
+    "assistant.py": "e086cdd2213f549c0a9fdffc815baaef6447139b0e282830eb4b363f09564282",
+    "pdx_io.py": "42e9f18656857d199d6099008e196849dad0e8fec6f8b712e243aa1956b80ea0",
+    "trellis_codec.py": "70e676f21609da55b7f2a2f8e6adab981046d344f9c07e53643f5ab3557191e9",
+    "safetensors_io.py": "b6bb80840e4dad662758762f933fda37bcb9143ba88672dee98767169bc3fa6c",
+    "feedback.py": "89c1122833c56716e674f9bee06f26885bfae41cbbe2df34b49b7399998e8d2c",
+    "p1_run.py": "669cce38f0bc27ecba73295b628b350f511ab68135dd927717c3bfe075de7ff4"
+  },
+  "guard": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 52.0,
+      "core_mhz": 23.0,
+      "mem_mhz": 1000.0,
+      "power_w": 35.0,
+      "busy_pct": 3,
+      "free_mib": 14170.6875
+    },
+    "rss_anon_peak_kib": 3029080,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 84.0,
+    "board_min_free_mib": 11488.4375,
+    "samples": 896,
+    "exit_traffic": []
+  },
+  "log_sha256": "13c89976234f65550a7b79d7e6a531df95cf9af557b2711849d6c2d1e9d8eadc"
+}

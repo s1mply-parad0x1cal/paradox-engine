@@ -1,0 +1,1904 @@
+{
+  "tier": "B",
+  "validation_only": true,
+  "budget_bytes": 885112832,
+  "used_bytes": 884736000,
+  "combined_arena_bytes": 10737041408,
+  "directory_plan_sha256": "3a6af276471cb476605f77b75e02390db566c50c4f59b604236db744c747d4dd",
+  "method": "Exact multiple-choice knapsack. Use only positive paired BF16 validation recovery, weighted by 1 - 2^(-2 * added bits per weight) to price partial promotions. This is a noise-power heuristic, not a prediction of final KL.",
+  "counts": {
+    "v": 30,
+    "k": 25,
+    "gate_up": 24,
+    "o": 16,
+    "q": 24,
+    "down": 22
+  },
+  "selected": [
+    {
+      "layer": 19,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.19.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0032554888603044674,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.6558272604901465e-09
+    },
+    {
+      "layer": 12,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.12.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0032238276180578396,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.6397235199268797e-09
+    },
+    {
+      "layer": 3,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.3.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0030687841353937984,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.560864326677347e-09
+    },
+    {
+      "layer": 20,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.20.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0029531762847909704,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.5020631331334282e-09
+    },
+    {
+      "layer": 2,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.2.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0029186051106080413,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.484479324650086e-09
+    },
+    {
+      "layer": 21,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.21.mlp.gate_proj.weight",
+        "model.language_model.layers.21.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.00521675001073163,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 1.5723711210972554e-10
+    },
+    {
+      "layer": 16,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.16.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.002628947244375013,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.337151715278632e-09
+    },
+    {
+      "layer": 16,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.16.mlp.gate_proj.weight",
+        "model.language_model.layers.16.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.004878608393482864,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 1.4704524719940153e-10
+    },
+    {
+      "layer": 17,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.17.mlp.gate_proj.weight",
+        "model.language_model.layers.17.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.004644086104235612,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 1.3997655358541943e-10
+    },
+    {
+      "layer": 15,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.15.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.002417614101432264,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.229662120276013e-09
+    },
+    {
+      "layer": 1,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.1.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.002293558369274251,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.1665641119762427e-09
+    },
+    {
+      "layer": 13,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.13.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0019745637400774285,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.0043150533434187e-09
+    },
+    {
+      "layer": 18,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.18.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0019334657990839332,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 9.834115595926582e-10
+    },
+    {
+      "layer": 2,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.2.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0017895718337967992,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 9.102233041365556e-10
+    },
+    {
+      "layer": 1,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.1.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0016768307832535356,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 8.528802405057452e-10
+    },
+    {
+      "layer": 12,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.12.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0033380361855961382,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 8.489065006500596e-10
+    },
+    {
+      "layer": 24,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.24.mlp.gate_proj.weight",
+        "model.language_model.layers.24.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0031247462902683765,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 9.418240892253738e-11
+    },
+    {
+      "layer": 12,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.12.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0015801000845385715,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 8.03680462920416e-10
+    },
+    {
+      "layer": 6,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.6.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0015657493204344064,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.963812868420443e-10
+    },
+    {
+      "layer": 0,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.0.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0015171502891462296,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.716625412731067e-10
+    },
+    {
+      "layer": 16,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.16.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0015009351627668366,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.634151015049421e-10
+    },
+    {
+      "layer": 8,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.8.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0014910393074387684,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.583818092034751e-10
+    },
+    {
+      "layer": 8,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.8.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0014830774307483807,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.543321893047997e-10
+    },
+    {
+      "layer": 9,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.9.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0014760162885067984,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.507407066379794e-10
+    },
+    {
+      "layer": 18,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.18.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.001420998145476915,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 7.227570320011977e-10
+    },
+    {
+      "layer": 22,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.22.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0013701511634280905,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 6.968949195496066e-10
+    },
+    {
+      "layer": 21,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.21.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0013540150539483875,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 6.886876698549334e-10
+    },
+    {
+      "layer": 28,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.28.mlp.gate_proj.weight",
+        "model.language_model.layers.28.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0025279787078034133,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 7.619534589010095e-11
+    },
+    {
+      "layer": 13,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.13.mlp.gate_proj.weight",
+        "model.language_model.layers.13.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.002525500996853225,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 7.612066565553943e-11
+    },
+    {
+      "layer": 20,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.20.mlp.gate_proj.weight",
+        "model.language_model.layers.20.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0024629171239212155,
+      "to_rate": 24,
+      "delta_bytes": 33177600,
+      "benefit_per_byte": 7.423433653794173e-11
+    },
+    {
+      "layer": 32,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.32.mlp.gate_proj.weight",
+        "model.language_model.layers.32.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0023843638628022745,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 6.468000929910684e-10
+    },
+    {
+      "layer": 26,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.26.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.001251186418812722,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 6.363863214176036e-10
+    },
+    {
+      "layer": 3,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.3.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0024422553251497447,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 6.210976473871218e-10
+    },
+    {
+      "layer": 11,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.11.mlp.gate_proj.weight",
+        "model.language_model.layers.11.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.002271807796205394,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 6.162673058282861e-10
+    },
+    {
+      "layer": 4,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.4.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0023851563164498657,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 6.065766185633e-10
+    },
+    {
+      "layer": 15,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.15.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.002346108201891184,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 5.966461695076457e-10
+    },
+    {
+      "layer": 35,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.35.mlp.gate_proj.weight",
+        "model.language_model.layers.35.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.002177906208089553,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 5.907948698159594e-10
+    },
+    {
+      "layer": 6,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.6.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.001157327918917872,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.88647419696997e-10
+    },
+    {
+      "layer": 18,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.18.mlp.gate_proj.weight",
+        "model.language_model.layers.18.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0021595405269181356,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 5.858128599495811e-10
+    },
+    {
+      "layer": 19,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.19.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0011352126311976463,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.773990026843497e-10
+    },
+    {
+      "layer": 4,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.4.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0022093676234362647,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 5.618712421255149e-10
+    },
+    {
+      "layer": 33,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.33.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.001087664844817482,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.532149479255584e-10
+    },
+    {
+      "layer": 20,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.20.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0010707954061217606,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.446347077035322e-10
+    },
+    {
+      "layer": 30,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.30.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0010634507343638688,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.408990144672998e-10
+    },
+    {
+      "layer": 15,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.15.mlp.gate_proj.weight",
+        "model.language_model.layers.15.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0019281528220744804,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 5.23044927863086e-10
+    },
+    {
+      "layer": 4,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.4.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.001003266268526204,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.102876121654276e-10
+    },
+    {
+      "layer": 0,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.0.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0009982412157114595,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 5.077317381344907e-10
+    },
+    {
+      "layer": 0,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.0.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.00196796513046138,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 5.004794134677581e-10
+    },
+    {
+      "layer": 24,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.24.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0009724793053464964,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 4.946285529309573e-10
+    },
+    {
+      "layer": 18,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.18.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.00192107587645296,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 4.885548595308838e-10
+    },
+    {
+      "layer": 25,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.25.mlp.gate_proj.weight",
+        "model.language_model.layers.25.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.001763034932082519,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 4.782538335727319e-10
+    },
+    {
+      "layer": 21,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.21.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0009298460645368323,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 4.729441653121095e-10
+    },
+    {
+      "layer": 33,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.33.mlp.gate_proj.weight",
+        "model.language_model.layers.33.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0016966886614682153,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 4.602562558236261e-10
+    },
+    {
+      "layer": 3,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.3.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0017583609878784046,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 4.471743234960949e-10
+    },
+    {
+      "layer": 31,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.31.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0008660857129143551,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 4.405139734468359e-10
+    },
+    {
+      "layer": 31,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.31.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0008644035988254473,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 4.396584059781124e-10
+    },
+    {
+      "layer": 27,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.27.mlp.gate_proj.weight",
+        "model.language_model.layers.27.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0015627283864887431,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 4.239172055362259e-10
+    },
+    {
+      "layer": 30,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.30.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0008216023416025564,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 4.1788856079231587e-10
+    },
+    {
+      "layer": 24,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.24.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.000819268825580366,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 4.1670167316709694e-10
+    },
+    {
+      "layer": 10,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.10.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0016329566424246877,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 4.152823492494425e-10
+    },
+    {
+      "layer": 38,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.38.mlp.gate_proj.weight",
+        "model.language_model.layers.38.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0015302701649488881,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 4.1511234943274957e-10
+    },
+    {
+      "layer": 45,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.45.mlp.gate_proj.weight",
+        "model.language_model.layers.45.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0015223489608615637,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 4.129635853031586e-10
+    },
+    {
+      "layer": 3,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.3.mlp.gate_proj.weight",
+        "model.language_model.layers.3.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0014938412059564143,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 4.0523036185883635e-10
+    },
+    {
+      "layer": 18,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.18.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0015528715157415718,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.949156483310882e-10
+    },
+    {
+      "layer": 27,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.27.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0007716664258623496,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 3.924898406282296e-10
+    },
+    {
+      "layer": 4,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.4.mlp.gate_proj.weight",
+        "model.language_model.layers.4.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0014442198007600382,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 3.9176969421659024e-10
+    },
+    {
+      "layer": 25,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.25.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0015356930962298065,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.9054695033513555e-10
+    },
+    {
+      "layer": 2,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.2.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0015135814755922183,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.8492367441615254e-10
+    },
+    {
+      "layer": 21,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.21.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0014986536552896723,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.811273333968283e-10
+    },
+    {
+      "layer": 7,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.7.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0014502877311315387,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.688272428211311e-10
+    },
+    {
+      "layer": 28,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.28.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0006980726320762187,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 3.5505810143850646e-10
+    },
+    {
+      "layer": 14,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.14.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0013791062228847295,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.5072484916298664e-10
+    },
+    {
+      "layer": 19,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.19.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0013538955827243626,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.4431345182402614e-10
+    },
+    {
+      "layer": 20,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.20.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.001352553823380731,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.439722247774076e-10
+    },
+    {
+      "layer": 19,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.19.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0013290723145473748,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 3.3800056827478406e-10
+    },
+    {
+      "layer": 1,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.1.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0011693397973431274,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.9737848850075464e-10
+    },
+    {
+      "layer": 22,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.22.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.00058128206001129,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 2.956553446509247e-10
+    },
+    {
+      "layer": 1,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.1.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0011253242701059207,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.861847610743003e-10
+    },
+    {
+      "layer": 2,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.2.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0011075944785261527,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.8167584191033747e-10
+    },
+    {
+      "layer": 0,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.0.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.001104235023376532,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.808214882854543e-10
+    },
+    {
+      "layer": 26,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.26.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.001074053332558833,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.7314588738983993e-10
+    },
+    {
+      "layer": 14,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.14.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0010709206690080464,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.7234920985108603e-10
+    },
+    {
+      "layer": 14,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.14.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.00397152807272505,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 2.6933648496670534e-10
+    },
+    {
+      "layer": 19,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.19.mlp.gate_proj.weight",
+        "model.language_model.layers.19.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.000974219961790368,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 2.642740781766406e-10
+    },
+    {
+      "layer": 38,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.38.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0005193476536078379,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 2.641538765502105e-10
+    },
+    {
+      "layer": 34,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.34.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.000516514919581823,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 2.6271307351777295e-10
+    },
+    {
+      "layer": 14,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.14.mlp.gate_proj.weight",
+        "model.language_model.layers.14.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0009659779170760885,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 2.6203828045683825e-10
+    },
+    {
+      "layer": 40,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.40.mlp.gate_proj.weight",
+        "model.language_model.layers.40.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0009642186196288094,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 2.6156104048090534e-10
+    },
+    {
+      "layer": 34,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.34.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0010005123622249812,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.5444345149357636e-10
+    },
+    {
+      "layer": 15,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.15.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0009999669273383915,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.543047402288797e-10
+    },
+    {
+      "layer": 1,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.1.mlp.gate_proj.weight",
+        "model.language_model.layers.1.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0009326283470727503,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 2.5299163060784245e-10
+    },
+    {
+      "layer": 30,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.30.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0009894618997350335,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.5163317355729e-10
+    },
+    {
+      "layer": 16,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.16.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.00098251027520746,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 2.4986528401882423e-10
+    },
+    {
+      "layer": 14,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.14.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0004778656439157203,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 2.4305503535752374e-10
+    },
+    {
+      "layer": 13,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.13.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0035597647802205756,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 2.414119995266775e-10
+    },
+    {
+      "layer": 20,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.20.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.003064911608817056,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 2.078526210406532e-10
+    },
+    {
+      "layer": 25,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.25.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0004039037594338879,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 2.0543607555841467e-10
+    },
+    {
+      "layer": 47,
+      "role": "gate_up",
+      "before": 15,
+      "names": [
+        "model.language_model.layers.47.mlp.gate_proj.weight",
+        "model.language_model.layers.47.mlp.up_proj.weight"
+      ],
+      "bf16_benefit": 0.0007510306895710528,
+      "to_rate": 16,
+      "delta_bytes": 3686400,
+      "benefit_per_byte": 2.0373011327339758e-10
+    },
+    {
+      "layer": 44,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.44.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0003964807547163218,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 2.016605401185719e-10
+    },
+    {
+      "layer": 16,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.16.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0028375595284160227,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.9243432131727583e-10
+    },
+    {
+      "layer": 22,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.22.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.002749902050709352,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.864896681524897e-10
+    },
+    {
+      "layer": 37,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.37.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0003633340820670128,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.8480127058258707e-10
+    },
+    {
+      "layer": 6,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.6.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0007266085158335045,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.8478610123532728e-10
+    },
+    {
+      "layer": 39,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.39.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.00036304426612332463,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.8465386257086417e-10
+    },
+    {
+      "layer": 21,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.21.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0026872162270592526,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.8223851366232995e-10
+    },
+    {
+      "layer": 16,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.16.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0006964090425753966,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.771059780312593e-10
+    },
+    {
+      "layer": 36,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.36.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.0003347037563798949,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.7023913390090684e-10
+    },
+    {
+      "layer": 10,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.10.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0006662172527285293,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.694278088197147e-10
+    },
+    {
+      "layer": 38,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.38.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0006651222502114251,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.6914933527919136e-10
+    },
+    {
+      "layer": 9,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.9.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0006426306063076481,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.6342941444591475e-10
+    },
+    {
+      "layer": 17,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.17.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0024000461271498352,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.627635448642195e-10
+    },
+    {
+      "layer": 33,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.33.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0003199688653694466,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.6274458077466155e-10
+    },
+    {
+      "layer": 15,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.15.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0020284170750528574,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.375608367955768e-10
+    },
+    {
+      "layer": 38,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.38.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.00026621055440045893,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.3540168986025947e-10
+    },
+    {
+      "layer": 32,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.32.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.0002633005060488358,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.339215627282897e-10
+    },
+    {
+      "layer": 6,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.6.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0005066130834165961,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.2883836960260927e-10
+    },
+    {
+      "layer": 6,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.6.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.001885545178083703,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.2787171617863653e-10
+    },
+    {
+      "layer": 15,
+      "role": "k",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.15.self_attn.k_proj.weight"
+      ],
+      "bf16_benefit": 0.00024957870482467115,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.2694229371372028e-10
+    },
+    {
+      "layer": 44,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.44.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.00046997090976219624,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.195197829595429e-10
+    },
+    {
+      "layer": 46,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.46.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.00023480062372982502,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.1942577297456107e-10
+    },
+    {
+      "layer": 12,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.12.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.00046949628449510783,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 1.1939907951230567e-10
+    },
+    {
+      "layer": 31,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.31.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0017047132278094068,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.1560826468976554e-10
+    },
+    {
+      "layer": 43,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.43.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.00021340488456189632,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.0854333728123796e-10
+    },
+    {
+      "layer": 7,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.7.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0015860852872719988,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.0756329259385843e-10
+    },
+    {
+      "layer": 42,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.42.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.00020879122894257307,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 1.0619671068449558e-10
+    },
+    {
+      "layer": 10,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.10.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0015596649900544435,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.0577155151736405e-10
+    },
+    {
+      "layer": 27,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.27.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0015212407888611779,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.0316574360223917e-10
+    },
+    {
+      "layer": 11,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.11.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0014932360354578122,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 1.0126654971366457e-10
+    },
+    {
+      "layer": 40,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.40.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.00038102007238194346,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 9.689841521757596e-11
+    },
+    {
+      "layer": 29,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.29.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0014014266635058448,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 9.50403281999949e-11
+    },
+    {
+      "layer": 31,
+      "role": "q",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.31.self_attn.q_proj.weight"
+      ],
+      "bf16_benefit": 0.0003685455449158326,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 9.372597882991348e-11
+    },
+    {
+      "layer": 7,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.7.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.00035554922942537814,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 9.042084488560438e-11
+    },
+    {
+      "layer": 39,
+      "role": "v",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.39.self_attn.v_proj.weight"
+      ],
+      "bf16_benefit": 0.00017651377129368484,
+      "to_rate": 24,
+      "delta_bytes": 1966080,
+      "benefit_per_byte": 8.977954675989016e-11
+    },
+    {
+      "layer": 23,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.23.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0012538319715531543,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 8.503092254999148e-11
+    },
+    {
+      "layer": 28,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.28.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0011650818341877311,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 7.901216865964974e-11
+    },
+    {
+      "layer": 33,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.33.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.000978976022452116,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 6.639106055040935e-11
+    },
+    {
+      "layer": 32,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.32.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0009659491770435125,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 6.550762105601077e-11
+    },
+    {
+      "layer": 34,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.34.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0009271791350329295,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 6.287835930941633e-11
+    },
+    {
+      "layer": 8,
+      "role": "o",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.8.self_attn.o_proj.weight"
+      ],
+      "bf16_benefit": 0.0002394832408754155,
+      "to_rate": 24,
+      "delta_bytes": 3932160,
+      "benefit_per_byte": 6.090373760869738e-11
+    },
+    {
+      "layer": 40,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.40.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0008805023971945047,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 5.971289043474017e-11
+    },
+    {
+      "layer": 38,
+      "role": "down",
+      "before": 16,
+      "names": [
+        "model.language_model.layers.38.mlp.down_proj.weight"
+      ],
+      "bf16_benefit": 0.0008469581080134958,
+      "to_rate": 24,
+      "delta_bytes": 14745600,
+      "benefit_per_byte": 5.74380227331201e-11
+    }
+  ],
+  "overrides": {
+    "model.language_model.layers.19.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.12.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.3.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.20.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.2.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.21.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.21.mlp.up_proj.weight": 24,
+    "model.language_model.layers.16.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.16.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.16.mlp.up_proj.weight": 24,
+    "model.language_model.layers.17.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.17.mlp.up_proj.weight": 24,
+    "model.language_model.layers.15.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.1.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.13.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.18.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.2.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.1.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.12.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.24.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.24.mlp.up_proj.weight": 24,
+    "model.language_model.layers.12.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.6.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.0.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.16.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.8.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.8.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.9.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.18.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.22.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.21.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.28.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.28.mlp.up_proj.weight": 24,
+    "model.language_model.layers.13.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.13.mlp.up_proj.weight": 24,
+    "model.language_model.layers.20.mlp.gate_proj.weight": 24,
+    "model.language_model.layers.20.mlp.up_proj.weight": 24,
+    "model.language_model.layers.32.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.32.mlp.up_proj.weight": 16,
+    "model.language_model.layers.26.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.3.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.11.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.11.mlp.up_proj.weight": 16,
+    "model.language_model.layers.4.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.15.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.35.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.35.mlp.up_proj.weight": 16,
+    "model.language_model.layers.6.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.18.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.18.mlp.up_proj.weight": 16,
+    "model.language_model.layers.19.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.4.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.33.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.20.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.30.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.15.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.15.mlp.up_proj.weight": 16,
+    "model.language_model.layers.4.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.0.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.0.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.24.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.18.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.25.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.25.mlp.up_proj.weight": 16,
+    "model.language_model.layers.21.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.33.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.33.mlp.up_proj.weight": 16,
+    "model.language_model.layers.3.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.31.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.31.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.27.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.27.mlp.up_proj.weight": 16,
+    "model.language_model.layers.30.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.24.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.10.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.38.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.38.mlp.up_proj.weight": 16,
+    "model.language_model.layers.45.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.45.mlp.up_proj.weight": 16,
+    "model.language_model.layers.3.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.3.mlp.up_proj.weight": 16,
+    "model.language_model.layers.18.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.27.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.4.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.4.mlp.up_proj.weight": 16,
+    "model.language_model.layers.25.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.2.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.21.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.7.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.28.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.14.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.19.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.20.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.19.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.1.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.22.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.1.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.2.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.0.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.26.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.14.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.14.mlp.down_proj.weight": 24,
+    "model.language_model.layers.19.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.19.mlp.up_proj.weight": 16,
+    "model.language_model.layers.38.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.34.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.14.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.14.mlp.up_proj.weight": 16,
+    "model.language_model.layers.40.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.40.mlp.up_proj.weight": 16,
+    "model.language_model.layers.34.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.15.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.1.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.1.mlp.up_proj.weight": 16,
+    "model.language_model.layers.30.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.16.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.14.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.13.mlp.down_proj.weight": 24,
+    "model.language_model.layers.20.mlp.down_proj.weight": 24,
+    "model.language_model.layers.25.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.47.mlp.gate_proj.weight": 16,
+    "model.language_model.layers.47.mlp.up_proj.weight": 16,
+    "model.language_model.layers.44.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.16.mlp.down_proj.weight": 24,
+    "model.language_model.layers.22.mlp.down_proj.weight": 24,
+    "model.language_model.layers.37.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.6.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.39.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.21.mlp.down_proj.weight": 24,
+    "model.language_model.layers.16.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.36.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.10.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.38.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.9.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.17.mlp.down_proj.weight": 24,
+    "model.language_model.layers.33.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.15.mlp.down_proj.weight": 24,
+    "model.language_model.layers.38.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.32.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.6.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.6.mlp.down_proj.weight": 24,
+    "model.language_model.layers.15.self_attn.k_proj.weight": 24,
+    "model.language_model.layers.44.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.46.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.12.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.31.mlp.down_proj.weight": 24,
+    "model.language_model.layers.43.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.7.mlp.down_proj.weight": 24,
+    "model.language_model.layers.42.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.10.mlp.down_proj.weight": 24,
+    "model.language_model.layers.27.mlp.down_proj.weight": 24,
+    "model.language_model.layers.11.mlp.down_proj.weight": 24,
+    "model.language_model.layers.40.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.29.mlp.down_proj.weight": 24,
+    "model.language_model.layers.31.self_attn.q_proj.weight": 24,
+    "model.language_model.layers.7.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.39.self_attn.v_proj.weight": 24,
+    "model.language_model.layers.23.mlp.down_proj.weight": 24,
+    "model.language_model.layers.28.mlp.down_proj.weight": 24,
+    "model.language_model.layers.33.mlp.down_proj.weight": 24,
+    "model.language_model.layers.32.mlp.down_proj.weight": 24,
+    "model.language_model.layers.34.mlp.down_proj.weight": 24,
+    "model.language_model.layers.8.self_attn.o_proj.weight": 24,
+    "model.language_model.layers.40.mlp.down_proj.weight": 24,
+    "model.language_model.layers.38.mlp.down_proj.weight": 24
+  },
+  "ranking_sha256": "a5374366967632c31cbf8462c84e09d279267ac7092dc6d7724a0f81afd99a6a",
+  "selector_sha256": "1275cdd57db4858190f22ffb1a99b53dd99ddb57e15d0aad936b6d0a9788d6f4"
+}

@@ -1,0 +1,215 @@
+{
+  "csrc_sha256": "fe021b8850a27ef566df1021f761b2336661170bc2e968f68364c1614b12f14f",
+  "runner_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+  "inputs": {
+    "Makefile": "547f29995f2eaa07db7865c3f9a58fff9aabd0ffebb94626400a252d151bacaa",
+    "tests/v9/turns.cu": "bdcb0d68d0f9f1c7194aaacc7ca23aaab2c1cbb1885bf9ce776e33ccf47c88ed",
+    "tools/v9/turns.py": "2562c572e7d6afee1a20a261746457ae69fe77eda18b41eb980c9a4201f30140"
+  },
+  "linked_objects": {
+    "batch-1.o": "71c399da0134338dc0af3d0c50c718048006eb5e1447ada4dd8b37d3b3d56264",
+    "batch-2.o": "226714c6fd45900ebfe9bb6feca2708c7ae187bf67796a95978efb97ee27fea2",
+    "batch-3.o": "5a2a6a7c3336f31d17a587d4e57ecb60ac7e929b6e91b4ef13bcbb2eb94e71b0",
+    "batch-4.o": "7dde2f1fc6a90a835420423a0a617614dfd8704cecb427091514165992a3bc69",
+    "batch-5.o": "c9968017de069c95a00eeba143a17235151bd8b21088e5ab8344249c969de8a8",
+    "batch-6.o": "b7c62d8105bb6b011ad3c0123389e7dbc5947fa531d5e0dcb810964e85e0cf94",
+    "batch-7.o": "4f2112ab978a244053b8e98e953f93610dadaf7fcc5521d0b420cb53fdea5603",
+    "batch-8.o": "87b2952f200c06c7c95b5f1cbf23491b3dad595c97b6efe7561fdee53b26a94f",
+    "batch-9.o": "f1e64173d0a5c79acd73fdb2f6a1e959cfc2caba5c7fb482b784d69834b43ce7",
+    "embeddings.o": "40dd6b36ef4b88521ee6ed9e9ce6b57af8b1c48925a6ca2ae2f44543a26f21af",
+    "encoder_math.o": "2c7a100f3931178af58a3f5938a4d707da2d019daee0866f149bb4a503d500c9",
+    "launch.o": "b5786a3e4cd01cdaa4b44af0abdf63f3db7c7d35e711141cf4cb936ca0a17814",
+    "prefill.o": "29caa8efb9783487c874a566bc91f2ecc0ec1471de4778852cd5a6476ac28992",
+    "sampling.o": "d51e846dd2b43618c0fba2c9bbe8f104d449714a426c895523a1c3a194a0acdc",
+    "server.o": "81b93c032f1e35cdc58c4aa2b9b2f56195f8693aab785b712d82303b1cc49c41",
+    "telemetry.o": "a9a769444163298baf5ccf7ed8e504f9abf8b944f00c7d22b55f3f9679abf515"
+  },
+  "binary_sha256": "5cb710b5b1a8a7d1c04e3cf7364ba110a000f20ded9c6467d06cf2d53624fd92",
+  "hardware": "gfx1030",
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 40.0,
+      "core_mhz": 0.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 0,
+      "free_mib": 14001.1796875
+    },
+    "rss_anon_peak_kib": 637868,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 88.0,
+    "board_min_free_mib": 3684.26953125,
+    "samples": 1002,
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ]
+  },
+  "turns": [
+    {
+      "w": 1,
+      "advanced": 1,
+      "cache_hit": 1,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 16,
+      "advanced": 16,
+      "cache_hit": 1,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 17,
+      "advanced": 17,
+      "cache_hit": 1,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 88,
+      "advanced": 88,
+      "cache_hit": 1,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 89,
+      "advanced": 89,
+      "cache_hit": 0,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 129,
+      "advanced": 129,
+      "cache_hit": 0,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 1024,
+      "advanced": 1024,
+      "cache_hit": 0,
+      "verdict": 0,
+      "post_stop_slots": 0,
+      "position": 1051,
+      "before_bytes": 183895812,
+      "after_bytes": 183917572,
+      "continuation_sha256": "5ccfd95f0169bee28ed664f4467c38106004cd5f8f06d15a477bf26e246db36e"
+    },
+    {
+      "w": 0,
+      "advanced": 5,
+      "cache_hit": 1,
+      "verdict": 3,
+      "post_stop_slots": 2,
+      "position": 1050,
+      "before_bytes": 183891460,
+      "after_bytes": 183913220,
+      "continuation_sha256": "1a7523d94909d019a79237c099cb7193b6746b02f81456910a79743b865d8e16"
+    }
+  ],
+  "continuation_length": 5,
+  "top1": [
+    {
+      "tokens_sha256": "97fe39dc684b0e6c415b14065aa23e604df834a79f868b28a617d1b51a1d64ad",
+      "steps": 24,
+      "seconds": 0.978985,
+      "token_s": 24.515186647395005,
+      "accepted": 0,
+      "timed_d2h": 960,
+      "timed_h2d": 0,
+      "prompt_position": 20
+    },
+    {
+      "tokens_sha256": "97fe39dc684b0e6c415b14065aa23e604df834a79f868b28a617d1b51a1d64ad",
+      "steps": 12,
+      "seconds": 0.874027,
+      "token_s": 27.45910595439271,
+      "accepted": 12,
+      "timed_d2h": 480,
+      "timed_h2d": 0,
+      "prompt_position": 20
+    },
+    {
+      "tokens_sha256": "97fe39dc684b0e6c415b14065aa23e604df834a79f868b28a617d1b51a1d64ad",
+      "steps": 12,
+      "seconds": 0.876303,
+      "token_s": 27.387787101036967,
+      "accepted": 12,
+      "timed_d2h": 480,
+      "timed_h2d": 0,
+      "prompt_position": 20
+    }
+  ],
+  "seeds": [
+    {
+      "seed": 123456,
+      "top_k": 1,
+      "tokens_checked": 24
+    },
+    {
+      "seed": 8126702193,
+      "top_k": 1,
+      "tokens_checked": 24
+    }
+  ],
+  "penalties": {
+    "presence": 0.6,
+    "frequency": 0.04,
+    "repetition": 1.07
+  },
+  "method": "Same runner source and non-runner link objects. Divergent suffix replay at SWA wrap. w=0 denotes a real partial K=8 verdict. Compare every live KV row, histogram, position and final hidden before and after next-turn generation. Top-1 sampling at T=1 vs greedy T=0.",
+  "schema": 1,
+  "checks": {
+    "exact_replays": true,
+    "post_stop": true,
+    "top1_parity": true
+  },
+  "status": "PASS"
+}

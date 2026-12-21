@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "seed": 90912,
+  "runs": 250000,
+  "regression_cases": 36,
+  "stats": {
+    "number_of_executed_units": 250000,
+    "average_exec_per_sec": 250000,
+    "new_units_added": 47,
+    "slowest_unit_time_sec": 0,
+    "peak_rss_mb": 404
+  },
+  "max_fuzz_bytes": 4096,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "engine": "libFuzzer",
+  "leak_sanitizer": false,
+  "clang": "23.1.7",
+  "source_sha256": {
+    "csrc/common/audio_io.h": "9c395102eecbd548a036f46af5f35ab6c09284e60671ccb3697da1bab822a963",
+    "tests/fuzz/fuzz_audio_io.cpp": "d038405c4bceda009dd9518e833bcf7626a61562b5738dcb5e82a833ddc33711",
+    "tools/v9/audio_fuzz.py": "a63a7d7bc9eff41e462499ab8c7cda1769ef2478ea5c5ef0ec0d477a4637dd86"
+  }
+}

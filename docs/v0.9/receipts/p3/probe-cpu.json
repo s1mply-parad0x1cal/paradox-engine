@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "probe_version": "0.2.8",
+  "scope": "CPU-only offline tests with mocked HTTP and GPU calls",
+  "command": "python3 -B -m unittest discover -s tests -p 'test_*probe.py' -v",
+  "tests": [
+    "test_binary_and_text_transport (test_encoder_probe.TestEncoderProbe.test_binary_and_text_transport) ... ok",
+    "test_cosine_norm_and_allocator (test_encoder_probe.TestEncoderProbe.test_cosine_norm_and_allocator) ... ok",
+    "test_verify_pdxv_sidecar_integrity (test_encoder_probe.TestEncoderProbe.test_verify_pdxv_sidecar_integrity) ... ok",
+    "test_greedy_parity_traffic_canaries_and_teardown (test_gemma_probe.TestGemmaProbe.test_greedy_parity_traffic_canaries_and_teardown) ... ok",
+    "test_loopback_only_no_redirect (test_gemma_probe.TestGemmaProbe.test_loopback_only_no_redirect) ... ok",
+    "test_model_tag_and_stage_dispatch (test_gemma_probe.TestGemmaProbe.test_model_tag_and_stage_dispatch) ... ok",
+    "test_observer_confirms_both_formats_and_rejects_stale_or_divergent_replies (test_gemma_probe.TestGemmaProbe.test_observer_confirms_both_formats_and_rejects_stale_or_divergent_replies) ... ok",
+    "test_operators_complete_and_exact (test_gemma_probe.TestGemmaProbe.test_operators_complete_and_exact) ... ok",
+    "test_sidecar_and_tokenizer_admission (test_gemma_probe.TestGemmaProbe.test_sidecar_and_tokenizer_admission) ... ok",
+    "test_synthetic_wav_and_png (test_gemma_probe.TestGemmaProbe.test_synthetic_wav_and_png) ... ok"
+  ],
+  "passed": 10,
+  "source_sha256": {
+    "tools/paradox-probe": "e35c2607b0a2f7282169d997552e1e57e89ca2e2dfde9cdfc04a424e44e9f110",
+    "tests/test_gemma_probe.py": "86049797f3e48cdf58fd584e03d49ccde0164524bad79ed4942bad6f58269429",
+    "tests/test_encoder_probe.py": "ac7bdd807d191c11f1367b4c9b425ffb0c07d0cd1f564d79f537487f39017d45"
+  },
+  "pii_added_lines": 0
+}

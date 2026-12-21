@@ -36,6 +36,7 @@ class Tokenizer {
     std::vector<unsigned> cps;
     std::string normalized;
     bool use_nfc = false;
+    bool gemma4 = false;
     pcre2_code *regex = nullptr;
     pcre2_match_data *match = nullptr;
     static uint64_t pair(int a, int b) { return uint64_t(unsigned(a)) << 32 | unsigned(b); }
@@ -110,8 +111,9 @@ class Tokenizer {
     }
     void load_gemma(std::string &data) {
         auto pin = Sha256::hex(Sha256::hash(data.data(), data.size()));
-        demand(View(pin.data(), pin.size()) == "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
-               "encoder tokenizer SHA-256 mismatch");
+        const View expected = gemma4 ? "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb"
+                                     : "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4";
+        demand(View(pin.data(), pin.size()) == expected, "Gemma tokenizer SHA-256 mismatch");
         Json json(1900000);
         json.parse(data.data(), data.size());
         int model = json.field(0, "model");
@@ -123,6 +125,17 @@ class Tokenizer {
             int id = json.number(i, -1);
             View token = json[i].key;
             ids.emplace(token, id);
+            if (gemma4) {
+                // The pinned decoder replaces every metaspace before byte fallback.
+                auto &piece = pieces.at(id);
+                for (size_t i = 0; i < token.size();) {
+                    size_t start = i;
+                    if (codepoint(token, i) == 0x2581)
+                        piece += ' ';
+                    else
+                        piece += token.substr(start, i - start);
+                }
+            }
             size_t p = 0;
             unsigned cp = codepoint(token, p);
             if (p == token.size())
@@ -132,6 +145,8 @@ class Tokenizer {
             char key[8];
             std::snprintf(key, sizeof(key), "<0x%02X>", i);
             byte_id[i] = ids.at(key);
+            if (gemma4)
+                pieces.at(byte_id[i]).assign(1, char(i));
         }
         pairs.reserve(515000);
         std::string joined;
@@ -149,8 +164,8 @@ class Tokenizer {
         std::sort(special.begin(), special.end(), [&](int a, int b) {
             return pieces[a].size() > pieces[b].size();
         });
-        prefault(links, 1 << 20);
-        prefault(heap, 3 << 20);
+        prefault(links, gemma4 ? max_input_bytes : 1 << 20);
+        prefault(heap, gemma4 ? 2 * max_input_bytes : 3 << 20);
     }
     static unsigned cc(unsigned c) {
         auto p = lookup(classes, c);
@@ -285,7 +300,7 @@ class Tokenizer {
     }
 
   public:
-    enum class Family { Qwen, EmbeddingGemma, Muse };
+    enum class Family { Qwen, EmbeddingGemma, Muse, Gemma4 };
     explicit Tokenizer(const char *path, size_t context = 32768, Family family = Family::Qwen)
         : context_limit(context), pieces(family == Family::EmbeddingGemma ? 262144 : 248320) {
         std::ifstream f(path, std::ios::binary | std::ios::ate);
@@ -294,7 +309,13 @@ class Tokenizer {
         std::string data(sz, 0);
         f.seekg(0);
         f.read(data.data(), sz);
-        if (family == Family::EmbeddingGemma) {
+        // --render-chat auto has no descriptor. Only the pinned Gemma 4
+        // tokenizer can enter this decoder (load_gemma checks its digest).
+        gemma4 = family == Family::Gemma4 ||
+                 (family == Family::Qwen && data.find("\"<|think|>\"") != std::string::npos &&
+                  data.find("\"<|channel>\"") != std::string::npos);
+        if (family == Family::EmbeddingGemma || gemma4) {
+            pieces.resize(262144);
             load_gemma(data);
             return;
         }
@@ -375,7 +396,7 @@ class Tokenizer {
     }
     void encode(View s, std::vector<int> &out) {
         demand(s.size() <= max_input_bytes, "prompt byte limit");
-        if (!scalar_id.empty()) {
+        if (!scalar_id.empty() && !gemma4) {
             demand(out.size() < context_limit, "context limit");
             out.push_back(2);
         }
@@ -398,13 +419,14 @@ class Tokenizer {
             plain = p;
         }
         ordinary(s.substr(plain), out);
-        if (!scalar_id.empty()) {
+        if (!scalar_id.empty() && !gemma4) {
             demand(out.size() < context_limit, "context limit");
             out.push_back(1);
         }
         demand(out.size() <= context_limit, "context limit");
     }
     View piece(int id) const { return pieces.at(id); }
+    bool is_gemma4() const { return gemma4; }
     bool has_nfc_normalizer() const { return use_nfc; }
 };
 } // namespace pdx::server

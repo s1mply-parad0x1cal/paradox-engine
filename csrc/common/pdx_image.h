@@ -437,6 +437,31 @@ class MappedPdxImage {
                 }
             }
         };
+        if (meta.chat_template_family == "gemma4_unified") {
+            // This first Gemma profile uses fixed Q8 strides, scratch roles
+            // and tied BF16 table offsets. Reject unknown layouts before allocation.
+            auto digest = Sha256::hex(header.directory_sha);
+            if (std::string_view(digest.data(), digest.size()) !=
+                    "1af170cf9a81b1eba3e241cf7e8b81dbc62f2cecdbb335059dfdf9c45950e357" ||
+                size != 8969617408ull || header.arena_bytes != 10566828032ull)
+                throw std::runtime_error("unsupported Gemma 4 arena layout");
+            auto relative = [&](const char *key, std::vector<Slice> &dst) {
+                const auto slab = dst.at(0);
+                dst.clear();
+                int sf = json.field(0, key);
+                size_t end = 0;
+                for (int i = sf + 1; i < json[sf].end; i = json[i].end) {
+                    size_t start = json.number<size_t>(json.field(i, "relative_offset"), 0);
+                    size_t len = json.number<size_t>(json.field(i, "bytes"), 0);
+                    if (start < end || start > slab.bytes || !len || len > slab.bytes - start)
+                        throw std::runtime_error("invalid Gemma 4 arena slice");
+                    dst.push_back({slab.offset + start, len});
+                    end = start + len;
+                }
+            };
+            relative("state_layout", meta.hybrid_state);
+            relative("scratch_layout", meta.scratchpad);
+        }
         read_slices("hybrid_state_slices", meta.hybrid_state);
         read_slices("scratchpad_slices", meta.scratchpad);
 

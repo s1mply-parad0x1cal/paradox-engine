@@ -1,0 +1,736 @@
+{
+  "assistant": {
+    "input": "Concatenate target embedding then hidden state. Fixed root position for all drafts.",
+    "kv_source_layers_zero_based": [
+      46,
+      46,
+      46,
+      47
+    ],
+    "output": "Own 1024-wide tied logits without softcap. Post-project hidden state to 3840 to recur.",
+    "use_cache": false,
+    "use_ordered_embeddings": false
+  },
+  "chat": {
+    "historical_reasoning": "Only prior calls with preserve_thinking=true keep reasoning before last user.",
+    "identical_vocab_ids": true,
+    "merges": {
+      "assistant": 514906,
+      "trunk": 514667
+    },
+    "schema": "String enum retained. Minimum, maximum, anyOf and default omitted for direct properties in this fixture. V9-P3 must deliberately extend schema preservation.",
+    "special_tokens": {
+      "<audio|>": 258883,
+      "<bos>": 2,
+      "<channel|>": 101,
+      "<eos>": 1,
+      "<image|>": 258882,
+      "<mask>": 4,
+      "<pad>": 0,
+      "<tool_call|>": 49,
+      "<tool_response|>": 51,
+      "<tool|>": 47,
+      "<turn|>": 106,
+      "<unk>": 3,
+      "<|\"|>": 52,
+      "<|audio>": 256000,
+      "<|audio|>": 258881,
+      "<|channel>": 100,
+      "<|image>": 255999,
+      "<|image|>": 258880,
+      "<|think|>": 98,
+      "<|tool>": 46,
+      "<|tool_call>": 48,
+      "<|tool_response>": 50,
+      "<|turn>": 105,
+      "<|video|>": 258884
+    },
+    "template_render_sha256": {
+      "thinking_0_preserve_0": "4a9a9fdfa2ba8e9a7a150c637b17b49560be87d20ef0fcf618d705ae6d11bac9",
+      "thinking_0_preserve_1": "5951c9d6690129a3e9963ffb592141ab789e9ef43fc31589e5815daf6c69e851",
+      "thinking_1_preserve_0": "a77f1c621356a7032593dbcf3a32e00e54050b1664769ee237dca1542fb64c2a",
+      "thinking_1_preserve_1": "d4b58c639368d3b93759f716a3e7c1e910efaddc2209df22b96bf9d3aea1e208"
+    },
+    "tokenization": "Use trunk only. Assistant merge rules differ and add BOS in postprocessing.",
+    "vocab_sha256": "8552955a1513c80096c4155aa2de30079a20d4c3f255b9d1acf9162c859b4207"
+  },
+  "checkpoints": {
+    "assistant": {
+      "architecture": "Gemma4UnifiedAssistantForCausalLM",
+      "asset_sha256": {
+        "config.json": "b6f19209588fcefe41f65b193fad6148446253c470d36e29441ecc5158a54e6d",
+        "generation_config.json": "2f9cbe2c0b3c57d26876fe639f3eb594c7a60922fe8ead57c17ad25bcd9f5f16",
+        "tokenizer.json": "c001d9ada50af662c94f5ab17ec7e09f6438d1bec8246c47fee6510693d8de35",
+        "tokenizer_config.json": "089594a3924fcfd4cb1c596a7906fbf476193519e5198f780912eed02b177e42"
+      },
+      "config": {
+        "attention_k_eq_v": true,
+        "final_logit_softcapping": null,
+        "global_head_dim": 512,
+        "head_dim": 256,
+        "hidden_activation": "gelu_pytorch_tanh",
+        "hidden_size": 1024,
+        "hidden_size_per_layer_input": 0,
+        "intermediate_size": 8192,
+        "max_position_embeddings": 262144,
+        "num_attention_heads": 16,
+        "num_global_key_value_heads": 1,
+        "num_hidden_layers": 4,
+        "num_key_value_heads": 8,
+        "num_kv_shared_layers": 4,
+        "rms_norm_eps": 1e-06,
+        "rope_parameters": {
+          "full_attention": {
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 1000000.0,
+            "rope_type": "proportional"
+          },
+          "sliding_attention": {
+            "rope_theta": 10000.0,
+            "rope_type": "default"
+          }
+        },
+        "sliding_window": 1024,
+        "tie_word_embeddings": true,
+        "use_bidirectional_attention": "vision",
+        "vocab_size": 262144
+      },
+      "generation": {
+        "bos_token_id": 2,
+        "do_sample": true,
+        "eos_token_id": [
+          1,
+          106,
+          50
+        ],
+        "is_assistant": true,
+        "num_assistant_tokens": 6,
+        "num_assistant_tokens_schedule": "constant",
+        "pad_token_id": 0,
+        "suppress_tokens": [
+          258883,
+          258882
+        ],
+        "temperature": 1.0,
+        "top_k": 64,
+        "top_p": 0.95,
+        "transformers_version": "5.10.0.dev0"
+      },
+      "global_layer_indices": [
+        3
+      ],
+      "license": "apache-2.0",
+      "model_type": "gemma4_unified_assistant",
+      "repo": "google/gemma-4-12B-it-assistant",
+      "revision": "3b0b0a4a3b31b5556516329227fb55f275c23c9f",
+      "safetensors_bytes": 845719296,
+      "safetensors_lfs_sha256": "3279c173daddd7186e79d652ad94022415736d3a1370625696c898429b06d6df",
+      "shapes": {
+        "dtype": "BF16",
+        "fixed": {
+          "model.embed_tokens.weight": [
+            262144,
+            1024
+          ],
+          "model.norm.weight": [
+            1024
+          ],
+          "post_projection.weight": [
+            3840,
+            1024
+          ],
+          "pre_projection.weight": [
+            1024,
+            7680
+          ]
+        },
+        "layer_layouts": {
+          "full_attention": {
+            "input_layernorm.weight": [
+              1024
+            ],
+            "layer_scalar": [
+              1
+            ],
+            "mlp.down_proj.weight": [
+              1024,
+              8192
+            ],
+            "mlp.gate_proj.weight": [
+              8192,
+              1024
+            ],
+            "mlp.up_proj.weight": [
+              8192,
+              1024
+            ],
+            "post_attention_layernorm.weight": [
+              1024
+            ],
+            "post_feedforward_layernorm.weight": [
+              1024
+            ],
+            "pre_feedforward_layernorm.weight": [
+              1024
+            ],
+            "self_attn.o_proj.weight": [
+              1024,
+              8192
+            ],
+            "self_attn.q_norm.weight": [
+              512
+            ],
+            "self_attn.q_proj.weight": [
+              8192,
+              1024
+            ]
+          },
+          "sliding_attention": {
+            "input_layernorm.weight": [
+              1024
+            ],
+            "layer_scalar": [
+              1
+            ],
+            "mlp.down_proj.weight": [
+              1024,
+              8192
+            ],
+            "mlp.gate_proj.weight": [
+              8192,
+              1024
+            ],
+            "mlp.up_proj.weight": [
+              8192,
+              1024
+            ],
+            "post_attention_layernorm.weight": [
+              1024
+            ],
+            "post_feedforward_layernorm.weight": [
+              1024
+            ],
+            "pre_feedforward_layernorm.weight": [
+              1024
+            ],
+            "self_attn.o_proj.weight": [
+              1024,
+              4096
+            ],
+            "self_attn.q_norm.weight": [
+              256
+            ],
+            "self_attn.q_proj.weight": [
+              4096,
+              1024
+            ]
+          }
+        },
+        "layer_prefix": "model.layers.{i}.",
+        "names_and_shapes_sha256": "3d0d3882d6f6eef0e662a58e529a6f46dd31f0f1cbf151d3ea8aa0adadb0ff76",
+        "parameters": 422856964,
+        "tensor_count": 48
+      },
+      "sliding_layers": 3
+    },
+    "trunk": {
+      "architecture": "Gemma4UnifiedForConditionalGeneration",
+      "asset_sha256": {
+        "chat_template.jinja": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+        "config.json": "478c46e8d2c52d5c2d85bf67e3b3e8c90e7c9d91086cee27e3c267907e936bd9",
+        "generation_config.json": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e",
+        "processor_config.json": "6b938e76555b3e9946890770e1abcd442a4718f34041a58e8139dc8ad34545c9",
+        "tokenizer.json": "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb",
+        "tokenizer_config.json": "a62f4e85a47c0c136edaaa3a4f591fd6783717299a9def47e5ad03a49f6a5eb9"
+      },
+      "config": {
+        "attention_k_eq_v": true,
+        "final_logit_softcapping": 30.0,
+        "global_head_dim": 512,
+        "head_dim": 256,
+        "hidden_activation": "gelu_pytorch_tanh",
+        "hidden_size": 3840,
+        "hidden_size_per_layer_input": 0,
+        "intermediate_size": 15360,
+        "max_position_embeddings": 262144,
+        "num_attention_heads": 16,
+        "num_global_key_value_heads": 1,
+        "num_hidden_layers": 48,
+        "num_key_value_heads": 8,
+        "num_kv_shared_layers": 0,
+        "rms_norm_eps": 1e-06,
+        "rope_parameters": {
+          "full_attention": {
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 1000000.0,
+            "rope_type": "proportional"
+          },
+          "sliding_attention": {
+            "rope_theta": 10000.0,
+            "rope_type": "default"
+          }
+        },
+        "sliding_window": 1024,
+        "tie_word_embeddings": true,
+        "use_bidirectional_attention": "vision",
+        "vocab_size": 262144
+      },
+      "generation": {
+        "bos_token_id": 2,
+        "do_sample": true,
+        "eos_token_id": [
+          1,
+          106,
+          50
+        ],
+        "pad_token_id": 0,
+        "suppress_tokens": [
+          258883,
+          258882
+        ],
+        "temperature": 1.0,
+        "top_k": 64,
+        "top_p": 0.95,
+        "transformers_version": "5.10.0.dev0"
+      },
+      "global_layer_indices": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47
+      ],
+      "license": "apache-2.0",
+      "model_type": "gemma4_unified",
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "safetensors_bytes": 23919549408,
+      "safetensors_lfs_sha256": "5a84cb313260ac447237b890387116dfa8682e49a6b44bc585ae8353abbff18d",
+      "shapes": {
+        "dtype": "BF16",
+        "fixed": {
+          "model.embed_audio.embedding_projection.weight": [
+            3840,
+            640
+          ],
+          "model.embed_vision.embedding_projection.weight": [
+            3840,
+            3840
+          ],
+          "model.language_model.embed_tokens.weight": [
+            262144,
+            3840
+          ],
+          "model.language_model.norm.weight": [
+            3840
+          ],
+          "model.vision_embedder.patch_dense.bias": [
+            3840
+          ],
+          "model.vision_embedder.patch_dense.weight": [
+            3840,
+            6912
+          ],
+          "model.vision_embedder.patch_ln1.bias": [
+            6912
+          ],
+          "model.vision_embedder.patch_ln1.weight": [
+            6912
+          ],
+          "model.vision_embedder.patch_ln2.bias": [
+            3840
+          ],
+          "model.vision_embedder.patch_ln2.weight": [
+            3840
+          ],
+          "model.vision_embedder.pos_embedding": [
+            1120,
+            2,
+            3840
+          ],
+          "model.vision_embedder.pos_norm.bias": [
+            3840
+          ],
+          "model.vision_embedder.pos_norm.weight": [
+            3840
+          ]
+        },
+        "layer_layouts": {
+          "full_attention": {
+            "input_layernorm.weight": [
+              3840
+            ],
+            "layer_scalar": [
+              1
+            ],
+            "mlp.down_proj.weight": [
+              3840,
+              15360
+            ],
+            "mlp.gate_proj.weight": [
+              15360,
+              3840
+            ],
+            "mlp.up_proj.weight": [
+              15360,
+              3840
+            ],
+            "post_attention_layernorm.weight": [
+              3840
+            ],
+            "post_feedforward_layernorm.weight": [
+              3840
+            ],
+            "pre_feedforward_layernorm.weight": [
+              3840
+            ],
+            "self_attn.k_norm.weight": [
+              512
+            ],
+            "self_attn.k_proj.weight": [
+              512,
+              3840
+            ],
+            "self_attn.o_proj.weight": [
+              3840,
+              8192
+            ],
+            "self_attn.q_norm.weight": [
+              512
+            ],
+            "self_attn.q_proj.weight": [
+              8192,
+              3840
+            ]
+          },
+          "sliding_attention": {
+            "input_layernorm.weight": [
+              3840
+            ],
+            "layer_scalar": [
+              1
+            ],
+            "mlp.down_proj.weight": [
+              3840,
+              15360
+            ],
+            "mlp.gate_proj.weight": [
+              15360,
+              3840
+            ],
+            "mlp.up_proj.weight": [
+              15360,
+              3840
+            ],
+            "post_attention_layernorm.weight": [
+              3840
+            ],
+            "post_feedforward_layernorm.weight": [
+              3840
+            ],
+            "pre_feedforward_layernorm.weight": [
+              3840
+            ],
+            "self_attn.k_norm.weight": [
+              256
+            ],
+            "self_attn.k_proj.weight": [
+              2048,
+              3840
+            ],
+            "self_attn.o_proj.weight": [
+              3840,
+              4096
+            ],
+            "self_attn.q_norm.weight": [
+              256
+            ],
+            "self_attn.q_proj.weight": [
+              4096,
+              3840
+            ],
+            "self_attn.v_proj.weight": [
+              2048,
+              3840
+            ]
+          }
+        },
+        "layer_prefix": "model.language_model.layers.{i}.",
+        "names_and_shapes_sha256": "3cf5263bd9c26800a85937e6db9af6405c412652f28e125968fed288fbc8dc1a",
+        "parameters": 11959730224,
+        "tensor_count": 677
+      },
+      "sliding_layers": 40
+    }
+  },
+  "decoder": {
+    "attention_scale": 1.0,
+    "compileable_cache_override": "Distinct generation helper for compileable cache. Full causal. Sliding key > query - 1024 AND (causal OR same vision block).",
+    "embed_scale": 61.96773353931867,
+    "embed_scale_cast_bf16": 62.0,
+    "global_kv": "Single projection before norms. K uses learned gain and rotary, V uses unscaled RMS without rotary. Distinct final vectors.",
+    "global_rope": "Pair (i,i+256), inv_freq=1000000^(-2i/512) if i<64 else 0.",
+    "layer": "Input norm, attention, post norm, add residual, pre norm, down(gelu_tanh(gate)*up), post norm, add residual, multiply layer_scalar.",
+    "logit_transform": "30 * tanh(logits / 30)",
+    "mask": "Teacher direct forward. Full causal OR same vision block. Sliding (causal AND key > query - 1024) OR same vision block. Audio stays causal.",
+    "rms": "FP32 x * (mean(x^2) + eps)^(-0.5), multiply gain directly, cast to input dtype."
+  },
+  "history": {
+    "assistant_history": "Separate repository. Tip postdates trunk PR 35.",
+    "merge_commit": "711c1368e39f1712f48ff0eb7bcdbbb760d52db0",
+    "merge_date": "2026-07-15T16:35:05.000Z",
+    "newer_trunk_commits_latest_first": [
+      "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+      "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+    ],
+    "pinned_tip_dates": {
+      "assistant": "2026-10-26T09:31:02.000Z",
+      "trunk": "2026-10-30T15:47:58.000Z"
+    },
+    "trunk_pr": 35
+  },
+  "multimodal": {
+    "audio": {
+      "configured_frames": 750,
+      "limit_seconds": 30,
+      "mono": true,
+      "ms_per_token": 40,
+      "pipeline": "Right zero pad, frame FP32, unscaled RMSNorm, 3840 linear",
+      "rate_hz": 16000,
+      "samples_per_token": 640
+    },
+    "splice": "Replace hard token embeddings after scaling. No second scale on either modality.",
+    "vision": {
+      "axes": [
+        "x",
+        "y"
+      ],
+      "budgets": [
+        70,
+        140,
+        280,
+        560,
+        1120
+      ],
+      "default": 280,
+      "max_coordinate_table": 1120,
+      "merge": [
+        3,
+        3
+      ],
+      "padding": [
+        -1,
+        -1
+      ],
+      "patch": 16,
+      "pipeline": "RGB bicubic aspect resize, /255 without mean/std, merge to 48x48x3 HWC, LayerNorm, dense, LayerNorm, add X+Y, LayerNorm, unscaled RMSNorm, 3840 linear"
+    }
+  },
+  "scope": "HF metadata and source only. LFS pins are upstream digests, not payload checks.",
+  "sources": {
+    "conversion_mapping": {
+      "lines": {
+        "_build_checkpoint_conversion_mapping": [
+          167,
+          2951
+        ]
+      },
+      "sha256": "603b9847d2e582bfed8c445a1b24f9b122f79c02c13b98984fe42224cca74a4c"
+    },
+    "generation/candidate_generator": {
+      "lines": {
+        "SinglePositionMultiTokenCandidateGenerator.get_candidates": [
+          1306,
+          1383
+        ]
+      },
+      "sha256": "ecc375c94acbbd2424a17e51ccefd739c010b6610a04d94c14f249d42f5be8aa"
+    },
+    "generation/utils": {
+      "lines": {
+        "GenerationMixin._get_candidate_generator": [
+          1322,
+          1443
+        ],
+        "GenerationMixin.prepare_inputs_for_generation": [
+          696,
+          829
+        ]
+      },
+      "sha256": "be73709c567e5ef1ff4cba55ae28ea49f702316c124926390f1bb3500ae6cde9"
+    },
+    "masking_utils": {
+      "lines": {
+        "blockwise_overlay": [
+          113,
+          128
+        ],
+        "create_causal_mask": [
+          904,
+          1031
+        ],
+        "create_masks_for_generate": [
+          1739,
+          1817
+        ],
+        "create_sliding_window_causal_mask": [
+          1147,
+          1282
+        ],
+        "sliding_window_overlay": [
+          89,
+          98
+        ]
+      },
+      "sha256": "895d12a9c84700b7b1b9c85808630e412f3b4cd30421cd67d5c44d2dc591604a"
+    },
+    "modeling_rope_utils": {
+      "lines": {
+        "_compute_proportional_rope_parameters": [
+          194,
+          267
+        ]
+      },
+      "sha256": "5b3fbc516d1448db9d8b4bc0539377e07729b4c9c2fd58a1a7dde2a54284bcca"
+    },
+    "models/gemma4_unified/configuration_gemma4_unified": {
+      "lines": {
+        "Gemma4UnifiedTextConfig.__post_init__": [
+          151,
+          191
+        ],
+        "Gemma4UnifiedTextConfig.kv_sharing_modes": [
+          194,
+          219
+        ]
+      },
+      "sha256": "e8321ac4061a692ebc658f35ea9941bc36e966280dfcb5f79c0b79a3fd9e4116"
+    },
+    "models/gemma4_unified/feature_extraction_gemma4_unified": {
+      "lines": {
+        "Gemma4UnifiedAudioFeatureExtractor._extract_waveform_features": [
+          67,
+          93
+        ]
+      },
+      "sha256": "d8fb4b5d3ffe3fea0effb59dc34be6512c89b24482eec3c93487ae08a17e5dc4"
+    },
+    "models/gemma4_unified/image_processing_gemma4_unified": {
+      "lines": {
+        "Gemma4UnifiedImageProcessor._preprocess": [
+          278,
+          362
+        ],
+        "module": [
+          1,
+          365
+        ],
+        "patches_merge": [
+          139,
+          210
+        ]
+      },
+      "sha256": "cc5fe6abc391c9a0097fedd084263b772aff71e15c02708b257ea2c4bbbaf534"
+    },
+    "models/gemma4_unified/modeling_gemma4_unified": {
+      "lines": {
+        "Gemma4UnifiedForConditionalGeneration.create_masks_for_generate": [
+          1474,
+          1502
+        ],
+        "Gemma4UnifiedForConditionalGeneration.forward": [
+          1378,
+          1457
+        ],
+        "Gemma4UnifiedModel.forward": [
+          1032,
+          1191
+        ],
+        "Gemma4UnifiedMultimodalEmbedder.__init__": [
+          878,
+          892
+        ],
+        "Gemma4UnifiedMultimodalEmbedder.forward": [
+          894,
+          905
+        ],
+        "Gemma4UnifiedRMSNorm._norm": [
+          165,
+          168
+        ],
+        "Gemma4UnifiedRMSNorm.forward": [
+          170,
+          174
+        ],
+        "Gemma4UnifiedTextAttention.__init__": [
+          321,
+          365
+        ],
+        "Gemma4UnifiedTextAttention.forward": [
+          368,
+          428
+        ],
+        "Gemma4UnifiedTextDecoderLayer.forward": [
+          466,
+          499
+        ],
+        "Gemma4UnifiedTextMLP.forward": [
+          445,
+          447
+        ],
+        "Gemma4UnifiedTextModel.__init__": [
+          556,
+          575
+        ],
+        "Gemma4UnifiedTextRotaryEmbedding.__init__": [
+          178,
+          202
+        ],
+        "Gemma4UnifiedTextRotaryEmbedding.forward": [
+          231,
+          240
+        ],
+        "Gemma4UnifiedTextScaledWordEmbedding.forward": [
+          512,
+          513
+        ],
+        "Gemma4UnifiedVisionEmbedder.forward": [
+          841,
+          872
+        ],
+        "create_masks_for_vision_model": [
+          1278,
+          1338
+        ],
+        "get_block_sequence_ids_for_mask": [
+          908,
+          917
+        ],
+        "rotate_half": [
+          243,
+          247
+        ]
+      },
+      "sha256": "510d2cae9ad38f9cf6549f379e08979c1c29de4de6cbfe2151ce5ae92732ab1e"
+    },
+    "models/gemma4_unified_assistant/modeling_gemma4_unified_assistant": {
+      "lines": {
+        "Gemma4UnifiedAssistantForCausalLM.create_attention_masks": [
+          210,
+          251
+        ],
+        "Gemma4UnifiedAssistantForCausalLM.forward": [
+          141,
+          208
+        ]
+      },
+      "sha256": "1c876e56ab7af4765b84f2f8f20d27198d6be8f0e5129240b46b6772404028a6"
+    }
+  },
+  "status": "PASS",
+  "transformers_version": "5.27.1"
+}

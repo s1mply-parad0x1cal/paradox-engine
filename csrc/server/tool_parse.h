@@ -324,3 +324,4 @@ inline bool parse_atem_tool_calls(View raw_block, View header_tool_name, const s
 }
 
 } // namespace pdx::server
+#include "gemma_tool.h"

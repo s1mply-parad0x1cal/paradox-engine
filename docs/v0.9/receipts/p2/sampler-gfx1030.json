@@ -1,0 +1,126 @@
+{
+  "arch": "gfx1030",
+  "binary_sha256": "91a98f2bafaa92d633c14b6c8f75255e12052dd05a70babee34374ead2533f05",
+  "source_sha256": {
+    "tests/v9/sampler_test.cu": "5e270a8afbec0e94212293d4379ff10ac3513c048d721d91ea70947fb29f74bf",
+    "tools/v9/sampler_test.py": "a390f583ac941c525c431d31b17f407597e7645c6ae8c48cda9e74214636fc0d",
+    "csrc/server/sampling.cu": "8ddf29cb8775bde0068b1c645b149b1d0160412ab18ee9c78501b5ccbc1ac248",
+    "csrc/server/sampling.h": "8a3a4801fd35f8565c86f31a4ec3ef88cdbab7eeb495526b5069e1bd45062547",
+    "csrc/server/telemetry.cpp": "09401ac38eb866780998f3f9883f8d4d11d483a8044cfd702dc0524ff679da0f",
+    "csrc/server/telemetry.h": "e709aee77c1490f2e11f687bdab18210b5c749467e9f14d4e12bb2dee4452973",
+    "csrc/common/pdx_descriptors.h": "9562cb03bdb4baaf3a1673ce18ed5e0ed2ace24c411e22b55d575cd3f34bb3cd",
+    "csrc/common/pdx_math.h": "92c05a277c8e7bef0bb852bfed8fce6b2322ad9bc06befaa83d502d5aa170eda",
+    "Makefile": "547f29995f2eaa07db7865c3f9a58fff9aabd0ffebb94626400a252d151bacaa"
+  },
+  "objects_sha256": {
+    "sampling.o": "ebb44aed6c6717505dc0d89f699131834f58bbf68f345eddadf7885125c855a4",
+    "telemetry.o": "a9a769444163298baf5ccf7ed8e504f9abf8b944f00c7d22b55f3f9679abf515"
+  },
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 40.0,
+      "core_mhz": 3.0,
+      "mem_mhz": 1000.0,
+      "power_w": 32.0,
+      "busy_pct": 0,
+      "free_mib": 14001.1796875
+    },
+    "rss_anon_peak_kib": 93548,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 41.0,
+    "board_min_free_mib": 13751.03515625,
+    "samples": 9,
+    "exit_traffic": [
+      [
+        1,
+        58720256,
+        1
+      ]
+    ]
+  },
+  "status": "PASS",
+  "alloc": 1,
+  "free": 1,
+  "arena_bytes": 58720256,
+  "canary_bytes": 2560,
+  "cases": [
+    {
+      "vocab": 262144,
+      "probabilities": 12058624,
+      "max_abs": 0,
+      "sort_bytes": 6292484
+    },
+    {
+      "vocab": 262144,
+      "cdf_chunk_hits": [
+        30,
+        26,
+        35,
+        37
+      ]
+    },
+    {
+      "vocab": 262144,
+      "draft_rows": 262144,
+      "reject_slots": 8,
+      "bonus_slots": 1
+    },
+    {
+      "vocab": 202048,
+      "probabilities": 16365888,
+      "max_abs": 0,
+      "sort_bytes": 5811484
+    },
+    {
+      "vocab": 202048,
+      "cdf_chunk_hits": [
+        30,
+        26,
+        35,
+        37
+      ]
+    },
+    {
+      "vocab": 202048,
+      "draft_rows": 32768,
+      "reject_slots": 15,
+      "bonus_slots": 1
+    },
+    {
+      "vocab": 248320,
+      "probabilities": 11422720,
+      "max_abs": 0,
+      "sort_bytes": 6181840
+    },
+    {
+      "vocab": 248320,
+      "cdf_chunk_hits": [
+        30,
+        26,
+        35,
+        37
+      ]
+    },
+    {
+      "vocab": 248320,
+      "draft_rows": 32768,
+      "reject_slots": 8,
+      "bonus_slots": 1
+    }
+  ],
+  "reference": "Independent CPU Philox, canonical tie-break, FP64 normalization, physical CDF and positive-residual speculative rejection"
+}

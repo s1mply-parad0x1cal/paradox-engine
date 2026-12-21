@@ -4,6 +4,9 @@
 #include "muse_kernels.cuh"
 #include "pdxe_host.h"
 #include "vision.cuh"
+#include "gemma_kernels.cuh"
+#include "gemma_attention.cuh"
+#include "gemma_mm.cuh"
 
 #include <algorithm>
 #include <atomic>
@@ -267,6 +270,7 @@ struct Runtime {
     // .pdx v2 pipeline & metadata
     bool is_moe_qsa = false;
     bool is_muse_dflash = false;
+    bool is_gemma = false;
     float spec_p_min = 0.0f;
     std::string chat_template_family;
     std::string tokenizer_normalizer;
@@ -328,10 +332,10 @@ struct Runtime {
         require(k >= 0 && k <= max_k, "speculative K out of range for model");
 #ifdef PDX_SERVER
         if (config.temperature > 0.0f && k > 0) {
-            const int draft_rows = hot ? head.p.section[0].rows : head.p.rows;
+            const int draft_rows = is_gemma ? gemma::vocab : hot ? head.p.section[0].rows : head.p.rows;
             const size_t needed_bytes = size_t(k) * size_t(draft_rows) * sizeof(float);
             const size_t cap_slots = is_muse_dflash ? 15ull : 8ull;
-            const size_t cap_bytes = cap_slots * size_t(sampling::hot_vocabulary) * sizeof(float);
+            const size_t cap_bytes = cap_slots * size_t(is_gemma ? gemma::vocab : sampling::hot_vocabulary) * sizeof(float);
             if (needed_bytes > cap_bytes) {
                 throw std::runtime_error(
                     "unprovisioned speculative mode: stochastic K=" + std::to_string(k) +
@@ -369,7 +373,7 @@ struct Runtime {
                   ",\"dflash_5L_2048_kv\":" + std::to_string(muse_df_kv_bytes) + "}";
         }
         js += ",\"draft_probs_capacity_bytes\":" +
-              std::to_string((is_muse_dflash ? 15ull : 8ull) * 32768ull * sizeof(float)) +
+              std::to_string((is_muse_dflash ? 15ull : 8ull) * (is_gemma ? gemma::vocab : 32768ull) * sizeof(float)) +
               ",\"best_tiles_capacity_records\":4096,\"best_tiles_capacity_bytes\":" +
               std::to_string(4096ull * sizeof(Best)) + ",\"entries\":[";
         for (size_t i = 0; i < arena_map.size(); ++i) {
@@ -396,12 +400,12 @@ struct Runtime {
 #ifdef PDX_SERVER
     sampling::Params config{};
     size_t sort_size = 0;
-    int *hist() const { return (is_moe_qsa || is_muse_dflash) ? v2_hist_ptr : (use_replay ? scratch<int>(1, 0, sampling::vocabulary * 4) : scratch<int>(5, 96 << 20, sampling::vocabulary * 4)); }
-    sampling::Params *params() const { return (is_moe_qsa || is_muse_dflash) ? reinterpret_cast<sampling::Params *>(v2_params_ptr) : (use_replay ? scratch<sampling::Params>(6, 39 << 20) : scratch<sampling::Params>(5, 97 << 20)); }
-    int *count_staging(size_t bytes) const { return is_muse_dflash ? muse_count_staging_ptr : (is_moe_qsa ? scratch<int>(0, v2_shared_off, bytes) : (use_replay ? scratch<int>(6, 36 << 20, bytes) : scratch<int>(5, 113 << 20, bytes))); }
-    char *sort_workspace() const { return (is_moe_qsa || is_muse_dflash) ? v2_sort_ws_ptr : (use_replay ? scratch<char>(7, 128 << 20, sort_size) : scratch<char>(5, 98 << 20, sort_size)); }
-    float *draft_probs() const { return (is_moe_qsa || is_muse_dflash) ? v2_draft_probs_ptr : (use_replay ? scratch<float>(7, 144 << 20, 8ull * sampling::hot_vocabulary * sizeof(float)) : scratch<float>(5, 40 << 20, 8ull * sampling::hot_vocabulary * sizeof(float))); }
-    int *draft_phys() const { return (is_moe_qsa || is_muse_dflash) ? v2_draft_phys_ptr : (use_replay ? scratch<int>(7, (144 << 20) + (1 << 20), 64) : scratch<int>(5, (40 << 20) + (1 << 20), 64)); }
+    int *hist() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_hist_ptr : (use_replay ? scratch<int>(1, 0, sampling::vocabulary * 4) : scratch<int>(5, 96 << 20, sampling::vocabulary * 4)); }
+    sampling::Params *params() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? reinterpret_cast<sampling::Params *>(v2_params_ptr) : (use_replay ? scratch<sampling::Params>(6, 39 << 20) : scratch<sampling::Params>(5, 97 << 20)); }
+    int *count_staging(size_t bytes) const { return is_gemma ? scratch<int>(Queries, 0, bytes) : is_muse_dflash ? muse_count_staging_ptr : (is_moe_qsa ? scratch<int>(0, v2_shared_off, bytes) : (use_replay ? scratch<int>(6, 36 << 20, bytes) : scratch<int>(5, 113 << 20, bytes))); }
+    char *sort_workspace() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_sort_ws_ptr : (use_replay ? scratch<char>(7, 128 << 20, sort_size) : scratch<char>(5, 98 << 20, sort_size)); }
+    float *draft_probs() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_draft_probs_ptr : (use_replay ? scratch<float>(7, 144 << 20, 8ull * sampling::hot_vocabulary * sizeof(float)) : scratch<float>(5, 40 << 20, 8ull * sampling::hot_vocabulary * sizeof(float))); }
+    int *draft_phys() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_draft_phys_ptr : (use_replay ? scratch<int>(7, (144 << 20) + (1 << 20), 64) : scratch<int>(5, (40 << 20) + (1 << 20), 64)); }
     void configure_sampler(sampling::Params value) {
         config = value;
         CU(pdx::backend::memcpy_h2d_async(params(), &config, sizeof(config), stream));
@@ -503,6 +507,8 @@ struct Runtime {
         is_muse_dflash = image.meta.is_muse_dflash;
         is_moe_qsa = image.meta.is_moe_qsa;
         chat_template_family = image.meta.chat_template_family;
+        is_gemma = chat_template_family == "gemma4_unified";
+        require(!is_gemma || !cli_pdxe, "Gemma does not use an Engram sidecar");
         tokenizer_normalizer = image.meta.tokenizer_normalizer;
         engram_mode = image.meta.engram_mode;
         image_bytes = image.meta.file_bytes;
@@ -585,11 +591,19 @@ struct Runtime {
             string decision;
             require(bool(std::getline(std::cin, decision)) && decision == "allocate", "desktop headroom deferral");
         }
-        if (!is_moe_qsa && !use_replay && !is_muse_dflash)
+        if (!is_moe_qsa && !use_replay && !is_muse_dflash && !is_gemma)
             require(3 * size_t(G) * state_size * 2 <= hybrid_state.at(1).bytes, "gdn fp32 shadow extent");
         storage = std::make_unique<pdx::backend::StaticArena>(arena_bytes);
         base = storage->base;
-        storage->load(image, use_replay || is_moe_qsa || is_muse_dflash);
+        storage->load(image, use_replay || is_moe_qsa || is_muse_dflash || is_gemma);
+
+        if (is_gemma) {
+            init_gemma(image);
+            reset();
+            std::cerr << "{\"arena_malloc_calls\":1,\"arena_bytes\":" << arena_bytes
+                      << ",\"image_bytes\":" << image_bytes << "}\n";
+            return;
+        }
 
         if (is_muse_dflash) {
             init_muse(image);
@@ -702,6 +716,7 @@ struct Runtime {
                 if (ex)
                     (void)pdx::backend::graph_exec_destroy(ex);
         pdxe.cleanup();
+        mm.reset();
         vision_engine.reset();
         if (stream)
             (void)pdx::backend::stream_destroy(stream);
@@ -738,6 +753,7 @@ struct Runtime {
     }
 
     void reset() {
+        if (is_gemma) return gemma_reset();
         if (is_muse_dflash) {
             muse_reset();
             return;
@@ -780,21 +796,21 @@ struct Runtime {
     float *normalized() const { return use_replay ? scratch<float>(4, 2 * hidden_plane(), hidden_plane()) : scratch<float>(4, 8 << 20); }
     int *q8() const { return use_replay ? scratch<int>(5, 0, 512ull * S.intermediate) : scratch<int>(3); }
     float *dx() const { return use_replay ? scratch<float>(5, 512ull * S.intermediate, 512ull * S.intermediate / 128 * 4) : scratch<float>(3, 6 << 20); }
-    float *target_h() const { return (is_moe_qsa || is_muse_dflash) ? v2_target_h : (use_replay ? scratch<float>(6, 0, hidden_plane()) : scratch<float>(4, 16 << 20)); }
+    float *target_h() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_target_h : (use_replay ? scratch<float>(6, 0, hidden_plane()) : scratch<float>(4, 16 << 20)); }
     float *shifted_h() const { return use_replay ? scratch<float>(6, hidden_plane(), hidden_plane()) : scratch<float>(4, 25 << 20); }
-    float *last() const { return (is_moe_qsa || is_muse_dflash) ? v2_target_h : (use_replay ? (hybrid<float>(4) + 1024) : scratch<float>(9)); }
-    float *draft_h() const { return (is_moe_qsa || is_muse_dflash) ? v2_draft_h : (use_replay ? (hybrid<float>(4) + 1024 + H) : scratch<float>(9, 1 << 20)); }
-    Cursor *cursor() const { return (is_moe_qsa || is_muse_dflash) ? v2_cursor : (use_replay ? hybrid<Cursor>(4) : hybrid<Cursor>(3)); }
-    int *ids() const { return (is_moe_qsa || is_muse_dflash) ? v2_ids : (use_replay ? (hybrid<int>(4) + 128) : (hybrid<int>(3) + 128)); }
-    int *top() const { return (is_moe_qsa || is_muse_dflash) ? v2_top : (use_replay ? (hybrid<int>(4) + 768) : (hybrid<int>(3) + 768)); }
-    Verdict *vote() const { return is_moe_qsa ? v2_vote : (use_replay ? reinterpret_cast<Verdict *>(hybrid<int>(4) + 1000) : (hybrid<Verdict>(3) + 100)); }
-    float *logit_buffer() const { return is_moe_qsa ? v2_logit_buf_ptr : (use_replay ? scratch<float>(6, 2 * hidden_plane(), 9ull * 248320 * 4) : scratch<float>(8)); }
-    Best *best_tiles() const { return (is_moe_qsa || is_muse_dflash) ? reinterpret_cast<Best *>(v2_best_tiles_ptr) : (use_replay ? scratch<Best>(6, 30 * MiB) : scratch<Best>(9, 3 << 20)); }
+    float *last() const { return is_gemma ? hybrid<float>(4) : (is_moe_qsa || is_muse_dflash) ? v2_target_h : (use_replay ? (hybrid<float>(4) + 1024) : scratch<float>(9)); }
+    float *draft_h() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_draft_h : (use_replay ? (hybrid<float>(4) + 1024 + H) : scratch<float>(9, 1 << 20)); }
+    Cursor *cursor() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_cursor : (use_replay ? hybrid<Cursor>(4) : hybrid<Cursor>(3)); }
+    int *ids() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_ids : (use_replay ? (hybrid<int>(4) + 128) : (hybrid<int>(3) + 128)); }
+    int *top() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_top : (use_replay ? (hybrid<int>(4) + 768) : (hybrid<int>(3) + 768)); }
+    Verdict *vote() const { return (is_moe_qsa || is_gemma) ? v2_vote : (use_replay ? reinterpret_cast<Verdict *>(hybrid<int>(4) + 1000) : (hybrid<Verdict>(3) + 100)); }
+    float *logit_buffer() const { return (is_moe_qsa || is_gemma) ? v2_logit_buf_ptr : (use_replay ? scratch<float>(6, 2 * hidden_plane(), 9ull * 248320 * 4) : scratch<float>(8)); }
+    Best *best_tiles() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? reinterpret_cast<Best *>(v2_best_tiles_ptr) : (use_replay ? scratch<Best>(6, 30 * MiB) : scratch<Best>(9, 3 << 20)); }
     float *layer_raw() const { return use_replay ? scratch<float>(7, 0, 512ull * qkvz * 4) : scratch<float>(1); }
     float *att_out() const { return use_replay ? scratch<float>(7, 32 * MiB, 512ull * value_width * 4) : scratch<float>(1, 24 << 20); }
     float *gate_up() const { return use_replay ? scratch<float>(7, 0, 512ull * S.intermediate * 8) : scratch<float>(2); }
     float *joined_input() const { return use_replay ? scratch<float>(7, 0, 2 * hidden_plane()) : scratch<float>(2); }
-    int *bench_ids() const { return (is_moe_qsa || is_muse_dflash) ? v2_bench_ids_ptr : (use_replay ? (hybrid<int>(4) + 32768) : scratch<int>(9, 600 << 10)); }
+    int *bench_ids() const { return (is_moe_qsa || is_muse_dflash || is_gemma) ? v2_bench_ids_ptr : (use_replay ? (hybrid<int>(4) + 32768) : scratch<int>(9, 600 << 10)); }
     ReplayLayer *replay_layers() const { return reinterpret_cast<ReplayLayer *>(hybrid<uint8_t>(4) + 192 * 1024); }
     Replay journal(int layer) const {
         size_t n = 9ull * conv_width, gates = 9ull * S.value_heads * 2;
@@ -1043,6 +1059,10 @@ struct Runtime {
     }
 
     void logits(float *hidden, int m, bool hot, bool canonical, int *result, int tentative_offset = 0) {
+        if (is_gemma) {
+            require(!result, "Gemma scoring expects dense logits");
+            return gemma_head(hidden, m);
+        }
         if (is_muse_dflash) {
             muse_logits(hidden, m, hot, canonical, result, tentative_offset);
             return;
@@ -1153,6 +1173,7 @@ struct Runtime {
 #include "runner_v2.inc"
 #include "muse_trace.inc"
 #include "runner_muse.inc"
+#include "runner_gemma.inc"
 
     void step(int k, bool hot, int maxpos, bool allow_sync = false) {
         check_stop();
@@ -1250,6 +1271,7 @@ struct Runtime {
 
     void pref(const int *tokens, int m, int pos, bool use_mtp) {
         check_stop();
+        if (is_gemma) return gemma_pref(tokens, m, pos);
         if (is_muse_dflash) {
             muse_pref(tokens, m, pos, use_mtp);
             return;
@@ -1301,6 +1323,12 @@ struct Runtime {
     std::vector<uint16_t> host_vis_stage;
 
     void init_vision(const char *pdxv_path, const char *vision_device, bool allow_dev_mismatch, const char *self_exe) {
+        if (is_gemma) {
+            require(!vision_device || string(vision_device) == "same", "Gemma requires same-device embedders");
+            mm.init(pdxv_path, image_sha, stream);
+            has_vision = true;
+            return;
+        }
         vision_engine.init(pdxv_path, vision_device ? vision_device : "same", image_sha, allow_dev_mismatch, stream,
                            self_exe ? self_exe : "", inventory.pci_bdf);
         host_mrope_stage.assign(3 * 512, 0);
@@ -1732,6 +1760,8 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
         }
         require(next == 256, "missing panel positions");
         f.flush();
+        if (r.is_gemma)
+            panel_cooldown(std::getenv("PDX_PANEL_HOTSPOT"));
         std::cerr << "sealed row " << i + 1 << "\n";
     }
 }
@@ -1756,7 +1786,12 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     int kernel_nodes = 0;
     pdx::server::Traffic traffic_before{};
     size_t expected_v2_h2d = 0, expected_v2_d2h = 0;
-    if (r.is_moe_qsa || r.is_muse_dflash) {
+    if (r.is_gemma) {
+        graphs = false;
+        hot = false; // Gemma drafts against its full canonical vocabulary.
+        require(length <= r.RING - pos, "Gemma context exhausted");
+    }
+    if (r.is_moe_qsa || r.is_muse_dflash || r.is_gemma) {
         traffic_before = pdx::server::traffic();
     } else if (r.use_replay) {
         graphs = graphs && !r.coexist.enabled && k == 0 && attention_splits(bound) == attention_splits(r.RING + KEY_SEG);
@@ -1805,7 +1840,10 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
             continue;
         }
         Verdict v{};
-        if (r.is_moe_qsa) {
+        if (r.is_gemma) {
+            r.gemma_run_step(k, v);
+            expected_v2_d2h += sizeof(v);
+        } else if (r.is_moe_qsa) {
             int cur_k = (steps == 0 && pos == 0 && k > 0) ? 0 : k;
             bool cur_hot = (cur_k != 0) && hot;
             r.v2_run_step_eager_or_graphed(cur_k, cur_hot, graphs, v);
@@ -1849,7 +1887,7 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     if (r.is_muse_dflash) {
         auto traffic_after = pdx::server::traffic();
         require(traffic_after.h2d - traffic_before.h2d == 0, "unexpected Muse timed H2D copy");
-    } else if (r.is_moe_qsa) {
+    } else if (r.is_moe_qsa || r.is_gemma) {
         auto traffic_after = pdx::server::traffic();
         require(traffic_after.h2d - traffic_before.h2d == expected_v2_h2d &&
                     traffic_after.d2h - traffic_before.d2h == expected_v2_d2h,
@@ -1903,6 +1941,9 @@ struct Prefix {
         copy(true);
     }
     bool can_restore(int current) const {
+        if (r.is_gemma)
+            return current >= position && current <= r.RING &&
+                   (current - position <= Runtime::gemma_backup_rows || current <= gemma_attn::kWindow);
         // The checkpoint holds the first 16 overwritten rows only. Older
         // slots survive in place until their own ring wraps.
         return current - position <= 16 ||
@@ -2025,6 +2066,11 @@ struct Prefix {
             r.host_prev2 = saved_prev2;
             r.host_last_tok = saved_last_tok;
         }
+        if (r.is_gemma) {
+            require(save || can_restore(r.gemma_pos), "expired Gemma SWA checkpoint");
+            r.gemma_checkpoint(position, save);
+            return;
+        }
         if (r.is_muse_dflash) {
             copy_muse(save);
             return;
@@ -2088,6 +2134,8 @@ struct Prefix {
         CU(pdx::backend::stream_sync(r.stream));
     }
 };
+
+#include "gemma_qualify.inc"
 
 void suite(Runtime &r, const Tokens &prompt, int wanted) {
     int pos = prompt.size() - 1;
@@ -3075,7 +3123,7 @@ int main(int argc, char **argv) try {
             resolved_family = pdx::MappedPdxImage::read_chat_template_family(argv[4]);
             return pdx::server::render_chat_cli(argv[2], argv[5], resolved_family.c_str());
         }
-        require(false, "usage: paradox-run --render-chat auto|qwen35|qwen4|muse_atem [--model IMAGE.pdx] TOKENIZER.json");
+        require(false, "usage: paradox-run --render-chat auto|qwen35|qwen4|muse_atem|gemma4_unified [--model IMAGE.pdx] TOKENIZER.json");
     }
 #endif
     pdx::backend::profiler_init_roi();
@@ -3216,7 +3264,7 @@ int main(int argc, char **argv) try {
 #ifdef PDX_SERVER
     require(std::abs(cli_sampling.presence) <= 2.f && std::abs(cli_sampling.frequency) <= 2.f &&
                 cli_sampling.repetition > 0.f && cli_sampling.temperature >= 0.f && cli_sampling.top_k >= 0 &&
-                cli_sampling.top_k <= pdx::sampling::vocabulary && cli_sampling.top_p > 0.f &&
+                cli_sampling.top_k <= pdx::gemma::vocab && cli_sampling.top_p > 0.f &&
                 cli_sampling.top_p <= 1.f,
             "invalid CLI sampling parameter");
 #endif
@@ -3235,6 +3283,9 @@ int main(int argc, char **argv) try {
     {
         Runtime r(pargv[1], profile_path, vram_reserve_mib, expect_sha, inventory_out,
                   requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode);
+        require(!r.is_gemma || mode == "init" || mode == "generate" || mode == "score" ||
+                mode == "panel-generate" || mode == "gemma-mm-eval" || mode == "gemma-mm-logits" ||
+                mode == "gemma-check" || mode == "gemma-depth", "unsupported Gemma command");
         r.spec_p_min = cli_spec_p_min;
         r.coexist.enabled = cli_coexist;
         r.coexist.prefill_chunk = cli_prefill_chunk ? cli_prefill_chunk : 512;
@@ -3262,13 +3313,37 @@ int main(int argc, char **argv) try {
         if (cli_coexist && mode != "init")
             r.warmup_coexist();
 #ifdef PDX_SERVER
-        if (has_cli_sampling)
+        if (has_cli_sampling) {
+            require(cli_sampling.top_k <= r.S.vocab_size, "top-k exceeds vocabulary");
             r.configure_sampler(cli_sampling);
+        }
         if (mode == "penalty-suite")
             penalty_suite(r, pargc, pargv);
         else
 #endif
         if (mode == "init") {
+        } else if (mode == "gemma-check" || mode == "gemma-depth") {
+            require(r.is_gemma && pargc == 4, "Gemma diagnostic requires PANEL");
+            auto rows = panel(pargv[3], r.S.vocab_size);
+            if (mode == "gemma-check")
+                gemma_check(r, rows);
+            else
+                gemma_depth(r, rows);
+        } else if (mode == "gemma-mm-logits") {
+            require(r.is_gemma && r.mm.active() && pargc == 5, "gemma-mm-logits MANIFEST OUTDIR requires --vision");
+            pdx::gemma_mm::logits(r.mm, pargv[3], pargv[4],
+                [&](const Tokens &tokens, int first, int n, const float *soft, bool vision, float *dst) {
+                    r.reset();
+                    fill(r, tokens, first, false);
+                    r.gemma_pref(tokens.data() + first, n, first, soft, vision);
+                    gemma_append(r, tokens, int(tokens.size()));
+                    r.gemma_head(r.last(), 1);
+                    CU(pdx::backend::memcpy_d2h_async(dst, r.logit_buffer(), size_t(pdx::gemma::vocab) * 4, r.stream));
+                    CU(pdx::backend::stream_sync(r.stream));
+                });
+        } else if (mode == "gemma-mm-eval") {
+            require(r.is_gemma && r.mm.active() && pargc == 5, "gemma-mm-eval MANIFEST OUTDIR requires --vision");
+            pdx::gemma_mm::evaluate(r.mm, pargv[3], pargv[4]);
         } else if (mode == "vision-eval") {
             run_vision_eval(r, pargc, pargv);
         } else if (mode == "score") {
@@ -3424,6 +3499,10 @@ int main(int argc, char **argv) try {
         } else
             throw std::runtime_error("unknown command");
         check_stop();
+        if (r.is_gemma) {
+            r.gemma_canaries(false);
+            std::cerr << "Gemma fences intact\n";
+        }
         if (r.use_replay)
             r.finish_dispatch();
     } catch (const std::exception &e) {

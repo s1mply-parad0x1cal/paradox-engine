@@ -1,0 +1,69 @@
+{
+  "mode": "score",
+  "device": "ROCm0",
+  "ctx": 2048,
+  "batch": 512,
+  "kv": "q8_0",
+  "flash_attn": true,
+  "offloaded_layers": 49,
+  "input_embedding_policy": "llama.cpp default CPU lookup",
+  "vocab": 262144,
+  "positions": 16384,
+  "mean_kl": 0.06956292675428162,
+  "top1_flips": 973,
+  "high_confidence_total": 12519,
+  "high_confidence_flips": 92,
+  "high_confidence_flip_pct": 0.7348829778736321,
+  "elapsed_s": 43.708360851996986,
+  "arch": "gfx1030",
+  "model_repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+  "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+  "model_filename": "gemma-4-12b-it-qat-q4_0.gguf",
+  "model_sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+  "peak_process_vram_bytes": 8085495808,
+  "free_pascal_mib_before": 8100,
+  "peak_process_gtt_bytes": 11612160,
+  "llama_cpp": "09f5f6d6e1efb2f63ffedbcd915f3936a90117d1",
+  "binary_sha256": "c1139f79a700c181f8d0c9fff43948fe18564492195a1336525072e69853d9c1",
+  "libraries": {
+    "libllama": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+    "libggml": "ae56f4be4c81ef1f8307ec2234c8461359890e0c3fd45330a98426bff687ae83",
+    "libggml-base": "5951bb0ffb0169344bcfc510bf96b53f7d2d4bd9f7c955299d5b4386b54ba8d5",
+    "libggml-cpu": "79d6efef2dbb14a7ed2946d3e51b49f4f443a23b2ae04895274fc3ae1ad7f403",
+    "libggml-hip": "bbeeea4894ff9e9b44528ae0d2d523536f8ac22d6322636b67e4342c37f95121"
+  },
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "launch": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 50.0,
+      "core_mhz": 14.0,
+      "mem_mhz": 1000.0,
+      "power_w": 34.0,
+      "busy_pct": 1,
+      "free_mib": 14053.30078125
+    },
+    "rss_anon_peak_kib": 561856,
+    "soft_pauses": 46,
+    "soft_pause_s": 11.84455416801211,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 97.0,
+    "board_min_free_mib": 6239.3984375,
+    "samples": 904,
+    "exit_traffic": []
+  },
+  "teacher_sha256": "de3807cc720d6777a4d1480ad604d65cbd4ea7c10f99cf3401f9b55b5fa072bb",
+  "schema": 1,
+  "status": "PASS"
+}

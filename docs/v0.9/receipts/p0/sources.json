@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "inputs": {
+    "trunk": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "filename": "model.safetensors",
+      "sha256": "5a84cb313260ac447237b890387116dfa8682e49a6b44bc585ae8353abbff18d",
+      "bytes": 23919549408,
+      "header_sha256": "d8b49f990225888acc5734bd55e2c269404d24b5a7dc2d3122be4f75500d8fb4"
+    },
+    "assistant": {
+      "repo": "google/gemma-4-12B-it-assistant",
+      "revision": "3b0b0a4a3b31b5556516329227fb55f275c23c9f",
+      "filename": "model.safetensors",
+      "sha256": "3279c173daddd7186e79d652ad94022415736d3a1370625696c898429b06d6df",
+      "bytes": 845719296,
+      "header_sha256": "d0f1537ec1254122003a892254cefcf44c538f2cc42ba612b5791f4c6c5fdcb4"
+    },
+    "unsloth": {
+      "repo": "unsloth/gemma-4-12b-it-GGUF",
+      "revision": "fc034cfff751157913579611efad8462ac1be606",
+      "filename": "gemma-4-12b-it-Q4_K_M.gguf",
+      "sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42",
+      "bytes": 7121861440
+    },
+    "bartowski": {
+      "repo": "bartowski/gemma-4-12B-it-GGUF",
+      "revision": "2ae7d41be21ca62de00a2d320ee9cec50daa3aa6",
+      "filename": "gemma-4-12B-it-IQ3_M.gguf",
+      "sha256": "def80efba2f976bb0c9709f06845b237ba3092bf4d68d5b47fd84b4ef23f4439",
+      "bytes": 5969922528
+    },
+    "google": {
+      "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+      "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+      "filename": "gemma-4-12b-it-qat-q4_0.gguf",
+      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+      "bytes": 6975879296
+    }
+  }
+}

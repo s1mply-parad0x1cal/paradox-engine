@@ -1,0 +1,412 @@
+{
+  "status": "COMPLETE",
+  "parent": "612ae211c31b4d48580523ddec1ba4eca8c4e02c69bd6cff8bb92d8630af41d2",
+  "teacher": "de3807cc720d6777a4d1480ad604d65cbd4ea7c10f99cf3401f9b55b5fa072bb",
+  "panel": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "data_policy": "P1R-1 diagnostic only. Forbidden for selecting layers, training or hyperparameters.",
+  "implementation_sha256": "610c7a947da42fad11d7595a39cbf5da997109f9fb88f373f4337dc98133ea73",
+  "controls": "BF16 reproduces upstream casts. FP32 is the runtime math floor. kv16 casts FP32 K and V to BF16 for W and A references.",
+  "mechanism": "One switch per arm. Trunk norms from upstream, final P1 packed weights for W. Combined includes retained Stage 4B norms.",
+  "combined": {
+    "mean_kl": 0.034058564807359804,
+    "positions": 16384,
+    "top1_flips": 642,
+    "high_confidence_total": 12519,
+    "high_confidence_flips": 36,
+    "by_domain": {
+      "prose": {
+        "mean_kl": 0.057781716490427716,
+        "positions": 4096,
+        "top1_flips": 282,
+        "high_confidence_total": 2356,
+        "high_confidence_flips": 13
+      },
+      "code": {
+        "mean_kl": 0.05570680876723409,
+        "positions": 4096,
+        "top1_flips": 256,
+        "high_confidence_total": 3018,
+        "high_confidence_flips": 15
+      },
+      "tools": {
+        "mean_kl": 0.009602336623434753,
+        "positions": 4096,
+        "top1_flips": 39,
+        "high_confidence_total": 3616,
+        "high_confidence_flips": 6
+      },
+      "reasoning": {
+        "mean_kl": 0.013143397348342701,
+        "positions": 4096,
+        "top1_flips": 65,
+        "high_confidence_total": 3529,
+        "high_confidence_flips": 2
+      }
+    }
+  },
+  "cases": {
+    "bf16": {
+      "mode": "bf16",
+      "positions": 16384,
+      "top1_flips": 0,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 0,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 0,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 0,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 0,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0
+        }
+      },
+      "numeric_logit_differences": 0
+    },
+    "weights": {
+      "mode": "weights",
+      "positions": 16384,
+      "top1_flips": 618,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 32,
+      "mean_kl": 0.032664727684332734,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 270,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 11,
+          "mean_kl": 0.056251773839938825
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 242,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 14,
+          "mean_kl": 0.05257521006165446
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 41,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 5,
+          "mean_kl": 0.01001041898990849
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 65,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 2,
+          "mean_kl": 0.011821507845829101
+        }
+      },
+      "numeric_logit_differences": 4294965872
+    },
+    "activation": {
+      "mode": "activation",
+      "positions": 16384,
+      "top1_flips": 127,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0012437845234859856,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 61,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.002517215107404345
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 31,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0013753554906828296
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 12,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0005136393050793195
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 23,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0005689281907774438
+        }
+      },
+      "numeric_logit_differences": 4294959872,
+      "down_q8": {
+        "width": 15360,
+        "relative_rms": 0.00192868771073759,
+        "max_peak_over_rms": 2212.07271121074,
+        "median_peak_over_rms": 755.0296944149177
+      }
+    },
+    "down_only": {
+      "mode": "down_only",
+      "positions": 16384,
+      "top1_flips": 120,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0009541244359444349,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 62,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0018939931216094205
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 32,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.00109275475590001
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 13,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0003745005223290317
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 13,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0004552493439392828
+        }
+      },
+      "numeric_logit_differences": 4294957694,
+      "down_q8": {
+        "width": 15360,
+        "relative_rms": 0.001928777653231114,
+        "max_peak_over_rms": 2210.09779834831,
+        "median_peak_over_rms": 755.8286478756286
+      }
+    },
+    "kv": {
+      "mode": "kv",
+      "positions": 16384,
+      "top1_flips": 122,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0015676930131154417,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 64,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0028083375132634337
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 33,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0023635898676186463
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 9,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0004817008043508165
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 16,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0006171438672288618
+        }
+      },
+      "numeric_logit_differences": 4294959462
+    },
+    "global_kv": {
+      "mode": "global_kv",
+      "positions": 16384,
+      "top1_flips": 116,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0009391988956217289,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 59,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0018443948508800217
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 32,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0010810851167231486
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 12,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.00037214523024713575
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 13,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.00045917038463661125
+        }
+      },
+      "numeric_logit_differences": 4294958065
+    },
+    "sliding_kv": {
+      "mode": "sliding_kv",
+      "positions": 16384,
+      "top1_flips": 118,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0015913032008592373,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 60,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.002789265750078752
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 32,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.002485373705113397
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 10,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0005040373933261188
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 16,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0005865359549186851
+        }
+      },
+      "numeric_logit_differences": 4294959212
+    },
+    "fp32": {
+      "mode": "fp32",
+      "positions": 16384,
+      "top1_flips": 106,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.0008896628066087634,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 58,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0017344824706701939
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 28,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0009994210887661178
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 9,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0003790203291024884
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 11,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.000445727337896255
+        }
+      },
+      "numeric_logit_differences": 4294957278
+    },
+    "kv16": {
+      "mode": "kv16",
+      "positions": 16384,
+      "top1_flips": 107,
+      "high_confidence_total": 12519,
+      "high_confidence_flips": 0,
+      "mean_kl": 0.000905807489712999,
+      "by_domain": {
+        "prose": {
+          "positions": 4096,
+          "top1_flips": 56,
+          "high_confidence_total": 2356,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0017689065256593316
+        },
+        "code": {
+          "positions": 4096,
+          "top1_flips": 27,
+          "high_confidence_total": 3018,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.0010009071425965891
+        },
+        "tools": {
+          "positions": 4096,
+          "top1_flips": 11,
+          "high_confidence_total": 3616,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.00039342681472713195
+        },
+        "reasoning": {
+          "positions": 4096,
+          "top1_flips": 13,
+          "high_confidence_total": 3529,
+          "high_confidence_flips": 0,
+          "mean_kl": 0.000459989475868947
+        }
+      },
+      "numeric_logit_differences": 4294957567
+    }
+  }
+}

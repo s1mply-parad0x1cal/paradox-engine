@@ -25,10 +25,11 @@ fn sanitize_inherited_fds() {
 
 fn usage() {
     eprintln!(
-        "paradox-ui v0.8.0 — Zero-VRAM Native Wayland Aperture HUD & Bistable Workbench\n\
+        "paradox-ui v{} — Zero-VRAM Native Wayland Aperture HUD & Bistable Workbench\n\
          Usage:\n\
            paradox-ui [--hud | --client | --both] [--anchor top|bottom] [--runtime-dir DIR]\n\
-           paradox-ui ctl <ping|toggle-hud|toggle-client|invert|abort|quit> [--runtime-dir DIR]"
+           paradox-ui ctl <ping|toggle-hud|toggle-client|invert|abort|quit> [--runtime-dir DIR]",
+        env!("CARGO_PKG_VERSION")
     );
 }
 
@@ -40,7 +41,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if args.iter().any(|a| a == "-V" || a == "--version") {
-        println!("paradox-ui 0.8.0");
+        println!("paradox-ui {}", env!("CARGO_PKG_VERSION"));
         return ExitCode::SUCCESS;
     }
 

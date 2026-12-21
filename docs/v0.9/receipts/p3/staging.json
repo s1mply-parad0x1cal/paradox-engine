@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "repo": "s1mply-parad0x1cal/Gemma-4-12B-IT-IDP-PDX",
+  "revision": "f07055588e99585c0a54a3e7cfcb8e9de968c4da",
+  "private_at_staging": true,
+  "commits": 1,
+  "sha256sums_sha256": "8da423896ee97777b3226f90378fc8ea880f20271c46943a03aa5fd596c65fb7",
+  "matched": 11
+}

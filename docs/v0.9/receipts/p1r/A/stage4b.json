@@ -1,0 +1,152 @@
+{
+  "stage4a_sha256": "bd6c51c01c014bbf8b34aaf42f09a4f1bc3b78664b723f736e7c95899fb45076",
+  "stage4b_sha256": "893b56b105106e387e0cae7a924536cd81cc0bea091165332004d945558884cd",
+  "trials": [
+    {
+      "start": 42,
+      "end": 47,
+      "initial": 0.04927220873651095,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.048925369963399135
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.07406491014990024
+        }
+      ],
+      "kept": 0.00075,
+      "persisted": 0.048925369963399135
+    },
+    {
+      "start": 36,
+      "end": 41,
+      "initial": 0.048925369963399135,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.05094410839956254
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.06391640756919514
+        }
+      ],
+      "kept": 0.0,
+      "persisted": 0.048925369963399135
+    },
+    {
+      "start": 30,
+      "end": 35,
+      "initial": 0.048925369963399135,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.05209318490233272
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.06051382716395892
+        }
+      ],
+      "kept": 0.0,
+      "persisted": 0.048925369963399135
+    },
+    {
+      "start": 24,
+      "end": 29,
+      "initial": 0.048925369963399135,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.048311797523638234
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.059922915999777615
+        }
+      ],
+      "kept": 0.00075,
+      "persisted": 0.048311797523638234
+    },
+    {
+      "start": 18,
+      "end": 23,
+      "initial": 0.048311797523638234,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.05072939189267345
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.05388402956305072
+        }
+      ],
+      "kept": 0.0,
+      "persisted": 0.048311797523638234
+    },
+    {
+      "start": 12,
+      "end": 17,
+      "initial": 0.048311797523638234,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.04979866050416604
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.05673348210984841
+        }
+      ],
+      "kept": 0.0,
+      "persisted": 0.048311797523638234
+    },
+    {
+      "start": 6,
+      "end": 11,
+      "initial": 0.048311797523638234,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.051683333978871815
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.058571095374645665
+        }
+      ],
+      "kept": 0.0,
+      "persisted": 0.048311797523638234
+    },
+    {
+      "start": 0,
+      "end": 5,
+      "initial": 0.048311797523638234,
+      "history": [
+        {
+          "step": 0.00075,
+          "val_kl": 0.04871379984251689
+        },
+        {
+          "step": 0.002,
+          "val_kl": 0.05072129545442294
+        }
+      ],
+      "kept": 0.0,
+      "persisted": 0.048311797523638234
+    }
+  ],
+  "train": 64,
+  "validation": 16,
+  "validation_positions": 1536,
+  "train_positions": 6144,
+  "gradient_replay_exact": 3072,
+  "holdout_replay_exact": 768,
+  "objective": "Full vocabulary forward KL. Equal domain weights. One gradient at pure anchors with FP16 scale ratio clamped to [0.8,1.25] and BF16 norm step x0.25. Validation guard operates on each complete six-layer group in reverse order.",
+  "pure_val_kl": 0.04927220873651095,
+  "final_val_kl": 0.048311797523638234,
+  "boundary_sha256": "b109179f695611eede6578fc48b5281b03440e286c352fbe3447dcd6a7a68ed8"
+}

@@ -1,0 +1,218 @@
+{
+  "mode": "bench",
+  "device": "ROCm0",
+  "ctx": 2048,
+  "batch": 512,
+  "kv": "q8_0",
+  "flash_attn": true,
+  "offloaded_layers": 49,
+  "input_embedding_policy": "llama.cpp default CPU lookup",
+  "vocab": 262144,
+  "prompt_row": 16,
+  "windows": [
+    {
+      "repeat": 0,
+      "kind": "pp512",
+      "start_s": 56089.177671565,
+      "end_s": 56089.622653234,
+      "tokens": 512,
+      "tok_s": 1150.6091950869027,
+      "energy": {
+        "samples": 9,
+        "wall_s": 0.4449816690030275,
+        "max_gap_s": 0.0511,
+        "amd_j": 117.61336157726328,
+        "start_c": 62.0,
+        "peak_c": 81.0,
+        "core_mhz": 2392.671806110688,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 7902277632,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 11612160,
+        "gtt_span_bytes": 0,
+        "board_j": 117.61336157726328
+      },
+      "j_per_token": 0.22971359683059234
+    },
+    {
+      "repeat": 0,
+      "kind": "tg128",
+      "start_s": 56089.622653234,
+      "end_s": 56092.340121041,
+      "tokens": 128,
+      "tok_s": 47.10267391954289,
+      "energy": {
+        "samples": 53,
+        "wall_s": 2.717467807000503,
+        "max_gap_s": 0.0514,
+        "amd_j": 559.7742837755395,
+        "start_c": 71.0,
+        "peak_c": 71.0,
+        "core_mhz": 2375.2030500297506,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 7902277632,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 11612160,
+        "gtt_span_bytes": 0,
+        "board_j": 559.7742837755395
+      },
+      "j_per_token": 4.3732365919964025
+    },
+    {
+      "repeat": 1,
+      "kind": "pp512",
+      "start_s": 56092.340941888,
+      "end_s": 56092.786626805,
+      "tokens": 512,
+      "tok_s": 1148.7936442726566,
+      "energy": {
+        "samples": 9,
+        "wall_s": 0.4456849170019268,
+        "max_gap_s": 0.0511,
+        "amd_j": 118.49071745216861,
+        "start_c": 63.0,
+        "peak_c": 82.0,
+        "core_mhz": 2391.2920493475062,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 7902277632,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 11612160,
+        "gtt_span_bytes": 0,
+        "board_j": 118.49071745216861
+      },
+      "j_per_token": 0.23142718252376682
+    },
+    {
+      "repeat": 1,
+      "kind": "tg128",
+      "start_s": 56092.786626805,
+      "end_s": 56095.501757423,
+      "tokens": 128,
+      "tok_s": 47.143219980401945,
+      "energy": {
+        "samples": 53,
+        "wall_s": 2.7151306180021493,
+        "max_gap_s": 0.0513,
+        "amd_j": 561.389892589581,
+        "start_c": 72.0,
+        "peak_c": 72.0,
+        "core_mhz": 2397.3501705005265,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 7902277632,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 11612160,
+        "gtt_span_bytes": 0,
+        "board_j": 561.389892589581
+      },
+      "j_per_token": 4.3858585358561015
+    },
+    {
+      "repeat": 2,
+      "kind": "pp512",
+      "start_s": 56095.502730642,
+      "end_s": 56095.948945875,
+      "tokens": 512,
+      "tok_s": 1147.4283308436536,
+      "energy": {
+        "samples": 9,
+        "wall_s": 0.44621523300156696,
+        "max_gap_s": 0.0512,
+        "amd_j": 118.87381642102628,
+        "start_c": 64.0,
+        "peak_c": 84.0,
+        "core_mhz": 2391.191282272373,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 7902277632,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 11612160,
+        "gtt_span_bytes": 0,
+        "board_j": 118.87381642102628
+      },
+      "j_per_token": 0.23217542269731695
+    },
+    {
+      "repeat": 2,
+      "kind": "tg128",
+      "start_s": 56095.948945875,
+      "end_s": 56098.667899028,
+      "tokens": 128,
+      "tok_s": 47.07694204257031,
+      "energy": {
+        "samples": 53,
+        "wall_s": 2.7189531529948,
+        "max_gap_s": 0.0513,
+        "amd_j": 563.334737688725,
+        "start_c": 73.0,
+        "peak_c": 73.0,
+        "core_mhz": 2384.662306179372,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 7902277632,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 11612160,
+        "gtt_span_bytes": 0,
+        "board_j": 563.334737688725
+      },
+      "j_per_token": 4.401052638193164
+    }
+  ],
+  "arch": "gfx1030",
+  "model_repo": "unsloth/gemma-4-12b-it-GGUF",
+  "revision": "fc034cfff751157913579611efad8462ac1be606",
+  "model_filename": "gemma-4-12b-it-Q4_K_M.gguf",
+  "model_sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42",
+  "peak_process_vram_bytes": 7902277632,
+  "free_pascal_mib_before": 8100,
+  "peak_process_gtt_bytes": 11612160,
+  "llama_cpp": "09f5f6d6e1efb2f63ffedbcd915f3936a90117d1",
+  "binary_sha256": "c1139f79a700c181f8d0c9fff43948fe18564492195a1336525072e69853d9c1",
+  "libraries": {
+    "libllama": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+    "libggml": "ae56f4be4c81ef1f8307ec2234c8461359890e0c3fd45330a98426bff687ae83",
+    "libggml-base": "5951bb0ffb0169344bcfc510bf96b53f7d2d4bd9f7c955299d5b4386b54ba8d5",
+    "libggml-cpu": "79d6efef2dbb14a7ed2946d3e51b49f4f443a23b2ae04895274fc3ae1ad7f403",
+    "libggml-hip": "bbeeea4894ff9e9b44528ae0d2d523536f8ac22d6322636b67e4342c37f95121"
+  },
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "launch": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 38.0,
+      "core_mhz": 71.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 12,
+      "free_mib": 14054.4921875
+    },
+    "rss_anon_peak_kib": 319208,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 84.0,
+    "board_min_free_mib": 6370.62890625,
+    "samples": 249,
+    "exit_traffic": []
+  },
+  "medians": {
+    "pp512": {
+      "tok_s": 1148.7936442726566,
+      "j_per_token": 0.23142718252376682
+    },
+    "tg128": {
+      "tok_s": 47.10267391954289,
+      "j_per_token": 4.3858585358561015
+    }
+  },
+  "schema": 1,
+  "status": "PASS"
+}

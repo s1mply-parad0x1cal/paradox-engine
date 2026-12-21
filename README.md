@@ -1,8 +1,16 @@
-# Paradox Engine (`paradox-inference v0.8.2`)
+# Paradox Engine (`paradox-inference v0.9.0`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
-Paradox Engine serves Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
+Paradox Engine serves Gemma 4 12B IT, Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
+
+## New in v0.9.0
+
+**Gemma 4 12B IT** accepts text, images and speech in one request. The decoder and its four-layer assistant share a 262,144-token context. On a 16 GiB RX 6900 XT the two static arenas together use just under 10 GiB. The [native evaluation](docs/v0.9/p2-results.md) measured 0.022065 nats mean KL against BF16. Greedy decoding with and without four speculative drafts produced identical results across 40,960 tokens.
+
+At 32K, four drafts improved throughput from 18.14 to 59.75 tokens/s on the paced 64-token test. At 256K, ordinary greedy decoding was faster at 13.48 versus 10.12 tokens/s. These are single samples on repeated inputs. See the [depth measurements](docs/v0.9/p2-results.md#populated-context-and-energy) before choosing a draft length.
+
+The Workbench and HUD show the requested visual budget and audio duration. Disconnected streams now leave a terminal receipt. Probe 0.2.8 adds a synthetic Gemma image and audio check.
 
 ## New in v0.8.2
 
@@ -95,7 +103,7 @@ The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fix
 
 ## Source and release packages
 
-Build v0.8.2 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.9.0 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 
@@ -124,7 +132,7 @@ Download the [pinned encoder](https://huggingface.co/s1mply-parad0x1cal/Embeddin
 hf download s1mply-parad0x1cal/EmbeddingGemma-2-270M-IDP-PDX \
   --revision 8cf9de60e0b9ea06ced1496ff3aa9de70c14e6ef --local-dir models/eg2
 (cd models/eg2 && sha256sum --strict -c SHA256SUMS)
-./build/v0.8/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.9/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --profile profiles/sm_61.json --model models/eg2/EmbeddingGemma-2-270M-idp-v2-v0.7.pdx \
   --tokenizer models/eg2/tokenizer.json
 ```
@@ -140,34 +148,44 @@ The [model card](docs/v0.7/embeddinggemma2/bundle/README.md) covers document ind
 
 ## Decoder verification and serving
 
-Verify downloaded `.pdx v2` and optional `.pdxv v1` artifacts, check hardware compatibility with `paradox-probe` (`v0.2.7`), and launch the OpenAI-compatible `--serve --coexist` server:
+For [Gemma 4](docs/v0.9/hf-bundle/README.md), use inline `image_url` data URLs and `input_audio` with base64 WAV (16 kHz mono PCM16 or float32). External image URLs are rejected. The server places images before text and audio after it. The default visual budget is 280 tokens, or 1120 with high detail. You can set `visual_token_budget` to 70, 140, 280, 560 or 1120. Select `reasoning_effort` to receive separate `reasoning_content`. Sampling defaults to temperature 1, top-p 0.95 and top-k 64. Use temperature 0 for greedy decoding.
+
+
+Verify downloaded `.pdx v2` and optional `.pdxv v1` artifacts, check hardware compatibility with `paradox-probe` (`v0.2.8`), and launch the OpenAI-compatible `--serve --coexist` server:
 
 ```sh
 ./tools/paradox-probe --version
 ./tools/paradox-probe --device auto --with-vision --models-dir ./models --stages stage0_inventory,stage3_operators,stage4_qualify
 
+# Gemma 4 on the RX 6900 XT. Use the matching tokenizer and sidecar.
+./build/v0.9/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+  --ctx-size 262144 --spec-k 4 --profile ./profiles/gfx1030.json \
+  --model ./models/Gemma-4-12B-it-idp-v2-v0.9.pdx \
+  --vision ./models/Gemma-4-12B-it-vision-v0.9.pdxv \
+  --tokenizer ./models/tokenizer.json
+
 # 4 GB+ GPU (or 24/7 resident GTX 1070 FE compaction tier, 64K ctx, optimal --spec-k 4):
-./build/v0.8/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.9/cuda-sm_61/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --spec-k 4 --profile ./profiles/sm_61.json \
   --model ./models/Qwen3.5-2B-idp-v2-v0.6.pdx \
   --tokenizer ./models/tokenizer.json
 
 # 16 GiB GPU Muse-Glimmer-30B + PE_VIT co-resident (13.70 GiB) or cross-GPU --vision-device offload:
-./build/v0.8/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.9/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --spec-k 4 --profile ./profiles/gfx1030.json \
   --model ./models/Muse-Glimmer-30B-idp-v2-v0.8.pdx \
   --vision ./models/Muse-Glimmer-30B-vision-v0.8.pdxv \
   --tokenizer ./models/tokenizer.json
 
 # 16 GiB GPU + >= 18.5 GiB free RAM (default host Q6 .pdxe):
-./build/v0.8/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.9/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./models/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./models/Qwen4-35B-A3B-engram-q6-v0.5.pdxe \
   --tokenizer ./models/tokenizer.json
 
 # Low-RAM / WSL2 (Q4 .pdxe + --pdxe-demand-paged) OR >= 24 GiB VRAM GPU (--pdxe-mode auto / --pdxe-vram):
-./build/v0.8/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
+./build/v0.9/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
   --ctx-size 65536 --profile ./profiles/gfx1030.json \
   --model ./models/Qwen4-35B-A3B-idp-v2-v0.5.pdx \
   --pdxe ./models/Qwen4-35B-A3B-engram-q4-v0.5.3.pdxe --pdxe-mode auto \
@@ -178,6 +196,7 @@ Verify downloaded `.pdx v2` and optional `.pdxv v1` artifacts, check hardware co
 
 ### Base Models & Ecosystem Tooling
 
+* **Google:** [Gemma 4 12B IT](https://huggingface.co/google/gemma-4-12B-it) and its [speculative assistant](https://huggingface.co/google/gemma-4-12B-it-assistant).
 * **Meta (`Muse-Glimmer-30B`):** Upstream [`Muse-Glimmer-30B`](https://huggingface.co/meta-models/Muse-Glimmer-30B) and [`Muse-Glimmer-30B-assistant`](https://huggingface.co/meta-models/Muse-Glimmer-30B-assistant) (`PE_VIT` vision tower, `MTP_DFLASH_16` block-diffusion drafter, and `ATEM` chat/tool-call template).
 
 * **Google** provided the [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) base checkpoint, tokenizer and task configuration. See the [encoder notice](docs/v0.7/embeddinggemma2/bundle/NOTICE).

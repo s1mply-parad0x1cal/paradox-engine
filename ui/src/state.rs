@@ -75,6 +75,33 @@ pub struct BeaconInfo {
     pub spec_k: u32,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, Default, PartialEq)]
+#[serde(default)]
+pub struct TurnMedia {
+    pub visual_token_budget: u32,
+    pub audio_frames: u32,
+    pub audio_ms: f64,
+    pub audio_embed_ms: f64,
+}
+
+impl TurnMedia {
+    fn from_event(v: &serde_json::Value) -> Self {
+        Self::deserialize(v).unwrap_or_default()
+    }
+
+    pub fn summary(&self, visual_tokens: u32) -> Option<String> {
+        let vision = self.visual_token_budget;
+        let frames = self.audio_frames;
+        let ms = self.audio_ms;
+        match (vision > 0, frames > 0) {
+            (true, true) => Some(format!("Vision {visual_tokens}/{vision}  ·  Audio {frames} fr  {ms:.1} ms")),
+            (true, false) => Some(format!("Vision {visual_tokens}/{vision} tokens")),
+            (false, true) => Some(format!("Audio {frames} frames  ·  {ms:.1} ms")),
+            (false, false) => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct TurnReceipt {
     pub turn_id: u64,
@@ -123,6 +150,8 @@ pub struct TurnReceipt {
     pub pdxe_h2d_bytes: u64,
     #[serde(default)]
     pub visual_tokens: u32,
+    #[serde(flatten)]
+    pub media: TurnMedia,
     #[serde(default)]
     pub images_encoded: u32,
     #[serde(default)]
@@ -232,6 +261,7 @@ pub struct ActiveTurn {
     pub pdxe_h2d_total: u64,
     pub spec_k: u32,
     pub visual_tokens: u32,
+    pub media: TurnMedia,
     pub reasoning_effort: String,
 }
 
@@ -378,6 +408,8 @@ impl InstanceState {
                     in_prefill: true,
                     thinking,
                     spec_k: sk,
+                    visual_tokens: v.get("visual_tokens").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
+                    media: TurnMedia::from_event(&v),
                     ..ActiveTurn::default()
                 });
                 true
@@ -475,6 +507,7 @@ impl InstanceState {
                     prefix_reuse_pct: v.get("prefix_reuse_pct").and_then(|x| x.as_f64()).unwrap_or(0.0),
                     pdxe_h2d_bytes: v.get("pdxe_h2d_bytes").and_then(|x| x.as_u64()).unwrap_or(0),
                     visual_tokens: v.get("visual_tokens").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
+                    media: TurnMedia::from_event(&v),
                     images_encoded: v.get("images_encoded").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
                     images_cached: v.get("images_cached").and_then(|x| x.as_u64()).unwrap_or(0) as u32,
                     vit_ms: v.get("vit_ms").and_then(|x| x.as_f64()).unwrap_or(0.0),

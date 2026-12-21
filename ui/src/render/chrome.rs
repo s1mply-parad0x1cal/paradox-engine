@@ -92,6 +92,11 @@ impl Renderer {
                 String::new()
             };
             let power = if inst.busy && inst.power_w > 0. { format!("{:.1} W", inst.power_w) } else { String::new() };
+            let media = match &inst.active_turn {
+                Some(t) => t.media.summary(t.visual_tokens),
+                None => inst.turns.last().and_then(|t| t.media.summary(t.visual_tokens)),
+            };
+            let media_w = if media.is_some() && slot >= 1220 { 380 } else { 0 };
             // Keep the readout near the middle of an ultrawide monitor.
             let width = if slot > 850 {
                 812
@@ -106,7 +111,7 @@ impl Renderer {
             } else {
                 slot - 12
             };
-            let x = start + (slot - width) / 2;
+            let x = start + (slot - width - media_w) / 2;
             let name_w = if slot > 350 { 140 } else { (width - 90).max(54) };
             self.label(pm, area(x, 0, name_w, h), &model, 13., Strong, BONE_RGBA, -1);
             let mut at = x + name_w;
@@ -134,6 +139,13 @@ impl Renderer {
             if slot > 350 {
                 self.label(pm, area(at, 0, 95, h), &rate, 13., Mono, BONE_RGBA, -1);
                 at += 100;
+            }
+            if let Some(summary) = media.as_deref().filter(|_| slot > 850) {
+                let left = if media_w > 0 { x + width + 14 } else { at };
+                self.label(pm, area(left, 0, start + slot - left - 6, h), summary, 11., Mono, CYAN_RGBA, -1);
+                if media_w == 0 {
+                    continue;
+                }
             }
             if slot > 505 {
                 self.label(pm, area(at, 0, 75, h), &power, 12., Mono, BODY, -1);

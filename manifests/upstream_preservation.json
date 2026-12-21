@@ -124,8 +124,18 @@
       "hf_revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
       "license": "apache-2.0",
       "apache_2_0": true,
-      "role": "preservation",
-      "family": "gemma4"
+      "role": "v0.9_target",
+      "family": "gemma4",
+      "drafter_repo": "google/gemma-4-12B-it-assistant"
+    },
+    {
+      "model_id": "gemma-4-12B-it-assistant",
+      "repo": "google/gemma-4-12B-it-assistant",
+      "hf_revision": "3b0b0a4a3b31b5556516329227fb55f275c23c9f",
+      "license": "apache-2.0",
+      "apache_2_0": true,
+      "role": "drafter",
+      "family": "gemma4_mtp"
     },
     {
       "model_id": "gemma-4-26B-A4B-it",

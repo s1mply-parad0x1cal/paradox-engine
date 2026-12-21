@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "checks": {
+    "min_cosine": true,
+    "incremental_mean_kl": true,
+    "mean_kl": false,
+    "high_confidence_flip_pct": true
+  },
+  "limits": {
+    "mean_kl": 0.025,
+    "high_confidence_flip_pct": 0.35,
+    "min_cosine": 0.9999,
+    "incremental_mean_kl": 0.01
+  },
+  "fixtures": {
+    "wide-70": {
+      "modality": "vision",
+      "soft_tokens": 66,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999998,
+      "max_abs": 0.0,
+      "input_sha256": "6c27532937cf6f30d31b9ebe5b4dec3399cd7168b6d4584184766a4b84cb54f3",
+      "reference_sha256": "e21e9fafdec621ad4a548455471998b93094b563622b11fbd1eb853c2e5989f7",
+      "embedding_sha256": "e21e9fafdec621ad4a548455471998b93094b563622b11fbd1eb853c2e5989f7",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.014455012636553653,
+      "teacher_vs_pdxv_kl": 0.014455012636553653,
+      "teacher_kl_difference": 0.0
+    },
+    "wide-140": {
+      "modality": "vision",
+      "soft_tokens": 120,
+      "cosine": 0.9999999999999999,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999998,
+      "max_abs": 0.0,
+      "input_sha256": "6fc5f4c427efb14da94ee794d85fabbc096d5d485f6dce03f3ecb080d8481260",
+      "reference_sha256": "89822170abcb76faffcbbb654142a04c75fd3b97c50b70623f2cc5c65e7d949e",
+      "embedding_sha256": "89822170abcb76faffcbbb654142a04c75fd3b97c50b70623f2cc5c65e7d949e",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.023136152074444916,
+      "teacher_vs_pdxv_kl": 0.023136152074444916,
+      "teacher_kl_difference": 0.0
+    },
+    "wide-280": {
+      "modality": "vision",
+      "soft_tokens": 264,
+      "cosine": 0.9999999999999998,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999998,
+      "max_abs": 0.0,
+      "input_sha256": "1c5f9e88960e252c956c7dd16b590ace35913c023452d9ab0a0a4bd752146d24",
+      "reference_sha256": "07b348f0b0e8304faf7662db3ac4d9a69cdbd8514ffaf0eff8865c53910b0c99",
+      "embedding_sha256": "07b348f0b0e8304faf7662db3ac4d9a69cdbd8514ffaf0eff8865c53910b0c99",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.06652015943336739,
+      "teacher_vs_pdxv_kl": 0.06652015943336739,
+      "teacher_kl_difference": 0.0
+    },
+    "wide-560": {
+      "modality": "vision",
+      "soft_tokens": 527,
+      "cosine": 0.9999999999999998,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999996,
+      "max_abs": 0.0,
+      "input_sha256": "5ee91841c1c56014418a9a3b9df3a8ecaf1082cdd5a91518ab35223fa2bd14c7",
+      "reference_sha256": "f2ee148c532e8ea69c46c757e1f9b7d635b095f730baf307f7a4c3aba9ba886a",
+      "embedding_sha256": "f2ee148c532e8ea69c46c757e1f9b7d635b095f730baf307f7a4c3aba9ba886a",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.021078384933928558,
+      "teacher_vs_pdxv_kl": 0.021078384933928558,
+      "teacher_kl_difference": 0.0
+    },
+    "wide-1120": {
+      "modality": "vision",
+      "soft_tokens": 1100,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999996,
+      "max_abs": 0.0,
+      "input_sha256": "ba96f189aea3d3799d5e65d7afd548427aefb745d045216e4d4dff20c412d54d",
+      "reference_sha256": "a857e0cd28fcf883c9916ecbf83d8dd58c2cbdac0b1da88ddd5c03bda60f53da",
+      "embedding_sha256": "a857e0cd28fcf883c9916ecbf83d8dd58c2cbdac0b1da88ddd5c03bda60f53da",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.06310038321714706,
+      "teacher_vs_pdxv_kl": 0.06310038321714706,
+      "teacher_kl_difference": 0.0
+    },
+    "square-70": {
+      "modality": "vision",
+      "soft_tokens": 64,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999997,
+      "max_abs": 0.0,
+      "input_sha256": "ef7298c3883cb9fb1643951ddcd4eaeff335b94c11ba1dd972ec3a22020dd5da",
+      "reference_sha256": "15c13263db8424961abe449f1368862ba0732af8d4389820c94e39a97c1fd96d",
+      "embedding_sha256": "15c13263db8424961abe449f1368862ba0732af8d4389820c94e39a97c1fd96d",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.07594370981966356,
+      "teacher_vs_pdxv_kl": 0.07594370981966356,
+      "teacher_kl_difference": 0.0
+    },
+    "square-140": {
+      "modality": "vision",
+      "soft_tokens": 121,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999997,
+      "max_abs": 0.0,
+      "input_sha256": "39831a38fee98c65fccb844dd27ce9a0edfd44f41e6b3519e74cbf031a20684b",
+      "reference_sha256": "77c0d92a35876e0d838888824a30bc333193f186da8b989d81f7e017684496bc",
+      "embedding_sha256": "77c0d92a35876e0d838888824a30bc333193f186da8b989d81f7e017684496bc",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.08275731488109281,
+      "teacher_vs_pdxv_kl": 0.08275731488109281,
+      "teacher_kl_difference": 0.0
+    },
+    "square-280": {
+      "modality": "vision",
+      "soft_tokens": 256,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999998,
+      "max_abs": 0.0,
+      "input_sha256": "31d85b33fd9a0ac87891ff6256e6b72ce8ff7668c613e4a00aa128cae626df8e",
+      "reference_sha256": "905b76adbb741a4d2f198bda8081f42101d5f9e5c5d7ed08218c7e6baf2cb97c",
+      "embedding_sha256": "905b76adbb741a4d2f198bda8081f42101d5f9e5c5d7ed08218c7e6baf2cb97c",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.06693657991678559,
+      "teacher_vs_pdxv_kl": 0.06693657991678559,
+      "teacher_kl_difference": 0.0
+    },
+    "square-560": {
+      "modality": "vision",
+      "soft_tokens": 529,
+      "cosine": 1.0000000000000002,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999997,
+      "max_abs": 0.0,
+      "input_sha256": "8082303fb3cdbe7ebe0b593d0ef401cc48c4b534320fa0c2dda291a683c3c1c5",
+      "reference_sha256": "da1c5ade326e579fe69ac4e7290628d4f82c054c3e0cf0a9233aa8d24968d6fa",
+      "embedding_sha256": "da1c5ade326e579fe69ac4e7290628d4f82c054c3e0cf0a9233aa8d24968d6fa",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.2069462849524099,
+      "teacher_vs_pdxv_kl": 0.2069462849524099,
+      "teacher_kl_difference": 0.0
+    },
+    "square-1120": {
+      "modality": "vision",
+      "soft_tokens": 1089,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999997,
+      "max_abs": 0.0,
+      "input_sha256": "aea3abe569d3d25d70a18d76ae00cce649cb807ccad851582d77f812e51326c8",
+      "reference_sha256": "56b77a88f951b6b2be1d6dc7af239b92f273530b4d82bc78f60ed8a6e4616e29",
+      "embedding_sha256": "56b77a88f951b6b2be1d6dc7af239b92f273530b4d82bc78f60ed8a6e4616e29",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.1686022146319911,
+      "teacher_vs_pdxv_kl": 0.1686022146319911,
+      "teacher_kl_difference": 0.0
+    },
+    "Front_Center": {
+      "modality": "audio",
+      "soft_tokens": 36,
+      "cosine": 0.9999999999999998,
+      "mean_token_cosine": 0.9166666666666666,
+      "min_token_cosine": 0.0,
+      "max_abs": 0.0,
+      "input_sha256": "f6e5558bc583381d2fead99fc7d7bace91fb7081b283e1073c2b02d424b543cd",
+      "reference_sha256": "795e82c40f42066d49822e8bf5d16bfd6cfdf3bea593692f1f01ff8639794078",
+      "embedding_sha256": "795e82c40f42066d49822e8bf5d16bfd6cfdf3bea593692f1f01ff8639794078",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.023796783270739356,
+      "teacher_vs_pdxv_kl": 0.023796783270739356,
+      "teacher_kl_difference": 0.0
+    },
+    "Front_Right": {
+      "modality": "audio",
+      "soft_tokens": 39,
+      "cosine": 1.0,
+      "mean_token_cosine": 1.0,
+      "min_token_cosine": 0.9999999999999998,
+      "max_abs": 0.0,
+      "input_sha256": "4781e9e471d060343407d32c6711fa0d51c722e384049052bc7c404376ee617a",
+      "reference_sha256": "1c97789f11e58db49fc7d12a33135f4cdb0d9d99d99ac5d62204949da9bb3e1b",
+      "embedding_sha256": "1c97789f11e58db49fc7d12a33135f4cdb0d9d99d99ac5d62204949da9bb3e1b",
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.012557735482500188,
+      "teacher_vs_pdxv_kl": 0.012557735482500188,
+      "teacher_kl_difference": 0.0
+    }
+  },
+  "compiler_sha256": {
+    "viterbi-hip.so": "dd5ed08c9a7ff5a1119ef88a0870a164c30e5ccec54ee19513a034225b657508",
+    "eval.so": "46560365f3fd4d895b356ac48ae482800ae47f5b2abba9dcfc1eb0ad2eb8cbfa",
+    "unpack.so": "44af692dd97f21e90b182123cb51ec4add511f84a037b98c130704442b74d9ea",
+    "q6-hip.so": "94c6c032d6dbe880f3a3ec9a1362159432abd49e0346a7fbfc51fe526146f258"
+  },
+  "driver_sha256": "d711a821fc15c6286325b82bc5d2e195442197ed0b7194a42bb7fab9577896c9",
+  "text_metric": "Dense KL(BF16 || PDX) on assistant targets t from logits[t-1], FP64 reduction.",
+  "multimodal_metric": "One final position per case. Incremental KL(reference splice || PDXV splice) through the same PDX trunk.",
+  "image_sha256": "cf681beac65162d8381f652114a7f406b73fa2d41fdeae5f3d2687c0057ffaad",
+  "pdxv_sha256": "964e180dcf8fa59e0f914aa83e3640c91ba3ed85b9c0bae3f815f334dfc7bbbf",
+  "teacher_sha256": "de3807cc720d6777a4d1480ad604d65cbd4ea7c10f99cf3401f9b55b5fa072bb",
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "min_cosine": 0.9999999999999998,
+  "multimodal": {
+    "all": {
+      "cases": 12,
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.06881922627088534,
+      "teacher_vs_pdxv_kl": 0.06881922627088534,
+      "teacher_kl_difference": 0.0
+    },
+    "vision": {
+      "cases": 10,
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.07894761964973845,
+      "teacher_vs_pdxv_kl": 0.07894761964973845,
+      "teacher_kl_difference": 0.0
+    },
+    "audio": {
+      "cases": 2,
+      "incremental_kl": 0.0,
+      "teacher_vs_reference_splice_kl": 0.01817725937661977,
+      "teacher_vs_pdxv_kl": 0.01817725937661977,
+      "teacher_kl_difference": 0.0
+    }
+  },
+  "incremental_mean_kl": 0.0,
+  "by_domain": {
+    "prose": {
+      "mean_kl": 0.06251315199668965,
+      "positions": 4096,
+      "top1_flips": 314,
+      "high_confidence_total": 2356,
+      "high_confidence_flips": 16
+    },
+    "code": {
+      "mean_kl": 0.05015370834753911,
+      "positions": 4096,
+      "top1_flips": 216,
+      "high_confidence_total": 3018,
+      "high_confidence_flips": 21
+    },
+    "tools": {
+      "mean_kl": 0.007956270964759902,
+      "positions": 4096,
+      "top1_flips": 49,
+      "high_confidence_total": 3616,
+      "high_confidence_flips": 1
+    },
+    "reasoning": {
+      "mean_kl": 0.011028046735954236,
+      "positions": 4096,
+      "top1_flips": 65,
+      "high_confidence_total": 3529,
+      "high_confidence_flips": 0
+    }
+  },
+  "positions": 16384,
+  "top1_flips": 644,
+  "high_confidence_total": 12519,
+  "high_confidence_flips": 38,
+  "mean_kl": 0.032912794511235695,
+  "high_confidence_flip_pct": 0.30353862129563064,
+  "panel_logits_sha256": "6da56a463de20d1e02261e91de6d8eed197bb06db6c428412743dcab7809bda7",
+  "panel_logits_bytes": 17179869184,
+  "panel_shape": [
+    64,
+    256,
+    262144
+  ],
+  "stretch_kl_met": false,
+  "failed_checks": [
+    "mean_kl"
+  ],
+  "exception_type": "RuntimeError",
+  "peak_allocated_bytes": 2719698944
+}

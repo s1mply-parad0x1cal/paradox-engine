@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "job": "sensitivity",
+  "args": [
+    "pilot"
+  ],
+  "compiler_sha256": {
+    "viterbi-hip.so": "dd5ed08c9a7ff5a1119ef88a0870a164c30e5ccec54ee19513a034225b657508",
+    "eval.so": "46560365f3fd4d895b356ac48ae482800ae47f5b2abba9dcfc1eb0ad2eb8cbfa",
+    "unpack.so": "44af692dd97f21e90b182123cb51ec4add511f84a037b98c130704442b74d9ea",
+    "q6-hip.so": "94c6c032d6dbe880f3a3ec9a1362159432abd49e0346a7fbfc51fe526146f258"
+  },
+  "flags": [
+    "--offload-arch=gfx1030",
+    "-mno-wavefrontsize64",
+    "-D__AMDGCN_WAVEFRONT_SIZE=32",
+    "-fhip-fp32-correctly-rounded-divide-sqrt",
+    "-std=c++20",
+    "-O3",
+    "-ffp-contract=off",
+    "-Werror",
+    "-fPIC",
+    "-shared"
+  ],
+  "python_sha256": "8f9781a98200d9ecda7e00464e4c64b1327abae788ae8e6979d5c859311410c7",
+  "program_sha256": {
+    "compiler/v9r/sensitivity.py": "bc0eed48248dece9fa0fcb9475926fc2a3208b9d18e2596d415646d859682d26",
+    "compiler/v9/reference.py": "c620241c81d88db1996f0902b25352a6b2ebb63c9016d323aea361d49894eca0",
+    "compiler/v9/build.py": "b3dbc791618c64b6d8efb5d71f38322bf38a8b35857df2d8f116673dec1f67cd",
+    "compiler/v9/codec.py": "ba2656975ba6c98b56a9a8c83f2e45448fcbfd589bb280829b7bb6d3ad32c1e2",
+    "compiler/v9/safety.py": "30353d9e16e8b89af8dfaa5b91880667b5b0b442129994399c5756d25fdc3b99",
+    "compiler/v9/common.py": "a567c00c82b087c4602c907aafde9ddb3200f7f52cdaba1a642ea5603f19f836",
+    "compiler/v9/encode.py": "b6a353ad8b1f075491b1efdb81a069c33785f434fffb105dd21504ea47cbe6fe",
+    "compiler/v9/pilot.py": "241e3ec4d2c0f9b3ec1f13d7ae74f076dc615b8652eb42311b1b44f0990db8c2",
+    "compiler/v9/audit.py": "53076c17a1f58224599ab359e6ae7cb1440d0308162c8532117c478f3ef5a345",
+    "compiler/v9/mm.py": "b8530455b508085ec69080e11574af065ddf5aab11cadef497cfc073be935065",
+    "compiler/v9/distill.py": "9d0c53c9ee3816e35aa9350098382cd2955b708b31fc965e2a3b814944ec9b1a",
+    "compiler/v9/assistant.py": "e086cdd2213f549c0a9fdffc815baaef6447139b0e282830eb4b363f09564282",
+    "compiler/v9/verify.py": "a4aaad38d7889499f38c50d6da745e2e1151f43ff67317d922aebdd42d112650",
+    "compiler/v9/replay.py": "915f27dd932489c361a52bec3c714d04faffc9c3d10abdfd535a85e641452f1f",
+    "compiler/v9/score.py": "d711a821fc15c6286325b82bc5d2e195442197ed0b7194a42bb7fab9577896c9",
+    "compiler/v8/pdx_io.py": "42e9f18656857d199d6099008e196849dad0e8fec6f8b712e243aa1956b80ea0",
+    "compiler/v8/trellis_codec.py": "70e676f21609da55b7f2a2f8e6adab981046d344f9c07e53643f5ab3557191e9",
+    "compiler/v8/safetensors_io.py": "b6bb80840e4dad662758762f933fda37bcb9143ba88672dee98767169bc3fa6c",
+    "tools/v82/guard.py": "7de5ea8f1c11cb33ade1bc2f17656110337df66fa2e6ee03a2861488af30dc09",
+    "tools/v9/ledger.py": "344a57cf36f5fada054085281521a4cf0b18a4c64411012d17c4cb98ea8ac0eb",
+    "tools/v9r/run.py": "20fec9cf788931f64e202e45ca717f08d7a2095d58777c0e6e3f02ce02beef48"
+  },
+  "guard": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 51.0,
+      "core_mhz": 13.0,
+      "mem_mhz": 1000.0,
+      "power_w": 35.0,
+      "busy_pct": 1,
+      "free_mib": 14272.46875
+    },
+    "rss_anon_peak_kib": 1027144,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 90.0,
+    "board_min_free_mib": 10272.83203125,
+    "samples": 3064,
+    "exit_traffic": []
+  },
+  "log_sha256": "96242dff3aad5dea35f69d4143677ecb92d8aa76d1f7ba0d4c89b23336479c3f",
+  "exit_code": 0
+}

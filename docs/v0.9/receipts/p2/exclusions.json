@@ -1,0 +1,52 @@
+{
+  "excluded": [
+    {
+      "attempt": "greedy-0",
+      "reason": "operator stop to revise sampler synchronization",
+      "binary_sha256": "824cb677a269d7a013a8c9be2d0ce4c6ef4ca606bcc5eed17a086d8c071e057f",
+      "log_sha256": "788ec423dfcf522293a7d0dda79b6fc7b497b52b86cb8e49a6e1aab63f770de6",
+      "exit_traffic": [
+        1,
+        10566828032,
+        1
+      ]
+    },
+    {
+      "attempt": "depth-guard",
+      "reason": "junction watchdog",
+      "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+      "log_sha256": "40240ac83a102f253e5ebaf7ce7e7bae56c43a196d4d033b72195143ab97a2df",
+      "exit_traffic": [
+        1,
+        10566828032,
+        1
+      ],
+      "last_prefix": 14264,
+      "soft_pauses": 14,
+      "soft_pause_s": 11.017109515989432,
+      "junction_peak_c": 100,
+      "board_min_free_mib": 3685.18359375,
+      "rss_anon_peak_kib": 96256,
+      "router_health_http_after": 200
+    },
+    {
+      "attempt": "depth-coexist",
+      "reason": "junction watchdog",
+      "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+      "log_sha256": "b81299f23a3695931e0979045906dfe801cd61b29378878c1419a4dfb09d9150",
+      "exit_traffic": [
+        1,
+        10566828032,
+        1
+      ],
+      "last_prefix": 41400,
+      "soft_pauses": 602,
+      "soft_pause_s": 122.0306973081606,
+      "junction_peak_c": 100,
+      "board_min_free_mib": 3656.14453125,
+      "rss_anon_peak_kib": 96660,
+      "router_health_http_after": 200
+    }
+  ],
+  "sealed_logits_before_after_sha256": "6086fb4385859b94332deaf3b09403f81c70e92841ef4ecd9056020688a83bc8"
+}

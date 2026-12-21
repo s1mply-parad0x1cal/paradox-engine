@@ -1,0 +1,35 @@
+{
+  "attempts": {
+    "encode-zero-48-1f9e47060c6e.json": {
+      "status": "EXCLUDED",
+      "reason": "Layer 32 held-out trace 73 had nonfinite host data despite the device finiteness test. Detected by the next layer.",
+      "completed_layers": 33,
+      "accepted_boundaries": 0
+    },
+    "encode-zero-48-f5209c418cf8.json": {
+      "status": "EXCLUDED",
+      "reason": "Device to host and back byte mismatch. Discarded before fitting this group.",
+      "completed_layers": 13,
+      "accepted_boundaries": 0
+    },
+    "encode-zero-48-c758d719dd8f.json": {
+      "status": "EXCLUDED",
+      "reason": "Guard aborted during a concurrent router load. Postflight idle check failed, so no peak temperature or free memory claim for this attempt.",
+      "completed_layers": 22,
+      "accepted_boundaries": 0
+    },
+    "distill-zero-18efa2a7e462.json": {
+      "status": "EXCLUDED",
+      "reason": "Forward replay mismatch on layer 29 during gradient recomputation. No fitted update accepted. Fresh solve with checked packed weight copies.",
+      "accepted_boundaries": 0,
+      "exit_code": 1
+    },
+    "encode-zero-48-16a2c33d1805.json": {
+      "status": "EXCLUDED",
+      "reason": "Forward replay mismatch on layer 29 during gradient recomputation. No fitted update accepted. Fresh solve with checked packed weight copies.",
+      "accepted_boundaries": 0,
+      "exit_code": 0
+    }
+  },
+  "final_policy": "Fresh zero solve. Compare 80 traces per layer and each calibration transfer. Require complete guard telemetry for all qualifying runs."
+}

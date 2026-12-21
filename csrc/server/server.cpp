@@ -1,6 +1,6 @@
 #include "server.h"
 #include "http_parse.h"
-#include "image_io.h"
+#include "gemma_mm_host.h"
 #include "paradox_tap.h"
 #include "telemetry.h"
 #include "tokenizer.h"
@@ -24,7 +24,7 @@
 namespace pdx::server {
 using namespace std::literals;
 volatile sig_atomic_t quitting = 0;
-static constexpr int kMaxServerContext = 65536;
+static constexpr int kMaxServerContext = 262144;
 static constexpr size_t kMaxHttpWireBytes = 16u << 20;
 using Time = std::chrono::steady_clock;
 static void terminate(int) { quitting = 1; }
@@ -126,8 +126,8 @@ Options options(int argc, char **argv) {
             demand(std::isfinite(o.spec_p_min) && o.spec_p_min >= 0.0f && o.spec_p_min <= 1.0f,
                    "spec-p-min must be in 0..1");
         } else if (key == "--render-chat") {
-            demand(value == "auto" || value == "qwen35" || value == "qwen4" || value == "muse_atem",
-                   "render-chat mode must be auto, qwen35, qwen4, or muse_atem");
+            demand(value == "auto" || value == "qwen35" || value == "qwen4" || value == "muse_atem" || value == "gemma4_unified",
+                   "render-chat mode must be auto, qwen35, qwen4, muse_atem, or gemma4_unified");
             o.render_chat_override = argv[i];
         } else
             throw std::runtime_error("unknown serve option");
@@ -237,6 +237,7 @@ static void warm(std::string &s, size_t n) {
 }
 } // namespace pdx::server
 #include "chat_template.h"
+#include "gemma_chat.h"
 #include "tool_parse.h"
 namespace pdx::server {
 
@@ -252,6 +253,7 @@ struct Handler {
     std::vector<uint8_t> encoded_img_buf;
     std::vector<pdx::image::RgbImage> decoded_images;
     size_t decoded_images_used = 0;
+    std::array<std::vector<uint8_t>, 16> decoded_wav;
     std::vector<MultimodalImageInput> req_images;
     bool is_dflash_model = false;
     std::array<View, 32> stops{};
@@ -275,6 +277,9 @@ struct Handler {
                           : std::string(e.chat_template_family())),
           is_dflash_model(e.info().spec_mode == "MTP_DFLASH_16"),
           ring(r), power(pw), vision_power(vpw), vision_offload(vis_offload) {
+        demand(tokenizer.is_gemma4() == (chat_family == "gemma4_unified") &&
+               tokenizer.is_gemma4() == (e.chat_template_family() == "gemma4_unified"),
+               "Gemma model, template and tokenizer mismatch");
         warm(prompt, max_input_bytes);
         warm(content, 4 * max_input_bytes);
         warm(reasoning, 4 * max_input_bytes);
@@ -293,6 +298,11 @@ struct Handler {
         if (engine.has_vision()) {
             prefault(encoded_img_buf, 4u << 20);
             encoded_img_buf.clear();
+            if (tokenizer.is_gemma4())
+                for (auto &wav : decoded_wav) {
+                    prefault(wav, audio::max_wav_bytes);
+                    wav.clear();
+                }
             decoded_images.resize(4);
             for (auto &slot : decoded_images) {
                 prefault(slot.rgb, 4u << 20);
@@ -316,7 +326,7 @@ struct Handler {
                 stops[ns++] = s;
             } else {
                 int id = json.number(i, -1);
-                demand(ni < 32 && id >= 0 && id < 248320, "invalid stop ID");
+                demand(ni < 32 && id >= 0 && id < (tokenizer.is_gemma4() ? 262144 : 248320), "invalid stop ID");
                 stop_ids[ni++] = id;
             }
         };
@@ -500,6 +510,7 @@ struct Handler {
         auto field = [&](View name) { return json.field(0, name); };
         int requested = field("model");
         demand(requested < 0 || json.str(requested) == engine.model_id(), "unknown model");
+        const bool is_gemma = tokenizer.is_gemma4();
         const bool is_atem = (chat_family == "muse_atem");
         sampling::Params cfg;
         cfg.presence = json.number(field("presence_penalty"), 0.f);
@@ -507,7 +518,11 @@ struct Handler {
         cfg.repetition = json.number(field("repetition_penalty"), 1.f);
         int temp_field = field("temperature");
         bool temp_omitted = (temp_field < 0 || json[temp_field].type == 'n');
-        if (temp_omitted && is_atem) {
+        if (is_gemma) {
+            cfg.temperature = temp_omitted ? 1.f : json.number(temp_field, 1.f);
+            cfg.top_p = json.number(field("top_p"), .95f);
+            cfg.top_k = json.number(field("top_k"), 64);
+        } else if (temp_omitted && is_atem) {
             cfg.temperature = 0.6f;
             cfg.top_p = json.number(field("top_p"), 0.95f);
             cfg.top_k = json.number(field("top_k"), 64);
@@ -518,7 +533,7 @@ struct Handler {
         }
         cfg.seed = json.number<uint64_t>(field("seed"), uint64_t(Time::now().time_since_epoch().count()));
         demand(std::abs(cfg.presence) <= 2 && std::abs(cfg.frequency) <= 2 && cfg.repetition > 0 &&
-                   cfg.temperature >= 0 && cfg.top_k >= 0 && cfg.top_k <= 248320 && cfg.top_p > 0 &&
+                   cfg.temperature >= 0 && cfg.top_k >= 0 && cfg.top_k <= (is_gemma ? 262144 : 248320) && cfg.top_p > 0 &&
                    cfg.top_p <= 1,
                "invalid sampling parameter");
         const int max_spec_k = is_atem ? 15 : 8;
@@ -575,7 +590,9 @@ struct Handler {
 
         bool thinking = true;
         read_stops();
-        if (chat_family == "qwen4") {
+        if (is_gemma) {
+            render_chat_gemma4(json, field("messages"), thinking, prompt, response, true);
+        } else if (chat_family == "qwen4") {
             render_chat_qwen4(json, field("messages"), thinking, prompt, response, true);
         } else if (is_atem) {
             render_chat_muse_atem(json, field("messages"), prompt, response, true);
@@ -626,12 +643,15 @@ struct Handler {
                 size_t len = std::min(json[re_idx].text.size(), sizeof(tr.reasoning_effort) - 1);
                 std::memcpy(tr.reasoning_effort, json[re_idx].text.data(), len);
                 tr.reasoning_effort[len] = '\0';
+            } else if (is_gemma) {
+                std::snprintf(tr.reasoning_effort, sizeof(tr.reasoning_effort), "%s", thinking ? "medium" : "off");
             } else if (is_atem) {
                 std::snprintf(tr.reasoning_effort, sizeof(tr.reasoning_effort), "medium");
             }
         }
 
         decoded_images_used = 0;
+        size_t audio_count = 0;
         req_images.clear();
         {
             int msgs = field("messages");
@@ -641,14 +661,36 @@ struct Handler {
                 int c = json.field(m, "content");
                 if (c < 0 || json[c].type != '[')
                     continue;
+                // Match template order per message, even for interleaved wire arrays.
+                size_t first = req_images.size();
                 for (int a = c + 1; a < json[c].end; a = json[a].end) {
                     if (json[a].type != '{')
                         continue;
                     int tp = json.field(a, "type");
                     View pt = (tp >= 0 && json[tp].type == '"') ? json[tp].text : View{};
+                    if (pt == "input_audio" || pt == "audio") {
+                        demand(is_gemma && engine.has_vision(), "Gemma audio sidecar required");
+                        demand(req_images.size() < decoded_wav.size(), "too many media parts");
+                        int wav = json.field(a, "input_audio");
+                        demand(wav >= 0 && json.str(json.field(wav, "format")) == "wav", "expected input_audio WAV");
+                        auto &slot = decoded_wav[audio_count++];
+                        image::decode_base64_strict_into(json.str(json.field(wav, "data")), slot, audio::max_wav_bytes);
+                        auto view = audio::parse_wav(slot.data(), slot.size());
+                        MultimodalImageInput inp{};
+                        inp.wav_data = slot.data();
+                        inp.wav_bytes = slot.size();
+                        inp.n_tokens = int(view.frames());
+                        auto digest = Sha256::hash(slot.data(), slot.size());
+                        std::memcpy(inp.image_sha256, digest.data(), 32);
+                        tr.audio_frames += inp.n_tokens;
+                        tr.audio_ms += double(view.samples) / 16;
+                        req_images.push_back(inp);
+                        continue;
+                    }
                     if (pt != "image" && pt != "image_url")
                         continue;
                     demand(engine.has_vision(), "vision sidecar not loaded (--vision PATH.pdxv required)");
+                    demand(!is_gemma || req_images.size() < decoded_wav.size(), "too many media parts");
                     int iu = json.field(a, "image_url");
                     if (iu < 0)
                         iu = json.field(a, "image");
@@ -671,9 +713,24 @@ struct Handler {
                     pdx::image::decode_image_rgb_into(encoded_img_buf.data(), encoded_img_buf.size(), slot);
                     image_decode_ms += std::chrono::duration<double, std::milli>(Time::now() - image_start).count();
                     int n_vis = 0, gh = 0, gw = 0;
-                    engine.compute_image_grid(slot.height, slot.width, n_vis, gh, gw);
-                    demand(n_vis > 0, "invalid image grid");
                     MultimodalImageInput inp{};
+                    if (is_gemma) {
+                        int budget = json.field(a, "visual_token_budget");
+                        if (budget < 0)
+                            budget = json.field(iu, "visual_token_budget");
+                        if (budget < 0)
+                            budget = field("visual_token_budget");
+                        const int detail = json.field(iu, "detail");
+                        inp.visual_token_budget = json.number(budget, detail >= 0 && json.str(detail) == "high" ? 1120 : 280);
+                        auto grid = gemma_mm::grid(slot.height, slot.width, inp.visual_token_budget);
+                        gh = grid.first;
+                        gw = grid.second;
+                        n_vis = gh * gw;
+                        tr.visual_token_budget += inp.visual_token_budget;
+                    } else {
+                        engine.compute_image_grid(slot.height, slot.width, n_vis, gh, gw);
+                    }
+                    demand(n_vis > 0, "invalid image grid");
                     inp.n_tokens = n_vis;
                     inp.grid_h = gh;
                     inp.grid_w = gw;
@@ -682,10 +739,17 @@ struct Handler {
                     std::memcpy(inp.image_sha256, slot.sha256.data(), 32);
                     req_images.push_back(inp);
                 }
+                if (is_gemma)
+                    std::stable_partition(req_images.begin()+first, req_images.end(),
+                                          [](const auto &item) { return !item.wav_data; });
             }
-            for (size_t i = 0; i < req_images.size(); ++i) {
-                req_images[i].rgb_data = decoded_images[i].rgb.data();
-                req_images[i].rgb_bytes = decoded_images[i].rgb.size();
+            size_t image_index = 0;
+            for (auto &inp : req_images) {
+                if (!inp.wav_data) {
+                    auto &slot = decoded_images[image_index++];
+                    inp.rgb_data = slot.rgb.data();
+                    inp.rgb_bytes = slot.rgb.size();
+                }
             }
         }
 
@@ -697,11 +761,17 @@ struct Handler {
             tokenizer.encode(prompt, raw_tokens);
             size_t img_idx = 0;
             for (int tid : raw_tokens) {
-                if (tid == img_tok_id) {
+                if (tid == img_tok_id || (is_gemma && tid == 258881)) {
                     demand(img_idx < req_images.size(), "unexpected extra image placeholder token");
                     auto &inp = req_images[img_idx++];
+                    demand(!is_gemma || (tid == 258881) == bool(inp.wav_data), "media order mismatch");
+                    if (is_gemma)
+                        tokens.push_back(inp.wav_data ? 256000 : 255999);
                     inp.span_start = int(tokens.size());
-                    tokens.insert(tokens.end(), size_t(inp.n_tokens), img_tok_id);
+                    demand(tokens.size() + inp.n_tokens < size_t(context), "media exceeds context");
+                    tokens.insert(tokens.end(), size_t(inp.n_tokens), tid);
+                    if (is_gemma)
+                        tokens.push_back(inp.wav_data ? 258883 : 258882);
                 } else {
                     tokens.push_back(tid);
                 }
@@ -709,15 +779,19 @@ struct Handler {
             demand(img_idx == req_images.size(), "image placeholder count mismatch");
         } else {
             tokenizer.encode(prompt, tokens);
+            if (is_gemma)
+                demand(std::find(tokens.begin(), tokens.end(), 258881) == tokens.end(), "missing audio payload");
             if (img_tok_id >= 0)
                 demand(std::find(tokens.begin(), tokens.end(), img_tok_id) == tokens.end(),
                        "unexpected image placeholder token without image payload");
         }
         demand(tokens.size() < size_t(context), "context limit exceeded");
         maximum = std::min<int>(maximum, context - int(tokens.size()));
-        auto last = std::find(tokens.rbegin(), tokens.rend(), is_atem ? 200022 : 248045);
+        auto last = std::find_if(tokens.rbegin(), tokens.rend(), [&](int id) {
+            return is_gemma ? (id == 105 || id == 51) : id == (is_atem ? 200022 : 248045);
+        });
         demand(last != tokens.rend(), "missing chat boundary");
-        int boundary = int(last.base() - tokens.begin());
+        int boundary = std::min(int(last.base() - tokens.begin()), int(tokens.size()) - 1);
 
         turn = assigned_turn_id ? assigned_turn_id : (turn + 1);
         tr.turn_id = turn;
@@ -744,16 +818,25 @@ struct Handler {
         {
             int vt = 0;
             for (const auto &im : req_images)
-                vt += im.n_tokens;
+                if (!im.wav_data)
+                    vt += im.n_tokens;
+            tr.visual_tokens = vt;
             tap_buf += std::to_string(vt);
+            append_turn_media_json(tap_buf, tr);
         }
         tap_buf += ",\"reasoning_effort\":";
         json_append_escaped(tap_buf, tr.reasoning_effort);
         tap_buf += ",\"user_preview\":";
+        const size_t preview_start = tap_buf.size();
         json_append_escaped(tap_buf, tr.user_preview);
+        if (tap_buf.size() + 1 > ParadoxEventRing::kSlotBytes - 42) {
+            tap_buf.resize(preview_start);
+            tap_buf += "\"\"";
+        }
         tap_buf += '}';
         uint64_t start_seq = ring.publish(tap_buf);
         tr.start_seq = pre_start_seq ? pre_start_seq : start_seq;
+        TurnObserverGuard observer_guard(ring, tr);
         {
             std::lock_guard<std::mutex> lk(ring.mu);
             ring.busy = true;
@@ -792,10 +875,13 @@ struct Handler {
         tr.cached_tokens = cached;
         tr.prefix_reuse_pct = tokens.empty() ? 0.0 : (100.0 * double(cached) / double(tokens.size()));
         tr.pp_tok_s = (prefilled > 0) ? (double(prefilled) / prefill_s) : 0.0;
-        tr.visual_tokens = mm.visual_tokens;
+        if (!aborted_prefill)
+            tr.visual_tokens = mm.visual_tokens;
         tr.images_encoded = mm.images_encoded;
         tr.images_cached = mm.images_cached;
         tr.vit_ms = mm.vit_ms;
+        tr.audio_embed_ms = mm.audio_embed_ms;
+        observer_guard.progress(0, 0, engine.current_pos(), total_joules, 0);
         if (mm.images_encoded > 0 && mm.vit_ms > 0.0) {
             auto pw_after_mm = vit_pw.sample_active();
             double avg_w = 0.0;
@@ -812,26 +898,6 @@ struct Handler {
         }
 
         if (aborted_prefill) {
-            tr.aborted = true;
-            std::strncpy(tr.finish_reason, "aborted", sizeof(tr.finish_reason) - 1);
-            tr.ring_pos = engine.current_pos();
-            tr.total_joules = total_joules;
-            char abuf[ParadoxEventRing::kSlotBytes];
-            int an = snprintf(abuf, sizeof(abuf),
-                              "{\"type\":\"turn_receipt\",\"turn_id\":%llu,\"aborted\":true,\"finish_reason\":\"aborted\","
-                              "\"prompt_tokens\":%d,\"cached_tokens\":%d,\"completion_tokens\":0,\"steps\":0}",
-                              (unsigned long long)turn, tr.prompt_tokens, cached);
-            if (an > 0)
-                tr.end_seq = ring.publish(bounded_snprintf_view(abuf, sizeof(abuf), an));
-            ring.record_receipt(tr);
-            {
-                std::lock_guard<std::mutex> lk(ring.mu);
-                ring.busy = false;
-                ring.active_turn_id = 0;
-                ring.ring_pos = engine.current_pos();
-                ring.cached_prefix = engine.cached_prefix();
-            }
-            ring.publish("{\"type\":\"idle_state\",\"busy\":false}");
             if (!detached)
                 throw std::runtime_error("request interrupted");
             return;
@@ -841,20 +907,15 @@ struct Handler {
         started = stream;
         if (stream && (!send_all(fd, "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: "
                                      "no-cache\r\nConnection: close\r\n\r\n") ||
-                       !event(fd, "role", "assistant"))) {
-            {
-                std::lock_guard<std::mutex> lk(ring.mu);
-                ring.busy = false;
-                ring.active_turn_id = 0;
-            }
+                       !event(fd, "role", "assistant")))
             return;
-        }
         content.clear();
         reasoning.clear();
         pending.clear();
         tool_capture.clear();
         std::vector<ParsedToolCall> parsed_tool_calls;
         bool in_tool_capture = false;
+        GemmaOutput gemma(is_gemma && prompt.ends_with("<|channel>thought\n"));
         bool atem_in_header = is_atem;
         std::string atem_header;
         std::string atem_recipient;
@@ -928,7 +989,7 @@ struct Handler {
                         if (View(pending).ends_with(stops[i].substr(0, len)))
                             keep = std::max(keep, len);
             }
-            if (!final && !stopped && has_tools && !thinking && !in_tool_capture && !is_atem) {
+            if (!final && !stopped && has_tools && !thinking && !in_tool_capture && !is_atem && !is_gemma) {
                 for (size_t len = 1; len < tc_open.size() && len <= pending.size(); ++len)
                     if (View(pending).ends_with(tc_open.substr(0, len)))
                         keep = std::max(keep, len);
@@ -960,7 +1021,7 @@ struct Handler {
                 valid += 3;
             }
             View piece(pending.data(), valid);
-            if ((has_tools && !thinking && !is_atem) || (is_atem && in_tool_capture)) {
+            if ((has_tools && !thinking && !is_atem && !is_gemma) || (is_atem && in_tool_capture)) {
                 if (!in_tool_capture) {
                     auto at = piece.find(tc_open);
                     if (at != View::npos) {
@@ -1047,6 +1108,41 @@ struct Handler {
                 int id = ids[i];
                 ++generated;
                 ++step_committed;
+                if (is_gemma) {
+                    if (std::find(stop_ids.begin(), stop_ids.begin() + ni, id) != stop_ids.begin() + ni) {
+                        flush(true);
+                        stopped = true;
+                        break;
+                    }
+                    ParsedToolCall tc;
+                    using Kind = GemmaOutput::Kind;
+                    auto kind = gemma.push(id, tokenizer.piece(id), turn, parsed_tool_calls.size(), tc);
+                    if (kind == Kind::Stop) {
+                        flush(true);
+                        stopped = true;
+                    } else if (kind == Kind::Tool) {
+                        flush(true);
+                        if (!has_tools)
+                            stopped = true;
+                        if (!stopped && !disconnected) {
+                            int idx = int(parsed_tool_calls.size());
+                            parsed_tool_calls.push_back(std::move(tc));
+                            if (stream && !tool_call_event(fd, idx, parsed_tool_calls.back()))
+                                disconnected = true;
+                        }
+                    } else if (kind == Kind::Text || kind == Kind::Reasoning) {
+                        const bool channel = kind == Kind::Reasoning;
+                        if (thinking != channel)
+                            flush(true);
+                        if (stopped || disconnected)
+                            break;
+                        step_thinking = thinking = channel;
+                        pending += gemma.text;
+                        step_text += gemma.text;
+                        flush(false);
+                    }
+                    continue;
+                }
                 if (is_atem) {
                     if (id == 200001 || id == 200008 ||
                         std::find(stop_ids.begin(), stop_ids.begin() + ni, id) != stop_ids.begin() + ni) {
@@ -1197,6 +1293,7 @@ struct Handler {
                 ring.publish_locked(tap_buf);
             }
             ring.signal_observers();
+            observer_guard.progress(generated, steps, engine.current_pos(), total_joules, pdxe_h2d_total);
         }
 
         if (!stopped && !disconnected && !aborted)
@@ -1299,21 +1396,10 @@ struct Handler {
         if (rn > 0) {
             tap_buf.append(bounded_snprintf_view(rbuf, sizeof(rbuf), rn));
             append_k_hist_json(tap_buf, tr, is_dflash_model);
+            append_turn_media_json(tap_buf, tr);
             tap_buf.push_back('}');
-            if (tap_buf.size() < ParadoxEventRing::kSlotBytes)
-                tr.end_seq = ring.publish(tap_buf);
         }
-        ring.record_receipt(tr);
-
-        {
-            std::lock_guard<std::mutex> lk(ring.mu);
-            ring.busy = false;
-            ring.active_turn_id = 0;
-            ring.ring_pos = tr.ring_pos;
-            ring.cached_prefix = engine.cached_prefix();
-            ring.last_active_tp = decode_t1;
-        }
-        ring.publish("{\"type\":\"idle_state\",\"busy\":false}");
+        observer_guard.finish(tap_buf, engine.cached_prefix());
         active_client.store(-1, std::memory_order_release);
         clear_explicit_abort();
 
@@ -1460,6 +1546,7 @@ static void build_state_json(std::string &out,
             tr.finish_reason);
         out.append(bounded_snprintf_view(tb, sizeof(tb), tn));
         append_k_hist_json(out, tr, info.spec_mode == "MTP_DFLASH_16");
+        append_turn_media_json(out, tr);
         out += ",\"user_preview\":";
         json_append_escaped(out, tr.user_preview);
         out += ",\"content\":";
@@ -1890,11 +1977,13 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
         demand(j[0].type == '{', "expected object");
         Tokenizer tok(tokenizer_path, 65536);
         View eff_mode = View(mode);
-        demand(eff_mode == "auto" || eff_mode == "qwen35" || eff_mode == "qwen4" || eff_mode == "muse_atem",
-               "render-chat mode must be auto, qwen35, qwen4, or muse_atem");
+        demand(eff_mode == "auto" || eff_mode == "qwen35" || eff_mode == "qwen4" || eff_mode == "muse_atem" || eff_mode == "gemma4_unified",
+               "render-chat mode must be auto, qwen35, qwen4, muse_atem, or gemma4_unified");
         if (eff_mode == "auto") {
             if (family_override && *family_override)
                 eff_mode = View(family_override);
+            else if (tok.is_gemma4())
+                eff_mode = "gemma4_unified";
             else if (tok.piece(200022) == "<|start|>")
                 eff_mode = "muse_atem";
             else
@@ -1902,7 +1991,10 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
         }
         std::string prompt, buffer;
         bool thinking = true;
-        if (eff_mode == "qwen4") {
+        demand((eff_mode == "gemma4_unified") == tok.is_gemma4(), "incompatible Gemma tokenizer");
+        if (eff_mode == "gemma4_unified") {
+            render_chat_gemma4(j, j.field(0, "messages"), thinking, prompt, buffer);
+        } else if (eff_mode == "qwen4") {
             render_chat_qwen4(j, j.field(0, "messages"), thinking, prompt, buffer);
         } else if (eff_mode == "muse_atem") {
             render_chat_muse_atem(j, j.field(0, "messages"), prompt, buffer);
@@ -1914,7 +2006,7 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
             thinking = (et >= 0 && j[et].type != 'n') ? j.boolean(et, dflt) : dflt;
             render_chat(j, j.field(0, "messages"), thinking, prompt, buffer);
         } else {
-            demand(false, "render-chat mode must be auto, qwen35, qwen4, or muse_atem");
+            demand(false, "render-chat mode must be auto, qwen35, qwen4, muse_atem, or gemma4_unified");
         }
         std::vector<int> ids;
         tok.encode(prompt, ids);

@@ -1,0 +1,190 @@
+{
+  "tier": "zero",
+  "option": "ZERO_BYTE_STUDENT",
+  "context": 262144,
+  "p0_directory_plan_sha256": "b19c0ee86be2623513b070d1125aa3682ea011f4a95f36388d386ae61cfc3978",
+  "directory_plan_sha256": "b19c0ee86be2623513b070d1125aa3682ea011f4a95f36388d386ae61cfc3978",
+  "file_bytes": 8084881408,
+  "text_arena_bytes": 9682092032,
+  "sidecar_arena_bytes": 170213376,
+  "sidecar_file_bytes": 104828928,
+  "combined_arena_bytes": 9852305408,
+  "target_bytes": 9932111872,
+  "hard_cap_bytes": 9932111872,
+  "margin_bytes": 79806464,
+  "trunk_bpw_including_scales": 4.213035113035113,
+  "trunk_parameters": 10899947520,
+  "added_bytes": 0,
+  "changes": {},
+  "overrides": {},
+  "slabs": [
+    {
+      "name": "HEADER_AND_DIR",
+      "slab": "HEADER_AND_DIR",
+      "offset": 0,
+      "bytes": 262144,
+      "backing": "file"
+    },
+    {
+      "name": "SPINE",
+      "slab": "SPINE",
+      "offset": 262144,
+      "bytes": 7385088,
+      "backing": "file"
+    },
+    {
+      "name": "BANDED_HEAD",
+      "slab": "BANDED_HEAD",
+      "offset": 7647232,
+      "bytes": 2013265920,
+      "backing": "file"
+    },
+    {
+      "name": "TRELLIS_TRUNK",
+      "slab": "TRELLIS_TRUNK",
+      "offset": 2020913152,
+      "bytes": 5740232704,
+      "backing": "file"
+    },
+    {
+      "name": "MTP_GEMMA4",
+      "slab": "MTP_GEMMA4",
+      "offset": 7761145856,
+      "bytes": 323735552,
+      "backing": "file"
+    },
+    {
+      "name": "HYBRID_STATE",
+      "slab": "HYBRID_STATE",
+      "offset": 8084881408,
+      "bytes": 1320738816,
+      "backing": "zero_init"
+    },
+    {
+      "name": "SCRATCHPAD",
+      "slab": "SCRATCHPAD",
+      "offset": 9405620224,
+      "bytes": 276471808,
+      "backing": "zero_init"
+    }
+  ],
+  "state": [
+    {
+      "name": "swa_40x1024",
+      "relative_offset": 0,
+      "bytes": 178257920
+    },
+    {
+      "name": "global_8xcontext",
+      "relative_offset": 178257920,
+      "bytes": 1140850688
+    },
+    {
+      "name": "uncommitted_swa",
+      "relative_offset": 1319108608,
+      "bytes": 1568768
+    },
+    {
+      "name": "uncommitted_global",
+      "relative_offset": 1320677376,
+      "bytes": 40960
+    },
+    {
+      "name": "last_hidden_and_cursor",
+      "relative_offset": 1320718336,
+      "bytes": 20480
+    }
+  ],
+  "scratch": [
+    {
+      "name": "image_or_text_hidden_fp32",
+      "relative_offset": 0,
+      "bytes": 17203200
+    },
+    {
+      "name": "pre_and_post_norm_fp32",
+      "relative_offset": 17203200,
+      "bytes": 15728640
+    },
+    {
+      "name": "qkv_fp32",
+      "relative_offset": 32931840,
+      "bytes": 17825792
+    },
+    {
+      "name": "attn_output_fp32",
+      "relative_offset": 50757632,
+      "bytes": 16777216
+    },
+    {
+      "name": "q8_queries",
+      "relative_offset": 67534848,
+      "bytes": 4456448
+    },
+    {
+      "name": "layer_kv_before_commit",
+      "relative_offset": 71991296,
+      "bytes": 4874240
+    },
+    {
+      "name": "gate_up_fp32",
+      "relative_offset": 76865536,
+      "bytes": 62914560
+    },
+    {
+      "name": "geglu_fp32",
+      "relative_offset": 139780096,
+      "bytes": 31457280
+    },
+    {
+      "name": "fwht_q8_plus_dx",
+      "relative_offset": 171237376,
+      "bytes": 8110080
+    },
+    {
+      "name": "expanded_diagonals_fp32",
+      "relative_offset": 179347456,
+      "bytes": 5627904
+    },
+    {
+      "name": "split_k_max_down_fp32",
+      "relative_offset": 184975360,
+      "bytes": 16588800
+    },
+    {
+      "name": "split_kv_128_fp32",
+      "relative_offset": 201564160,
+      "bytes": 37896192
+    },
+    {
+      "name": "token_counts_i32",
+      "relative_offset": 239460352,
+      "bytes": 1048576
+    },
+    {
+      "name": "draft_probs_fp32",
+      "relative_offset": 240508928,
+      "bytes": 8388608
+    },
+    {
+      "name": "target_logits_or_probs_fp32",
+      "relative_offset": 248897536,
+      "bytes": 9437184
+    },
+    {
+      "name": "sort_and_sample_cap",
+      "relative_offset": 258334720,
+      "bytes": 16777216
+    },
+    {
+      "name": "assistant_fusion_and_step_outputs",
+      "relative_offset": 275111936,
+      "bytes": 311296
+    },
+    {
+      "name": "ids_params_verdict_and_canaries",
+      "relative_offset": 275423232,
+      "bytes": 1048576
+    }
+  ]
+}

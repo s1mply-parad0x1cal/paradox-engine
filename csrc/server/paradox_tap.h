@@ -422,6 +422,10 @@ struct ParadoxEventRing {
         double prefix_reuse_pct = 0.0;
         uint64_t pdxe_h2d_bytes = 0;
         int visual_tokens = 0;
+        int visual_token_budget = 0;
+        int audio_frames = 0;
+        double audio_ms = 0.0;
+        double audio_embed_ms = 0.0;
         int images_encoded = 0;
         int images_cached = 0;
         double vit_ms = 0.0;
@@ -542,6 +546,10 @@ struct ParadoxEventRing {
 
     void record_receipt(const TurnReceipt &tr) {
         std::lock_guard<std::mutex> lk(mu);
+        record_receipt_locked(tr);
+    }
+
+    void record_receipt_locked(const TurnReceipt &tr) {
         receipts[receipt_head] = tr;
         receipt_head = (receipt_head + 1) % kMaxReceipts;
         if (receipt_count < kMaxReceipts)
@@ -562,6 +570,80 @@ struct ParadoxEventRing {
         std::memcpy(out_buf, s.data, s.len);
         out_len = s.len;
         return s.seq;
+    }
+};
+
+inline void append_turn_media_json(std::string &out, const ParadoxEventRing::TurnReceipt &tr) {
+    if (!tr.visual_token_budget && !tr.audio_frames)
+        return;
+    char buf[192];
+    const int n = snprintf(buf, sizeof(buf),
+        R"(,"visual_token_budget":%d,"audio_frames":%d,"audio_ms":%.10g,"audio_embed_ms":%.8g)",
+        tr.visual_token_budget, tr.audio_frames, tr.audio_ms, tr.audio_embed_ms);
+    out.append(bounded_snprintf_view(buf, sizeof(buf), n));
+}
+
+// A socket disconnect can unwind next_with_drafts before the usual epilogue.
+// Keep the last completed step and publish exactly one terminal event, including
+// on early returns. The unwind path uses only fixed storage and no socket I/O.
+class TurnObserverGuard {
+    ParadoxEventRing &ring;
+    ParadoxEventRing::TurnReceipt &tr;
+
+  public:
+    TurnObserverGuard(ParadoxEventRing &r, ParadoxEventRing::TurnReceipt &t) : ring(r), tr(t) {}
+    TurnObserverGuard(const TurnObserverGuard &) = delete;
+    TurnObserverGuard &operator=(const TurnObserverGuard &) = delete;
+
+    void progress(int generated, int steps, int pos, double joules, uint64_t h2d) {
+        tr.completion_tokens = generated;
+        tr.steps = steps;
+        tr.ring_pos = pos;
+        tr.total_joules = joules;
+        tr.pdxe_h2d_bytes = h2d;
+    }
+
+    void finish(std::string_view payload, int cached_prefix) {
+        if (tr.end_seq)
+            return;
+        char buf[ParadoxEventRing::kSlotBytes];
+        // Leave room for the ring's SSE header, sequence number and newlines.
+        if (payload.empty() || payload.size() > sizeof(buf) - 42) {
+            const int n = snprintf(buf, sizeof(buf),
+                R"({"type":"turn_receipt","turn_id":%llu,"prompt_tokens":%d,"cached_tokens":%d,)"
+                R"("completion_tokens":%d,"steps":%d,"spec_k":%d,"ring_pos":%d,"total_joules":%.10g,)"
+                R"("pdxe_h2d_bytes":%llu,"visual_tokens":%d,"visual_token_budget":%d,"audio_frames":%d,)"
+                R"("audio_ms":%.10g,"audio_embed_ms":%.8g,"aborted":%s,"finish_reason":"%s"})",
+                (unsigned long long)tr.turn_id, tr.prompt_tokens, tr.cached_tokens, tr.completion_tokens,
+                tr.steps, tr.spec_k, tr.ring_pos, tr.total_joules, (unsigned long long)tr.pdxe_h2d_bytes,
+                tr.visual_tokens, tr.visual_token_budget, tr.audio_frames, tr.audio_ms, tr.audio_embed_ms,
+                tr.aborted ? "true" : "false", tr.finish_reason);
+            payload = bounded_snprintf_view(buf, sizeof(buf), n);
+        }
+        {
+            std::lock_guard<std::mutex> lk(ring.mu);
+            tr.end_seq = ring.publish_locked(payload);
+            ring.record_receipt_locked(tr);
+            ring.busy = false;
+            ring.active_turn_id = 0;
+            ring.ring_pos = tr.ring_pos;
+            ring.cached_prefix = cached_prefix;
+            ring.last_active_tp = std::chrono::steady_clock::now();
+            ring.publish_locked(R"({"type":"idle_state","busy":false})");
+        }
+        ring.signal_observers();
+    }
+
+    ~TurnObserverGuard() noexcept {
+        if (tr.end_seq)
+            return;
+        tr.aborted = true;
+        std::memcpy(tr.finish_reason, "aborted", sizeof("aborted"));
+        try {
+            finish({}, 0);
+        } catch (...) {
+            // A mutex failure must not replace the original exception.
+        }
     }
 };
 

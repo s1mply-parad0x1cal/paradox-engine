@@ -1,0 +1,194 @@
+{
+  "mode": "bench",
+  "device": "CUDA0",
+  "ctx": 2048,
+  "batch": 128,
+  "kv": "q8_0",
+  "flash_attn": true,
+  "offloaded_layers": 49,
+  "input_embedding_policy": "llama.cpp default CPU lookup",
+  "vocab": 262144,
+  "prompt_row": 16,
+  "windows": [
+    {
+      "repeat": 0,
+      "kind": "pp512",
+      "start_s": 56196.277096381,
+      "end_s": 56197.792459433,
+      "tokens": 512,
+      "tok_s": 337.8728281148821,
+      "energy": {
+        "samples": 28,
+        "wall_s": 1.5153630519998842,
+        "max_gap_s": 0.0579,
+        "nv_j": 197.04099865490195,
+        "nv_start_c": 48,
+        "nv_peak_c": 50,
+        "nv_core_mhz": 1757.3734904176804,
+        "nv_mem_mhz": 3802.0,
+        "board_j": 197.04099865490195
+      },
+      "j_per_token": 0.3848457004978554
+    },
+    {
+      "repeat": 0,
+      "kind": "tg128",
+      "start_s": 56197.792459433,
+      "end_s": 56204.269277938,
+      "tokens": 128,
+      "tok_s": 19.76278938513204,
+      "energy": {
+        "samples": 121,
+        "wall_s": 6.4768185049979365,
+        "max_gap_s": 0.063,
+        "nv_j": 908.2249819193651,
+        "nv_start_c": 50,
+        "nv_peak_c": 52,
+        "nv_core_mhz": 1845.7744079415975,
+        "nv_mem_mhz": 3802.0,
+        "board_j": 908.2249819193651
+      },
+      "j_per_token": 7.09550767124504
+    },
+    {
+      "repeat": 1,
+      "kind": "pp512",
+      "start_s": 56204.271165634,
+      "end_s": 56205.790861356,
+      "tokens": 512,
+      "tok_s": 336.9095487927955,
+      "energy": {
+        "samples": 28,
+        "wall_s": 1.5196957219959586,
+        "max_gap_s": 0.059,
+        "nv_j": 200.2419608338892,
+        "nv_start_c": 52,
+        "nv_peak_c": 53,
+        "nv_core_mhz": 1752.2839423532062,
+        "nv_mem_mhz": 3802.0,
+        "board_j": 200.2419608338892
+      },
+      "j_per_token": 0.39109757975368986
+    },
+    {
+      "repeat": 1,
+      "kind": "tg128",
+      "start_s": 56205.790861356,
+      "end_s": 56212.268066651,
+      "tokens": 128,
+      "tok_s": 19.761609238913888,
+      "energy": {
+        "samples": 121,
+        "wall_s": 6.477205294999294,
+        "max_gap_s": 0.0748,
+        "nv_j": 912.6956269767343,
+        "nv_start_c": 53,
+        "nv_peak_c": 55,
+        "nv_core_mhz": 1835.6599169073202,
+        "nv_mem_mhz": 3802.0,
+        "board_j": 912.6956269767343
+      },
+      "j_per_token": 7.1304345857557365
+    },
+    {
+      "repeat": 2,
+      "kind": "pp512",
+      "start_s": 56212.269952238,
+      "end_s": 56213.794166563,
+      "tokens": 512,
+      "tok_s": 335.9107650428856,
+      "energy": {
+        "samples": 28,
+        "wall_s": 1.5242143249997753,
+        "max_gap_s": 0.06,
+        "nv_j": 202.53666426333956,
+        "nv_start_c": 55,
+        "nv_peak_c": 56,
+        "nv_core_mhz": 1737.7922335147866,
+        "nv_mem_mhz": 3802.0,
+        "board_j": 202.53666426333956
+      },
+      "j_per_token": 0.3955794223893351
+    },
+    {
+      "repeat": 2,
+      "kind": "tg128",
+      "start_s": 56213.794166563,
+      "end_s": 56220.278032641,
+      "tokens": 128,
+      "tok_s": 19.741308420033143,
+      "energy": {
+        "samples": 121,
+        "wall_s": 6.483866078000574,
+        "max_gap_s": 0.0588,
+        "nv_j": 916.8694131726429,
+        "nv_start_c": 56,
+        "nv_peak_c": 57,
+        "nv_core_mhz": 1827.5303772021123,
+        "nv_mem_mhz": 3802.0,
+        "board_j": 916.8694131726429
+      },
+      "j_per_token": 7.163042290411273
+    }
+  ],
+  "arch": "sm_61",
+  "model_repo": "unsloth/gemma-4-12b-it-GGUF",
+  "revision": "fc034cfff751157913579611efad8462ac1be606",
+  "model_filename": "gemma-4-12b-it-Q4_K_M.gguf",
+  "model_sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42",
+  "peak_process_vram_bytes": 7650410496,
+  "free_pascal_mib_before": 8100,
+  "peak_process_gtt_bytes": null,
+  "llama_cpp": "09f5f6d6e1efb2f63ffedbcd915f3936a90117d1",
+  "binary_sha256": "c23aed8a0c68a09dcf3530e2172db4fb0c5be6e39e088ac1ae5f0988ae3764d0",
+  "libraries": {
+    "libllama": "dc45bc038ca9841efe2d1791d42a648243af804d163ce0abfbac76ef12a93414",
+    "libggml": "2abf2e2382812a887734423f94a602725c7b4988b45a28df4232200de9787c8f",
+    "libggml-base": "5951bb0ffb0169344bcfc510bf96b53f7d2d4bd9f7c955299d5b4386b54ba8d5",
+    "libggml-cpu": "cc686de1bd144f98b82f82595f7550f56857fbed294182226a6e2acf6ff1b755",
+    "libggml-cuda": "975bf95c517c75709e63bb8f2acdaebd501f88218e236eaf306fc72d5394d4ab"
+  },
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "launch": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 40.0,
+      "core_mhz": 11.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 1,
+      "free_mib": 14049.74609375
+    },
+    "rss_anon_peak_kib": 333044,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 41.0,
+    "board_min_free_mib": 14035.21484375,
+    "samples": 674,
+    "exit_traffic": []
+  },
+  "medians": {
+    "pp512": {
+      "tok_s": 336.9095487927955,
+      "j_per_token": 0.39109757975368986
+    },
+    "tg128": {
+      "tok_s": 19.761609238913888,
+      "j_per_token": 7.1304345857557365
+    }
+  },
+  "schema": 1,
+  "status": "PASS"
+}

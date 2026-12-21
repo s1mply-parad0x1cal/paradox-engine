@@ -59,6 +59,10 @@ class ServingEngine final : public server::Engine {
     std::array<uint8_t, 32> visual_cache_key(const server::MultimodalImageInput &im) const {
         pdx::Sha256 h;
         h.update(im.image_sha256, 32);
+        if (r.is_gemma) {
+            h.update(&im.visual_token_budget, sizeof(im.visual_token_budget));
+            return h.finalize();
+        }
         if (const uint8_t *hdr = r.vision_engine.header_sha256())
             h.update(hdr, 32);
         return h.finalize();
@@ -68,11 +72,11 @@ class ServingEngine final : public server::Engine {
     std::string_view model_id() const override { return r.model_id; }
     int max_context() const override { return r.RING; }
     std::string_view chat_template_family() const override { return r.chat_template_family; }
-    int default_speculative_k() const override { return r.is_muse_dflash ? 4 : ((!r.is_moe_qsa && r.H <= 2048) ? 4 : 6); }
+    int default_speculative_k() const override { return r.is_muse_dflash || r.is_gemma ? 4 : ((!r.is_moe_qsa && r.H <= 2048) ? 4 : 6); }
     int current_pos() const override { return cur_ring_pos; }
     int cached_prefix() const override { return cached_prefix_len; }
     bool has_vision() const override { return r.has_vision; }
-    int vision_image_token_id() const override { return r.vision_engine.image_token_id(); }
+    int vision_image_token_id() const override { return r.is_gemma ? 258880 : r.vision_engine.image_token_id(); }
     void compute_image_grid(int height, int width, int &n_tok, int &gh, int &gw) const override {
         r.vision_engine.compute_image_grid(height, width, n_tok, gh, gw);
     }
@@ -99,7 +103,13 @@ class ServingEngine final : public server::Engine {
         inf.vram_total_bytes = r.inventory.total_vram_bytes;
         inf.engram_bytes = (r.pdxe.active || r.pdxe.vram_active) ? uint64_t(r.pdxe.file_size) : 0;
         inf.vision_enabled = r.has_vision;
-        if (r.has_vision) {
+        if (r.mm.active()) {
+            inf.vision_local_arena = true;
+            inf.vision_operator = "GEMMA4_UNIFIED_MM";
+            inf.vision_device_bdf = r.inventory.pci_bdf;
+            inf.vision_arena_bytes = r.mm.arena_bytes();
+            inf.vision_role = "co_resident";
+        } else if (r.has_vision) {
             inf.vision_local_arena = r.vision_engine.has_local_arena();
             inf.vision_offload = r.vision_engine.is_cross_device();
             inf.vision_operator = r.vision_engine.vision_operator();
@@ -128,7 +138,7 @@ class ServingEngine final : public server::Engine {
         if (opts.vision != nullptr)
             r.init_vision(opts.vision, opts.vision_device ? opts.vision_device : "same",
                           opts.allow_pdxv_dev_mismatch, opts.self_exe);
-        if (r.has_vision) {
+        if (r.has_vision && !r.is_gemma) {
             spans_buf.resize(4);
             const size_t max_vis_el =
                 size_t(std::max(2048, r.vision_engine.meta().max_image_tokens)) * size_t(r.H);
@@ -143,7 +153,42 @@ class ServingEngine final : public server::Engine {
         r.coexist.yield_budget_ms = opts.yield_budget_ms;
         r.coexist.yield_us = opts.coexist_yield_us;
         r.coexist.poll_interrupt = true;
-        if (r.is_muse_dflash) {
+        if (r.is_gemma) {
+            require(!opts.render_chat_override || string(opts.render_chat_override) == "auto" ||
+                    string(opts.render_chat_override) == "gemma4_unified", "incompatible Gemma chat template");
+            // HIP maps kernels on first use. Prime the sampler regimes, tied
+            // head specializations and both media paths before readiness.
+            int seed[64]{2};
+            r.coexist.poll_interrupt = false;
+            r.pref(seed, 64, 0, false);
+            if (r.mm.active()) {
+                uint8_t pixel[3]{};
+                r.mm.image({1, 1, pixel, 3}, 70);
+                const uint8_t wave[46] = {'R','I','F','F',38,0,0,0,'W','A','V','E',
+                    'f','m','t',' ',16,0,0,0,1,0,1,0,128,62,0,0,0,125,0,0,2,0,16,0,
+                    'd','a','t','a',2,0,0,0,0,0};
+                r.mm.audio(wave, sizeof(wave));
+            }
+            for (int k=0; k<=8; ++k) {
+                sampling::Params p{};
+                p.presence = .6f;
+                if (k == 1 || k == 3 || k == 4 || k == 8) {
+                    p.temperature = 1;
+                    p.top_k = k == 1 ? 0 : k == 3 ? 300 : 64;
+                    p.top_p = p.top_k ? .95f : 1.f;
+                }
+                r.configure_sampler(p);
+                r.reset();
+                r.pref(seed, 1, 0, false);
+                r.upload(r.ids(), seed, 1);
+                Verdict v{};
+                r.gemma_run_step(k, v);
+            }
+            r.gemma_canaries(false);
+            r.configure_sampler({});
+            r.reset();
+            r.coexist.poll_interrupt = true;
+        } else if (r.is_muse_dflash) {
             if (opts.coexist)
                 r.warmup_coexist();
             int warm_prompt[64]{};
@@ -297,7 +342,8 @@ class ServingEngine final : public server::Engine {
 
         req_keys_buf.clear();
         for (const auto &im : images) {
-            stats.visual_tokens += im.n_tokens;
+            if (!im.wav_data)
+                stats.visual_tokens += im.n_tokens;
             req_keys_buf.push_back({im.span_start, im.n_tokens, im.grid_h, im.grid_w, visual_cache_key(im)});
         }
 
@@ -351,10 +397,10 @@ class ServingEngine final : public server::Engine {
             sampling::count(r.hist(), staged, cached, nullptr, r.stream);
         }
 
-        if (spans_buf.size() < images.size())
+        if (!r.is_gemma && spans_buf.size() < images.size())
             spans_buf.resize(images.size());
         auto vit_t0 = std::chrono::steady_clock::now();
-        for (size_t i = 0; i < images.size(); ++i) {
+        for (size_t i = 0; !r.is_gemma && i < images.size(); ++i) {
             const auto &im = images[i];
             auto &sp = spans_buf[i];
             sp.start_pos = im.span_start;
@@ -381,7 +427,53 @@ class ServingEngine final : public server::Engine {
         auto trunk_start = Clock::now();
         int pos = cached;
         try {
-        if (images.empty()) {
+        if (r.is_gemma) {
+            // Each projection consumes the single device-side soft-token
+            // buffer before the next media item can overwrite it.
+            auto extend = [&](int end, const server::MultimodalImageInput *media = nullptr) {
+                while (pos < end) {
+                    require(!server::interrupted(), "request interrupted");
+                    const int m = media ? media->n_tokens : std::min(end-pos,r.coexist.prefill_chunk);
+                    r.gemma_pref(prompt.data()+pos, m, pos, media ? r.mm.output() : nullptr,
+                                 media && !media->wav_data);
+                    pos += m;
+                    cur_ring_pos = pos;
+                    r.sync_slice(true, r.coexist.enabled);
+                    if (prefill_cb)
+                        prefill_cb(prefill_cb_ctx, pos, m, root);
+                }
+            };
+            for (const auto &im : images) {
+                int end = im.span_start + im.n_tokens;
+                require(im.n_tokens > 0 && end <= boundary, "invalid Gemma media span");
+                if (end <= cached) {
+                    if (!im.wav_data)
+                        ++stats.images_cached;
+                    continue;
+                }
+                require(pos <= im.span_start, "overlapping Gemma media");
+                extend(im.span_start);
+                if (im.wav_data) {
+                    require(r.mm.audio(im.wav_data, im.wav_bytes) == im.n_tokens, "audio frame mismatch");
+                    stats.audio_embed_ms += r.mm.last_ms();
+                } else {
+                    require(r.mm.image({im.raw_width, im.raw_height, im.rgb_data, im.rgb_bytes},
+                                       im.visual_token_budget) == im.n_tokens, "image span mismatch");
+                    stats.vit_ms += r.mm.last_ms();
+                    ++stats.images_encoded;
+                }
+                extend(end, &im);
+            }
+            extend(boundary);
+            checkpoint.position = pos;
+            checkpoint.copy(true);
+            saved.assign(prompt.begin(), prompt.begin()+pos);
+            saved_visuals = req_keys_buf;
+            cached_prefix_len = pos;
+            extend(root);
+            valid = true;
+            stats.trunk_wall_ms = pdx::vision::VisionTrace::since(trunk_start);
+        } else if (images.empty()) {
             int limit = serve_opts.prefill_chunk ? serve_opts.prefill_chunk
                                                  : (serve_opts.coexist ? Runtime::default_coexist_chunk : 512);
             auto extend = [&](int end) {
@@ -437,7 +529,7 @@ class ServingEngine final : public server::Engine {
         if (r.is_muse_dflash)
             r.muse_df_ctx_synced = false;
         PDX_CHECK(pdx::backend::stream_sync(r.stream));
-        if (r.is_moe_qsa || r.is_muse_dflash || r.use_replay) {
+        if (r.is_moe_qsa || r.is_muse_dflash || r.use_replay || r.is_gemma) {
             draft_count = k;
         } else {
             if (r.coexist.enabled) {
@@ -450,7 +542,7 @@ class ServingEngine final : public server::Engine {
         }
         r.h2d = r.d2h = 0;
         r.coexist.last_sync = Clock::now();
-        if (!images.empty() && r.vision_engine.trace.enabled) {
+        if (!r.is_gemma && !images.empty() && r.vision_engine.trace.enabled) {
             stats.trunk_wall_ms = pdx::vision::VisionTrace::since(trunk_start);
             r.vision_engine.trace.upload_end();
         }
@@ -465,6 +557,21 @@ class ServingEngine final : public server::Engine {
         const size_t h2d_before = r.h2d;
         if (draft_count_out)
             *draft_count_out = 0;
+        if (r.is_gemma) {
+            Verdict v{};
+            try {
+                r.gemma_run_step(draft_count, v);
+            } catch (...) {
+                valid = false;
+                cached_prefix_len = 0;
+                throw;
+            }
+            cur_ring_pos = r.gemma_pos;
+            std::copy_n(v.ids, v.count, ids);
+            if (step_h2d_out)
+                *step_h2d_out = r.h2d - h2d_before;
+            return v.count;
+        }
         if (r.is_muse_dflash) {
             MuseVerdict mv{};
             try {

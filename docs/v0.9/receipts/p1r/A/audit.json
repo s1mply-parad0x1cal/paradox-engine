@@ -1,0 +1,22 @@
+{
+  "weights": 11322785792,
+  "scales": 88459264,
+  "bf16_parameters": 1007421492,
+  "diagonal_elements": 1406464,
+  "vectors": 43952,
+  "tensors_checked": 925,
+  "bytes_checked": 8163256104,
+  "weight_mismatches": 0,
+  "scale_mismatches": 0,
+  "diagonal_mismatches": 0,
+  "q8_mismatches": 0,
+  "bf16_mismatches": 0,
+  "mismatches": 0,
+  "eval_sha256": "46560365f3fd4d895b356ac48ae482800ae47f5b2abba9dcfc1eb0ad2eb8cbfa",
+  "unpack_sha256": "44af692dd97f21e90b182123cb51ec4add511f84a037b98c130704442b74d9ea",
+  "tied_head_sha256": "9619fd670a4074367c72f2cf09d777970ad1eafa511bff605a82c8558dcc24d4",
+  "status": "PASS",
+  "image_sha256": "cf681beac65162d8381f652114a7f406b73fa2d41fdeae5f3d2687c0057ffaad",
+  "file_bytes": 8163524608,
+  "parameters_checked": 12330207284
+}

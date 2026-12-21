@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "parent_pdx_sha256": "612ae211c31b4d48580523ddec1ba4eca8c4e02c69bd6cff8bb92d8630af41d2",
+  "pdxv_sha256": "95146f17c7935d2ace2571fb86f46e308f3bcac4c74097dbeacbc95ea823a0be",
+  "file_bytes": 104828928,
+  "arena_bytes": 170213376,
+  "tensors_checked": 11,
+  "bytes_checked": 104759808,
+  "bf16_parameters": 52379904,
+  "source_sha256": "5a84cb313260ac447237b890387116dfa8682e49a6b44bc585ae8353abbff18d",
+  "mismatches": 0
+}

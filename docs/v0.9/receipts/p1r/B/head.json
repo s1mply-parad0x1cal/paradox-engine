@@ -1,0 +1,8 @@
+{
+  "positions": 1536,
+  "table_mismatches": 0,
+  "isolated_table_kl": 0.0,
+  "fp32_projection_vs_bf16_kl": 0.00021554832869696838,
+  "calibration_dense_replay": 7680,
+  "top64_value_mismatches": 0
+}

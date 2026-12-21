@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "pins": {
+    "tokenizer.json": "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb",
+    "chat_template.jinja": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+  },
+  "canonical_template_matches": 40,
+  "token_id_and_decode_matches": 50,
+  "schema_extensions": 8,
+  "wire_and_ordering": 3,
+  "output_protocol": 7,
+  "invalid_settings_rejected": 2,
+  "tools_per_bundle": 10
+}

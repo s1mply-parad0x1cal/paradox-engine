@@ -1,0 +1,63 @@
+{
+  "binary_sha256": "cead4ccd61de5c80fffc9729fea751719f0018fef279fc60663a8370e5c63615",
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "hardware": "gfx1030",
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 42.0,
+      "core_mhz": 0.0,
+      "mem_mhz": 1000.0,
+      "power_w": 32.0,
+      "busy_pct": 0,
+      "free_mib": 14001.18359375
+    },
+    "rss_anon_peak_kib": 104736,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 92.0,
+    "board_min_free_mib": 3685.9453125,
+    "samples": 1899,
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ]
+  },
+  "arena_malloc_calls": 1,
+  "arena_bytes": 10566828032,
+  "image_bytes": 8969617408,
+  "positions": 16384,
+  "top1_flips": 520,
+  "high_confidence_total": 12519,
+  "high_confidence_flips": 22,
+  "mean_kl": 0.022064752681588307,
+  "p1r_mean_kl": 0.02196612630215607,
+  "delta_kl": 9.86263794322366e-05,
+  "logits_sha256": "6086fb4385859b94332deaf3b09403f81c70e92841ef4ecd9056020688a83bc8",
+  "teacher_sha256": "de3807cc720d6777a4d1480ad604d65cbd4ea7c10f99cf3401f9b55b5fa072bb",
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "p1r_receipt_sha256": "bb223d87da30393cd4aa7c6cc62b8993b01e9c36f27e45eeb1558376b83c89cf",
+  "schema": 1,
+  "checks": {
+    "positions": true,
+    "delta_kl": true,
+    "kl": true,
+    "hc": true
+  },
+  "status": "PASS"
+}

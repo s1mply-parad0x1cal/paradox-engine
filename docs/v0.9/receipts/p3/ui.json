@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "CPU only, in-process headless Wayland compositor",
+  "command": "cargo test --locked --offline --release --jobs 4",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "passed": 14,
+  "tests": [
+    "tap::tests::commands_only_use_safe_local_pdx_ids",
+    "audio_only_and_legacy_turns_are_distinct",
+    "media_survives_disconnect_and_snapshot_replay",
+    "budget_changes_hud_live_turn_and_inverted_receipt_pixels",
+    "grid_tracks_last_24_verifications_and_resets_at_next_turn",
+    "multimodal_pdxv_and_dflash_atem_receipts",
+    "external_turns_are_visible_after_switching_from_a_scrolled_history",
+    "split_view_keeps_focus_drafts_controls_and_scroll_local",
+    "encoder_receipts_and_dual_lane",
+    "golden_hud_and_workbench_invariants_and_frame_budget",
+    "standby_is_stable_and_only_offers_configured_pi_models",
+    "scroll_clips_turn_pixels_and_clicks_at_both_edges",
+    "both_hud_and_workbench_xdg_toplevel_zero_idle_commits_and_invert_ctl",
+    "hud_zero_idle_commits_zero_gpu_fds_and_ctl_lifecycle"
+  ],
+  "hud_gpu_fds": 0,
+  "hud_forbidden_gpu_libraries": 0,
+  "idle_commits_in_5s": 0,
+  "terminal_guard_smoke": {
+    "test": "Standalone CPU C++20 header, one receipt and idle per case",
+    "cases": [
+      "disconnect_before_step",
+      "disconnect_after_step",
+      "idempotent_finish",
+      "oversize_finish"
+    ],
+    "pass_count": 4
+  },
+  "binary_sha256": "74d528ddbac154346b662da37a7f42f611e2a2849922de361b0760852176a8e6",
+  "source_sha256": {
+    "ui/src/state.rs": "8ac838bb471ac0567b39393d9dfbd930d771b6438cd417b3369fd20849159a65",
+    "ui/src/render/turns.rs": "3cb96ee6fa9e8ec27500dc1a10459513055c4ecb13e873f6a173e052bb0a8ec7",
+    "ui/src/render/chrome.rs": "a57426f6f7c84f690181375e4d86c2258151fc750879e9c53512710e05f69549",
+    "ui/tests/gemma_telemetry.rs": "1c737ba4ccda13b4652d76df0a02725ff9cfdfe461739b8b6ab7b2df4ea7b1a5",
+    "csrc/server/paradox_tap.h": "2506697abaab845cf39f7cfe3baa24ab895d1cbe0aa9c9ecb05e8c2a9f2de67f",
+    "ui/Cargo.toml": "090c632539656c5dba58de09c3d7f2f640dbbebff1e439a83d75ef85de077930",
+    "ui/Cargo.lock": "f9696518a8620c46cfe64816359772b9671afb149d3cd6fd6fd4b1ccd3cd6ece",
+    "ui/src/main.rs": "41b7d2654e9a28ef55d5a3ebc44e13901160358e12544526c066e9a55ccf7c14"
+  },
+  "version": "paradox-ui 0.9.0",
+  "help_matches_version": true,
+  "build": "cargo build --locked --offline --release --jobs 4",
+  "target_dir": "build/v0.9/ui",
+  "rustflags": "--remap-path-prefix=$PWD=/paradox-ui --remap-path-prefix=$HOME=/user --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo",
+  "hud_rss_anon_limit_mib": 64
+}

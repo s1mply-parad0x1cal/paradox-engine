@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paradox-probe v0.2.7: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
+"""paradox-probe v0.2.8: Standalone Linux x86_64 GPU & WSL2 /dev/dxg qualification & energy telemetry kit."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import datetime as dt
 import errno
 import getpass
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -21,6 +22,7 @@ import statistics
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import zipfile
@@ -28,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-PROBE_VERSION = "0.2.7"
+PROBE_VERSION = "0.2.8"
 KIT_DIR = Path(__file__).resolve().parent
 
 COMPUTE_CAP_TO_ARCH = {
@@ -1300,6 +1302,8 @@ def model_tag_from_id(model_id: str) -> str:
     low = model_id.lower()
     if low.startswith("embeddinggemma"):
         return "encoder"
+    if low.startswith("gemma-4-12b"):
+        return "gemma4"
     if "muse" in low:
         return "muse"
     if "qwen4" in low or "35b" in low:
@@ -1701,6 +1705,214 @@ def encoder_fixture(dev, exe, checked, pdx_path, entry, manifest_path, run_dir,
     return result
 
 
+def gemma_pattern(floating: bool) -> dict:
+    """An RGB checkerboard plus the same exactly representable PCM waveform in two containers."""
+    import zlib
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    rows = b"".join(b"\0" + b"".join(b"\xff\x40\0" if ((x ^ y) & 16) else b"\x20\x80\xff"
+                                    for x in range(96)) for y in range(96))
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 96, 96, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+    # One sample past two complete 40-ms frames verifies right-padding.
+    samples = [((j * 1103) % 32768) - 16384 for j in range(1281)]
+    audio = struct.pack("<1281f", *(s / 32768 for s in samples)) if floating else struct.pack("<1281h", *samples)
+    width = 4 if floating else 2
+    wav = struct.pack("<4sI8sIHHIIHH4sI", b"RIFF", 36 + len(audio), b"WAVEfmt ", 16,
+                      3 if floating else 1, 1, 16000, 16000 * width, width, 8 * width, b"data", len(audio)) + audio
+    return {"messages": [{"role": "user", "content": [
+        {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(png).decode()},
+         "visual_token_budget": 70},
+        {"type": "text", "text": "Name the colors of this pattern."},
+        {"type": "input_audio", "input_audio": {"format": "wav", "data": base64.b64encode(wav).decode()}},
+    ]}], "stream": False, "max_tokens": 8, "temperature": 0, "speculative_k": 4, "reasoning_effort": "off"}
+
+
+def gemma_http(port, deadline, path, body=None):
+    # Avoid environment proxies, URL handlers and redirects, even on loopback.
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise TimeoutError()
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=left)
+    try:
+        conn.request("POST" if body else "GET", path, json.dumps(body) if body else None,
+                     {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError("HTTP status mismatch")
+        return json.loads(response.read())
+    finally:
+        conn.close()
+
+
+def gemma_exchange(port, pid, deadline, entry):
+    previous = None
+    results = []
+    for floating in (False, True):
+        data = gemma_http(port, deadline, "/v1/chat/completions", gemma_pattern(floating))
+        # Response bytes can reach the client just before the observer receipt.
+        while True:
+            state = gemma_http(port, deadline, "/v1/paradox/state")
+            if not state["busy"]:
+                break
+            time.sleep(.01)
+        if (state["pid"] != pid or state["model_id"] != entry["model_id"]
+                or state["vision_operator"] != "GEMMA4_UNIFIED_MM" or not state["vision_local_arena"]
+                or state["vision_device_bdf"] != state["device_bdf"] or state["vision_offload"]
+                or len(state["turns"]) != len(results) + 1):
+            raise ValueError("wrong instance or sidecar")
+        tr = state["turns"][-1]
+        usage = data["usage"]
+        if (tr["visual_token_budget"] != 70 or tr["visual_tokens"] != 64 or tr["audio_frames"] != 3
+                or tr["audio_ms"] != 1281 / 16 or not 0 < tr["audio_embed_ms"] < 60000
+                or tr["aborted"] or tr["spec_k"] != 4 or tr["prompt_tokens"] != usage["prompt_tokens"]
+                or tr["completion_tokens"] != usage["completion_tokens"] or not 0 < tr["completion_tokens"] <= 8):
+            raise ValueError("multimodal receipt mismatch")
+        message = data["choices"][0]["message"]
+        if (message["role"] != "assistant" or not message["content"]
+                or previous is not None and message != previous):
+            raise ValueError("PCM16 vs float32 response mismatch")
+        previous = message
+        results.append({"wav": "float32" if floating else "pcm16",
+                        **{k: tr[k] for k in ("visual_token_budget", "visual_tokens", "audio_frames",
+                                               "audio_ms", "audio_embed_ms", "completion_tokens")}})
+    return results
+
+
+def gemma_server(dev, exe, flags, checked, entry, pdx, tokenizer, pdxv, arena, timeout_sec):
+    deadline = time.monotonic() + timeout_sec
+    cmd = [str(exe), "--serve", "--host", "127.0.0.1", "--port", "0", "--ctx-size", "4096",
+           "--spec-k", "4", "--model", str(pdx), "--tokenizer", str(tokenizer), "--vision", str(pdxv),
+           "--vision-device", "same", *flags]
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryFile() as log:
+        env = dict(device_env(dev), PARADOX_RUNTIME_DIR=tmp)
+        try:
+            child = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=log, env=env)
+        except (FileNotFoundError, PermissionError) as exc:
+            raise StageEnvironmentError(127 if exc.errno == errno.ENOENT else 126, str(exc), checked) from exc
+        try:
+            beacon = Path(tmp) / "instances" / f"{child.pid}.json"
+            while not beacon.exists():
+                if child.poll() is not None:
+                    log.seek(0)
+                    err = log.read().decode(errors="replace")
+                    if child.returncode in (126, 127) or RE_LOADER_ERROR.search(err):
+                        raise StageEnvironmentError(child.returncode, err, checked)
+                    raise ValueError("server startup failed")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError()
+                time.sleep(.02)
+            addr = json.loads(beacon.read_text())["listen_addr"]
+            if not re.fullmatch(r"127\.0\.0\.1:[0-9]{1,5}", addr):
+                raise ValueError("non-loopback server")
+            cases = gemma_exchange(int(addr.split(":")[1]), child.pid, deadline, entry)
+        finally:
+            child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+                raise TimeoutError()
+        log.seek(0)
+        stderr = log.read().decode(errors="replace")
+        traffic = parse_exit_traffic(stderr)
+        if child.returncode or traffic != (2, arena, 2) or '{"arena_released":true}' not in stderr:
+            raise ValueError("Gemma server teardown failed")
+        return {"status": "PASS", "cases": cases, "equal_messages": True,
+                "pdxv_sha256": entry["vision_sidecar"]["sha256"], "exit_traffic": traffic}
+
+
+def gemma_valid_generation(row, k, count):
+    return (row["k"] == k and row["hot"] == 0 and 1 <= row["steps"] <= count
+            and row["timed_h2d"] == 0 and row["timed_d2h"] == 40 * row["steps"]
+            and len(row["tokens"]) == count and all(type(t) is int and 0 <= t < 262144 for t in row["tokens"]))
+
+
+def gemma_fixture(dev, exe, checked, entry, pdx, profile, reserve_mib, timeout_sec, simulate,
+                  *, operators, with_vision=False, explicit_pdxv=None, tokenizer=None):
+    """Synthetic PDXPAN01 and 4K input, independent of private evaluation assets."""
+    result = {"status": "FAIL", "artifact_sha256": entry["sha256"]}
+    if entry.get("chat_template_family") != "gemma4_unified":
+        return dict(result, error="unsupported Gemma chat template")
+    arena = model_capacity_bytes(entry)
+    reserve = reserve_mib * 1024 * 1024
+    # device_env exposes exactly the selected GPU, hence logical ordinal zero.
+    flags = ["--profile", str(profile), "--device", "0", "--vram-reserve-mib", str(reserve_mib), "--coexist"]
+    command = [str(exe), *flags, "--expect-sha256", entry["sha256"], str(pdx)]
+    try:
+        if with_vision and not simulate:
+            spec = entry["vision_sidecar"]
+            combined = arena + int(spec["vision_arena_bytes"])
+            if combined + reserve > dev.vram_total_bytes:
+                return {"status": "unsupported_capacity", "required_arena_bytes": combined,
+                        "vram_reserve_bytes": reserve, "vram_total_bytes": dev.vram_total_bytes}
+            ok, sidecar, meta, digest = verify_pdxv_sidecar(entry, pdx.parent, explicit_pdxv)
+            if (not ok or digest != spec.get("sha256") or meta["vision_operator"] != "GEMMA4_UNIFIED_MM"
+                    or meta["vision_arena_bytes"] != spec["vision_arena_bytes"]):
+                return dict(result, error="invalid Gemma sidecar or parent digest")
+            tokenizer = tokenizer or pdx.with_name("tokenizer.json")
+            if not tokenizer.is_file() or sha256_file(tokenizer) != entry.get("tokenizer_sha256"):
+                return dict(result, error="missing or mismatched --gemma-tokenizer")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            def run(*args):
+                wait_for_vram_settle(dev, arena + reserve)
+                child = run_child_timed([*command, *args], Path(tmp), device_env(dev), timeout_sec,
+                                        simulate_timeout=simulate, candidates_checked=checked)
+                if child["timed_out"]:
+                    raise TimeoutError()
+                traffic = parse_exit_traffic(child["stderr"])
+                if child["returncode"] or traffic != (1, arena, 1) or "Gemma fences intact" not in child["stderr"]:
+                    raise ValueError("invalid exit traffic or canaries")
+                result.setdefault("exit_traffic", []).append(traffic)
+                return [json.loads(line) for line in child["stdout"].splitlines() if line.startswith("{")]
+
+            ids = [1000 + (i * 8737 % 32000) for i in range(64 * 320)]
+            pattern = Path(tmp) / "pattern.bin"
+            if operators:
+                with pattern.open("wb") as stream:
+                    stream.write(struct.pack("<8s3i", b"PDXPAN01", 64, 256, 262144))
+                    for start in range(0, len(ids), 320):
+                        stream.write(struct.pack("<i320i256i", 320, *ids[start:start+320], *range(64, 320)))
+                rows = run("gemma-check", str(pattern))
+                expected = [{"pos": p, "rollback": n} for p in (31, 1020, 2046) for n in range(1, 10)]
+                expected.extend({"termination": w, "cache_hit": int(w <= 88)} for w in (1, 16, 17, 129, 1024))
+                if (len(rows) != 38 or rows[:32] != expected
+                        or not all(gemma_valid_generation(r, 8, 32) for r in rows[32:])
+                        or any(rows[i]["tokens"] != rows[i+1]["tokens"] for i in (32, 34, 36))):
+                    return dict(result, error="Gemma rollback, termination or seeded replay mismatch")
+                return dict(result, status="PASS", total_rollbacks_verified=27, partitions=5, seeded_pairs=3)
+
+            pattern.write_bytes(struct.pack("<4097i", *ids[:4097]))
+            result.update(depth=4096, energy={}, summary={})
+            previous = None
+            for k in (0, 4):
+                with EnergyMonitor(dev) as monitor:
+                    row, = run("generate", str(pattern), "64", str(k), "full")
+                if (row["pos"] != 4096 or not gemma_valid_generation(row, k, 64)
+                        or not 0 < row["seconds"] < timeout_sec or previous is not None and previous != row["tokens"]):
+                    return dict(result, error="Gemma 4K generation or transfer mismatch")
+                previous = row["tokens"]
+                result["summary"][f"k{k}_tok_s"] = round(64 / row["seconds"], 2)
+                start = row["unix_us"]
+                energy = monitor.integrate_window(start, start + int(row["seconds"] * 1e6))
+                joules = energy["energy_joules"]
+                result["energy"][f"k{k}"] = dict(energy, joules_per_generated_token=None if joules is None else joules/64)
+            result["summary"].update(k0_vs_full_k4_divergences=0, copy_invariant_ok=True)
+        if with_vision:
+            wait_for_vram_settle(dev, combined + reserve)
+            result["vision_sidecar"] = gemma_server(dev, exe, flags, checked, entry, pdx, tokenizer, sidecar,
+                                                   combined, timeout_sec)
+        return dict(result, status="PASS", support_level="L4")
+    except TimeoutError:
+        return dict(result, status="TIMEOUT")
+    except (KeyError, ValueError, TypeError, OSError, IndexError, http.client.HTTPException) as exc:
+        return dict(result, error=f"Gemma probe failed ({type(exc).__name__})")
+
+
 def run_stage3_operators(
     dev: DeviceInfo,
     bin_dir: Path,
@@ -1764,6 +1976,15 @@ def run_stage3_operators(
         if not ok_art and not simulate_timeout:
             model_results[mid] = {"status": "FAIL", "error": art_msg}
             overall_ok = False
+            continue
+
+        if tag == "gemma4":
+            result = gemma_fixture(dev, exe, checked, entry, pdx_path, prof_path, vram_reserve_mib,
+                                   timeout_sec, simulate_timeout, operators=True)
+            model_results[mid] = result
+            overall_ok &= result["status"] == "PASS"
+            any_qualified |= result["status"] == "PASS"
+            timed_out |= result["status"] == "TIMEOUT"
             continue
 
         if entry.get("task") == "embedding":
@@ -1949,6 +2170,7 @@ def run_stage4_qualify(
     panel_muse: Path | None = None,
     with_vision: bool = False,
     explicit_pdxv: Path | None = None,
+    gemma_tokenizer: Path | None = None,
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text())
     prof_path = profiles_dir / f"{dev.arch}.json"
@@ -1994,6 +2216,18 @@ def run_stage4_qualify(
         if not ok_art and not simulate_timeout:
             model_results[mid] = {"status": "FAIL", "error": art_msg}
             overall_ok = False
+            continue
+
+        if tag == "gemma4":
+            spec = entry.get("vision_sidecar") or {}
+            media = with_vision or explicit_pdxv is not None or (models_dir / spec.get("pdxv_filename", "")).is_file()
+            result = gemma_fixture(dev, exe, checked, entry, pdx_path, prof_path, vram_reserve_mib,
+                                   timeout_sec, simulate_timeout, operators=False, with_vision=media,
+                                   explicit_pdxv=explicit_pdxv, tokenizer=gemma_tokenizer)
+            model_results[mid] = result
+            overall_ok &= result["status"] in ("PASS", "unsupported_capacity")
+            any_qualified |= result["status"] == "PASS"
+            timed_out |= result["status"] == "TIMEOUT"
             continue
 
         if entry.get("task") == "embedding":
@@ -2418,6 +2652,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--panel-qwen4", default=None, help="Path to Qwen4 golden prompt panel binary")
     parser.add_argument("--panel-muse", default=None, help="Path to Muse-Glimmer-30B golden prompt panel binary")
     parser.add_argument("--vision", default=None, help="Optional explicit path override to .pdxv vision sidecar")
+    parser.add_argument("--gemma-tokenizer", type=Path, help="Pinned Gemma tokenizer.json for image/audio checks (default: beside .pdx)")
     parser.add_argument("--with-vision", action="store_true", help="Enable .pdxv sidecar verification and multimodal probe checks")
     parser.add_argument("--timeout-sec", type=float, default=600.0, help="Per-child subprocess timeout in seconds")
     parser.add_argument("--simulate-missing-tool", default=None, help="Test hook: treat named tool as missing")
@@ -2434,7 +2669,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if (KIT_DIR.parent / "build/v0.8").exists():
+    if (KIT_DIR.parent / "build/v0.9").exists():
+        bin_fallback = KIT_DIR.parent / "build/v0.9"
+    elif (KIT_DIR.parent / "build/v0.8").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.8"
     elif (KIT_DIR.parent / "build/v0.7").exists():
         bin_fallback = KIT_DIR.parent / "build/v0.7"
@@ -2574,6 +2811,7 @@ def main(argv: list[str] | None = None) -> int:
                     panel_muse=panel_muse,
                     with_vision=args.with_vision,
                     explicit_pdxv=explicit_pdxv,
+                    gemma_tokenizer=args.gemma_tokenizer,
                 )
             elif stage_name == "stage5_profile":
                 rec = run_stage5_profile(dev, bin_dir, run_dir, args.timeout_sec, args.simulate_missing_tool, sim_t)

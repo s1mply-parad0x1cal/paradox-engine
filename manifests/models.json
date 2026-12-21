@@ -15,7 +15,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.9.0",
+      "compatible_engine_range": ">=0.5.1,<0.10.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.12,
         "panel_positions": 16384,
@@ -132,7 +132,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.5.1,<0.9.0",
+      "compatible_engine_range": ">=0.5.1,<0.10.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.11,
         "panel_positions": 16384,
@@ -240,7 +240,7 @@
         "vram",
         "auto"
       ],
-      "compatible_engine_range": ">=0.5.0,<0.9.0",
+      "compatible_engine_range": ">=0.5.0,<0.10.0",
       "min_host_mem_available_bytes": 19864223744,
       "sealed_panel_bf16_quality": {
         "mean_bpw": 2.77,
@@ -380,7 +380,7 @@
       "chat_template_family": "qwen35",
       "tokenizer_normalizer": "NFC",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.6.0,<0.9.0",
+      "compatible_engine_range": ">=0.6.0,<0.10.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 4.1373,
         "panel_positions": 16384,
@@ -547,7 +547,7 @@
       "pdx_format_version": 2,
       "arena_bytes": 360681472,
       "chat_template_family": "NONE",
-      "compatible_engine_range": ">=0.7.0,<0.9.0",
+      "compatible_engine_range": ">=0.7.0,<0.10.0",
       "qualified_matrix": [
         {
           "arch": "sm_61",
@@ -604,7 +604,7 @@
       "chat_template_family": "muse_atem",
       "speculative_architecture": "MTP_DFLASH_16",
       "engram_mode": "NONE",
-      "compatible_engine_range": ">=0.8.0,<0.9.0",
+      "compatible_engine_range": ">=0.8.0,<0.10.0",
       "sealed_panel_bf16_quality": {
         "mean_bpw": 3.477,
         "panel_positions": 16384,
@@ -696,6 +696,131 @@
         "multimodal_mean_kl_nats": 0.0077994633466005325,
         "hf_repo": "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
         "hf_revision": "6cd7c7cbe421c743ec76d174705d320ca0eece09"
+      }
+    },
+    {
+      "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+      "base_model": "google/gemma-4-12B-it",
+      "assistant_model": "google/gemma-4-12B-it-assistant",
+      "license": "apache-2.0",
+      "hf_repo": "s1mply-parad0x1cal/Gemma-4-12B-IT-IDP-PDX",
+      "hf_revision": "f07055588e99585c0a54a3e7cfcb8e9de968c4da",
+      "pdx_filename": "Gemma-4-12B-it-idp-v2-v0.9.pdx",
+      "byte_size": 8969617408,
+      "sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+      "tokenizer_sha256": "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb",
+      "pdx_format_version": 2,
+      "chat_template_family": "gemma4_unified",
+      "speculative_architecture": "Gemma4MTP",
+      "engram_mode": "NONE",
+      "compatible_engine_range": ">=0.9.0,<0.10.0",
+      "qualified_matrix": [
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 4096,
+          "arena_bytes": 10566828032,
+          "measured_peak_vram_mib": 10235.98046875,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.9/receipts/p2/gate.json",
+          "workload": "text, pp512 and tg64, coexist with thermal pacing",
+          "pp512_tok_s": 397.6104531241412,
+          "greedy_tok_s": 18.921140235213425,
+          "k4_tok_s": 30.31724150998811,
+          "k4_joules_per_tok": 5.08661768771708
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 32768,
+          "arena_bytes": 10566828032,
+          "measured_peak_vram_mib": 10235.98046875,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.9/receipts/p2/gate.json",
+          "workload": "text, pp512 and tg64, coexist with thermal pacing",
+          "pp512_tok_s": 141.66834009626444,
+          "greedy_tok_s": 18.141877297918032,
+          "k4_tok_s": 59.753686434827806,
+          "k4_joules_per_tok": 2.9196530170738697
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 131072,
+          "arena_bytes": 10566828032,
+          "measured_peak_vram_mib": 10235.98046875,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.9/receipts/p2/gate.json",
+          "workload": "text, pp512 and tg64, coexist with thermal pacing",
+          "pp512_tok_s": 41.432899794713194,
+          "greedy_tok_s": 15.909421395682353,
+          "k4_tok_s": 20.736730612252845,
+          "k4_joules_per_tok": 8.0063402839005
+        },
+        {
+          "arch": "gfx1030",
+          "device_name": "AMD Radeon RX 6900 XT",
+          "backend": "HIP",
+          "max_qualified_ctx": 262144,
+          "arena_bytes": 10566828032,
+          "measured_peak_vram_mib": 10235.98046875,
+          "zero_gtt_spill": true,
+          "receipt_path": "docs/v0.9/receipts/p2/gate.json",
+          "workload": "text, pp512 and tg64, coexist with thermal pacing",
+          "pp512_tok_s": 20.070452313858745,
+          "greedy_tok_s": 13.475646080192012,
+          "k4_tok_s": 10.123169101452335,
+          "k4_joules_per_tok": 14.240053540095687
+        }
+      ],
+      "sealed_panel_bf16_quality": {
+        "panel_positions": 16384,
+        "vocab_size": 262144,
+        "mean_kl_vs_bf16_nats": 0.02196612630215607,
+        "runtime_gfx1030_mean_kl_nats": 0.022064752681588307,
+        "top1_flips": 517,
+        "high_confidence_positions_p_gt_0_90": 12519,
+        "high_confidence_flips": 20,
+        "quality_report_path": "docs/v0.9/p1r-results.md"
+      },
+      "engine_capabilities": {
+        "max_speculative_k": 8,
+        "default_speculative_k": 4,
+        "supports_temperature_gt_zero_mtp": true,
+        "supports_reasoning_effort": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "audio_sample_rate": 16000,
+        "visual_token_budgets": [
+          70,
+          140,
+          280,
+          560,
+          1120
+        ]
+      },
+      "vision_sidecar": {
+        "pdxv_filename": "Gemma-4-12B-it-vision-v0.9.pdxv",
+        "pdxv_format_version": 1,
+        "byte_size": 104828928,
+        "sha256": "93b90119f8a21bef0c4881fb929b32743cdfa87747bf82089771e1325da91272",
+        "parent_pdx_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+        "vision_operator": "GEMMA4_UNIFIED_MM",
+        "vision_arena_bytes": 170213376,
+        "d_model": 3840,
+        "max_image_tokens": 1120,
+        "receipt_path": "docs/v0.9/receipts/p2/mm-eval.json",
+        "hf_repo": "s1mply-parad0x1cal/Gemma-4-12B-IT-IDP-PDX",
+        "hf_revision": "f07055588e99585c0a54a3e7cfcb8e9de968c4da"
       }
     }
   ]
