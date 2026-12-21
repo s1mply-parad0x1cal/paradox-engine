@@ -1,0 +1,90 @@
+{
+  "arch": "sm_61",
+  "runner_sha256": "9c463fe6bd726476f16e0effd7cd7b187b7bf314957b9e5a8fc809f5e53e82f1",
+  "primitives_sha256": "a1f4053216c69be8ecbf184297696df2f731ee870ae98442e0c52855ade9ee6e",
+  "device": "0000:05:00.0",
+  "primitives": {
+    "passed": 7,
+    "raw_sha256": "ac7b19498fe895ed69c06d28ccf6f346eb78950398f3a1f01f680e68f38d98df",
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 37.0,
+        "core_mhz": 0.0,
+        "mem_mhz": 1000.0,
+        "power_w": 33.0,
+        "busy_pct": 0,
+        "free_mib": 13984.5
+      },
+      "rss_anon_peak_kib": 25120,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 38.0,
+      "board_min_free_mib": 13984.5,
+      "samples": 11,
+      "exit_traffic": [
+        [
+          131,
+          339375376,
+          131
+        ]
+      ],
+      "pascal_peak_c": 24
+    }
+  },
+  "stochastic": {
+    "passed": 17,
+    "raw_sha256": "cee3137ebe8f46d2540607612668a75b710472abd1a5f647607ba4dc15f6304f",
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 38.0,
+        "core_mhz": 0.0,
+        "mem_mhz": 1000.0,
+        "power_w": 33.0,
+        "busy_pct": 0,
+        "free_mib": 13984.5
+      },
+      "rss_anon_peak_kib": 29252,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 38.0,
+      "board_min_free_mib": 13984.5,
+      "samples": 10,
+      "exit_traffic": [
+        [
+          12,
+          33672435,
+          12
+        ]
+      ],
+      "pascal_peak_c": 24
+    }
+  },
+  "status": "PASS",
+  "driver_sha256": "a2338d68d85da07f1c0a3a95d5c50973703461a891fbc729921cd015436783f2"
+}

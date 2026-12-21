@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "model_id": "Qwen3.5-2B-idp-v2-v0.6",
+  "pdx_sha256": "e740c60dd133be6cca5716d8947779268e04d8c98d91fbd9eacaba80d619f8e6",
+  "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "arch": "sm_61",
+  "pdxe_sha256": null,
+  "vision": false,
+  "runs": {
+    "v0.8.2": {
+      "elf_sha256": "e8eaa98b1ee3f899be5c286f0bdd672a8e9ed41f94242a8ff898f92a77675942",
+      "output": {
+        "http": 200,
+        "temperature": 0,
+        "speculative_k": 0,
+        "request_sha256": "6f5df67877ece09c418f3907724e9dcd9ae7feb031879445ff312d315fca2dba",
+        "finish_reason": "length",
+        "completion_tokens": 24,
+        "prompt_tokens": 20,
+        "message_sha256": "66b816a8178d863edeedfe451c47614d48a1f50a8a7888023b1290893e778eff",
+        "committed_ids_i32le_sha256": "4b3228135d1e80157087725b10b8bbb10920a4dd2e2c134c4804725f3b709b1e"
+      },
+      "telemetry": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 13983.3515625
+        },
+        "rss_anon_peak_kib": 643096,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 13983.3515625,
+        "samples": 309,
+        "exit_traffic": [
+          [
+            1,
+            1842987008,
+            1
+          ]
+        ],
+        "pascal_peak_c": 31
+      },
+      "admission_pascal_free_mib": 8100,
+      "required_free_mib": 2737.609375
+    },
+    "v0.9.0": {
+      "elf_sha256": "9c463fe6bd726476f16e0effd7cd7b187b7bf314957b9e5a8fc809f5e53e82f1",
+      "output": {
+        "http": 200,
+        "temperature": 0,
+        "speculative_k": 0,
+        "request_sha256": "6f5df67877ece09c418f3907724e9dcd9ae7feb031879445ff312d315fca2dba",
+        "finish_reason": "length",
+        "completion_tokens": 24,
+        "prompt_tokens": 20,
+        "message_sha256": "66b816a8178d863edeedfe451c47614d48a1f50a8a7888023b1290893e778eff",
+        "committed_ids_i32le_sha256": "4b3228135d1e80157087725b10b8bbb10920a4dd2e2c134c4804725f3b709b1e"
+      },
+      "telemetry": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 13983.3515625
+        },
+        "rss_anon_peak_kib": 646696,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 40.0,
+        "board_min_free_mib": 13983.3515625,
+        "samples": 278,
+        "exit_traffic": [
+          [
+            1,
+            1842987008,
+            1
+          ]
+        ],
+        "pascal_peak_c": 32
+      },
+      "admission_pascal_free_mib": 8100,
+      "required_free_mib": 2737.609375
+    }
+  },
+  "driver_sha256": "3f37a4da7cd1ebede11df33ad4f3617bd7462b9aa97de175dd5b76d9a3973079"
+}

@@ -1,0 +1,684 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "report_only": false,
+  "ceilings": {
+    "GLIBC": "2.34",
+    "GLIBCXX": "3.4.30"
+  },
+  "max_required": {
+    "GLIBC": "2.34",
+    "GLIBCXX": "3.4.30"
+  },
+  "elf_count": 30,
+  "forbidden_needed_count": 0,
+  "build_host_path_count": 0,
+  "files_over_abi_ceiling": 0,
+  "files": [
+    {
+      "path": "paradox-engine-v0.9.0-cuda/bin/cuda-sm_120/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-cuda/bin/cuda-sm_61/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-cuda/bin/cuda-sm_75/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-cuda/bin/cuda-sm_86/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-cuda/bin/cuda-sm_89/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-rocm/bin/hip-gfx1030/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-rocm/bin/hip-gfx1031/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-rocm/bin/hip-gfx1100/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-rocm/bin/hip-gfx1101/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-engine-v0.9.0-rocm/bin/hip-gfx1201/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_120/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_120/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_61/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_61/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_75/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_75/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_86/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_86/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_89/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-cuda/bin/cuda-sm_89/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1030/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1030/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1031/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1031/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1100/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1100/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1101/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1101/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1201/paradox-primitives",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.29"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    },
+    {
+      "path": "paradox-probe-v0.2.8-rocm/bin/hip-gfx1201/paradox-run",
+      "dynamic": {
+        "needed": [
+          "libz.so.1",
+          "libamdhip64.so.7",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "rpath": [],
+        "runpath": []
+      },
+      "required_versions": {
+        "GLIBC": "2.34",
+        "GLIBCXX": "3.4.30"
+      },
+      "forbidden_needed": [],
+      "build_host_paths": [],
+      "abi_violations": {}
+    }
+  ]
+}

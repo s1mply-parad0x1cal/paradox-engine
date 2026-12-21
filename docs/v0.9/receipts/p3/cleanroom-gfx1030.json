@@ -1,0 +1,88 @@
+{
+  "arch": "gfx1030",
+  "runner_sha256": "70015f09ec2d1eb332bc53d8833f593e60c2a0c638a625d36be4b28e198b4934",
+  "primitives_sha256": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7",
+  "device": "0000:0a:00.0",
+  "primitives": {
+    "passed": 7,
+    "raw_sha256": "d8256950fae8ebe88c03160ec278284efb78d705138c62e00e66af82944874b7",
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 37.0,
+        "core_mhz": 0.0,
+        "mem_mhz": 1000.0,
+        "power_w": 32.0,
+        "busy_pct": 0,
+        "free_mib": 13984.5
+      },
+      "rss_anon_peak_kib": 98676,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 38.0,
+      "board_min_free_mib": 13507.34375,
+      "samples": 20,
+      "exit_traffic": [
+        [
+          131,
+          339375376,
+          131
+        ]
+      ]
+    }
+  },
+  "stochastic": {
+    "passed": 17,
+    "raw_sha256": "9b434bdbc301972f572f0ae113a180a69fb1ce396f044566666a0a4c83afe850",
+    "telemetry": {
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "baseline": {
+        "junction_c": 37.0,
+        "core_mhz": 3.0,
+        "mem_mhz": 1000.0,
+        "power_w": 35.0,
+        "busy_pct": 0,
+        "free_mib": 13984.5
+      },
+      "rss_anon_peak_kib": 112204,
+      "soft_pauses": 0,
+      "soft_pause_s": 0.0,
+      "abort": null,
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "junction_peak_c": 38.0,
+      "board_min_free_mib": 13728.328125,
+      "samples": 18,
+      "exit_traffic": [
+        [
+          12,
+          33640976,
+          12
+        ]
+      ]
+    }
+  },
+  "status": "PASS",
+  "driver_sha256": "a2338d68d85da07f1c0a3a95d5c50973703461a891fbc729921cd015436783f2"
+}

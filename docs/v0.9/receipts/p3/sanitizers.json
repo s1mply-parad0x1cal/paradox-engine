@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "address": true,
+  "undefined_behavior": true,
+  "leak_detection": false,
+  "tests": {
+    "fuzz": {
+      "runs": 250000,
+      "script_sha256": "6413b41fa64fdddca4e2038e8d563e9eee25a372a85c8fbdb2627cfca5de40ac",
+      "raw_log_sha256": "398e087cc74b9450314e43e2b9a74c4768c2b90f67931318ce55c7618cd1e6d7",
+      "peak_rss_mib": 961
+    },
+    "fuzz-img": {
+      "runs": 250000,
+      "script_sha256": "f7a01c9023573c7f1177df1a871efd27a38e9d90c643578ec8a218a5b845f6b0",
+      "raw_log_sha256": "6d0afe3840ae87a6a6fcfe6d1b66dd370b680152efc40c7b97dbbcf777d4aded",
+      "peak_rss_mib": 415
+    }
+  }
+}

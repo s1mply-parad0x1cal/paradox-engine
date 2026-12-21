@@ -1,0 +1,66 @@
+{
+  "model_id": "gemma-4-12b-it-pdx",
+  "old_stock_preserved": true,
+  "service": "llama-swap",
+  "loaded_elf_sha256": "70015f09ec2d1eb332bc53d8833f593e60c2a0c638a625d36be4b28e198b4934",
+  "install_checks": 28,
+  "rollback_checks": 28,
+  "installed_sha256sums": "30c293e67bd843e891fc1067a11e85a23f0e2ed8e4bb36be0f52460b371e9ded",
+  "model_checks": 10,
+  "pre": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "http_status": 200,
+  "stream_done": true,
+  "output_sha256": "e37c3b6ea23dafcae4e13def2034c1a82125539985ee4cf3ee8c8a72a7f2cb1d",
+  "mentions_lighthouse": true,
+  "usage": {
+    "prompt_tokens": 124,
+    "completion_tokens": 11,
+    "total_tokens": 135,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "unload_http_and_exit_ms": 161.4345330017386,
+  "post": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "junction_peak_c": 60.0,
+  "soft_pauses": 0,
+  "board_min_free_mib": 3798.17578125,
+  "peak_rss_anon_kib": 780636,
+  "peak_vram_bytes": 10906415104,
+  "peak_gtt_bytes": 10555392,
+  "exit_traffic_logged": false,
+  "driver_sha256": "4b33d2f872e6c2ef1710f856c4a954ac0f3ff81b4de1fc7b53bdb7ef7a951c46",
+  "status": "PASS",
+  "model_log_check": {
+    "source": "llama-swap per-model log stream, postflight",
+    "request": {
+      "request": 1,
+      "prompt_tokens": 124,
+      "cached_tokens": 0,
+      "prefilled_tokens": 124,
+      "completion_tokens": 11,
+      "steps": 3,
+      "tool_calls": 0,
+      "disconnect": false,
+      "timed_h2d": 0,
+      "timed_d2h": 120,
+      "malloc_calls": 2
+    },
+    "arena_released": true,
+    "exit_traffic": [
+      2,
+      10737041408,
+      2
+    ]
+  }
+}

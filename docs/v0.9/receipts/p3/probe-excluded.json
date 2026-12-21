@@ -1,0 +1,13 @@
+{
+  "status": "EXCLUDED",
+  "case": "First full Ubuntu probe attempt, gfx1030",
+  "soft_pause_c": 93,
+  "resume_c": 78,
+  "hard_limit_c": 100,
+  "reason": "Child workstation watchdog stopped the probe. The triggering sample was not appended to the controller history.",
+  "last_recorded_peak_c": 99,
+  "minimum_recorded_free_mib": 3667.92578125,
+  "controller_returncode": -15,
+  "completed_traffic_receipt": false,
+  "router_postflight": {"health_http": 200, "gpu_fds": 0, "running_models": 0}
+}
