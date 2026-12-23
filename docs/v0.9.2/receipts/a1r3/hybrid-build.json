@@ -1,0 +1,13 @@
+{
+  "flags": {
+    "PDX_GEMMA_R2": 1,
+    "PDX_R2_Q32": 0,
+    "PDX_R2_V32": 1,
+    "PDX_R2_SCALE": 1,
+    "PDX_R3_LDS_GAIN": 0,
+    "PDX_R3_DEPTH_CONTROL": 1
+  },
+  "r2_sha256": "84d436cb7ae94d32eb33879a0874fb2d08b3a908e64c2c95974055e58d52e3f2",
+  "header_sha256": "91e885782d30076d920b0ce0d99ea6a4356c2ba024573e8c79d57f4a4d3b815a",
+  "binary_sha256": "7fd89deaffb1442f499cd67c73e0f166bcc02179c6d3042eb87a47d6d722092b"
+}

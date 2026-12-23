@@ -1,14 +1,14 @@
-# Paradox Engine (`paradox-inference v0.9.1`)
+# Paradox Engine (`paradox-inference v0.9.2`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine serves Gemma 4 12B IT, Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
 
-## New in v0.9.1
+## New in v0.9.2
 
-**Use the native [Responses API](docs/harnesses.md#codex-cli) or Chat Completions with the same local worker.** Stream text and tool calls, continue a turn with `previous_response_id`, or use `store: false` and send the full history. A bounded queue lets a background title request wait for the active turn.
+**Gemma 4 12B IT uses less VRAM at shorter contexts.** Set `--ctx-size` to 32K, 64K or 128K in tokens to save 952, 816 or 544 MiB respectively compared with the default 256K arena. Use `--spec-depth auto` to adapt drafting to the current token position, or choose a fixed depth of 0, 1, 2 or 4.
 
-The Workbench now offers eight coding clients and shows the client, endpoint and cached token count for each turn. See the [client setup guide](docs/harnesses.md) for configuration examples, routing and history limits.
+On the RX 6900 XT, [512-token prefill stage measurements](docs/v0.9.2/a1r4-results.md) improved by 1.92× at 64K and 1.78× at 128K against the scalar reference. Short prefill tails use the same arithmetic as full chunks for consistent cache reuse. Existing model downloads still work.
 
 See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
@@ -16,7 +16,7 @@ See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-The [v0.9.1 build audit](docs/v0.9.1/receipts/jammy.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
+The [v0.9.2 build audit](docs/v0.9.2/receipts/a1r4/jammy-role.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
@@ -85,7 +85,7 @@ The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fix
 
 ## Source and release packages
 
-Build v0.9.1 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.9.2 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 
@@ -141,7 +141,7 @@ Verify downloaded `.pdx v2` and optional `.pdxv v1` artifacts, check hardware co
 
 # Gemma 4 on the RX 6900 XT. Use the matching tokenizer and sidecar.
 ./build/v0.9/hip-gfx1030/paradox-run --serve --coexist --host 127.0.0.1 --port 0 \
-  --ctx-size 262144 --spec-k 4 --profile ./profiles/gfx1030.json \
+  --ctx-size 262144 --spec-depth auto --profile ./profiles/gfx1030.json \
   --model ./models/Gemma-4-12B-it-idp-v2-v0.9.pdx \
   --vision ./models/Gemma-4-12B-it-vision-v0.9.pdxv \
   --tokenizer ./models/tokenizer.json

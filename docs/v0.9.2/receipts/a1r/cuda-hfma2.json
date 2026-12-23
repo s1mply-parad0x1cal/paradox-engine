@@ -1,0 +1,351 @@
+{
+  "scope": "Synthetic standalone forced R2, CUDA 12.9 --fmad=false, static only. No GPU execution.",
+  "example": {
+    "lhs": [
+      1.021484375,
+      -1.04296875
+    ],
+    "rhs": [
+      1.021484375,
+      1
+    ],
+    "widened": 0.000461578369140625,
+    "hfma2_zero_then_widen": 0.0
+  },
+  "source_sha256": {
+    "overlay": "d2d8074bdebc51c1e0b179fff0354c66f2ec8d62f48955db9612352277eaf05c",
+    "hfma": "e130709b79369215119dcc0fee9262b0acbb295a94b8f0c9142d4485e7c3c209"
+  },
+  "targets": {
+    "sm_61": {
+      "overlay": {
+        "elf_sha256": "94ea5e7dec25cfcd1538f7dfd4e742cd061ec8d39d42f99c24e1fd389551924b",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2628,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 632,
+          "fadd": 585,
+          "ldl": 0,
+          "stl": 0
+        },
+        "prefill": {
+          "regs": 224,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 4224,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 1220,
+          "fadd": 1131,
+          "ldl": 0,
+          "stl": 0
+        }
+      },
+      "hfma": {
+        "elf_sha256": "2fbacbeee93907fb078416f51fc7609d2cb9b69fec4d4d07faae52d02ea5ecf6",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2856,
+          "packed_multiply": 0,
+          "packed_fma": 256,
+          "fmul": 120,
+          "fadd": 585,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        },
+        "prefill": {
+          "regs": 237,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 4680,
+          "packed_multiply": 0,
+          "packed_fma": 512,
+          "fmul": 196,
+          "fadd": 1131,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        }
+      }
+    },
+    "sm_120": {
+      "overlay": {
+        "elf_sha256": "a92a622768a96e098ac20f88be5ee1ce1771daab6c00e79ba10057ec14d299f4",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 18432,
+          "local": 0,
+          "inst": 2468,
+          "packed_multiply": 0,
+          "packed_fma": 7,
+          "fmul": 636,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0
+        },
+        "prefill": {
+          "regs": 242,
+          "stack": 0,
+          "shared": 18432,
+          "local": 0,
+          "inst": 4036,
+          "packed_multiply": 0,
+          "packed_fma": 8,
+          "fmul": 1224,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0
+        }
+      },
+      "hfma": {
+        "elf_sha256": "7d3bbd1e332a2974b3d11b5fd0138ff44def86027e3fdfc1c9cda5e929adbcb7",
+        "decode": {
+          "regs": 117,
+          "stack": 0,
+          "shared": 18432,
+          "local": 0,
+          "inst": 2452,
+          "packed_multiply": 0,
+          "packed_fma": 262,
+          "fmul": 124,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        },
+        "prefill": {
+          "regs": 174,
+          "stack": 0,
+          "shared": 18432,
+          "local": 0,
+          "inst": 4188,
+          "packed_multiply": 0,
+          "packed_fma": 520,
+          "fmul": 200,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        }
+      }
+    },
+    "sm_75": {
+      "overlay": {
+        "elf_sha256": "6f26ec082d637ddaab1d068bdca00e44ab5493b3ae3b30a42f7c3dc8d09281b2",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2444,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 636,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0
+        },
+        "prefill": {
+          "regs": 216,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 3984,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 1224,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0
+        }
+      },
+      "hfma": {
+        "elf_sha256": "e4e207a82909adb1c86fceb7202dabfea770382c3aa8ad48a4a1ebaf0478be90",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2676,
+          "packed_multiply": 0,
+          "packed_fma": 256,
+          "fmul": 124,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        },
+        "prefill": {
+          "regs": 241,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 4456,
+          "packed_multiply": 0,
+          "packed_fma": 512,
+          "fmul": 200,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        }
+      }
+    },
+    "sm_89": {
+      "overlay": {
+        "elf_sha256": "4c89649c198295bb26edf4f7ce1ff9267a7ee399ba7fdc68d9e16e3e3c40277b",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2404,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 636,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0
+        },
+        "prefill": {
+          "regs": 215,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 3920,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 1224,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0
+        }
+      },
+      "hfma": {
+        "elf_sha256": "967ad1b433e8026b55529527b301039616ee1a73e65d9c4269594955dd16cd88",
+        "decode": {
+          "regs": 122,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2612,
+          "packed_multiply": 0,
+          "packed_fma": 256,
+          "fmul": 124,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        },
+        "prefill": {
+          "regs": 171,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 4336,
+          "packed_multiply": 0,
+          "packed_fma": 512,
+          "fmul": 200,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        }
+      }
+    },
+    "sm_86": {
+      "overlay": {
+        "elf_sha256": "bb8a7e7b48ad9303f421453c35421b75343f54b35d0f64877233f26054edf034",
+        "decode": {
+          "regs": 128,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2404,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 636,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0
+        },
+        "prefill": {
+          "regs": 215,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 3920,
+          "packed_multiply": 0,
+          "packed_fma": 0,
+          "fmul": 1224,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0
+        }
+      },
+      "hfma": {
+        "elf_sha256": "f142fc974310792c76eefb3450b81311321ad4dd03f6f065f47c01c65b018609",
+        "decode": {
+          "regs": 122,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 2612,
+          "packed_multiply": 0,
+          "packed_fma": 256,
+          "fmul": 124,
+          "fadd": 603,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        },
+        "prefill": {
+          "regs": 171,
+          "stack": 0,
+          "shared": 17408,
+          "local": 0,
+          "inst": 4336,
+          "packed_multiply": 0,
+          "packed_fma": 512,
+          "fmul": 200,
+          "fadd": 1167,
+          "ldl": 0,
+          "stl": 0,
+          "frame": 0,
+          "spill_stores": 0,
+          "spill_loads": 0
+        }
+      }
+    }
+  }
+}

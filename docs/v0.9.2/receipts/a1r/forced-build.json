@@ -1,0 +1,13 @@
+{
+  "binary_sha256": "1be5bbc96a46b7fbc6c623ca46ee3e9c6065bfd70c26f924b03eab8842a042e1",
+  "sources": {
+    "Makefile": "b59b70873742939cbebe6679a367d89b65e2000f8393c82c3a1c181807491811",
+    "csrc/runtime/gemma_attention.cuh": "82aed341ddf8e96e468f12303d5bf72bca87c68c09b1f429a0f0e637e13d9e5b",
+    "csrc/runtime/gemma_attention_r2.cuh": "d2d8074bdebc51c1e0b179fff0354c66f2ec8d62f48955db9612352277eaf05c",
+    "csrc/runtime/gemma_kernels.cuh": "ed02135c0abe10b86803226c425f15c24a130cee7a190fd465854fe771da4ecf",
+    "csrc/runtime/gemma_mm.cuh": "42b941eccf87717217418af3db4aed5b48f7dafdc70474502a4bf2b2a3bd582e",
+    "tests/v92/gemma_attention_ab.cu": "fbd867d66df0bc70202f4aac23031026d8cca637b57e318c216e1f0144641aaa",
+    "tests/v9/attention_test.cu": "395bc65967fb7cc77695ac15c6ab0f46e2a03f181759629d8305fd4e6ef517fb"
+  },
+  "forced": 2
+}

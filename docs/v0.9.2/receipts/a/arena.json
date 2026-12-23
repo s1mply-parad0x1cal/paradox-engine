@@ -1,0 +1,953 @@
+{
+  "binary_sha256": "2237daf299abbcbcb803de473b6ebe4c3d332717c67bf8084628abd593e5defa",
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "device": "gfx1030",
+  "mode": "init",
+  "rows": [
+    {
+      "arena": {
+        "schema_version": 1,
+        "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+        "arena_bytes": 9568583680,
+        "image_bytes": 8969617408,
+        "context": 32768,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 8388608,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "state_0",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 8969617408,
+            "bytes": 178257920,
+            "align": 256
+          },
+          {
+            "name": "state_1",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9147875328,
+            "bytes": 142606336,
+            "align": 256
+          },
+          {
+            "name": "state_2",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9290481664,
+            "bytes": 1568768,
+            "align": 256
+          },
+          {
+            "name": "state_3",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9292050432,
+            "bytes": 40960,
+            "align": 256
+          },
+          {
+            "name": "state_4",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9292091392,
+            "bytes": 20480,
+            "align": 256
+          },
+          {
+            "name": "scratch_0",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9292111872,
+            "bytes": 17203200,
+            "align": 256
+          },
+          {
+            "name": "scratch_1",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9309315072,
+            "bytes": 15728640,
+            "align": 256
+          },
+          {
+            "name": "scratch_2",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9325043712,
+            "bytes": 17825792,
+            "align": 256
+          },
+          {
+            "name": "scratch_3",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9342869504,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_4",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9359646720,
+            "bytes": 4456448,
+            "align": 256
+          },
+          {
+            "name": "scratch_5",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9364103168,
+            "bytes": 4874240,
+            "align": 256
+          },
+          {
+            "name": "scratch_6",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9368977408,
+            "bytes": 62914560,
+            "align": 256
+          },
+          {
+            "name": "scratch_7",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9431891968,
+            "bytes": 31457280,
+            "align": 256
+          },
+          {
+            "name": "scratch_8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9463349248,
+            "bytes": 8110080,
+            "align": 256
+          },
+          {
+            "name": "scratch_9",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9471459328,
+            "bytes": 5627904,
+            "align": 256
+          },
+          {
+            "name": "scratch_10",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9477087232,
+            "bytes": 16588800,
+            "align": 256
+          },
+          {
+            "name": "scratch_11",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9493676032,
+            "bytes": 37896192,
+            "align": 256
+          },
+          {
+            "name": "scratch_12",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9531572224,
+            "bytes": 1048576,
+            "align": 256
+          },
+          {
+            "name": "scratch_13",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9532620800,
+            "bytes": 8388608,
+            "align": 256
+          },
+          {
+            "name": "scratch_14",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9541009408,
+            "bytes": 9437184,
+            "align": 256
+          },
+          {
+            "name": "scratch_15",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9550446592,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_16",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9567223808,
+            "bytes": 311296,
+            "align": 256
+          },
+          {
+            "name": "scratch_17",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9567535104,
+            "bytes": 1048576,
+            "align": 256
+          }
+        ]
+      },
+      "guard": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 44.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14056.24609375
+        },
+        "rss_anon_peak_kib": 94340,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 44.0,
+        "board_min_free_mib": 4692.17578125,
+        "samples": 2457,
+        "exit_traffic": [
+          [
+            1,
+            9568583680,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "arena": {
+        "schema_version": 1,
+        "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+        "arena_bytes": 9711190016,
+        "image_bytes": 8969617408,
+        "context": 65536,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 8388608,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "state_0",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 8969617408,
+            "bytes": 178257920,
+            "align": 256
+          },
+          {
+            "name": "state_1",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9147875328,
+            "bytes": 285212672,
+            "align": 256
+          },
+          {
+            "name": "state_2",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9433088000,
+            "bytes": 1568768,
+            "align": 256
+          },
+          {
+            "name": "state_3",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9434656768,
+            "bytes": 40960,
+            "align": 256
+          },
+          {
+            "name": "state_4",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9434697728,
+            "bytes": 20480,
+            "align": 256
+          },
+          {
+            "name": "scratch_0",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9434718208,
+            "bytes": 17203200,
+            "align": 256
+          },
+          {
+            "name": "scratch_1",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9451921408,
+            "bytes": 15728640,
+            "align": 256
+          },
+          {
+            "name": "scratch_2",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9467650048,
+            "bytes": 17825792,
+            "align": 256
+          },
+          {
+            "name": "scratch_3",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9485475840,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_4",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9502253056,
+            "bytes": 4456448,
+            "align": 256
+          },
+          {
+            "name": "scratch_5",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9506709504,
+            "bytes": 4874240,
+            "align": 256
+          },
+          {
+            "name": "scratch_6",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9511583744,
+            "bytes": 62914560,
+            "align": 256
+          },
+          {
+            "name": "scratch_7",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9574498304,
+            "bytes": 31457280,
+            "align": 256
+          },
+          {
+            "name": "scratch_8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9605955584,
+            "bytes": 8110080,
+            "align": 256
+          },
+          {
+            "name": "scratch_9",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9614065664,
+            "bytes": 5627904,
+            "align": 256
+          },
+          {
+            "name": "scratch_10",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9619693568,
+            "bytes": 16588800,
+            "align": 256
+          },
+          {
+            "name": "scratch_11",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9636282368,
+            "bytes": 37896192,
+            "align": 256
+          },
+          {
+            "name": "scratch_12",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9674178560,
+            "bytes": 1048576,
+            "align": 256
+          },
+          {
+            "name": "scratch_13",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9675227136,
+            "bytes": 8388608,
+            "align": 256
+          },
+          {
+            "name": "scratch_14",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9683615744,
+            "bytes": 9437184,
+            "align": 256
+          },
+          {
+            "name": "scratch_15",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9693052928,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_16",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9709830144,
+            "bytes": 311296,
+            "align": 256
+          },
+          {
+            "name": "scratch_17",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9710141440,
+            "bytes": 1048576,
+            "align": 256
+          }
+        ]
+      },
+      "guard": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 43.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14056.24609375
+        },
+        "rss_anon_peak_kib": 94344,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 43.0,
+        "board_min_free_mib": 4556.171875,
+        "samples": 2460,
+        "exit_traffic": [
+          [
+            1,
+            9711190016,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "arena": {
+        "schema_version": 1,
+        "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+        "arena_bytes": 9996402688,
+        "image_bytes": 8969617408,
+        "context": 131072,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 8388608,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "state_0",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 8969617408,
+            "bytes": 178257920,
+            "align": 256
+          },
+          {
+            "name": "state_1",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9147875328,
+            "bytes": 570425344,
+            "align": 256
+          },
+          {
+            "name": "state_2",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9718300672,
+            "bytes": 1568768,
+            "align": 256
+          },
+          {
+            "name": "state_3",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9719869440,
+            "bytes": 40960,
+            "align": 256
+          },
+          {
+            "name": "state_4",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9719910400,
+            "bytes": 20480,
+            "align": 256
+          },
+          {
+            "name": "scratch_0",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9719930880,
+            "bytes": 17203200,
+            "align": 256
+          },
+          {
+            "name": "scratch_1",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9737134080,
+            "bytes": 15728640,
+            "align": 256
+          },
+          {
+            "name": "scratch_2",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9752862720,
+            "bytes": 17825792,
+            "align": 256
+          },
+          {
+            "name": "scratch_3",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9770688512,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_4",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9787465728,
+            "bytes": 4456448,
+            "align": 256
+          },
+          {
+            "name": "scratch_5",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9791922176,
+            "bytes": 4874240,
+            "align": 256
+          },
+          {
+            "name": "scratch_6",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9796796416,
+            "bytes": 62914560,
+            "align": 256
+          },
+          {
+            "name": "scratch_7",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9859710976,
+            "bytes": 31457280,
+            "align": 256
+          },
+          {
+            "name": "scratch_8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9891168256,
+            "bytes": 8110080,
+            "align": 256
+          },
+          {
+            "name": "scratch_9",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9899278336,
+            "bytes": 5627904,
+            "align": 256
+          },
+          {
+            "name": "scratch_10",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9904906240,
+            "bytes": 16588800,
+            "align": 256
+          },
+          {
+            "name": "scratch_11",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9921495040,
+            "bytes": 37896192,
+            "align": 256
+          },
+          {
+            "name": "scratch_12",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9959391232,
+            "bytes": 1048576,
+            "align": 256
+          },
+          {
+            "name": "scratch_13",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9960439808,
+            "bytes": 8388608,
+            "align": 256
+          },
+          {
+            "name": "scratch_14",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9968828416,
+            "bytes": 9437184,
+            "align": 256
+          },
+          {
+            "name": "scratch_15",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9978265600,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_16",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9995042816,
+            "bytes": 311296,
+            "align": 256
+          },
+          {
+            "name": "scratch_17",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 9995354112,
+            "bytes": 1048576,
+            "align": 256
+          }
+        ]
+      },
+      "guard": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 42.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14056.24609375
+        },
+        "rss_anon_peak_kib": 94344,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 43.0,
+        "board_min_free_mib": 4284.17578125,
+        "samples": 2481,
+        "exit_traffic": [
+          [
+            1,
+            9996402688,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "arena": {
+        "schema_version": 1,
+        "model_id": "Gemma-4-12B-it-idp-v2-v0.9",
+        "arena_bytes": 10566828032,
+        "image_bytes": 8969617408,
+        "context": 262144,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 8388608,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "state_0",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 8969617408,
+            "bytes": 178257920,
+            "align": 256
+          },
+          {
+            "name": "state_1",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 9147875328,
+            "bytes": 1140850688,
+            "align": 256
+          },
+          {
+            "name": "state_2",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 10288726016,
+            "bytes": 1568768,
+            "align": 256
+          },
+          {
+            "name": "state_3",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 10290294784,
+            "bytes": 40960,
+            "align": 256
+          },
+          {
+            "name": "state_4",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 10290335744,
+            "bytes": 20480,
+            "align": 256
+          },
+          {
+            "name": "scratch_0",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10290356224,
+            "bytes": 17203200,
+            "align": 256
+          },
+          {
+            "name": "scratch_1",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10307559424,
+            "bytes": 15728640,
+            "align": 256
+          },
+          {
+            "name": "scratch_2",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10323288064,
+            "bytes": 17825792,
+            "align": 256
+          },
+          {
+            "name": "scratch_3",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10341113856,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_4",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10357891072,
+            "bytes": 4456448,
+            "align": 256
+          },
+          {
+            "name": "scratch_5",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10362347520,
+            "bytes": 4874240,
+            "align": 256
+          },
+          {
+            "name": "scratch_6",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10367221760,
+            "bytes": 62914560,
+            "align": 256
+          },
+          {
+            "name": "scratch_7",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10430136320,
+            "bytes": 31457280,
+            "align": 256
+          },
+          {
+            "name": "scratch_8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10461593600,
+            "bytes": 8110080,
+            "align": 256
+          },
+          {
+            "name": "scratch_9",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10469703680,
+            "bytes": 5627904,
+            "align": 256
+          },
+          {
+            "name": "scratch_10",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10475331584,
+            "bytes": 16588800,
+            "align": 256
+          },
+          {
+            "name": "scratch_11",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10491920384,
+            "bytes": 37896192,
+            "align": 256
+          },
+          {
+            "name": "scratch_12",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10529816576,
+            "bytes": 1048576,
+            "align": 256
+          },
+          {
+            "name": "scratch_13",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10530865152,
+            "bytes": 8388608,
+            "align": 256
+          },
+          {
+            "name": "scratch_14",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10539253760,
+            "bytes": 9437184,
+            "align": 256
+          },
+          {
+            "name": "scratch_15",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10548690944,
+            "bytes": 16777216,
+            "align": 256
+          },
+          {
+            "name": "scratch_16",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10565468160,
+            "bytes": 311296,
+            "align": 256
+          },
+          {
+            "name": "scratch_17",
+            "slab": "SCRATCHPAD",
+            "lifetime": "reserved",
+            "offset": 10565779456,
+            "bytes": 1048576,
+            "align": 256
+          }
+        ]
+      },
+      "guard": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14056.24609375
+        },
+        "rss_anon_peak_kib": 94344,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 42.0,
+        "board_min_free_mib": 3740.171875,
+        "samples": 2476,
+        "exit_traffic": [
+          [
+            1,
+            10566828032,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "status": "PASS"
+}

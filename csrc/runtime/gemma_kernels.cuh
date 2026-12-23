@@ -43,7 +43,13 @@ __global__ void tied_head(const U16 *table, const float *x, float *out) {
     const int row = blockIdx.x * 4 + threadIdx.x / 32;
     const int lane = threadIdx.x & 31;
     float acc[M] = {};
+#if defined(__gfx1030__)
+    // Only the M=5 verify path won all four rotations on Navi 21.
+    constexpr int unroll_factor = M == 5 ? 3 : 1;
+#pragma unroll unroll_factor
+#else
 #pragma unroll 1
+#endif
     for (int i = lane * 8; i < hidden; i += 256) {
         const uint4 v = *reinterpret_cast<const uint4 *>(table + row * hidden + i);
         const unsigned words[] = {v.x, v.y, v.z, v.w};

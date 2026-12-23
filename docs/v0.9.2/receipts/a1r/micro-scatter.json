@@ -1,0 +1,216 @@
+{
+  "binary_sha256": "a587adb0ad3acc718818d69d7ca06ccd327e9cdbc39314d7702e27567051a855",
+  "sources": {
+    "Makefile": "b59b70873742939cbebe6679a367d89b65e2000f8393c82c3a1c181807491811",
+    "csrc/runtime/gemma_attention.cuh": "82aed341ddf8e96e468f12303d5bf72bca87c68c09b1f429a0f0e637e13d9e5b",
+    "csrc/runtime/gemma_attention_r2.cuh": "d2d8074bdebc51c1e0b179fff0354c66f2ec8d62f48955db9612352277eaf05c",
+    "csrc/runtime/gemma_kernels.cuh": "ed02135c0abe10b86803226c425f15c24a130cee7a190fd465854fe771da4ecf",
+    "csrc/runtime/gemma_mm.cuh": "42b941eccf87717217418af3db4aed5b48f7dafdc70474502a4bf2b2a3bd582e",
+    "tests/v92/gemma_attention_ab.cu": "fbd867d66df0bc70202f4aac23031026d8cca637b57e318c216e1f0144641aaa",
+    "tests/v9/attention_test.cu": "395bc65967fb7cc77695ac15c6ab0f46e2a03f181759629d8305fd4e6ef517fb"
+  },
+  "forced": 2,
+  "cases": [
+    {
+      "status": "PASS",
+      "alloc": 1,
+      "free": 1,
+      "pos": 64952,
+      "rows": 128,
+      "repeats": 1,
+      "image": 0,
+      "reverse": 0,
+      "max_abs": 0.000107631,
+      "rms": 1.65417e-05,
+      "chunk_mismatches": 0,
+      "reference_ms": 69.9175,
+      "candidate_ms": 27.6462,
+      "speedup": 2.52901,
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 36.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14985.83203125
+        },
+        "rss_anon_peak_kib": 76764,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 70.0,
+        "board_min_free_mib": 13415.35546875,
+        "samples": 448,
+        "exit_traffic": []
+      }
+    },
+    {
+      "status": "PASS",
+      "alloc": 1,
+      "free": 1,
+      "pos": 64952,
+      "rows": 128,
+      "repeats": 1,
+      "image": 0,
+      "reverse": 1,
+      "max_abs": 0.000107631,
+      "rms": 1.65417e-05,
+      "chunk_mismatches": 0,
+      "reference_ms": 69.9223,
+      "candidate_ms": 27.6937,
+      "speedup": 2.52484,
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 35.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14985.83203125
+        },
+        "rss_anon_peak_kib": 76768,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 71.0,
+        "board_min_free_mib": 13415.34375,
+        "samples": 449,
+        "exit_traffic": []
+      }
+    },
+    {
+      "status": "PASS",
+      "alloc": 1,
+      "free": 1,
+      "pos": 130488,
+      "rows": 64,
+      "repeats": 1,
+      "image": 0,
+      "reverse": 0,
+      "max_abs": 0.000102319,
+      "rms": 1.62834e-05,
+      "chunk_mismatches": 0,
+      "reference_ms": 69.5202,
+      "candidate_ms": 32.3992,
+      "speedup": 2.14574,
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 36.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14985.83203125
+        },
+        "rss_anon_peak_kib": 70496,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 71.0,
+        "board_min_free_mib": 13415.34765625,
+        "samples": 437,
+        "exit_traffic": []
+      }
+    },
+    {
+      "status": "PASS",
+      "alloc": 1,
+      "free": 1,
+      "pos": 130488,
+      "rows": 64,
+      "repeats": 1,
+      "image": 0,
+      "reverse": 1,
+      "max_abs": 0.000102319,
+      "rms": 1.62834e-05,
+      "chunk_mismatches": 0,
+      "reference_ms": 69.5075,
+      "candidate_ms": 32.4357,
+      "speedup": 2.14293,
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 36.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14985.83203125
+        },
+        "rss_anon_peak_kib": 70496,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 72.0,
+        "board_min_free_mib": 13415.34765625,
+        "samples": 437,
+        "exit_traffic": []
+      }
+    }
+  ],
+  "method": "Synthetic populated KV. Reference errors reported separately from exact chunk identity."
+}

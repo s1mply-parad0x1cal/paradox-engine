@@ -1783,7 +1783,8 @@ def gemma_exchange(port, pid, deadline, entry):
 
 def gemma_server(dev, exe, flags, checked, entry, pdx, tokenizer, pdxv, arena, timeout_sec):
     deadline = time.monotonic() + timeout_sec
-    cmd = [str(exe), "--serve", "--host", "127.0.0.1", "--port", "0", "--ctx-size", "4096",
+    # Capacity and exit-traffic checks use the full pinned Gemma arena.
+    cmd = [str(exe), "--serve", "--host", "127.0.0.1", "--port", "0", "--ctx-size", "262144",
            "--spec-k", "4", "--model", str(pdx), "--tokenizer", str(tokenizer), "--vision", str(pdxv),
            "--vision-device", "same", *flags]
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryFile() as log:

@@ -1,0 +1,293 @@
+{
+  "arch": "gfx1030",
+  "binary_sha256": "40c811998356e842caa09f094cc93b8d32fad2aecba4d44be348e7c95794d4c8",
+  "source_sha256": {
+    "tests/v92/gemma_attention_ab.cu": "a0bcb077f581d9f085da489a5235b1fb58403edadf0460f6c36d7dec48509a81",
+    "tests/v9/attention_test.cu": "395bc65967fb7cc77695ac15c6ab0f46e2a03f181759629d8305fd4e6ef517fb",
+    "csrc/runtime/gemma_attention.cuh": "4f6436d194754be88830d9bab21fd70a97e6d78f7592b48312c2517542289f3e",
+    "tools/v9/attention_test.py": "0dad488a8c12594f0dbbd923ec036c2d169be0a6aad8bcfe444c62999cbbdde9"
+  },
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 43.0,
+      "core_mhz": 0.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 0,
+      "free_mib": 14899.29296875
+    },
+    "rss_anon_peak_kib": 68880,
+    "soft_pauses": 12,
+    "soft_pause_s": 0.9771614360215608,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 85.0,
+    "board_min_free_mib": 11952.53125,
+    "samples": 1265,
+    "exit_traffic": []
+  },
+  "desktop": {
+    "gfx_pct": 0.0,
+    "compute_pct": 0.0
+  },
+  "rows": [
+    {
+      "variant": "strict_lds",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 67.1555
+    },
+    {
+      "variant": "scatter",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 59.0125
+    },
+    {
+      "variant": "four_splits",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 57.1066
+    },
+    {
+      "variant": "ff_lds",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 34.1999
+    },
+    {
+      "variant": "ff_query",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 34.4051
+    },
+    {
+      "variant": "scale_lds",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 30.3343
+    },
+    {
+      "variant": "scale_query",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 30.3605
+    },
+    {
+      "variant": "repeat_v091",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 0,
+      "ms": 69.791
+    },
+    {
+      "variant": "strict_lds",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 66.7365
+    },
+    {
+      "variant": "scatter",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 58.5873
+    },
+    {
+      "variant": "four_splits",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 67.0574
+    },
+    {
+      "variant": "ff_lds",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 40.1304
+    },
+    {
+      "variant": "ff_query",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 40.4793
+    },
+    {
+      "variant": "scale_lds",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 35.5832
+    },
+    {
+      "variant": "scale_query",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 35.6002
+    },
+    {
+      "variant": "repeat_v091",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 0,
+      "ms": 69.3663
+    },
+    {
+      "variant": "repeat_v091",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 69.8141
+    },
+    {
+      "variant": "scale_query",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 30.4024
+    },
+    {
+      "variant": "scale_lds",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 30.3514
+    },
+    {
+      "variant": "ff_query",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 34.4153
+    },
+    {
+      "variant": "ff_lds",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 34.2024
+    },
+    {
+      "variant": "four_splits",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 57.1109
+    },
+    {
+      "variant": "scatter",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 59.0091
+    },
+    {
+      "variant": "strict_lds",
+      "pos": 64952,
+      "rows": 128,
+      "reverse": 1,
+      "ms": 67.1598
+    },
+    {
+      "variant": "repeat_v091",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 69.4255
+    },
+    {
+      "variant": "scale_query",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 35.6162
+    },
+    {
+      "variant": "scale_lds",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 35.6091
+    },
+    {
+      "variant": "ff_query",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 40.4815
+    },
+    {
+      "variant": "ff_lds",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 40.1217
+    },
+    {
+      "variant": "four_splits",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 67.057
+    },
+    {
+      "variant": "scatter",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 58.5806
+    },
+    {
+      "variant": "strict_lds",
+      "pos": 130488,
+      "rows": 64,
+      "reverse": 1,
+      "ms": 66.5193
+    }
+  ],
+  "ratios": {
+    "64952": {
+      "strict_lds": 1.0393834507312272,
+      "scatter": 1.1828775410602803,
+      "four_splits": 1.222274169895156,
+      "ff_lds": 2.0409416057647185,
+      "ff_query": 2.0285424089368846,
+      "scale_lds": 2.300461228922135,
+      "scale_query": 2.2975384650831345,
+      "repeat_v091": 1.0
+    },
+    "130488": {
+      "strict_lds": 1.0415441579278348,
+      "scatter": 1.1845548140745032,
+      "four_splits": 1.034876195248236,
+      "ff_lds": 1.7294475783188228,
+      "ff_query": 1.7143086530765503,
+      "scale_lds": 1.9495338681289973,
+      "scale_query": 1.9488741357327808,
+      "repeat_v091": 1.0
+    }
+  },
+  "method": "Synthetic single global layer, event times at <=45 C start. Forward and reverse order. No whole-stage extrapolation."
+}

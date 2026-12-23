@@ -1,0 +1,1308 @@
+{
+  "schema": 1,
+  "hardware": "gfx1030",
+  "build": {
+    "candidate": {
+      "gemma_attention.cuh": "12a7a27615bd5c8efd71a863b9941f0333362f99a5d001697476a37670b128bd",
+      "runner_gemma.inc": "24a49e3ce9b717498b148dcc169f056e12f86056d3b02a2b4e6a1d2d2f28720a",
+      "runner.cu": "84fb99e0a49df19e6f186ff151d04556bce85659cbef5c2e70e1f7e39cd7f45e",
+      "gemma_qualify.inc": "9be776f80014be234087cb063cd22b81d1edcd91842eead7844aeee4949d6e93",
+      "gemma_kernels.cuh": "ed02135c0abe10b86803226c425f15c24a130cee7a190fd465854fe771da4ecf"
+    },
+    "control": "300504afff7ce485446f6c61e0002e850aeccd7b",
+    "binary_sha256": "c3a1da691daacf6d99d799b863c5b5d87539f485f98baf7f0a9bd5090357ec01"
+  },
+  "desktop": {
+    "gfx_pct": 4.11746689767619,
+    "compute_pct": 0.0
+  },
+  "panel_sha256": "eeb37d56c64f728524a377512abd42520e2bd92939a199af7250cd1fc393e457",
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 38.0,
+      "core_mhz": 70.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 12,
+      "free_mib": 14678.609375
+    },
+    "rss_anon_peak_kib": 272084,
+    "soft_pauses": 11814,
+    "soft_pause_s": 1069.9508016807958,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 96.0,
+    "board_min_free_mib": 4123.43359375,
+    "samples": 281973,
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ],
+    "pause_c": 74,
+    "resume_c": 55,
+    "sample_interval": 0.005
+  },
+  "method": "Progressive candidate coexist prefix. SWA restored per trial. Async PP512 through root argmax. A selects v0.9.1 global_k only. B uses tiled attention with a safety cap of 64 rows above 64K. Two-stage HIP event queue. Raw sums can include host stalls inside an interval. Wall time includes all watchdog pauses. No time subtractions.",
+  "identical_roots": true,
+  "rows": [
+    {
+      "depth": 32768,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 232,
+      "wall_ms": 5095.422777,
+      "host_wait_ms": 0.01939,
+      "wait_calls": 1,
+      "queue_wait_ms": 5084.530586,
+      "event_sum_ms": 1564.92459067,
+      "wall_minus_events_ms": 3530.49818633,
+      "event_ms": {
+        "commit": 0.484039998613,
+        "embed": 0.0261599998921,
+        "ffn": 231.957603931,
+        "global_reduce": 1125.4940598,
+        "head": 4.13567399979,
+        "last": 0.0340799987316,
+        "o_proj": 30.4763900638,
+        "prepare_rope_kv": 2.24868800119,
+        "qkv": 42.3764007688,
+        "sliding_reduce": 127.691494107
+      },
+      "watchdog_overlap_ms": 3767.6118498202413,
+      "junction_peak_c": 83.0,
+      "long_intervals_50ms": [],
+      "trial": 0,
+      "variant": "control",
+      "max_global_rows": 18
+    },
+    {
+      "depth": 32768,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 16,
+      "wall_ms": 2926.438653,
+      "host_wait_ms": 0.01919,
+      "wait_calls": 1,
+      "queue_wait_ms": 2918.136661,
+      "event_sum_ms": 1315.27198826,
+      "wall_minus_events_ms": 1611.16666474,
+      "event_ms": {
+        "commit": 0.482680003159,
+        "embed": 0.0235999990255,
+        "ffn": 231.468403816,
+        "global_reduce": 875.618412018,
+        "head": 4.14403390884,
+        "last": 0.02748000063,
+        "o_proj": 30.6705195904,
+        "prepare_rope_kv": 2.02968000993,
+        "qkv": 42.4673280716,
+        "sliding_reduce": 128.339850843
+      },
+      "watchdog_overlap_ms": 2422.2871680394746,
+      "junction_peak_c": 94.0,
+      "long_intervals_50ms": [
+        {
+          "stage": "global_reduce",
+          "ms": 60.7236
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.6241
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.7704
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.7159
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.8317
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.7055
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.7231
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.724
+        }
+      ],
+      "trial": 1,
+      "variant": "candidate",
+      "max_global_rows": 288
+    },
+    {
+      "depth": 32768,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 16,
+      "wall_ms": 3021.371991,
+      "host_wait_ms": 0.01947,
+      "wait_calls": 1,
+      "queue_wait_ms": 3012.850459,
+      "event_sum_ms": 1315.04101409,
+      "wall_minus_events_ms": 1706.33097691,
+      "event_ms": {
+        "commit": 0.491321001202,
+        "embed": 0.0232800003141,
+        "ffn": 230.695879936,
+        "global_reduce": 875.764045715,
+        "head": 4.12531375885,
+        "last": 0.0286800004542,
+        "o_proj": 30.9100340009,
+        "prepare_rope_kv": 2.07695999742,
+        "qkv": 43.3938078284,
+        "sliding_reduce": 127.531691849
+      },
+      "watchdog_overlap_ms": 2463.1179190182593,
+      "junction_peak_c": 94.0,
+      "long_intervals_50ms": [
+        {
+          "stage": "global_reduce",
+          "ms": 60.8123
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.6175
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.9224
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.7107
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.8439
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.6119
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.8259
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.7178
+        }
+      ],
+      "trial": 2,
+      "variant": "candidate",
+      "max_global_rows": 288
+    },
+    {
+      "depth": 32768,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 232,
+      "wall_ms": 5035.216548,
+      "host_wait_ms": 0.01918,
+      "wait_calls": 1,
+      "queue_wait_ms": 5023.788966,
+      "event_sum_ms": 1566.04356535,
+      "wall_minus_events_ms": 3469.17298265,
+      "event_ms": {
+        "commit": 0.484281001613,
+        "embed": 0.0230800006539,
+        "ffn": 231.462759018,
+        "global_reduce": 1126.79891562,
+        "head": 4.14899396896,
+        "last": 0.0277999993414,
+        "o_proj": 30.2026330233,
+        "prepare_rope_kv": 2.17004499212,
+        "qkv": 43.1454069614,
+        "sliding_reduce": 127.57965076
+      },
+      "watchdog_overlap_ms": 3690.451735019451,
+      "junction_peak_c": 84.0,
+      "long_intervals_50ms": [],
+      "trial": 3,
+      "variant": "control",
+      "max_global_rows": 18
+    },
+    {
+      "depth": 65536,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 32,
+      "wall_ms": 4856.759906,
+      "host_wait_ms": 0.01928,
+      "wait_calls": 1,
+      "queue_wait_ms": 4847.789418,
+      "event_sum_ms": 2181.3040757,
+      "wall_minus_events_ms": 2675.4558303,
+      "event_ms": {
+        "commit": 0.494361000136,
+        "embed": 0.0267999991775,
+        "ffn": 232.5954175,
+        "global_reduce": 1741.7597084,
+        "head": 4.15373182297,
+        "last": 0.0275999996811,
+        "o_proj": 30.9147388339,
+        "prepare_rope_kv": 2.02728098258,
+        "qkv": 42.4797377586,
+        "sliding_reduce": 126.824699402
+      },
+      "watchdog_overlap_ms": 4050.244315061718,
+      "junction_peak_c": 96.0,
+      "long_intervals_50ms": [
+        {
+          "stage": "global_reduce",
+          "ms": 60.9666
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1755
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.3803
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0589
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1832
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2954
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0666
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1933
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2895
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2246
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2808
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.5025
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0587
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2857
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.292
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0475
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1831
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.3339
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.9668
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.3033
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1856
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0745
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2027
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.3919
+        }
+      ],
+      "trial": 0,
+      "variant": "candidate",
+      "max_global_rows": 144
+    },
+    {
+      "depth": 65536,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 456,
+      "wall_ms": 9049.616329,
+      "host_wait_ms": 0.01707,
+      "wait_calls": 1,
+      "queue_wait_ms": 9034.789351,
+      "event_sum_ms": 2698.44134751,
+      "wall_minus_events_ms": 6351.17498149,
+      "event_ms": {
+        "commit": 0.493760001846,
+        "embed": 0.0263599995524,
+        "ffn": 232.327388287,
+        "global_reduce": 2258.32282066,
+        "head": 4.29616212845,
+        "last": 0.027160000056,
+        "o_proj": 30.8809778094,
+        "prepare_rope_kv": 2.07416199148,
+        "qkv": 42.5270197988,
+        "sliding_reduce": 127.465536833
+      },
+      "watchdog_overlap_ms": 6774.542343016947,
+      "junction_peak_c": 82.0,
+      "long_intervals_50ms": [],
+      "trial": 1,
+      "variant": "control",
+      "max_global_rows": 9
+    },
+    {
+      "depth": 65536,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 456,
+      "wall_ms": 8961.063425,
+      "host_wait_ms": 0.01913,
+      "wait_calls": 1,
+      "queue_wait_ms": 8946.064759,
+      "event_sum_ms": 2698.62857782,
+      "wall_minus_events_ms": 6262.43484718,
+      "event_ms": {
+        "commit": 0.48708099965,
+        "embed": 0.0266399998218,
+        "ffn": 231.157988548,
+        "global_reduce": 2260.16474247,
+        "head": 4.12627220154,
+        "last": 0.0277200005949,
+        "o_proj": 30.624052763,
+        "prepare_rope_kv": 2.06563998759,
+        "qkv": 42.5189809203,
+        "sliding_reduce": 127.429459929
+      },
+      "watchdog_overlap_ms": 6688.71305292123,
+      "junction_peak_c": 82.0,
+      "long_intervals_50ms": [],
+      "trial": 2,
+      "variant": "control",
+      "max_global_rows": 9
+    },
+    {
+      "depth": 65536,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 32,
+      "wall_ms": 4899.4897,
+      "host_wait_ms": 0.01808,
+      "wait_calls": 1,
+      "queue_wait_ms": 4890.504281,
+      "event_sum_ms": 2180.82563342,
+      "wall_minus_events_ms": 2718.66406658,
+      "event_ms": {
+        "commit": 0.493760002777,
+        "embed": 0.026079999283,
+        "ffn": 230.817753315,
+        "global_reduce": 1741.69190979,
+        "head": 4.14644098282,
+        "last": 0.0276800002903,
+        "o_proj": 30.9938506484,
+        "prepare_rope_kv": 2.03144298866,
+        "qkv": 42.5259748697,
+        "sliding_reduce": 128.070740819
+      },
+      "watchdog_overlap_ms": 4023.21162505541,
+      "junction_peak_c": 95.0,
+      "long_intervals_50ms": [
+        {
+          "stage": "global_reduce",
+          "ms": 61.0384
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1873
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2808
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.9696
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1873
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2851
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0602
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1916
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.3313
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2608
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2902
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2973
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1465
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2873
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.4537
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.0411
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2136
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.3261
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 60.9484
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1873
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1844
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.122
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.1893
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 61.2864
+        }
+      ],
+      "trial": 3,
+      "variant": "candidate",
+      "max_global_rows": 144
+    },
+    {
+      "depth": 131072,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 456,
+      "wall_ms": 15179.900025,
+      "host_wait_ms": 0.02011,
+      "wait_calls": 1,
+      "queue_wait_ms": 15167.509365,
+      "event_sum_ms": 4872.92185634,
+      "wall_minus_events_ms": 10306.9781687,
+      "event_ms": {
+        "commit": 0.509560000151,
+        "embed": 0.0318400003016,
+        "ffn": 229.560526371,
+        "global_reduce": 4437.57469368,
+        "head": 4.11792182922,
+        "last": 0.0281199999154,
+        "o_proj": 30.7829369903,
+        "prepare_rope_kv": 2.07267999277,
+        "qkv": 42.155025661,
+        "sliding_reduce": 126.088551819
+      },
+      "watchdog_overlap_ms": 11592.203526786761,
+      "junction_peak_c": 86.0,
+      "long_intervals_50ms": [],
+      "trial": 0,
+      "variant": "control",
+      "max_global_rows": 9
+    },
+    {
+      "depth": 131072,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 64,
+      "wall_ms": 8454.614123,
+      "host_wait_ms": 0.02038,
+      "wait_calls": 1,
+      "queue_wait_ms": 8445.89147,
+      "event_sum_ms": 4015.9742694,
+      "wall_minus_events_ms": 4438.6398536,
+      "event_ms": {
+        "commit": 0.496360996738,
+        "embed": 0.0314400009811,
+        "ffn": 229.445406437,
+        "global_reduce": 3580.99271774,
+        "head": 4.111951828,
+        "last": 0.0282400008291,
+        "o_proj": 30.6101008654,
+        "prepare_rope_kv": 2.10004098341,
+        "qkv": 42.0873048306,
+        "sliding_reduce": 126.070705712
+      },
+      "watchdog_overlap_ms": 6907.11965187802,
+      "junction_peak_c": 94.0,
+      "long_intervals_50ms": [
+        {
+          "stage": "global_reduce",
+          "ms": 55.9538
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8877
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8865
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9293
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9303
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9901
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.986
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0412
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.965
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8919
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8904
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9433
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9321
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9818
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9945
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.042
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9748
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9096
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8911
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9401
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.936
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9928
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9814
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0416
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9764
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8889
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8812
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9424
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.934
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9912
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9873
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0488
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9781
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9014
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8827
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.938
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9319
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9959
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.988
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0456
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9436
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8804
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8634
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9185
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.914
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9674
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9684
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0308
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9749
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9052
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8856
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9433
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9302
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9932
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9928
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0459
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9536
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8909
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8902
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9319
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9319
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9893
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9819
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0407
+        }
+      ],
+      "trial": 1,
+      "variant": "candidate",
+      "max_global_rows": 64
+    },
+    {
+      "depth": 131072,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 64,
+      "wall_ms": 8489.412267,
+      "host_wait_ms": 0.02029,
+      "wait_calls": 1,
+      "queue_wait_ms": 8480.849653,
+      "event_sum_ms": 4016.0526429,
+      "wall_minus_events_ms": 4473.3596241,
+      "event_ms": {
+        "commit": 0.502320998348,
+        "embed": 0.0315200015903,
+        "ffn": 229.422730446,
+        "global_reduce": 3580.91300964,
+        "head": 4.10883188248,
+        "last": 0.0276800002903,
+        "o_proj": 30.7348581553,
+        "prepare_rope_kv": 2.09424198791,
+        "qkv": 42.1122208834,
+        "sliding_reduce": 126.105228901
+      },
+      "watchdog_overlap_ms": 6940.424523985712,
+      "junction_peak_c": 94.0,
+      "long_intervals_50ms": [
+        {
+          "stage": "global_reduce",
+          "ms": 55.9584
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8812
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8784
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9332
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9353
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9862
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.981
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0413
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9622
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8954
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8854
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9403
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9357
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9872
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9951
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.049
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9626
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9059
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.882
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9335
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9299
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9865
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9872
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.041
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.97
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8995
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8814
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9415
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9306
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9942
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9886
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0466
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9789
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9064
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.877
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9357
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9278
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.992
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9822
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.036
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9519
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8815
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8599
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9186
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9123
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9697
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9677
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0226
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9624
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8986
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8835
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.939
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9345
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9852
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9877
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0401
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9658
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8858
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.8856
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9387
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9331
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.993
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 55.9862
+        },
+        {
+          "stage": "global_reduce",
+          "ms": 56.0479
+        }
+      ],
+      "trial": 2,
+      "variant": "candidate",
+      "max_global_rows": 64
+    },
+    {
+      "depth": 131072,
+      "k": -1,
+      "coexist": 0,
+      "committed": 512,
+      "global_pairs": 456,
+      "wall_ms": 15432.741,
+      "host_wait_ms": 0.01998,
+      "wait_calls": 1,
+      "queue_wait_ms": 15420.434141,
+      "event_sum_ms": 4872.16449139,
+      "wall_minus_events_ms": 10560.5765086,
+      "event_ms": {
+        "commit": 0.514639999717,
+        "embed": 0.0320799984038,
+        "ffn": 229.633289337,
+        "global_reduce": 4437.08620071,
+        "head": 4.11665201187,
+        "last": 0.0282400008291,
+        "o_proj": 30.4318976998,
+        "prepare_rope_kv": 2.09464099631,
+        "qkv": 42.1425818205,
+        "sliding_reduce": 126.084268808
+      },
+      "watchdog_overlap_ms": 11831.054952228442,
+      "junction_peak_c": 86.0,
+      "long_intervals_50ms": [],
+      "trial": 3,
+      "variant": "control",
+      "max_global_rows": 9
+    }
+  ],
+  "summary": [
+    {
+      "depth": 32768,
+      "order": "ABBA",
+      "prefix_tokens": 32184,
+      "event_sum_ms": {
+        "control_ms": 1565.48407801,
+        "candidate_ms": 1315.156501175,
+        "speedup": 1.1903405234368305,
+        "paired_speedups": [
+          1.1898106282490442,
+          1.1908705116955551
+        ]
+      },
+      "wall_ms": {
+        "control_ms": 5065.3196625,
+        "candidate_ms": 2973.905322,
+        "speedup": 1.7032551860438816,
+        "paired_speedups": [
+          1.7411684922137336,
+          1.666533138917948
+        ]
+      },
+      "global_reduce": {
+        "control_ms": 1126.14648771,
+        "candidate_ms": 875.6912288665,
+        "speedup": 1.2860086416163958,
+        "paired_speedups": [
+          1.2853704814248053,
+          1.2866466956862195
+        ]
+      }
+    },
+    {
+      "depth": 65536,
+      "order": "BAAB",
+      "prefix_tokens": 64952,
+      "event_sum_ms": {
+        "control_ms": 2698.534962665,
+        "candidate_ms": 2181.0648545599997,
+        "speedup": 1.237255718014581,
+        "paired_speedups": [
+          1.2370771125268476,
+          1.2374343626858304
+        ]
+      },
+      "wall_ms": {
+        "control_ms": 9005.339877,
+        "candidate_ms": 4878.124803000001,
+        "speedup": 1.8460659045586127,
+        "paired_speedups": [
+          1.8633032112252823,
+          1.8289789291729708
+        ]
+      },
+      "global_reduce": {
+        "control_ms": 2259.243781565,
+        "candidate_ms": 1741.725809095,
+        "speedup": 1.2971294159893643,
+        "paired_speedups": [
+          1.2965754172454254,
+          1.2976834362987386
+        ]
+      }
+    },
+    {
+      "depth": 131072,
+      "order": "ABBA",
+      "prefix_tokens": 130488,
+      "event_sum_ms": {
+        "control_ms": 4872.543173865,
+        "candidate_ms": 4016.01345615,
+        "speedup": 1.2132785975613047,
+        "paired_speedups": [
+          1.2133847304425163,
+          1.2131724667512824
+        ]
+      },
+      "wall_ms": {
+        "control_ms": 15306.3205125,
+        "candidate_ms": 8472.013195,
+        "speedup": 1.8066922418786437,
+        "paired_speedups": [
+          1.7954574631270848,
+          1.8178809692150388
+        ]
+      },
+      "global_reduce": {
+        "control_ms": 4437.330447195,
+        "candidate_ms": 3580.95286369,
+        "speedup": 1.2391479631548525,
+        "paired_speedups": [
+          1.2392023786299675,
+          1.2390935464684953
+        ]
+      }
+    }
+  ]
+}

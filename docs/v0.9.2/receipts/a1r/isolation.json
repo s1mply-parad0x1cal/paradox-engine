@@ -1,0 +1,204 @@
+{
+  "arch": "gfx1030",
+  "binary_sha256": "90f1e078d6e9f17f8cd0a658228f2cd83b5e1120c8069d6d774b7b88cf74600b",
+  "source_sha256": {
+    "tests/v92/gemma_attention_ab.cu": "88ad8cbcebabc89a7677c7f788f993db9048db8be63b0159a0ea249063d91b7a",
+    "tests/v9/attention_test.cu": "395bc65967fb7cc77695ac15c6ab0f46e2a03f181759629d8305fd4e6ef517fb",
+    "csrc/runtime/gemma_attention.cuh": "9763c194fee062f2ace725f2b87c05ffe2908a8b22c35d49a2f23b32c98f89cd",
+    "tools/v9/attention_test.py": "0dad488a8c12594f0dbbd923ec036c2d169be0a6aad8bcfe444c62999cbbdde9"
+  },
+  "base": "e47379cedb2c96a9bbb1ab39c00b4d412b3fab46",
+  "cases": [
+    {
+      "prefix": 64952,
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 35.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14985.83203125
+        },
+        "rss_anon_peak_kib": 98036,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 60.0,
+        "board_min_free_mib": 13415.3515625,
+        "samples": 660,
+        "exit_traffic": []
+      },
+      "trials": [
+        {
+          "variant": 0,
+          "ms": 30.9431,
+          "hash": 0
+        },
+        {
+          "variant": 1,
+          "ms": 130.139,
+          "hash": 0
+        },
+        {
+          "variant": 2,
+          "ms": 249.942,
+          "hash": 10234636879991380877
+        },
+        {
+          "variant": 1,
+          "ms": 130.134,
+          "hash": 0
+        },
+        {
+          "variant": 2,
+          "ms": 249.884,
+          "hash": 10234636879991380877
+        },
+        {
+          "variant": 0,
+          "ms": 30.9334,
+          "hash": 0
+        },
+        {
+          "variant": 2,
+          "ms": 249.854,
+          "hash": 10234636879991380877
+        },
+        {
+          "variant": 0,
+          "ms": 30.9304,
+          "hash": 0
+        },
+        {
+          "variant": 1,
+          "ms": 130.098,
+          "hash": 0
+        }
+      ],
+      "median_ms": [
+        30.9334,
+        130.134,
+        249.884
+      ],
+      "marginal_ms": {
+        "reconstruction": 30.9334,
+        "score_and_wave": 99.20059999999998,
+        "softmax_pv_reduce": 119.75
+      }
+    },
+    {
+      "prefix": 130488,
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 36.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14985.83203125
+        },
+        "rss_anon_peak_kib": 98016,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 65.0,
+        "board_min_free_mib": 13415.359375,
+        "samples": 1253,
+        "exit_traffic": []
+      },
+      "trials": [
+        {
+          "variant": 0,
+          "ms": 61.796,
+          "hash": 0
+        },
+        {
+          "variant": 1,
+          "ms": 260.578,
+          "hash": 0
+        },
+        {
+          "variant": 2,
+          "ms": 500.183,
+          "hash": 2570045395180466390
+        },
+        {
+          "variant": 1,
+          "ms": 257.681,
+          "hash": 0
+        },
+        {
+          "variant": 2,
+          "ms": 500.112,
+          "hash": 2570045395180466390
+        },
+        {
+          "variant": 0,
+          "ms": 61.7273,
+          "hash": 0
+        },
+        {
+          "variant": 2,
+          "ms": 500.106,
+          "hash": 2570045395180466390
+        },
+        {
+          "variant": 0,
+          "ms": 61.7487,
+          "hash": 0
+        },
+        {
+          "variant": 1,
+          "ms": 254.52,
+          "hash": 0
+        }
+      ],
+      "median_ms": [
+        61.7487,
+        257.681,
+        500.112
+      ],
+      "marginal_ms": {
+        "reconstruction": 61.7487,
+        "score_and_wave": 195.9323,
+        "softmax_pv_reduce": 242.43100000000004
+      }
+    }
+  ],
+  "rows": 512,
+  "layers": 1,
+  "method": "Rotated cumulative HIP events on identical seeded Q8 fixtures. 32-row bursts. 0 retains volatile LDS K/V writes, 1 adds QK with inline assembly sinks for wave sums, 2 runs full original tile and reduction. Differences include occupancy and overlap effects, not independent hardware counters."
+}

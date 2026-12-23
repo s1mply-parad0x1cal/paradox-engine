@@ -1,0 +1,1186 @@
+{
+  "status": "PASS",
+  "checks": 40,
+  "source_sha256": {
+    "csrc/runtime/gemma_attention.cuh": "82aed341ddf8e96e468f12303d5bf72bca87c68c09b1f429a0f0e637e13d9e5b",
+    "csrc/runtime/gemma_attention_r2.cuh": "01966600be42472ac4f71a6eca8bf4095ce6a263f44ba2b6781277366502f596",
+    "tests/v9/attention_test.cu": "395bc65967fb7cc77695ac15c6ab0f46e2a03f181759629d8305fd4e6ef517fb"
+  },
+  "scope": "Standalone synthetic attention compile and ISA audit only. No GPU execution. PDX_GEMMA_R2=2.",
+  "variants_Q32_V32_SCALE": {
+    "pf": "010",
+    "fp": "100",
+    "ff": "110",
+    "scale": "011"
+  },
+  "flags": [
+    "-O3",
+    "-Werror",
+    "--fmad=false (CUDA)",
+    "-ffp-contract=off (HIP)",
+    "-mno-wavefrontsize64 (HIP)"
+  ],
+  "r2_layout": "[small-M, prefill], each [registers, static shared bytes, reported shared bytes including driver reserve, nonzero private segment/spill indicator, private memory instructions]",
+  "rows": [
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          26624,
+          0,
+          0
+        ],
+        [
+          242,
+          25600,
+          26624,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "b732e6615d9bccab46473d3197500477b6b8be7add4d0fb6bab6c62a71ee10c5",
+      "status": "PASS",
+      "arch": "sm_120",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          26624,
+          0,
+          0
+        ],
+        [
+          217,
+          25600,
+          26624,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "44aab42b5e2fb5e0606d46b321425a18b630f247431ec23b28736eaf9a2b58fa",
+      "status": "PASS",
+      "arch": "sm_120",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          139,
+          32768,
+          33792,
+          0,
+          0
+        ],
+        [
+          233,
+          32768,
+          33792,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "0096f1ed024135dc0ebedc8971c7ed12f83f9a8abb98b20f97b41513a2fdbb70",
+      "status": "PASS",
+      "arch": "sm_120",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          26624,
+          0,
+          0
+        ],
+        [
+          255,
+          25600,
+          26624,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "64c6e9900e653f63f3fbdfad8b536f67c4a4090f1a2d3a3ba7942d9704e62199",
+      "status": "PASS",
+      "arch": "sm_120",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          127,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          195,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "d06e22f5bee0214663ec698c2c08760f5ceb667d3426cadc20643190d00f2a9b",
+      "status": "PASS",
+      "arch": "gfx1201",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          147,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          231,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "f957e61ca2e28df5c75f8da29e44a28628b7cf82f8b8a696be8fccdea876ef6f",
+      "status": "PASS",
+      "arch": "gfx1201",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          149,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          231,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        0,
+        0
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "7f447442fdbfebbefae3d0822dafcffd30c7e7ce24d592201dc352555f51f3b4",
+      "status": "PASS",
+      "arch": "gfx1201",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          129,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          199,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "c46ce477fe99225d1c5336a43d22a243b078c6f58a56d6213b8d1abb1e756157",
+      "status": "PASS",
+      "arch": "gfx1201",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          225,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "5d4b2dfdc1ec12af136fba9472df3f1a59a2238f7b4068ca831a5689b1abcb16",
+      "status": "PASS",
+      "arch": "sm_86",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          215,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "d7a53bac8c01be19bfcb0ed644e865833ccdaf79d1f904b081c5510931f21cb0",
+      "status": "PASS",
+      "arch": "sm_86",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          129,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          231,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "d48b45c4ea2fedabd3a185f7add9b983dfbbd69b48b96c9816f48b062c80feee",
+      "status": "PASS",
+      "arch": "sm_86",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          241,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "5f15d00aee23e53ff7b37129a94484c406920772b996459858e591b3febcb265",
+      "status": "PASS",
+      "arch": "sm_86",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          130,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          197,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "f81217522f3cd68792113447899feefd0c12f7cf5e733cf4e469345b8be1b43c",
+      "status": "PASS",
+      "arch": "gfx1100",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          232,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "468f1951860bbcdafb9472e312e281b1de3bd65877e3d9adace07b4135a3c83e",
+      "status": "PASS",
+      "arch": "gfx1100",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          232,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        0,
+        0
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "c824f7278873854c6a6937051b52d59425ecdda6598f5a385fb42e4ab24ed2e9",
+      "status": "PASS",
+      "arch": "gfx1100",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          132,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          201,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "897378adaee88aef96c6fefc91fd33b4f419cbb57c636cca1e497c37c151d636",
+      "status": "PASS",
+      "arch": "gfx1100",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          217,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "8a3b199bdf3907463e739a2b0b9b5427122c2aded0c53338904cdec8f5956b4e",
+      "status": "PASS",
+      "arch": "sm_75",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          216,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "c391e5e5b4d0fd7e6fc854e605c1739a2378bd2d0c833d76c7aae1c9619daac4",
+      "status": "PASS",
+      "arch": "sm_75",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          217,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "b6258ffc898b9bacad30a82c2e4ee71c1a6ab0bd09d95dc97b0e582dbe59bfaf",
+      "status": "PASS",
+      "arch": "sm_75",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          219,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "a429571298d5f741901d1b5eb5362d66d0efb2ad0033e9522fe55357fa0565f7",
+      "status": "PASS",
+      "arch": "sm_75",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          129,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          197,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "5ad556e09a5fccbacbfd4e3e9a695725f343614b3bc4dc157762afa4c4323d8a",
+      "status": "PASS",
+      "arch": "gfx1031",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          232,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "c880bdce77491308edf60922f974967484f0c8ad89b828672bbbbb3b75e885b5",
+      "status": "PASS",
+      "arch": "gfx1031",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          232,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        0,
+        0
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "54b8640e7dfe73b3c3a50bbd9977d1880252f986da1dc11ed632fd710a49a373",
+      "status": "PASS",
+      "arch": "gfx1031",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          132,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          201,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "3dd9fb3318e1e2f2da048a605216ca1979f8811e30e1175cb15db2d1e4f13a56",
+      "status": "PASS",
+      "arch": "gfx1031",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          225,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "00e12027fcca528c432cf80c86238090d78e2f86f0e719667975eece5635c1e1",
+      "status": "PASS",
+      "arch": "sm_89",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          215,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "2c7e280648ff250b5d2ffba39b9ae72210dc927ff53050483f4545513e3036d5",
+      "status": "PASS",
+      "arch": "sm_89",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          129,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          231,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "cf8f4202a09fbedaa5db101cef5a1d46fe703ad83d673bbf77c9f561ec424447",
+      "status": "PASS",
+      "arch": "sm_89",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          241,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "95ef2a1d2130c1c47fdef6fe820aab00085c7e1e2f989deaceffe8a000fcd06f",
+      "status": "PASS",
+      "arch": "sm_89",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          130,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          197,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "62562f248b939d9a5fc3f1a478e9ace3c469dd914fb79ddfaaada1b6a6e18562",
+      "status": "PASS",
+      "arch": "gfx1101",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          232,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "40702ef713c727ca89445a9d49b4e8e22c7daf5f379c00bb139f8ae0511af0f7",
+      "status": "PASS",
+      "arch": "gfx1101",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          232,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        0,
+        0
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "9136652f16097a14b1248bf043104b3d8254bf4bd370213247abb6ba7ee68c3a",
+      "status": "PASS",
+      "arch": "gfx1101",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          132,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          201,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "8389e8f0ab88ccb3b53f42152a9176387232765f571618f1732d5a50870fa858",
+      "status": "PASS",
+      "arch": "gfx1101",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          220,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "9010dd11138b517a858c681173ad2fc90bd203439b2af4583db80c7521cad165",
+      "status": "PASS",
+      "arch": "sm_61",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          227,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "9cb8ad5dbba3d237ec97a676ce03fa072671b46a2cba1613459d235fe0d9401c",
+      "status": "PASS",
+      "arch": "sm_61",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          128,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          216,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "c835f733a9e65e0f23c79a24fff145e165e12151752de3ec274a0935582edfbc",
+      "status": "PASS",
+      "arch": "sm_61",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 141,
+      "r2": [
+        [
+          148,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          224,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "spill_bytes": 0,
+      "private_ops": 0,
+      "unmasked": 0,
+      "sha256": "0ed92edb43ac761905d0609f315049d1b125a271015caa74c543816799ee1cdf",
+      "status": "PASS",
+      "arch": "sm_61",
+      "variant": "scale",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          129,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          197,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "aac75c0d2c05c7499d8cc9cf6ce0e0060529e80acafe70cae087f6423940d493",
+      "status": "PASS",
+      "arch": "gfx1030",
+      "variant": "pf",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          232,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "587967934d193bf20269cda0e26b1d12b327203138dead5c459c14956e26c9d7",
+      "status": "PASS",
+      "arch": "gfx1030",
+      "variant": "fp",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          150,
+          32768,
+          32768,
+          0,
+          0
+        ],
+        [
+          232,
+          32768,
+          32768,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        0,
+        0
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "25c5c6b34aa355df12669bbcdc160497a2ba5c544c0eb435efc9f62792564203",
+      "status": "PASS",
+      "arch": "gfx1030",
+      "variant": "ff",
+      "warnings": 0
+    },
+    {
+      "kernels": 145,
+      "r2": [
+        [
+          132,
+          25600,
+          25600,
+          0,
+          0
+        ],
+        [
+          201,
+          25600,
+          25600,
+          0,
+          0
+        ]
+      ],
+      "dot2": [
+        128,
+        256
+      ],
+      "private_or_spills": 0,
+      "private_ops": 0,
+      "non_wave32": 0,
+      "sha256": "ca9f3f5d33410afd2fc8a8cbdd2b4b5e98ca7f2d6673339aa5d1def92b3defbc",
+      "status": "PASS",
+      "arch": "gfx1030",
+      "variant": "scale",
+      "warnings": 0
+    }
+  ]
+}

@@ -75,6 +75,33 @@ struct PdxImageMetadata {
     std::vector<bool> attention_layers;
     State64kDesc state_64k{};
     EngramSidecarDesc engram{};
+
+    // Called after verifying the fixed Gemma directory. Only the in-memory
+    // layout changes. The image and the original DiskHeader stay intact.
+    void size_gemma_context(int context) {
+        if (chat_template_family != "gemma4_unified" || shape.context != 262144 ||
+            context < 1 || context > shape.context)
+            throw std::runtime_error("invalid Gemma context size");
+        auto &global = hybrid_state.at(1);
+        constexpr size_t stride = 8 * 544; // eight global layers, shared K=V
+        if (global.bytes != stride * shape.context)
+            throw std::runtime_error("invalid Gemma global KV extent");
+        const size_t bytes = (stride * context + 4095) & ~size_t(4095);
+        const size_t delta = global.bytes - bytes;
+        const size_t end = global.offset + global.bytes;
+        auto shift = [&](Slice &s) {
+            if (s.offset < end || s.offset > arena_bytes || s.bytes > arena_bytes - s.offset)
+                throw std::runtime_error("invalid Gemma trailing slice");
+            s.offset -= delta;
+        };
+        for (size_t i = 2; i < hybrid_state.size(); ++i)
+            shift(hybrid_state[i]);
+        for (auto &s : scratchpad)
+            shift(s);
+        global.bytes = bytes;
+        arena_bytes -= delta;
+        shape.context = context;
+    }
 };
 
 class MappedPdxImage {

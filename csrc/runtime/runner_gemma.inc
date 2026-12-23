@@ -16,7 +16,7 @@ const U16 *gemma_table = nullptr, *gemma_final = nullptr, *gemma_draft_final = n
 int gemma_pos = 0;
 
 void init_gemma(const MappedPdxImage &image) {
-    require(H == gemma::hidden && S.vocab_size == gemma::vocab && L == 48 && RING == 262144 &&
+    require(H == gemma::hidden && S.vocab_size == gemma::vocab && L == 48 && RING > 0 && RING <= 262144 &&
             scratchpad.size() == 18 && hybrid_state.size() == 5, "Gemma shape mismatch");
     for (size_t i = 0; i < hybrid_state.size(); ++i) {
         const auto &s = hybrid_state[i];
@@ -119,6 +119,16 @@ void gemma_project(Group g, int m, const float *in, float *out) {
     p.dx = scratch<float>(Fwht, n * 128, n * 4);
     p.split = 1;
     p.workspace = nullptr;
+#if defined(PDX_AMD) && defined(PARADOX_ARCH_STR)
+    // Attention and projections execute sequentially on the same stream.
+    // Reuse only the partial attention buffer. SplitK holds a live checkpoint.
+    if (m == 1 && p.rows < 65536 && std::string_view(PARADOX_ARCH_STR) == "gfx1030") {
+        const int tiles = (p.rows + 63) / 64;
+        p.split = std::min(p.blocks, (4096 + tiles - 1) / tiles);
+        if (p.split > 1)
+            p.workspace = scratch<float>(SplitKV, 0, size_t(p.blocks) * p.rows * sizeof(float));
+    }
+#endif
     p.output = out;
     CU(ops.launch_projection(p, m, in, g.diag, stream));
 }
@@ -147,7 +157,9 @@ void gemma_block(int i, float *x, int total, bool tentative, bool image) {
         int m = std::min(512, total - start);
         float *h = x + start * width;
         gemma_attn::attend(gemma_cache, i, gemma_pos, m, start, total, qkv_buf + start * stride,
-                           l.kn, out, tentative, image, stream, stride);
+                           l.kn, out, tentative, image, stream, stride, coexist.enabled,
+                           draft || tentative ? gemma_attn::AttentionRole::DecodeVerify
+                                              : gemma_attn::AttentionRole::Prefill);
         gemma_project(l.out, m, out, tmp);
         gemma::norm<<<m, 256, 0, stream>>>(tmp, l.post, h, width, true);
     }
@@ -278,7 +290,7 @@ void gemma_run_step(int k, Verdict &v) {
     gemma_finish(m, v);
 }
 
-// Gemma runs unsplit projections, so their unused reduction workspace
+// The dedicated SplitK slice is unused by Gemma projections, so it
 // can save an overwrite window. Global slots are append-only to RING.
 static constexpr int gemma_backup_rows = 88;
 void gemma_checkpoint(int pos, bool save) {

@@ -1,0 +1,61 @@
+{
+  "flags": {
+    "PDX_GEMMA_R2": 1,
+    "PDX_R2_Q32": 0,
+    "PDX_R2_V32": 1,
+    "PDX_R2_SCALE": 1,
+    "PDX_R3_LDS_GAIN": 0,
+    "PDX_R3_DEPTH_CONTROL": 1
+  },
+  "r2_sha256": "84d436cb7ae94d32eb33879a0874fb2d08b3a908e64c2c95974055e58d52e3f2",
+  "header_sha256": "91e885782d30076d920b0ce0d99ea6a4356c2ba024573e8c79d57f4a4d3b815a",
+  "binary_sha256": "169f7dfd43b034d3ebb20a70d65494f7062333c043d66fc3c08394f8eb29bc0d",
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 39.0,
+      "core_mhz": 0.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 0,
+      "free_mib": 14899.29296875
+    },
+    "rss_anon_peak_kib": 69576,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 52.0,
+    "board_min_free_mib": 13328.796875,
+    "samples": 16,
+    "exit_traffic": []
+  },
+  "desktop": {
+    "gfx_pct": 0.0,
+    "compute_pct": 0.0
+  },
+  "result": {
+    "position": 32752,
+    "rows": 33,
+    "split": [
+      16,
+      17
+    ],
+    "bit_diffs": 0,
+    "future_leaks": 0,
+    "image_visible": 32,
+    "alloc": 1,
+    "free": 1
+  },
+  "status": "PASS"
+}

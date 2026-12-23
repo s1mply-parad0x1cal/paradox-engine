@@ -1,0 +1,379 @@
+{
+  "binary_sha256": "eaf02fa01b446598681ddbde05fc9ad79d6bd551c5480220938274eced6b916c",
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 39.0,
+      "core_mhz": 0.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 0,
+      "free_mib": 14056.24609375
+    },
+    "rss_anon_peak_kib": 104804,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 53.0,
+    "board_min_free_mib": 3739.84375,
+    "samples": 4799,
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ]
+  },
+  "desktop": {
+    "gfx_pct": 0.30137278056145717,
+    "compute_pct": 0.0
+  },
+  "method": "Four rotations per M after priming, full FP32 bit comparison against tied_head for every sample",
+  "variants": [
+    "reference",
+    "unroll3",
+    "float2"
+  ],
+  "rows": [
+    {
+      "m": 1,
+      "variant": 0,
+      "ms": 3.99794
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "ms": 4.03181
+    },
+    {
+      "m": 1,
+      "variant": 2,
+      "ms": 4.00068
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "ms": 4.02438
+    },
+    {
+      "m": 1,
+      "variant": 2,
+      "ms": 4.05839
+    },
+    {
+      "m": 1,
+      "variant": 0,
+      "ms": 4.00372
+    },
+    {
+      "m": 1,
+      "variant": 2,
+      "ms": 4.00518
+    },
+    {
+      "m": 1,
+      "variant": 0,
+      "ms": 4.05686
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "ms": 4.02495
+    },
+    {
+      "m": 1,
+      "variant": 0,
+      "ms": 3.99451
+    },
+    {
+      "m": 1,
+      "variant": 1,
+      "ms": 4.08476
+    },
+    {
+      "m": 1,
+      "variant": 2,
+      "ms": 3.99896
+    },
+    {
+      "m": 2,
+      "variant": 0,
+      "ms": 4.09985
+    },
+    {
+      "m": 2,
+      "variant": 1,
+      "ms": 4.03197
+    },
+    {
+      "m": 2,
+      "variant": 2,
+      "ms": 4.11254
+    },
+    {
+      "m": 2,
+      "variant": 1,
+      "ms": 4.09547
+    },
+    {
+      "m": 2,
+      "variant": 2,
+      "ms": 4.04143
+    },
+    {
+      "m": 2,
+      "variant": 0,
+      "ms": 4.09267
+    },
+    {
+      "m": 2,
+      "variant": 2,
+      "ms": 4.03803
+    },
+    {
+      "m": 2,
+      "variant": 0,
+      "ms": 4.10193
+    },
+    {
+      "m": 2,
+      "variant": 1,
+      "ms": 4.03491
+    },
+    {
+      "m": 2,
+      "variant": 0,
+      "ms": 4.03515
+    },
+    {
+      "m": 2,
+      "variant": 1,
+      "ms": 4.03737
+    },
+    {
+      "m": 2,
+      "variant": 2,
+      "ms": 4.10436
+    },
+    {
+      "m": 3,
+      "variant": 0,
+      "ms": 4.12785
+    },
+    {
+      "m": 3,
+      "variant": 1,
+      "ms": 4.15095
+    },
+    {
+      "m": 3,
+      "variant": 2,
+      "ms": 4.15803
+    },
+    {
+      "m": 3,
+      "variant": 1,
+      "ms": 4.13993
+    },
+    {
+      "m": 3,
+      "variant": 2,
+      "ms": 4.15045
+    },
+    {
+      "m": 3,
+      "variant": 0,
+      "ms": 4.12634
+    },
+    {
+      "m": 3,
+      "variant": 2,
+      "ms": 4.15666
+    },
+    {
+      "m": 3,
+      "variant": 0,
+      "ms": 4.13043
+    },
+    {
+      "m": 3,
+      "variant": 1,
+      "ms": 4.13847
+    },
+    {
+      "m": 3,
+      "variant": 0,
+      "ms": 4.12936
+    },
+    {
+      "m": 3,
+      "variant": 1,
+      "ms": 4.14602
+    },
+    {
+      "m": 3,
+      "variant": 2,
+      "ms": 4.09927
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "ms": 4.22316
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "ms": 4.24122
+    },
+    {
+      "m": 4,
+      "variant": 2,
+      "ms": 4.23305
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "ms": 4.24332
+    },
+    {
+      "m": 4,
+      "variant": 2,
+      "ms": 4.22762
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "ms": 4.28156
+    },
+    {
+      "m": 4,
+      "variant": 2,
+      "ms": 4.23363
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "ms": 4.22984
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "ms": 4.24454
+    },
+    {
+      "m": 4,
+      "variant": 0,
+      "ms": 4.23523
+    },
+    {
+      "m": 4,
+      "variant": 1,
+      "ms": 4.23792
+    },
+    {
+      "m": 4,
+      "variant": 2,
+      "ms": 4.23765
+    },
+    {
+      "m": 5,
+      "variant": 0,
+      "ms": 4.53158
+    },
+    {
+      "m": 5,
+      "variant": 1,
+      "ms": 4.21491
+    },
+    {
+      "m": 5,
+      "variant": 2,
+      "ms": 4.56899
+    },
+    {
+      "m": 5,
+      "variant": 1,
+      "ms": 4.19036
+    },
+    {
+      "m": 5,
+      "variant": 2,
+      "ms": 4.58478
+    },
+    {
+      "m": 5,
+      "variant": 0,
+      "ms": 4.52613
+    },
+    {
+      "m": 5,
+      "variant": 2,
+      "ms": 4.58464
+    },
+    {
+      "m": 5,
+      "variant": 0,
+      "ms": 4.52719
+    },
+    {
+      "m": 5,
+      "variant": 1,
+      "ms": 4.23278
+    },
+    {
+      "m": 5,
+      "variant": 0,
+      "ms": 4.51128
+    },
+    {
+      "m": 5,
+      "variant": 1,
+      "ms": 4.2367
+    },
+    {
+      "m": 5,
+      "variant": 2,
+      "ms": 4.57708
+    }
+  ],
+  "median_ms": {
+    "1": [
+      4.0008300000000006,
+      4.02838,
+      4.00293
+    ],
+    "2": [
+      4.09626,
+      4.03614,
+      4.072895
+    ],
+    "3": [
+      4.128605,
+      4.142975,
+      4.153555
+    ],
+    "4": [
+      4.232535,
+      4.2422699999999995,
+      4.23334
+    ],
+    "5": [
+      4.52666,
+      4.223845,
+      4.5808599999999995
+    ]
+  }
+}

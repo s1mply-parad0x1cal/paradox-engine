@@ -108,6 +108,8 @@ struct Options {
     const char *self_exe = nullptr;
     bool allow_pdxv_dev_mismatch = false;
     int port = 0, context = 32768, device = -1;
+    bool context_explicit = false;
+    bool gemma_depth_option = false;
     int default_spec_k = -1;
     float spec_p_min = 0.0f;
     size_t vram_reserve_mib = 0;

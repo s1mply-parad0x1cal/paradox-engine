@@ -305,13 +305,170 @@ __global__ void global_k(Layer a, Span span, const float *q, int stride,
     acc.store(partial, row, head);
 }
 
-template<int D>
+// A group always folds 16 consecutive logical splits in ascending order.
+// Decode computes all splits independently for occupancy, while prefill
+// computes the group in registers. Identical grouping makes the result
+// independent of the number of queries in a submitted prefix.
+constexpr int kGroup = 16;
+
+template<int N>
+PDX_DEVICE void fold(float &peak, float &mass, float (&sum)[N],
+                     float next_peak, float next_mass, const float (&next)[N]) {
+    float m = fmaxf(peak, next_peak);
+    float a = expf(peak - m), b = expf(next_peak - m);
+    peak = m;
+    mass = a * mass + b * next_mass;
+#pragma unroll
+    for (int i = 0; i < N; ++i) sum[i] = a * sum[i] + b * next[i];
+}
+
+// Each CTA owns a distinct group. Its first slot can be overwritten after
+// the last read; the final reduce strides over all other slots.
+__global__ void fold_k(float *partial) {
+    int lane = threadIdx.x;
+    float *p = partial + blockIdx.x * kGroup * 514;
+    float sum[2] = {}, peak = -FLT_MAX, mass = 0.f;
+#pragma unroll 1
+    for (int j = 0; j < kGroup; ++j) {
+        float *s = p + j * 514;
+        float next[2] = {s[lane], s[lane + 256]};
+        fold(peak, mass, sum, s[512], s[513], next);
+    }
+    __syncthreads();
+    p[lane] = sum[0];
+    p[lane + 256] = sum[1];
+    if (!lane) {
+        p[512] = peak;
+        p[513] = mass;
+    }
+}
+
+// Each 256-thread CTA has eight waves, two heads per wave. Each CTA
+// caches eight shared Q8_0 keys plus values as 2 x 8 x 512 FP32 in 32 KiB
+// of LDS. Prefill uses 2 rows x 8 heads, decode 1 row x 16 heads. Each
+// float4 fragment contributes to both heads before the next LDS read.
+// Round split
+// boundaries in units of eight keys, so grouping adjacent queries does
+// not change the block softmax order (including causal and image tails).
+template<bool Tile>
+__global__ __launch_bounds__(256) void global_tile_k(Layer a, Span span, const float *q, int stride,
+                                                     const uint16_t *kgain, float *partial, int rows) {
+    constexpr int nr = Tile ? 2 : 1, nh = 16 / nr, group = Tile ? kGroup : 1;
+    __shared__ float4 keys[8][4][32], values[8][4][32];
+    int lane = threadIdx.x & 31, wave = threadIdx.x / 32;
+    int row = blockIdx.y * nr, head = blockIdx.x * nh + (wave * 2) % nh;
+    int r = min(row + (wave * 2) / nh, rows - 1);
+    int end = span.pos + (span.image ? span.total : span.start + row + 1);
+    int last = end + int(Tile && !span.image && row + 1 < rows);
+    int limit = end + (span.image ? 0 : r - row);
+    int splits = gridDim.z * group;
+    float query[2][16], gain[16];
+#pragma unroll
+    for (int i = 0; i < 16; ++i) {
+        gain[i] = v2::v2_from_bf(kgain[lane + i * 32]);
+        query[0][i] = q[r * stride + head * 512 + lane + i * 32];
+        query[1][i] = q[r * stride + (head+1) * 512 + lane + i * 32];
+    }
+    Acc<512> combined[2];
+#pragma unroll 1
+    for (int s = blockIdx.z * group; s < (int(blockIdx.z) + 1) * group; ++s) {
+        int first = ((end + 7) / 8) * s / splits;
+        int stop = ((last + 7) / 8) * (s+1) / splits;
+        int lo = ((limit + 7) / 8) * s / splits;
+        int hi = ((limit + 7) / 8) * (s+1) / splits;
+        Acc<512> acc[2];
+        for (int tile = first; tile < stop; ++tile) {
+            __syncthreads();
+            int t = tile * 8 + wave;
+            auto *p = read_row<512>(a, span.pos, min(t, last-1));
+            float key[16], val[16];
+#pragma unroll
+            for (int i = 0; i < 16; ++i) {
+                float x = unpack(p, lane + i * 32);
+                val[i] = x;
+                key[i] = x * gain[i];
+            }
+            rotate<512>(key, t);
+#pragma unroll
+            for (int i = 0; i < 4; ++i) {
+                int j = i * 4;
+                keys[wave][i][lane] = make_float4(key[j],key[j+1],key[j+2],key[j+3]);
+                values[wave][i][lane] = make_float4(val[j],val[j+1],val[j+2],val[j+3]);
+            }
+            __syncthreads();
+            if (tile < lo || tile >= hi) continue;
+            float dot[2][8] = {};
+#pragma unroll
+            for (int i = 0; i < 4; ++i) {
+#pragma unroll
+                for (int j = 0; j < 8; ++j) {
+                    float4 v = keys[j][i][lane];
+#pragma unroll
+                    for (int h = 0; h < 2; ++h) {
+                        dot[h][j] = fmaf(query[h][4*i], v.x, dot[h][j]);
+                        dot[h][j] = fmaf(query[h][4*i+1], v.y, dot[h][j]);
+                        dot[h][j] = fmaf(query[h][4*i+2], v.z, dot[h][j]);
+                        dot[h][j] = fmaf(query[h][4*i+3], v.w, dot[h][j]);
+                    }
+                }
+            }
+#pragma unroll
+            for (int h = 0; h < 2; ++h) {
+                float peak = acc[h].peak;
+#pragma unroll
+                for (int j = 0; j < 8; ++j) {
+                    float score = v2::v2_warp_sum(dot[h][j]);
+                    dot[h][j] = tile * 8 + j < limit ? score : -FLT_MAX;
+                    peak = fmaxf(peak, dot[h][j]);
+                }
+                float decay = expf(acc[h].peak - peak);
+                acc[h].peak = peak;
+                acc[h].mass *= decay;
+#pragma unroll
+                for (int j = 0; j < 8; ++j) {
+                    dot[h][j] = expf(dot[h][j] - peak);
+                    acc[h].mass += dot[h][j];
+                }
+#pragma unroll
+                for (int i = 0; i < 16; ++i) acc[h].output[i] *= decay;
+            }
+#pragma unroll
+            for (int i = 0; i < 4; ++i) {
+#pragma unroll
+                for (int j = 0; j < 8; ++j) {
+                    float4 v = values[j][i][lane];
+#pragma unroll
+                    for (int h = 0; h < 2; ++h) {
+                        float *p = acc[h].output + 4*i;
+                        p[0] = fmaf(dot[h][j], v.x, p[0]);
+                        p[1] = fmaf(dot[h][j], v.y, p[1]);
+                        p[2] = fmaf(dot[h][j], v.z, p[2]);
+                        p[3] = fmaf(dot[h][j], v.w, p[3]);
+                    }
+                }
+            }
+        }
+#pragma unroll
+        for (int h = 0; h < 2; ++h) {
+            if constexpr (Tile)
+                fold(combined[h].peak, combined[h].mass, combined[h].output, acc[h].peak, acc[h].mass, acc[h].output);
+            else
+                combined[h] = acc[h];
+        }
+    }
+    if (row + (wave * 2) / nh < rows) {
+        combined[0].store(partial, r, head);
+        combined[1].store(partial, r, head+1);
+    }
+}
+
+template<int D, int Step = 1>
 __global__ void reduce_k(const float *partial, int splits, float *out) {
     __shared__ float weights[kMaxSplits];
     int id = blockIdx.x, i = threadIdx.x;
-    partial += id * splits * (D + 2);
-    float m = i < splits ? partial[i * (D + 2) + D] : -FLT_MAX;
-    float l = i < splits ? partial[i * (D + 2) + D + 1] : 0.f;
+    partial += id * splits * Step * (D + 2);
+    float m = i < splits ? partial[i * Step * (D + 2) + D] : -FLT_MAX;
+    float l = i < splits ? partial[i * Step * (D + 2) + D + 1] : 0.f;
     float peak = v2::v2_block_max<256>(m);
     float weight = l > 0 ? expf(m - peak) : 0.f;
     if (i < splits) weights[i] = weight;
@@ -320,32 +477,80 @@ __global__ void reduce_k(const float *partial, int splits, float *out) {
     for (int s = 0; s < splits; ++s) {
 #pragma unroll
         for (int j = 0; j < D / 256; ++j)
-            acc[j] += weights[s] * partial[s * (D + 2) + i + j * 256];
+            acc[j] += weights[s] * partial[s * Step * (D + 2) + i + j * 256];
     }
 #pragma unroll
     for (int j = 0; j < D / 256; ++j)
         out[id * D + i + j * 256] = mass > 0.f ? acc[j] / mass : 0.f;
 }
 
-// Split boundaries only depend on the query's absolute position, never the
-// caller's prefill tile or number of verified drafts. Bound each launch by
+enum class AttentionRole { Prefill, DecodeVerify };
+
+// 0 = legacy, 1 = cutoff diagnostic, 2 = forced diagnostic, 3 = role dispatch.
+#ifndef PDX_GEMMA_R2
+#define PDX_GEMMA_R2 3
+#define PDX_R2_SCALE 1
+#define PDX_R2_V32 1
+#endif
+#if PDX_GEMMA_R2
+#include "gemma_attention_r2.cuh"
+#endif
+
+// A short prefill tail must use the same reductions as a full prefill.
+// All decode and verification widths share a schedule. Bound each launch by
 // the frozen [9,16,128,514] partial scratch even at 512 rows of prefill.
 inline void attend(Cache c, int layer, int pos, int rows, int start, int total, const float *q,
                    const uint16_t *kgain, float *out, bool tentative, bool image,
-                   backend::Stream stream, int stride = 0) {
+                   backend::Stream stream, int stride = 0, bool paced = false,
+                   AttentionRole role = AttentionRole::Prefill) {
     auto a = layout(c, layer, tentative);
     bool global = global_layer(layer);
     int width = global ? 8192 : 4096;
     if (!stride) stride = width;
+#if PDX_GEMMA_R2 == 3
+    if (global && role == AttentionRole::Prefill && !tentative && layer < 48)
+        return attend_r2(c, layer, pos, rows, start, total, q, kgain, out, tentative, image, stream, stride, paced);
+#else
+    (void)role;
+#endif
     while (rows > 0) {
         int p = pos + start;
+#if PDX_GEMMA_R2 == 1 || PDX_GEMMA_R2 == 2
+        if (global && (PDX_GEMMA_R2 == 2 || (layer < 48 && rows >= 16)))
+            return attend_r2(c, layer, pos, rows, start, total, q, kgain, out, tentative, image, stream, stride, paced);
+#endif
+#if PDX_GEMMA_R2 == 3 || (PDX_GEMMA_R2 == 1 && !defined(PDX_R3_DEPTH_CONTROL))
+        int splits = global ? kMaxSplits : 16;
+#else
         int splits = global ? (p < 4096 ? 16 : p < 32768 ? 64 : kMaxSplits) : 16;
-        int count = std::min(rows, kPartialFloats / (splits * kHeads * (width / kHeads + 2)));
+#endif
+        bool grouped = global && layer < 48 && p >= 4096;
+        bool tile = grouped && rows >= 16;
+        int physical = tile ? splits / kGroup : splits;
+        int count = std::min(rows, kPartialFloats / (physical * kHeads * (width / kHeads + 2)));
         if (global && p < 32768) count = std::min(count, (p < 4096 ? 4096 : 32768) - p);
+        // Bound the number of in-flight attention pairs on shared displays.
+        // Non-coexist launches use the entire frozen 9*128 partial budget:
+        // 288 rows at 4 physical groups, 144 at 8, no arena aliasing.
+        if (tile && paced) {
+            int depth = pos + total;
+            int cap = depth <= 33792 ? 128 : depth <= 66560 ? 64 : depth <= 132096 ? 32 : 16;
+            count = std::min(count, cap);
+        }
         Span span{pos, start, total, layer >= 48, image};
-        if (global) {
-            global_k<<<dim3(2, count, splits), 256, 0, stream>>>(a, span, q, stride, kgain, c.partial);
-            reduce_k<512><<<count * kHeads, 256, 0, stream>>>(c.partial, splits, out);
+        if (tile) {
+            global_tile_k<true><<<dim3(2, (count+1)/2, physical), 256, 0, stream>>>(a, span, q, stride, kgain, c.partial, count);
+            reduce_k<512><<<count * kHeads, 256, 0, stream>>>(c.partial, physical, out);
+            if (paced) PDX_CHECK(backend::stream_sync(stream));
+        } else if (global) {
+            if (grouped) {
+                global_tile_k<false><<<dim3(1, count, splits), 256, 0, stream>>>(a, span, q, stride, kgain, c.partial, count);
+                fold_k<<<count * kHeads * (splits / kGroup), 256, 0, stream>>>(c.partial);
+                reduce_k<512, kGroup><<<count * kHeads, 256, 0, stream>>>(c.partial, splits / kGroup, out);
+            } else {
+                global_k<<<dim3(2, count, splits), 256, 0, stream>>>(a, span, q, stride, kgain, c.partial);
+                reduce_k<512><<<count * kHeads, 256, 0, stream>>>(c.partial, splits, out);
+            }
         } else {
             swa_k<<<dim3(4, count, splits), 128, 0, stream>>>(a, span, q, stride, c.partial);
             reduce_k<256><<<count * kHeads, 256, 0, stream>>>(c.partial, splits, out);

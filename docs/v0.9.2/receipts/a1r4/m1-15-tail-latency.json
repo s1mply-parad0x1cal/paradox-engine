@@ -1,0 +1,604 @@
+{
+  "arch": "gfx1030",
+  "binary_sha256": "4a616a2577af0b3b44b6a0ea069742b4145e57d928b9c31682931db93e42b564",
+  "source_sha256": {
+    "tests/v92/gemma_attention_ab.cu": "e1525003f418eff75980caa512d68c8040517b662ad0f24eaf93ecd8baac8115",
+    "tests/v9/attention_test.cu": "395bc65967fb7cc77695ac15c6ab0f46e2a03f181759629d8305fd4e6ef517fb",
+    "csrc/runtime/gemma_attention.cuh": "0a8947b166c052b95ed497568afed94696185569c79d1bcbd5db8ab212675278",
+    "tools/v9/attention_test.py": "0dad488a8c12594f0dbbd923ec036c2d169be0a6aad8bcfe444c62999cbbdde9"
+  },
+  "input_sha256": {
+    "csrc/runtime/gemma_attention.cuh": "e5255404fd68ba6a8d5112e4f975d7e857193a8570a3e43a083b911774f61ebe",
+    "csrc/runtime/gemma_attention_r2.cuh": "84d436cb7ae94d32eb33879a0874fb2d08b3a908e64c2c95974055e58d52e3f2",
+    "tests/v92/gemma_attention_ab.cu": "fbd867d66df0bc70202f4aac23031026d8cca637b57e318c216e1f0144641aaa",
+    "tools/v92/mask.inc": "822562094b8589de778262614088fe9fd8041fe2be50f57d8061c833627bb48b",
+    "tools/v92/tails.inc": "da883208dde6b7c2a97e0d73c1c1c8185da497ef2e1fdef181291c3c47f1eb8c"
+  },
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 43.0,
+      "core_mhz": 18.0,
+      "mem_mhz": 1000.0,
+      "power_w": 35.0,
+      "busy_pct": 1,
+      "free_mib": 14317.90234375
+    },
+    "rss_anon_peak_kib": 98024,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 65.0,
+    "board_min_free_mib": 11373.390625,
+    "samples": 2660,
+    "exit_traffic": []
+  },
+  "desktop": {
+    "gfx_pct": 3.498829334443751,
+    "compute_pct": 0.008847226364787047
+  },
+  "mask": {
+    "position": 32752,
+    "rows": 33,
+    "split": [
+      16,
+      17
+    ],
+    "bit_diffs": 0,
+    "future_leaks": 0,
+    "image_visible": 32,
+    "alloc": 1,
+    "free": 1
+  },
+  "tails": {
+    "alloc": 1,
+    "free": 1,
+    "decode_bit_diffs": 0
+  },
+  "cells": [
+    {
+      "pos": 4096,
+      "m": 1,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        2.73288
+      ],
+      "ms": 2.73288
+    },
+    {
+      "pos": 4096,
+      "m": 2,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        2.71524
+      ],
+      "ms": 2.71524
+    },
+    {
+      "pos": 4096,
+      "m": 4,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        2.72372
+      ],
+      "ms": 2.72372
+    },
+    {
+      "pos": 4096,
+      "m": 8,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        2.79396
+      ],
+      "ms": 2.79396
+    },
+    {
+      "pos": 4096,
+      "m": 15,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        3.432
+      ],
+      "ms": 3.432
+    },
+    {
+      "pos": 4096,
+      "m": 16,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        3.36272
+      ],
+      "ms": 3.36272
+    },
+    {
+      "pos": 4096,
+      "m": 64,
+      "role": "Prefill",
+      "layers_per_event": 4,
+      "trials_ms": [
+        9.36725
+      ],
+      "ms": 9.36725
+    },
+    {
+      "pos": 4096,
+      "m": 1,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        0.4222,
+        0.41628,
+        0.40764,
+        0.407481
+      ],
+      "ms": 0.41196,
+      "fixed128_ms": 0.4148405,
+      "ratio": 0.9930563674472478
+    },
+    {
+      "pos": 4096,
+      "m": 2,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        0.60796,
+        0.60664,
+        0.606521,
+        0.63648
+      ],
+      "ms": 0.6065805,
+      "fixed128_ms": 0.62222,
+      "ratio": 0.9748649995178553
+    },
+    {
+      "pos": 4096,
+      "m": 3,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        0.817361,
+        0.849481,
+        0.814801,
+        0.853121
+      ],
+      "ms": 0.832141,
+      "fixed128_ms": 0.835241,
+      "ratio": 0.9962884963741004
+    },
+    {
+      "pos": 4096,
+      "m": 5,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        1.22756,
+        1.2806,
+        1.20772,
+        1.5188
+      ],
+      "ms": 1.24416,
+      "fixed128_ms": 1.37318,
+      "ratio": 0.9060429077032872
+    },
+    {
+      "pos": 32768,
+      "m": 1,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        21.0079
+      ],
+      "ms": 21.0079
+    },
+    {
+      "pos": 32768,
+      "m": 2,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        20.9682
+      ],
+      "ms": 20.9682
+    },
+    {
+      "pos": 32768,
+      "m": 4,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        20.953
+      ],
+      "ms": 20.953
+    },
+    {
+      "pos": 32768,
+      "m": 8,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        21.0539
+      ],
+      "ms": 21.0539
+    },
+    {
+      "pos": 32768,
+      "m": 15,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        28.0637
+      ],
+      "ms": 28.0637
+    },
+    {
+      "pos": 32768,
+      "m": 16,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        27.005
+      ],
+      "ms": 27.005
+    },
+    {
+      "pos": 32768,
+      "m": 64,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        72.8137
+      ],
+      "ms": 72.8137
+    },
+    {
+      "pos": 32768,
+      "m": 1,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        2.03828,
+        2.03256,
+        2.0424,
+        2.01456
+      ],
+      "ms": 2.0374800000000004,
+      "fixed128_ms": 2.02642,
+      "ratio": 1.0054579011261242
+    },
+    {
+      "pos": 32768,
+      "m": 2,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        3.56068,
+        3.45805,
+        3.31056,
+        3.30948
+      ],
+      "ms": 3.3843050000000003,
+      "fixed128_ms": 3.43508,
+      "ratio": 0.9852186848632347
+    },
+    {
+      "pos": 32768,
+      "m": 3,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        4.65485,
+        4.66977,
+        4.68109,
+        4.71201
+      ],
+      "ms": 4.67543,
+      "fixed128_ms": 4.6834299999999995,
+      "ratio": 0.9982918502038038
+    },
+    {
+      "pos": 32768,
+      "m": 5,
+      "role": "DecodeVerify",
+      "layers_per_event": 8,
+      "trials_ms": [
+        7.65897,
+        7.61929,
+        7.47453,
+        7.46425
+      ],
+      "ms": 7.5469100000000005,
+      "fixed128_ms": 7.56161,
+      "ratio": 0.9980559695620378
+    },
+    {
+      "pos": 65536,
+      "m": 1,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        42.0632
+      ],
+      "ms": 42.0632
+    },
+    {
+      "pos": 65536,
+      "m": 2,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        41.9313
+      ],
+      "ms": 41.9313
+    },
+    {
+      "pos": 65536,
+      "m": 4,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        41.7956
+      ],
+      "ms": 41.7956
+    },
+    {
+      "pos": 65536,
+      "m": 8,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        42.178
+      ],
+      "ms": 42.178
+    },
+    {
+      "pos": 65536,
+      "m": 15,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        55.9472
+      ],
+      "ms": 55.9472
+    },
+    {
+      "pos": 65536,
+      "m": 16,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        53.8392
+      ],
+      "ms": 53.8392
+    },
+    {
+      "pos": 65536,
+      "m": 64,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        145.826
+      ],
+      "ms": 145.826
+    },
+    {
+      "pos": 65536,
+      "m": 1,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        3.82721,
+        3.75125,
+        3.75285,
+        3.74017
+      ],
+      "ms": 3.75205,
+      "fixed128_ms": 3.78369,
+      "ratio": 0.99163779273672
+    },
+    {
+      "pos": 65536,
+      "m": 2,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        6.41097,
+        6.41089,
+        6.44865,
+        6.41069
+      ],
+      "ms": 6.4297699999999995,
+      "fixed128_ms": 6.41083,
+      "ratio": 1.0029543756424675
+    },
+    {
+      "pos": 65536,
+      "m": 3,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        9.05873,
+        9.09869,
+        9.08849,
+        9.08613
+      ],
+      "ms": 9.093589999999999,
+      "fixed128_ms": 9.07243,
+      "ratio": 1.0023323409494478
+    },
+    {
+      "pos": 65536,
+      "m": 5,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        14.7966,
+        14.4701,
+        14.5691,
+        14.5478
+      ],
+      "ms": 14.5196,
+      "fixed128_ms": 14.6722,
+      "ratio": 0.9895993784163247
+    },
+    {
+      "pos": 131072,
+      "m": 1,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        84.4714
+      ],
+      "ms": 84.4714
+    },
+    {
+      "pos": 131072,
+      "m": 2,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        84.7438
+      ],
+      "ms": 84.7438
+    },
+    {
+      "pos": 131072,
+      "m": 4,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        85.0156
+      ],
+      "ms": 85.0156
+    },
+    {
+      "pos": 131072,
+      "m": 8,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        84.3368
+      ],
+      "ms": 84.3368
+    },
+    {
+      "pos": 131072,
+      "m": 15,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        110.615
+      ],
+      "ms": 110.615
+    },
+    {
+      "pos": 131072,
+      "m": 16,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        108.775
+      ],
+      "ms": 108.775
+    },
+    {
+      "pos": 131072,
+      "m": 64,
+      "role": "Prefill",
+      "layers_per_event": 1,
+      "trials_ms": [
+        292.408
+      ],
+      "ms": 292.408
+    },
+    {
+      "pos": 131072,
+      "m": 1,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        7.57757,
+        7.45229,
+        7.33781,
+        7.27857
+      ],
+      "ms": 7.3950499999999995,
+      "fixed128_ms": 7.42807,
+      "ratio": 0.995554699942246
+    },
+    {
+      "pos": 131072,
+      "m": 2,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        12.5526,
+        12.5977,
+        12.5646,
+        12.581
+      ],
+      "ms": 12.581150000000001,
+      "fixed128_ms": 12.5668,
+      "ratio": 1.001141897698698
+    },
+    {
+      "pos": 131072,
+      "m": 3,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        17.7695,
+        17.7713,
+        18.047,
+        17.9007
+      ],
+      "ms": 17.90915,
+      "fixed128_ms": 17.8351,
+      "ratio": 1.0041519251363884
+    },
+    {
+      "pos": 131072,
+      "m": 5,
+      "role": "DecodeVerify",
+      "layers_per_event": 2,
+      "trials_ms": [
+        28.2944,
+        28.3348,
+        28.5305,
+        28.5031
+      ],
+      "ms": 28.432650000000002,
+      "fixed128_ms": 28.39875,
+      "ratio": 1.0011937145120824
+    }
+  ],
+  "layers": [
+    5,
+    11,
+    17,
+    23,
+    29,
+    35,
+    41,
+    47
+  ],
+  "fixed128_base": "245dbfd",
+  "decode_total_ratio": 0.9977880181638044,
+  "method": "Synthetic populated Q8 global rings. Sum HIP event times across eight actual layers. Cool to <=45 C and warm with one fixed128 M=1 before each group. Prefill once, decode ABBA (A=fixed128, B=role dispatch), identical device kernels. Excludes preparation, cooldown, warmup and output transfers."
+}

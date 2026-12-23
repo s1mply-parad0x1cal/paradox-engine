@@ -4,6 +4,12 @@ Public releases are listed newest first. For binaries and checksums, see [GitHub
 
 <!-- Add each release here and replace the single "New in" section in README.md. -->
 
+## v0.9.2
+
+- **Improved** Gemma 4 12B IT long-context prefill, single-token projections and five-row output scoring. Short prompt tails use the same tiled attention as full chunks. Decode and verification keep FP32 attention.
+- **Added** automatic Gemma draft depth based on cursor position. Use `--spec-depth 0` for greedy decoding at temperature zero or select a fixed depth of 1, 2 or 4.
+- **Reduced** Gemma's static KV allocation at launch when `--ctx-size` is below 262144. The existing model and media files need no changes.
+
 ## v0.9.1
 
 - **Added** native `/v1/responses` with streaming, function calls, optional in-memory history and deletion. The default queue holds eight waiting requests per worker.

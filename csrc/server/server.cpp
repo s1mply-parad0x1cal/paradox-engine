@@ -1,6 +1,7 @@
 #include "server.h"
 #include "http_parse.h"
 #include "gemma_mm_host.h"
+#include "../common/gemma_depth.h"
 #include "paradox_tap.h"
 #include "telemetry.h"
 #include "tokenizer.h"
@@ -77,9 +78,10 @@ Options options(int argc, char **argv) {
             demand(value == "127.0.0.1", "server requires loopback");
         else if (key == "--port")
             o.port = integer(value);
-        else if (key == "--ctx-size")
+        else if (key == "--ctx-size") {
             o.context = integer(value);
-        else if (key == "--model")
+            o.context_explicit = true;
+        } else if (key == "--model")
             o.image = argv[i];
         else if (key == "--tokenizer")
             o.tokenizer = argv[i];
@@ -122,7 +124,12 @@ Options options(int argc, char **argv) {
         } else if (key == "--max-queue-depth") {
             o.max_queue_depth = integer(value);
             demand(o.max_queue_depth >= 0 && o.max_queue_depth <= 16, "max-queue-depth must be 0..16");
+        } else if (key == "--spec-depth") {
+            demand(o.default_spec_k < 0 && !o.gemma_depth_option, "conflicting speculative options");
+            o.gemma_depth_option = true;
+            o.default_spec_k = gemma::parse_depth(value);
         } else if (key == "--spec-k") {
+            demand(!o.gemma_depth_option, "conflicting speculative options");
             o.default_spec_k = integer(value);
             demand(o.default_spec_k >= 0 && o.default_spec_k <= 15, "spec-k must be 0..15");
         } else if (key == "--spec-p-min") {
@@ -264,6 +271,7 @@ struct Handler {
     std::array<int, 32> stop_ids{};
     int ns = 0, ni = 0;
     int default_spec_k = 6;
+    bool auto_depth = false;
     std::string chat_family;
     bool is_dflash_model = false;
     ResponseStore store;
@@ -281,6 +289,7 @@ struct Handler {
             GpuPowerReader &vpw, bool vis_offload)
         : engine(e), tokenizer(o.tokenizer, o.context), context(o.context),
           default_spec_k(o.default_spec_k >= 0 ? o.default_spec_k : e.default_speculative_k()),
+          auto_depth(o.default_spec_k < 0 && e.chat_template_family() == "gemma4_unified"),
           chat_family((o.render_chat_override && View(o.render_chat_override) != "auto")
                           ? std::string(o.render_chat_override)
                           : std::string(e.chat_template_family())),
@@ -613,7 +622,9 @@ struct Handler {
                    cfg.top_p <= 1,
                "invalid sampling parameter");
         const int max_spec_k = is_atem ? 15 : 8;
-        int k = json.number(field("speculative_k"), default_spec_k);
+        const int spec_field = field("speculative_k");
+        const bool adaptive = auto_depth && (spec_field < 0 || json[spec_field].type == 'n');
+        int k = json.number(spec_field, default_spec_k);
         demand(k >= 0 && k <= max_spec_k, "speculative_k out of range");
         bool stream = (!detached) && json.boolean(field("stream"), false);
         int so = field("stream_options");
@@ -875,6 +886,7 @@ struct Handler {
         tr.wire_surface = surface;
         tr.queued_requests = ring.queued_requests.load(std::memory_order_relaxed);
         tr.prompt_tokens = int(tokens.size());
+        if (adaptive) k = gemma::cursor_depth(tr.prompt_tokens - 1);
         tr.spec_k = k;
         tr.detached = detached;
 
@@ -943,7 +955,7 @@ struct Handler {
         const GpuPowerReader &vit_pw = vision_offload ? vision_power : power;
         auto pw_before_mm = !req_images.empty() ? vit_pw.sample_active() : GpuPowerReader::Sample{};
         try {
-            mm = engine.begin_multimodal(tokens, boundary, req_images, cfg, k);
+            mm = engine.begin_multimodal(tokens, boundary, req_images, cfg, adaptive ? -1 : k);
             cached = mm.cached_tokens;
         } catch (const std::exception &e) {
             engine.set_prefill_progress(nullptr, nullptr);

@@ -46,6 +46,8 @@ std::vector<uint8_t> gemma_snapshot(Runtime &r, int pos) {
 }
 
 void gemma_check(Runtime &r, const std::vector<Row> &rows) {
+    // The last rollback trial poisons nine global slots starting at 2046.
+    require(r.RING >= 2055, "gemma-check requires at least 2055 positions");
     Tokens tokens = gemma_inputs(rows, 4096);
     auto original = r.config;
     sampling::Params p{};
@@ -68,7 +70,14 @@ void gemma_check(Runtime &r, const std::vector<Row> &rows) {
                 }
             };
             restore();
-            gemma_append(r, tokens, pos + n, 1);
+            // Reference the same committed inputs via independent one-token
+            // decode steps. Prefill intentionally has different arithmetic.
+            for (int i = 0; i < n; ++i) {
+                r.upload(r.ids(), tokens.data() + pos + i, 1);
+                Verdict single{};
+                r.gemma_run_step(0, single);
+                require(single.count == 1, "single-token Gemma rollback reference");
+            }
             auto cold = gemma_snapshot(r, pos);
             restore();
             r.upload(r.ids(), tokens.data() + pos, 9);
@@ -119,9 +128,10 @@ void gemma_check(Runtime &r, const std::vector<Row> &rows) {
 void gemma_depth(Runtime &r, const std::vector<Row> &rows) {
     Tokens tokens = gemma_inputs(rows, r.RING);
     r.reset();
-    // Preserve a continuous fully populated prefix across all four depths.
+    // Preserve a continuous fully populated prefix across all supported depths.
     // Both tg64 trials consume the same root. Allow 8 slots for the bonus.
     for (int depth : {4096, 32768, 131072, 262144}) {
+        if (depth > r.RING) break;
         int pos = depth - 72;
         gemma_append(r, tokens, pos - 512);
         panel_cooldown(std::getenv("PDX_PANEL_HOTSPOT"));
@@ -149,4 +159,108 @@ void gemma_depth(Runtime &r, const std::vector<Row> &rows) {
         }
         ckpt.copy(false);
     }
+}
+
+void gemma_cool_start(const char *sensor, int limit) {
+    require(sensor, "Gemma replay needs junction sensor");
+    auto deadline = Clock::now() + std::chrono::seconds(180);
+    for (;;) {
+        check_stop();
+        int temp = 0;
+        require(bool(std::ifstream(sensor) >> temp) && temp > 0 && temp < 100000 &&
+                Clock::now() < deadline, "Gemma replay cooldown");
+        if (temp <= limit) return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
+
+// Match llama.cpp prompt_n=512 and predicted_n=65. The prefill delivers
+// the first token, then decode consumes it as the root for 64 more.
+void gemma_replay(Runtime &r, const std::vector<Row> &rows, int k) {
+    require(r.RING >= 4096 && !r.coexist.enabled && r.config.temperature == 0 &&
+            !r.config.penalties(), "Gemma replay needs production greedy settings");
+    r.validate_speculative_mode(k == -1 ? 4 : k, false);
+    const int pos = r.RING - 72;
+    Tokens prompt = gemma_inputs(rows, pos + 1);
+    r.reset();
+    r.coexist.enabled = true;
+    gemma_append(r, prompt, pos - 512);
+    r.coexist.enabled = false;
+    gemma_cool_start(std::getenv("PDX_PANEL_HOTSPOT"), 45000);
+    const auto wall = std::chrono::system_clock::now();
+    const auto begin = Clock::now();
+    r.gemma_pref(prompt.data() + pos - 512, 512, pos - 512);
+    r.gemma_head(r.last(), 1);
+    r.muse_argmax_from_logits(r.logit_buffer(), gemma::vocab, 1, true, r.ids(), 0);
+    CU(pdx::backend::memcpy_d2h_async(&prompt.back(), r.ids(), sizeof(int), r.stream));
+    CU(pdx::backend::stream_sync(r.stream));
+    double seconds = std::chrono::duration<double>(Clock::now() - begin).count();
+    generate(r, prompt, 64, k, false, false, true);
+    std::cout << R"({"pp":512,"root":)" << prompt.back() << R"(,"seconds":)" << std::setprecision(12)
+              << seconds << R"(,"unix_us":)" << std::chrono::duration_cast<std::chrono::microseconds>(
+                     wall.time_since_epoch()).count() << "}\n" << std::flush;
+}
+
+// Offline paired K sweep. Each record is a length-prefixed i32 sequence.
+// Reuse a populated background across depths. Only SWA overwrites prior
+// slots. The global suffix is replaced by the next causal append.
+void gemma_calibrate(Runtime &r, const string &path, bool validate) {
+    const char *sensor = std::getenv("PDX_PANEL_HOTSPOT");
+    require(sensor, "calibration needs junction sensor");
+    std::ifstream in(path, std::ios::binary);
+    in.exceptions(std::ios::badbit | std::ios::failbit);
+    auto read = [&](int limit) {
+        int n;
+        in.read(reinterpret_cast<char *>(&n), 4);
+        require(n > 1 && n <= limit, "invalid calibration record length");
+        Tokens t(n);
+        in.read(reinterpret_cast<char *>(t.data()), 4 * n);
+        for (int id : t)
+            require(unsigned(id) < unsigned(gemma::vocab), "invalid calibration token");
+        return t;
+    };
+    Tokens background = read(262144);
+    require(int(background.size()) >= r.RING, "short calibration prefix");
+    std::vector<uint8_t> swa(size_t(40) * gemma_attn::kWindow * gemma_attn::kSwaBytes);
+    r.reset();
+    // Bound queue depth during untimed background fills so that the
+    // thermal guard can stop submission. Decode uses the requested mode.
+    const bool saved_coexist = r.coexist.enabled;
+    r.coexist.enabled = true;
+    int trial = 0;
+    for (int depth : {4096, 32768, 65536, 131072, 262144}) {
+        if (depth > r.RING) break;
+        int pos = depth - 72, start = pos - 1024;
+        gemma_append(r, background, start);
+        CU(pdx::backend::memcpy_d2h_async(swa.data(), r.gemma_cache.swa, swa.size(), r.stream));
+        CU(pdx::backend::stream_sync(r.stream));
+        for (int group = 0; group < 3; ++group, ++trial) {
+            Tokens suffix = read(1025);
+            Tokens prompt(background.begin(), background.begin() + pos + 1);
+            std::copy(suffix.begin(), suffix.end(), prompt.end() - suffix.size());
+            gemma_append(r, prompt, pos);
+            Prefix ckpt(r, pos);
+            r.coexist.enabled = saved_coexist;
+            Tokens reference;
+            constexpr int choices[] = {0, 1, 2, 4};
+            for (int j = 0; j < (validate ? 5 : 4); ++j) {
+                ckpt.copy(false);
+                r.upload(r.ids(), prompt.data() + pos, 1);
+                CU(pdx::backend::stream_sync(r.stream));
+                gemma_cool_start(sensor, 50000);
+                const auto stamp = Clock::now();
+                auto output = generate(r, prompt, 64, j==4 ? -1 : choices[(trial+j)%4], false, false, true);
+                std::cout << R"({"sweep_ns":)" << std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    stamp.time_since_epoch()).count() << "}\n" << std::flush;
+                if (!j)
+                    reference = output;
+                else
+                    require(output == reference, "K sweep token divergence");
+            }
+            r.coexist.enabled = true;
+            CU(pdx::backend::memcpy_h2d(r.gemma_cache.swa, swa.data(), swa.size()));
+            r.gemma_pos = start;
+        }
+    }
+    r.coexist.enabled = saved_coexist;
 }

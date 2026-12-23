@@ -1,0 +1,1019 @@
+{
+  "binary_sha256": "6c72af74244ce8aaec781927d26470ed2c68c179516e3f9174727018a11d45e2",
+  "desktop": {
+    "gfx_pct": 0.29846517884152246,
+    "compute_pct": 0.0
+  },
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 40.0,
+      "core_mhz": 27.0,
+      "mem_mhz": 1000.0,
+      "power_w": 32.0,
+      "busy_pct": 2,
+      "free_mib": 14056.24609375
+    },
+    "rss_anon_peak_kib": 94636,
+    "soft_pauses": 84,
+    "soft_pause_s": 7.448030334082432,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 89.0,
+    "board_min_free_mib": 3739.74609375,
+    "samples": 7071,
+    "exit_traffic": [
+      [
+        1,
+        10566828032,
+        1
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "target": 0,
+      "rotation": 0,
+      "ms": 44.5576,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.04455759999109432,
+        "max_gap_s": 0.006,
+        "amd_j": 2.9466173664841335,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1829.993116547554,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.9466173664841335
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 0,
+      "ms": 31.846600000000002,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.03184660000260919,
+        "max_gap_s": 0.006,
+        "amd_j": 2.1058210670162225,
+        "start_c": 44.0,
+        "peak_c": 48.0,
+        "core_mhz": 1581.6519632930097,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.1058210670162225
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 0,
+      "ms": 29.733900000000002,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029733900009887293,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.3303583191882353,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1796.7070365901832,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.3303583191882353
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 0,
+      "ms": 29.4758,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.029475799994543195,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.4696840148681076,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1715.5102218725367,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.4696840148681076
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 1,
+      "ms": 31.8579,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.03185790000134148,
+        "max_gap_s": 0.006,
+        "amd_j": 2.254315311933169,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1681.711719050402,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.254315311933169
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 1,
+      "ms": 29.713,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029712999996263534,
+        "max_gap_s": 0.006,
+        "amd_j": 2.3696432469587307,
+        "start_c": 45.0,
+        "peak_c": 48.0,
+        "core_mhz": 1699.3863718751013,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.3696432469587307
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 1,
+      "ms": 29.349,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02934899998945184,
+        "max_gap_s": 0.0062,
+        "amd_j": 2.4658723235334037,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1832.562280109784,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.4658723235334037
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 1,
+      "ms": 44.477999999999994,
+      "sensors": {
+        "samples": 7,
+        "wall_s": 0.04447799999616109,
+        "max_gap_s": 0.0061,
+        "amd_j": 3.1754485084093176,
+        "start_c": 45.0,
+        "peak_c": 48.0,
+        "core_mhz": 1845.3239223835483,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.1754485084093176
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 2,
+      "ms": 29.6275,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02962749998550862,
+        "max_gap_s": 0.006,
+        "amd_j": 2.3830784628225956,
+        "start_c": 44.0,
+        "peak_c": 48.0,
+        "core_mhz": 1817.9262312122164,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.3830784628225956
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 2,
+      "ms": 29.4595,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029459499986842275,
+        "max_gap_s": 0.006,
+        "amd_j": 2.48001506208675,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1654.3996754795708,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.48001506208675
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 2,
+      "ms": 43.0289,
+      "sensors": {
+        "samples": 7,
+        "wall_s": 0.04302889999235049,
+        "max_gap_s": 0.006,
+        "amd_j": 3.659589989561937,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1991.4763170747606,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.659589989561937
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 2,
+      "ms": 30.4013,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.030401299998629838,
+        "max_gap_s": 0.006,
+        "amd_j": 2.594295131872059,
+        "start_c": 45.0,
+        "peak_c": 52.0,
+        "core_mhz": 1797.5148791656707,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.594295131872059
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 3,
+      "ms": 29.3662,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.029366200004005805,
+        "max_gap_s": 0.006,
+        "amd_j": 2.541274377304944,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1713.49466941743,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.541274377304944
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 3,
+      "ms": 43.0571,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.04305710000335239,
+        "max_gap_s": 0.006,
+        "amd_j": 3.7158840572519694,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1977.4838767668232,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.7158840572519694
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 3,
+      "ms": 30.3767,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.030376699985936284,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.5924731196573703,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1786.703686215361,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5924731196573703
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 3,
+      "ms": 31.0736,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.03107359999557957,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.230624167685164,
+        "start_c": 44.0,
+        "peak_c": 48.0,
+        "core_mhz": 1541.5742846865146,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.230624167685164
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 4,
+      "ms": 43.0431,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.0430431000131648,
+        "max_gap_s": 0.006,
+        "amd_j": 3.438027994867298,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1898.7925230362218,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.438027994867298
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 4,
+      "ms": 30.3674,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.030367400002432987,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5235230792022776,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1681.9175746095743,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5235230792022776
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 4,
+      "ms": 29.6582,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029658199986442924,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5206080448115245,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1763.3542029647608,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5206080448115245
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 4,
+      "ms": 29.389599999999998,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.029389600007561967,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.5468756925984053,
+        "start_c": 45.0,
+        "peak_c": 52.0,
+        "core_mhz": 1712.9231150151293,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5468756925984053
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 5,
+      "ms": 30.4114,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.03041139998822473,
+        "max_gap_s": 0.006,
+        "amd_j": 2.6524291165551404,
+        "start_c": 45.0,
+        "peak_c": 48.0,
+        "core_mhz": 1777.9801313095,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.6524291165551404
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 5,
+      "ms": 29.686899999999998,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02968690000125207,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5951997590309475,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1786.6229471224638,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5951997590309475
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 5,
+      "ms": 29.385,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.029385000001639128,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.5649302683013957,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1709.518944967833,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5649302683013957
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 5,
+      "ms": 43.1226,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.04312260000733659,
+        "max_gap_s": 0.006,
+        "amd_j": 3.7380326198617695,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1972.948873674216,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.7380326198617695
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 6,
+      "ms": 29.7026,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029702600004384294,
+        "max_gap_s": 0.006,
+        "amd_j": 2.564135802022065,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1765.7298046887977,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.564135802022065
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 6,
+      "ms": 29.487099999999998,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02948709999327548,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5815979719918687,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1803.344845730437,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5815979719918687
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 6,
+      "ms": 43.2226,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.04322260001208633,
+        "max_gap_s": 0.006,
+        "amd_j": 3.7278056879731594,
+        "start_c": 45.0,
+        "peak_c": 48.0,
+        "core_mhz": 1925.3224474973904,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.7278056879731594
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 6,
+      "ms": 30.481399999999997,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.030481399997370318,
+        "max_gap_s": 0.006,
+        "amd_j": 2.628772907773964,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1710.7121778207738,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.628772907773964
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 7,
+      "ms": 29.4721,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.0294720999954734,
+        "max_gap_s": 0.0062,
+        "amd_j": 2.5413620762556093,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1655.0036783242901,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5413620762556093
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 7,
+      "ms": 43.108,
+      "sensors": {
+        "samples": 7,
+        "wall_s": 0.043108000012580305,
+        "max_gap_s": 0.006,
+        "amd_j": 3.6862796157802222,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1983.7972355873694,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.6862796157802222
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 7,
+      "ms": 30.504,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.030503999994834885,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.632277190015884,
+        "start_c": 46.0,
+        "peak_c": 49.0,
+        "core_mhz": 1802.2356003248321,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.632277190015884
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 7,
+      "ms": 29.7057,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029705699998885393,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5783106976014096,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1812.7229381198465,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5783106976014096
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 8,
+      "ms": 43.1679,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.04316790000302717,
+        "max_gap_s": 0.006,
+        "amd_j": 3.730461678482243,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1914.0725043244079,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.730461678482243
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 8,
+      "ms": 30.4357,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.030435699998633936,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.621075932722306,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1705.1463423500472,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.621075932722306
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 8,
+      "ms": 29.7177,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029717700002947822,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5689757969375933,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1659.6101319746679,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5689757969375933
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 8,
+      "ms": 29.494300000000003,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02949429998989217,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5858432361710584,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1777.3933275431568,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5858432361710584
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 9,
+      "ms": 30.497,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.030496999999741092,
+        "max_gap_s": 0.0059,
+        "amd_j": 2.6651417148677865,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1732.7654750490406,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.6651417148677865
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 9,
+      "ms": 29.7375,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02973750000819564,
+        "max_gap_s": 0.006,
+        "amd_j": 2.570229611970717,
+        "start_c": 45.0,
+        "peak_c": 48.0,
+        "core_mhz": 1654.76105006356,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.570229611970717
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 9,
+      "ms": 29.5583,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029558300011558458,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5873702690878417,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1768.4082834540952,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5873702690878417
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 9,
+      "ms": 43.1409,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.04314090000116266,
+        "max_gap_s": 0.006,
+        "amd_j": 3.742005667721969,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1916.9307490161048,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.742005667721969
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 10,
+      "ms": 29.7129,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029712899995502084,
+        "max_gap_s": 0.0061,
+        "amd_j": 2.5554480621940456,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1681.0226362045091,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5554480621940456
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 10,
+      "ms": 29.476499999999998,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.02947649999987334,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5785249030741397,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1770.9331083086029,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5785249030741397
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 10,
+      "ms": 43.0471,
+      "sensors": {
+        "samples": 8,
+        "wall_s": 0.043047100014518946,
+        "max_gap_s": 0.006,
+        "amd_j": 3.7334037458058447,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1935.5960705245664,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.7334037458058447
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 10,
+      "ms": 30.3256,
+      "sensors": {
+        "samples": 6,
+        "wall_s": 0.0303256000042893,
+        "max_gap_s": 0.006,
+        "amd_j": 2.618650103206164,
+        "start_c": 45.0,
+        "peak_c": 50.0,
+        "core_mhz": 1731.4488076174407,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.618650103206164
+      }
+    },
+    {
+      "target": 4096,
+      "rotation": 11,
+      "ms": 29.4692,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.0294692000024952,
+        "max_gap_s": 0.006,
+        "amd_j": 2.556598943687277,
+        "start_c": 45.0,
+        "peak_c": 48.0,
+        "core_mhz": 1657.0026016370434,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.556598943687277
+      }
+    },
+    {
+      "target": 0,
+      "rotation": 11,
+      "ms": 43.0352,
+      "sensors": {
+        "samples": 7,
+        "wall_s": 0.04303520001121797,
+        "max_gap_s": 0.006,
+        "amd_j": 3.7114543617353775,
+        "start_c": 45.0,
+        "peak_c": 49.0,
+        "core_mhz": 1985.6933185831012,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 3.7114543617353775
+      }
+    },
+    {
+      "target": 1024,
+      "rotation": 11,
+      "ms": 30.4255,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.030425500008277595,
+        "max_gap_s": 0.006,
+        "amd_j": 2.601847454061499,
+        "start_c": 45.0,
+        "peak_c": 51.0,
+        "core_mhz": 1804.877222487891,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.601847454061499
+      }
+    },
+    {
+      "target": 2048,
+      "rotation": 11,
+      "ms": 29.582,
+      "sensors": {
+        "samples": 5,
+        "wall_s": 0.029581999988295138,
+        "max_gap_s": 0.006,
+        "amd_j": 2.5580912435107166,
+        "start_c": 46.0,
+        "peak_c": 51.0,
+        "core_mhz": 1809.1055513687331,
+        "mem_mhz": 1000.0,
+        "vram_peak_bytes": 10733744128,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0,
+        "board_j": 2.5580912435107166
+      }
+    }
+  ],
+  "median_ms": {
+    "0": 43.1153,
+    "1024": 30.4306,
+    "2048": 29.7093,
+    "4096": 29.47065
+  },
+  "method": "tg1 K=0 after 4024 real tokens, twelve rotations, identical token sequences, one discarded warmup",
+  "image_sha256": "4088714e20b617494ad31d9b758723fb37dd5b96d45f5d83de4db4d657a45190",
+  "device": "gfx1030",
+  "phase": "a2",
+  "match_count": 48,
+  "speedup": 1.4629911454277391,
+  "baseline_attention_sha256": "0f89c545784fbc9029e7da2245fc0b8dbcd1ca8cc160e738b44be1774f5c2c54",
+  "setup": "Prior 93 C pause triggered a 100 C abort during setup. Retried with 74/55 C pause/resume. Measurements start at <=45 C. No paused timed samples."
+}

@@ -1,0 +1,145 @@
+{
+  "phase": "V9.2-A1-R2",
+  "status": "HOLD",
+  "base": "92d9b0225c71",
+  "hardware": "gfx1030",
+  "forced": true,
+  "production_enabled": false,
+  "phase_b": false,
+  "thresholds": {
+    "sealed_ref": 0.0220648,
+    "max_abs_delta": 0.0005,
+    "max_hc_fraction": 0.0035,
+    "max_trailing_mean_kl": 0.0005,
+    "min_raw_mean_cosine": 0.99995,
+    "min_speedup_64k_128k": 1.75
+  },
+  "checks": {
+    "pp": {
+      "sealed": false,
+      "short": {
+        "kl_4096": false,
+        "cosine_4096": false,
+        "kl_32768": true,
+        "cosine_32768": false
+      }
+    },
+    "pf": {
+      "sealed": true,
+      "short": {
+        "kl_4096": false,
+        "cosine_4096": false,
+        "kl_32768": true,
+        "cosine_32768": false
+      },
+      "full": {
+        "kl_4096": false,
+        "cosine_4096": false,
+        "partition_4096": true,
+        "kl_32768": true,
+        "cosine_32768": false,
+        "partition_32768": true,
+        "kl_65536": true,
+        "cosine_65536": true,
+        "partition_65536": true,
+        "speedup_65536": true,
+        "kl_131072": true,
+        "cosine_131072": false,
+        "partition_131072": true,
+        "speedup_131072": true
+      },
+      "jammy": true,
+      "decoder": true,
+      "empty_and_image": true
+    },
+    "fp": {
+      "sealed": true,
+      "short": {
+        "kl_4096": false,
+        "cosine_4096": false,
+        "kl_32768": true,
+        "cosine_32768": false
+      }
+    },
+    "ff": {
+      "sealed": true,
+      "short": {
+        "kl_4096": false,
+        "cosine_4096": false,
+        "kl_32768": true,
+        "cosine_32768": false
+      }
+    },
+    "scale": {
+      "sealed": true,
+      "short": {
+        "kl_4096": false,
+        "cosine_4096": false,
+        "kl_32768": true,
+        "cosine_32768": false
+      },
+      "full": {
+        "kl_4096": true,
+        "cosine_4096": false,
+        "partition_4096": true,
+        "kl_32768": true,
+        "cosine_32768": false,
+        "partition_32768": true,
+        "kl_65536": true,
+        "cosine_65536": false,
+        "partition_65536": true,
+        "speedup_65536": true,
+        "kl_131072": true,
+        "cosine_131072": false,
+        "partition_131072": true,
+        "speedup_131072": true
+      },
+      "jammy": true,
+      "decoder": true,
+      "empty_and_image": true
+    }
+  },
+  "isa_checks": 40,
+  "arena_bytes": 10566828032,
+  "peak_junction_c": 92.0,
+  "failed": {
+    "pf": [
+      "kl_4096",
+      "cosine_4096",
+      "cosine_32768",
+      "cosine_131072"
+    ],
+    "scale": [
+      "cosine_4096",
+      "cosine_32768",
+      "cosine_65536",
+      "cosine_131072"
+    ]
+  },
+  "sha256": {
+    "build-ff.json": "5732c984622f06830bd5cd80ddce3630c698370433949b9ead35fb5eb66e4543",
+    "build-fp.json": "f158b311a938a2c93627ebc8ebd5caad332e86ca587592930b80bbf38ac16d25",
+    "build-pf.json": "a7458ea82120d0aa3276591d3f39790a8686422ebb20c40f06fb26fb61f44229",
+    "build-pp.json": "8807cef37dc4261f1748a9eb79326a56839a49fdf8b6c6323cb7a8a2ea9d7878",
+    "build-scale.json": "eb69aeff6c9de935456af82f2f2f254018d6904a560b18ffe411aa63b0aeee23",
+    "crossover-pf.json": "dc8ff1cf28c33aeff371e730025419c061635a01e2f39055bc362d6c7c86404a",
+    "crossover-scale.json": "4d597542ac22f53e0faf451f312ed3c8f845d7a50292b9660684b780b606a10e",
+    "ff-kl-parity.json": "bbc834191bd4c281f6c350aa8606e5a1a148db029eecc8dd8ad8462a008d9bb7",
+    "fp-kl-parity.json": "6a94b9f893e53a669e58ded6efa1c46668be6d684b6e8577f40a62e9aad08207",
+    "full-pf.json": "fecfe2d7c18ad5f7c95bbab855fcb6f5b16d95406ba6370d9872a5307663ef10",
+    "full-scale.json": "9307045657d20957135416475ed2512b542d8de2eedc223d54d3c38ea141621d",
+    "jammy-forced-pf.json": "3e84597edd19efd85f703db68accd61ff066ddd6f8c736d1ef3c079d0778eea6",
+    "jammy-forced-scale.json": "8e97ddb97415dea1cc9d31c6183903194bafb334cd10351cfef0fbc626a540c3",
+    "pf-decoder.json": "bb0aa874129403351aa214a24b8fc3a7fd372677c49077a4ef38e105654c7f00",
+    "pf-kl-parity.json": "aae3f3223b7b2ea803910e3c5e1dab49b92ff06feb624527354a3954b2539a0e",
+    "pp-kl-parity.json": "b190713622fd3f6956c3eb9fd799453b45b821db42a257a3b551b9d01f66e990",
+    "precision-isa.json": "19811274cbaae8c1e61098c9baedfd931892088482fece952cd358c8a46f09e8",
+    "scale-decoder.json": "070c459c6fd7268e2d057c8798eb323a531226d8f580f98e809b9bc6e1d6c19a",
+    "scale-kl-parity.json": "7539c0bc641aa300592c96c3e5cd9563c4d7cadae315abb55007aebaeafe2d89",
+    "short-ff.json": "d267c59e5a3152f4d323fcfbad4456e2998c731a703508e0b5b68bcc58f21e0b",
+    "short-fp.json": "b4d2d1e7a9b69e84070089efd8dc6921e07ad26c85742a89513a29dfa527abc1",
+    "short-pf.json": "3f5ad883e08ed95a1d4f6c064460831c47474f6c1d477f934a4d7ab68de88801",
+    "short-pp.json": "bbdb6d7c644621d3ec5c64957f4d05d72ac29cde2d126a537c4513df39f62424",
+    "short-scale.json": "77b36efd19056c749fc13b7d0dfdf25a542c3be87044b1a98f902c092a698b02"
+  }
+}

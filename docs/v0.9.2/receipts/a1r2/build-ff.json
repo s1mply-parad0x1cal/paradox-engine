@@ -1,0 +1,11 @@
+{
+  "flags": {
+    "PDX_GEMMA_R2": 2,
+    "PDX_R2_Q32": 1,
+    "PDX_R2_V32": 1,
+    "PDX_R2_SCALE": 0
+  },
+  "r2_sha256": "01966600be42472ac4f71a6eca8bf4095ce6a263f44ba2b6781277366502f596",
+  "header_sha256": "c818480ac63a7fcb1dab52c25c82913fe9e96640304a64ccc581a49dc8ade3a6",
+  "binary_sha256": "717c1182cd6d21bc48296e8846c66a0d558c9c1c380eab2a9fe2d0b6933c87e9"
+}

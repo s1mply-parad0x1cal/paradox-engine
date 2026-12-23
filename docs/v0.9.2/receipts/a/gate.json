@@ -1,0 +1,46 @@
+{
+  "phase": "V9.2-A",
+  "status": "HOLD",
+  "baseline": "300504afff7ce485446f6c61e0002e850aeccd7b",
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "unchanged_artifact_pins": 16,
+  "native_sha256": "20b293b226ec3e98620810cc677972b1c5b3eb60d45a830df54ba165ac19328e",
+  "compile_targets": 10,
+  "spills": 0,
+  "kl_delta": 0.0,
+  "rollbacks": 27,
+  "auto_matches_greedy": 960,
+  "paired_prefill": [
+    {
+      "depth": 32768,
+      "event_speedup": 1.1903405234368305,
+      "elapsed_speedup": 1.7032551860438816
+    },
+    {
+      "depth": 65536,
+      "event_speedup": 1.237255718014581,
+      "elapsed_speedup": 1.8460659045586127
+    },
+    {
+      "depth": 131072,
+      "event_speedup": 1.2132785975613047,
+      "elapsed_speedup": 1.8066922418786437
+    }
+  ],
+  "long_prefill_min_speedup": 2.2,
+  "reason": "Both 64K and 128K miss the paired PP512 speedup target on stage sums and elapsed time.",
+  "phase_b": "NOT_STARTED",
+  "receipts": {
+    "a1-decoder.json": "c0686e7848043b04efee30136582ac796afdddc53520b55b8d7a107de8c2c701",
+    "a1-kl-parity.json": "67b62f0f81099f894133e7e23f7ace21ce86607df6ed1c0c99df5dbff467817a",
+    "arena.json": "2a6d123e19b28d5dd641ef6e3bbc436cc7f93e20e66fbdba9869f980b6bba124",
+    "gemma-stage-baseline.json": "627d2d83a1804760ac6be28a3340e379d696d724e8db43070f637e8154a98985",
+    "global-attention.json": "90218f09ba18cb15c57960922420adc92371700821ea06831e7938821a4d4703",
+    "greedy-split.json": "df8239b86bec0964a4a0858dbd7e171beddf90091d8b36cf93c298fce902ad6a",
+    "head-ab.json": "e0d2769aac597aeabae83cf12d3b5a011b5347cf01f94cdab078820fd7157fba",
+    "jammy.json": "5bb5838c7b751768140f2196aa565a0c5b2e87a9eb788a371a01ec0d22214e35",
+    "k-train.json": "25e3410c84ab51a200e5764663d44e4c0ac3ae35a33fe4dd8f01fde856f8ab0d",
+    "k-validation.json": "b58aee8b1c38b729b40bc1d25739078cbf3bea9d5514d824dd0ce60277e673df",
+    "pp-ab.json": "b78497380c773fc84ec9fc67a36a767af1a129b5aff6c6d56a479d406f432955"
+  }
+}

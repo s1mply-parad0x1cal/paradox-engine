@@ -5,6 +5,7 @@
 #include "pdxe_host.h"
 #include "vision.cuh"
 #include "gemma_kernels.cuh"
+#include "../common/gemma_depth.h"
 #include "gemma_attention.cuh"
 #include "gemma_mm.cuh"
 
@@ -502,8 +503,10 @@ struct Runtime {
             std::string_view expected_sha = {}, const char *inventory_out = nullptr,
             int requested_device = -1, const char *cli_pdxe = nullptr,
             bool verify_pdxe_sha = false, long long simulate_avail_mib = -1,
-            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host) {
+            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host, int gemma_context = 0) {
         MappedPdxImage image(fname, expected_sha);
+        if (gemma_context && image.meta.chat_template_family == "gemma4_unified")
+            image.meta.size_gemma_context(gemma_context);
         is_muse_dflash = image.meta.is_muse_dflash;
         is_moe_qsa = image.meta.is_moe_qsa;
         chat_template_family = image.meta.chat_template_family;
@@ -780,7 +783,7 @@ struct Runtime {
             return;
         bool saved_poll = coexist.poll_interrupt;
         coexist.poll_interrupt = false;
-        std::vector<int> dummy(std::max(64, coexist.prefill_chunk), 0);
+        std::vector<int> dummy(std::min(RING, std::max(64, coexist.prefill_chunk)), 0);
         pref(dummy.data(), int(dummy.size()), 0, true);
         reset();
         h2d = d2h = 0;
@@ -1767,9 +1770,10 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
 }
 
 Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared = false, Clock::time_point *first_token = nullptr) {
-    r.validate_speculative_mode(k, hot);
+    const bool adaptive = r.is_gemma && k == -1;
+    r.validate_speculative_mode(adaptive ? 4 : k, hot);
     const int max_k = r.is_muse_dflash ? 15 : 8;
-    require(!prompt.empty() && length > 0 && k >= 0 && k <= max_k, "invalid generation shape");
+    require(!prompt.empty() && length > 0 && (adaptive || k >= 0) && k <= max_k, "invalid generation shape");
     int pos = prompt.size() - 1;
     r.coexist.reset_metrics();
     if (!prepared) {
@@ -1841,7 +1845,7 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
         }
         Verdict v{};
         if (r.is_gemma) {
-            r.gemma_run_step(k, v);
+            r.gemma_run_step(adaptive ? gemma::cursor_depth(r.gemma_pos) : k, v);
             expected_v2_d2h += sizeof(v);
         } else if (r.is_moe_qsa) {
             int cur_k = (steps == 0 && pos == 0 && k > 0) ? 0 : k;
@@ -3146,6 +3150,8 @@ int main(int argc, char **argv) try {
     pdx::sampling::Params cli_sampling{};
     bool has_cli_sampling = false;
 #endif
+    int cli_context = 0;
+    const char *cli_depth = nullptr;
     bool cli_coexist = false;
     int cli_prefill_chunk = 0;
     int cli_yield_budget_ms = 0;
@@ -3172,6 +3178,15 @@ int main(int argc, char **argv) try {
         } else if (a == "--inventory-out") {
             require(i + 1 < argc, "--inventory-out requires path");
             inventory_out = argv[++i];
+        } else if (a == "--spec-depth") {
+            require(!cli_depth && i + 1 < argc, "--spec-depth requires one value");
+            cli_depth = argv[++i];
+        } else if (a == "--ctx-size") {
+            require(i + 1 < argc, "--ctx-size requires a positive integer");
+            string value(argv[++i]);
+            size_t used = 0;
+            cli_context = std::stoi(value, &used);
+            require(used == value.size() && cli_context > 0, "invalid context size");
         } else if (a == "--dump-arena-map") {
             require(i + 1 < argc, "--dump-arena-map requires path or -");
             dump_arena_map_path = argv[++i];
@@ -3282,10 +3297,22 @@ int main(int argc, char **argv) try {
     string mode = pargv[2];
     {
         Runtime r(pargv[1], profile_path, vram_reserve_mib, expect_sha, inventory_out,
-                  requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode);
+                  requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode, cli_context);
         require(!r.is_gemma || mode == "init" || mode == "generate" || mode == "score" ||
                 mode == "panel-generate" || mode == "gemma-mm-eval" || mode == "gemma-mm-logits" ||
-                mode == "gemma-check" || mode == "gemma-depth", "unsupported Gemma command");
+                mode == "gemma-check" || mode == "gemma-depth" || mode == "gemma-calibrate" ||
+                mode == "gemma-replay", "unsupported Gemma command");
+        require(!cli_depth || (r.is_gemma && (mode == "generate" || mode == "panel-generate")),
+                "--spec-depth requires Gemma generation");
+        auto parse_k = [&](const char *raw) {
+            if (!raw) return pdx::gemma::parse_depth(cli_depth ? cli_depth : "auto");
+            require(!cli_depth, "choose either --spec-depth or positional K");
+            if (r.is_gemma && string(raw) == "auto") return -1;
+            size_t end = 0;
+            int k = std::stoi(raw, &end);
+            require(end == std::strlen(raw) && k >= 0, "invalid draft depth");
+            return k;
+        };
         r.spec_p_min = cli_spec_p_min;
         r.coexist.enabled = cli_coexist;
         r.coexist.prefill_chunk = cli_prefill_chunk ? cli_prefill_chunk : 512;
@@ -3322,6 +3349,13 @@ int main(int argc, char **argv) try {
         else
 #endif
         if (mode == "init") {
+        } else if (mode == "gemma-replay") {
+            require(r.is_gemma && pargc == 5, "gemma-replay requires PANEL K");
+            gemma_replay(r, panel(pargv[3], r.S.vocab_size), parse_k(pargv[4]));
+        } else if (mode == "gemma-calibrate") {
+            require(r.is_gemma && (pargc == 4 || (pargc == 5 && string(pargv[4]) == "auto")) &&
+                    r.config.temperature == 0 && !r.config.penalties(), "gemma-calibrate requires a greedy prompt pack");
+            gemma_calibrate(r, pargv[3], pargc == 5);
         } else if (mode == "gemma-check" || mode == "gemma-depth") {
             require(r.is_gemma && pargc == 4, "Gemma diagnostic requires PANEL");
             auto rows = panel(pargv[3], r.S.vocab_size);
@@ -3456,12 +3490,12 @@ int main(int argc, char **argv) try {
             require(pargc == 5, "stochastic-bench PANEL DEPTH");
             stochastic_bench(r, panel(pargv[3], r.S.vocab_size), std::stoi(pargv[4]));
         } else if (mode == "panel-generate") {
-            require(pargc == 8, "panel-generate PANEL COUNT LENGTH K full|hot");
+            require(pargc == 8 || (r.is_gemma && pargc == 7), "panel-generate PANEL COUNT LENGTH [K] full|hot");
             auto rows = panel(pargv[3], r.S.vocab_size);
             int cnt = std::stoi(pargv[4]);
             int len = std::stoi(pargv[5]);
-            int k = std::stoi(pargv[6]);
-            string dm(pargv[7]);
+            int k = parse_k(pargc == 8 ? pargv[6] : nullptr);
+            string dm(pargv[pargc-1]);
             require(cnt >= 1 && cnt <= int(rows.size()) && (dm == "hot" || dm == "full"), "invalid panel-generate");
             const char *junction = cli_coexist ? std::getenv("PDX_PANEL_HOTSPOT") : nullptr;
             for (int row = 0; row < cnt; ++row) {
@@ -3481,8 +3515,11 @@ int main(int argc, char **argv) try {
             int stride = (pargc == 6) ? std::stoi(pargv[5]) : ctx_len;
             perplexity(r, tokens, ctx_len, stride);
         } else if (mode == "generate" || mode == "suite") {
-            require((mode == "suite" && pargc == 5) || (mode == "generate" && (pargc == 7 || pargc == 8)),
-                    "generate TOKENS.i32 LENGTH K full|hot [eager]");
+            const bool omit_k = r.is_gemma && pargc >= 6 && (string(pargv[5]) == "full" || string(pargv[5]) == "hot");
+            const int draft_mode = omit_k ? 5 : 6;
+            require((mode == "suite" && pargc == 5) ||
+                    (mode == "generate" && (pargc == draft_mode+1 || pargc == draft_mode+2)),
+                    "generate TOKENS.i32 LENGTH [K] full|hot [eager]");
             size_t n = std::filesystem::file_size(pargv[3]);
             require(n && n % 4 == 0 && n / 4 <= size_t(r.RING), "invalid token file");
             Tokens tokens(n / 4);
@@ -3493,8 +3530,10 @@ int main(int argc, char **argv) try {
             if (mode == "suite")
                 suite(r, tokens, std::stoi(pargv[4]));
             else {
-                require(string(pargv[6]) == "hot" || string(pargv[6]) == "full", "unknown draft mode");
-                generate(r, tokens, std::stoi(pargv[4]), std::stoi(pargv[5]), string(pargv[6]) == "hot", pargc == 7);
+                const string dm(pargv[draft_mode]);
+                require(dm == "hot" || dm == "full", "unknown draft mode");
+                generate(r, tokens, std::stoi(pargv[4]), parse_k(omit_k ? nullptr : pargv[5]),
+                         dm == "hot", pargc == draft_mode+1);
             }
         } else
             throw std::runtime_error("unknown command");

@@ -1,0 +1,61 @@
+{
+  "phase": "V9.2-A1-R",
+  "status": "HOLD",
+  "phase_b": "NOT_STARTED",
+  "default_enabled": false,
+  "base": "e47379cedb2c96a9bbb1ab39c00b4d412b3fab46",
+  "pins_unchanged": 16,
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "checks": {
+    "kl_4096": false,
+    "cosine_4096": false,
+    "partition_4096": true,
+    "kl_32768": true,
+    "cosine_32768": false,
+    "partition_32768": true,
+    "kl_65536": true,
+    "cosine_65536": true,
+    "partition_65536": true,
+    "speedup_65536": true,
+    "kl_131072": true,
+    "cosine_131072": false,
+    "partition_131072": true,
+    "speedup_131072": true,
+    "sealed_kl": false,
+    "sealed_hc": true,
+    "decoder": true,
+    "image": true,
+    "lts": true
+  },
+  "failed": [
+    "kl_4096",
+    "cosine_4096",
+    "cosine_32768",
+    "cosine_131072",
+    "sealed_kl"
+  ],
+  "thresholds": {
+    "min_speedup": 1.75,
+    "primary_speedup": 2.2,
+    "absolute_delta_kl": 0.0005,
+    "max_mean_kl": 0.0005,
+    "min_cosine": 0.99995,
+    "max_hc_fraction": 0.0035
+  },
+  "receipts": {
+    "a1r-decoder.json": "e27152c143762dfa9f0f3806c34cde4ad5759fa69237fb467fa50ddd463c5daf",
+    "a1r-kl-parity.json": "de6ed7e6bf2fc441c06a6e056345aad539e247cd774e89d35ddad11964714724",
+    "cuda-hfma2.json": "d15ec6064c7a4c5ab6bb24e8394084b74c1379f48b5ce6a63728c52b46308a0b",
+    "forced-build.json": "8807cef37dc4261f1748a9eb79326a56839a49fdf8b6c6323cb7a8a2ea9d7878",
+    "isolation.json": "0233d1ed93fdaba7b347d2e00f6c7c619c978bdabd8bb62507ac8ab82fadd19d",
+    "jammy-forced.json": "75f074b892d2ac6316d2ce7ebe93bbd076998ef4ad88a11c119c54a1895017b5",
+    "micro-forced.json": "a3574e57b8249bb57b808f9390eb24682c9ac33ea68a2317e5d6ba4649d3d75f",
+    "micro-legacy-splits.json": "d79a0bd562e26b1415eb33bdbf7d8917c110a3bb0169f908703bab8cc4e68f1d",
+    "micro-r4.json": "62f6b2a5a7b2fbe66163edcd84cd47ec834b95e557acb00be5cfbef3239e0b00",
+    "micro-scatter.json": "bf7bbbffe406eadd4677365dd9241601425d20cb9d929ed4863beaf2773adab5",
+    "micro-single.json": "4d60ff2a1149682f53a186b9d1a3c8bb75cb2a616b91f2c4da83c951d39b18ad",
+    "micro-subgroup.json": "82184e9a052fcb11e155bd869a39983f4ff6ee1fa50aef6ab4f81ba84d120b99",
+    "packed-isa.json": "e48477881cada38680785714f0a39fcd04c8f3728fa362fb252df1ca1f2dcd8f",
+    "pp-ab-r.json": "b77ab3fc304ab77ed832ac3eecacec1cf7d747fac611be77e593d490c10d5461"
+  }
+}

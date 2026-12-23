@@ -1,0 +1,70 @@
+{
+  "r2_sha": "d2d8074bdebc51c1e0b179fff0354c66f2ec8d62f48955db9612352277eaf05c",
+  "rows": {
+    "gfx1030": {
+      "spills": 0,
+      "dpp": 768,
+      "waves": 32,
+      "scratch": 0
+    },
+    "gfx1031": {
+      "spills": 0,
+      "dpp": 768,
+      "waves": 32,
+      "scratch": 0
+    },
+    "gfx1100": {
+      "spills": 0,
+      "dpp": 623,
+      "waves": 32,
+      "scratch": 0
+    },
+    "gfx1101": {
+      "spills": 0,
+      "dpp": 623,
+      "waves": 32,
+      "scratch": 0
+    },
+    "gfx1201": {
+      "spills": 0,
+      "dpp": 532,
+      "waves": 32,
+      "scratch": 0
+    },
+    "sm_61": {
+      "kernels": [
+        "REG:128 STACK:0 SHARED:17408 LOCAL:0",
+        "REG:224 STACK:0 SHARED:17408 LOCAL:0"
+      ],
+      "unmasked": 0
+    },
+    "sm_75": {
+      "kernels": [
+        "REG:128 STACK:0 SHARED:17408 LOCAL:0",
+        "REG:216 STACK:0 SHARED:17408 LOCAL:0"
+      ],
+      "unmasked": 0
+    },
+    "sm_86": {
+      "kernels": [
+        "REG:128 STACK:0 SHARED:17408 LOCAL:0",
+        "REG:215 STACK:0 SHARED:17408 LOCAL:0"
+      ],
+      "unmasked": 0
+    },
+    "sm_89": {
+      "kernels": [
+        "REG:128 STACK:0 SHARED:17408 LOCAL:0",
+        "REG:215 STACK:0 SHARED:17408 LOCAL:0"
+      ],
+      "unmasked": 0
+    },
+    "sm_120": {
+      "kernels": [
+        "REG:128 STACK:0 SHARED:18432 LOCAL:0",
+        "REG:242 STACK:0 SHARED:18432 LOCAL:0"
+      ],
+      "unmasked": 0
+    }
+  }
+}

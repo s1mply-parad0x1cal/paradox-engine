@@ -130,7 +130,8 @@ class ServingEngine final : public server::Engine {
         : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr,
             opts.device_selector ? backend::resolve_device_selector(opts.device_selector) : opts.device,
             opts.pdxe, false, -1,
-            pdx::parse_pdxe_residency(opts.pdxe_mode ? opts.pdxe_mode : "host")),
+            pdx::parse_pdxe_residency(opts.pdxe_mode ? opts.pdxe_mode : "host"),
+            opts.context),
           checkpoint(r, 0), serve_opts(opts) {
         server::prefault(saved, r.RING);
         saved_visuals.reserve(16);
@@ -160,7 +161,7 @@ class ServingEngine final : public server::Engine {
             // head specializations and both media paths before readiness.
             int seed[64]{2};
             r.coexist.poll_interrupt = false;
-            r.pref(seed, 64, 0, false);
+            r.pref(seed, std::min(64, r.RING), 0, false);
             if (r.mm.active()) {
                 uint8_t pixel[3]{};
                 r.mm.image({1, 1, pixel, 3}, 70);
@@ -179,7 +180,8 @@ class ServingEngine final : public server::Engine {
                 }
                 r.configure_sampler(p);
                 r.reset();
-                r.pref(seed, 1, 0, false);
+                if (r.RING > 1)
+                    r.pref(seed, 1, 0, false);
                 r.upload(r.ids(), seed, 1);
                 Verdict v{};
                 r.gemma_run_step(k, v);
@@ -337,7 +339,7 @@ class ServingEngine final : public server::Engine {
         if (!images.empty())
             require(r.has_vision, "vision sidecar not loaded (--vision PATH.pdxv required)");
         r.configure_sampler(p);
-        r.validate_speculative_mode(k, k != 0);
+        r.validate_speculative_mode(r.is_gemma && k == -1 ? 4 : k, k != 0);
         r.coexist.reset_metrics();
 
         req_keys_buf.clear();
@@ -560,7 +562,7 @@ class ServingEngine final : public server::Engine {
         if (r.is_gemma) {
             Verdict v{};
             try {
-                r.gemma_run_step(draft_count, v);
+                r.gemma_run_step(draft_count == -1 ? gemma::cursor_depth(r.gemma_pos) : draft_count, v);
             } catch (...) {
                 valid = false;
                 cached_prefix_len = 0;
@@ -678,7 +680,13 @@ class ServingEngine final : public server::Engine {
 };
 int serve_main(int argc, char **argv) {
     auto opts = server::options(argc, argv);
-    if (MappedPdxImage::read_chat_template_family(opts.image) == "NONE") {
+    const auto family = MappedPdxImage::read_chat_template_family(opts.image);
+    require(!opts.gemma_depth_option || family == "gemma4_unified", "--spec-depth requires Gemma");
+    if (family == "gemma4_unified") {
+        if (!opts.context_explicit)
+            opts.context = 262144;
+    }
+    if (family == "NONE") {
         require(!opts.pdxe && opts.default_spec_k <= 0 && !opts.render_chat_override,
                 "decoder options on an encoder");
         MappedPdxImage image(opts.image, encoder::model_sha);
