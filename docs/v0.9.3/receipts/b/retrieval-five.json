@@ -1,0 +1,256 @@
+{
+  "source_sha256": "7e7a2dc7b30afc57eaeb3ccb30cd6a465bc6323ab9d803b1b958452a864ab5ae",
+  "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+  "driver_sha256": "37c95b0a7942edefe62c7bb79919943bc14397d8b4772c799d57a61472119b4d",
+  "panel": {
+    "depth": 131072,
+    "prompt_tokens": 122880,
+    "ids_sha256": "7527595d394563454fa85a4f88a1271bddad795609e50241c983c43444cad3db",
+    "messages_sha256": "a10cb94209b112b0807b091d891fd545be185aa8412cb1f6be70677af8abb683",
+    "answers_sha256": "9222c4db19b7022ed8652f08a3747cfbdd7ba01ded6d52432204570354f21e91",
+    "distractors": 5446,
+    "needles": [
+      {
+        "id": "BQHEFK",
+        "family": "passkey",
+        "percent": 5,
+        "token": 6099
+      },
+      {
+        "id": "AJHNAQ",
+        "family": "tool",
+        "percent": 25,
+        "token": 30701
+      },
+      {
+        "id": "XGIUCF",
+        "family": "signature",
+        "percent": 50,
+        "token": 61450
+      },
+      {
+        "id": "CWOEGN",
+        "family": "signature",
+        "percent": 75,
+        "token": 92131
+      },
+      {
+        "id": "AUBHDX",
+        "family": "passkey",
+        "percent": 95,
+        "token": 116709
+      }
+    ]
+  },
+  "max_tokens": 8192,
+  "temperature": 0,
+  "enable_thinking": true,
+  "speculative_k": 0,
+  "method": "Post-hoc 128K diagnostic with five lookups. Same register and output budget. Only the final list and counter padding changed. Excluded from the primary scores.",
+  "runs": [
+    {
+      "completion_tokens": 8192,
+      "start_c": 43.0,
+      "slot_full": true,
+      "reasoning_tokens": 8192,
+      "finish": "limit",
+      "visible_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "matched": {
+        "BQHEFK": false,
+        "AJHNAQ": false,
+        "XGIUCF": false,
+        "CWOEGN": false,
+        "AUBHDX": false
+      },
+      "hits": 0,
+      "total": 5,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 43.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14417.47265625
+        },
+        "rss_anon_peak_kib": 432900,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 85.0,
+        "board_min_free_mib": 7389.3359375,
+        "samples": 45601,
+        "exit_traffic": []
+      },
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "engine": "iq3",
+      "plan_sha256": "8013ac7d26f403e52f5edfa283bd1850f89f451270033648ddefa7c369d7b152"
+    },
+    {
+      "completion_tokens": 8192,
+      "start_c": 44.0,
+      "reasoning_tokens": 8192,
+      "finish": "length",
+      "visible_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "matched": {
+        "BQHEFK": false,
+        "AJHNAQ": false,
+        "XGIUCF": false,
+        "CWOEGN": false,
+        "AUBHDX": false
+      },
+      "hits": 0,
+      "total": 5,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 50.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14419.47265625
+        },
+        "rss_anon_peak_kib": 849096,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 87.0,
+        "board_min_free_mib": 7209.76953125,
+        "samples": 58537,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "engine": "pdx",
+      "plan_sha256": "8013ac7d26f403e52f5edfa283bd1850f89f451270033648ddefa7c369d7b152"
+    },
+    {
+      "completion_tokens": 8192,
+      "start_c": 44.0,
+      "slot_full": true,
+      "reasoning_tokens": 8192,
+      "finish": "limit",
+      "visible_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "matched": {
+        "BQHEFK": false,
+        "AJHNAQ": false,
+        "XGIUCF": false,
+        "CWOEGN": false,
+        "AUBHDX": false
+      },
+      "hits": 0,
+      "total": 5,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 50.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14463.8046875
+        },
+        "rss_anon_peak_kib": 441196,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 86.0,
+        "board_min_free_mib": 6574.828125,
+        "samples": 62580,
+        "exit_traffic": []
+      },
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "engine": "q4",
+      "plan_sha256": "8013ac7d26f403e52f5edfa283bd1850f89f451270033648ddefa7c369d7b152"
+    }
+  ],
+  "status": "COMPLETE"
+}

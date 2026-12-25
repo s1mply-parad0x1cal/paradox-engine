@@ -1,0 +1,497 @@
+{
+  "status": "PASS",
+  "inputs_sha256": {
+    "controls.json": "ec1cd9c1eda2d95ac0fa580de56cddd71d902c3d5248b12987df7871c4986931",
+    "quality.json": "c98243ef8fb09fe2146eb22f8524b74302c39777ccf58d83d56e9b10b276fdb2",
+    "oracle-gfx1030.json": "b0b261c87005c87e103cf9ccc526120cf549842c647455227739ac83193451c3",
+    "retrieval.json": "ffd6c10bf68d44e4d05f5731d821af3a1c9219ffb967000964097afc867ee4c5",
+    "retrieval-8192.json": "7e7a2dc7b30afc57eaeb3ccb30cd6a465bc6323ab9d803b1b958452a864ab5ae",
+    "retrieval-five.json": "42fda08a75968978f5bb594090d809f456b7713117a33dff5845a77364aed152"
+  },
+  "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+  "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "teacher_sha256": "a7a286cbada98bef78385de392491d88604efc98bc42ce9da1bd100147919f02",
+  "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+  "current": {
+    "tokens": 16384,
+    "mean_KL_nats": 0.018428411507951024,
+    "sum_kl": 301.9310941462696,
+    "flips": 470,
+    "high": 13182,
+    "high_flips": 3
+  },
+  "delta_vs_default_v092": 0,
+  "delta_vs_v02": -7.26668481053315e-05,
+  "capacity_invariant": {
+    "native_sha256_invariant": true,
+    "reference_sha256_invariant": true
+  },
+  "trailing64": [
+    {
+      "depth": 32768,
+      "rows": 64,
+      "vocabulary": 248320,
+      "native_sha256": "ddf59221978a9998b5e617a28c51deb4283d3c17605f10af4f7575f9298bd320",
+      "reference_sha256": "7a9df5488a10a296f71a027f09f203c8eaec312f336b011285a7219e3ebb9c66",
+      "bit_differences": 15892456,
+      "top1_flips": 0,
+      "mean_kl": 0.0008698557440623626,
+      "max_kl": 0.033730169068833006,
+      "mean_cosine": 0.9996144509373637,
+      "mean_centered_cosine": 0.9989993281503382
+    },
+    {
+      "depth": 65536,
+      "rows": 64,
+      "vocabulary": 248320,
+      "native_sha256": "4804d2efd9ff4b91fd6d6a98f5f668b754ca7093a066435b694b4d71401b6a8c",
+      "reference_sha256": "e2d6b1aaa4020a4e303023f0f315dedb1703fc44b49d6dbc6242e015c74c728c",
+      "bit_differences": 15892435,
+      "top1_flips": 0,
+      "mean_kl": 1.4492692020534095e-05,
+      "max_kl": 0.0001434470273942391,
+      "mean_cosine": 0.9999269344576629,
+      "mean_centered_cosine": 0.9998388454435527
+    },
+    {
+      "depth": 131072,
+      "rows": 64,
+      "vocabulary": 248320,
+      "native_sha256": "8a0c775d627b3fd8a4895875cc9eadaf60866191ca9c691ba6355c88f425cc4d",
+      "reference_sha256": "6c6b21cbf611770a3866d3cf9ad5a3252f78934e06804f6790de9a2410e70a04",
+      "bit_differences": 15892431,
+      "top1_flips": 0,
+      "mean_kl": 1.4903901355018768e-06,
+      "max_kl": 2.447069805691698e-05,
+      "mean_cosine": 0.9999203136546536,
+      "mean_centered_cosine": 0.9998073270678755
+    }
+  ],
+  "retrieval": [
+    {
+      "depth": 32768,
+      "engine": "pdx",
+      "hits": 2,
+      "total": 15,
+      "answered": 2,
+      "by_family": {
+        "passkey": 1,
+        "tool": 1,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 1,
+        "95": 1
+      },
+      "finish": "length",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2021
+    },
+    {
+      "depth": 32768,
+      "engine": "q4",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 32768,
+      "engine": "iq3",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 65536,
+      "engine": "pdx",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "length",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 65536,
+      "engine": "q4",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 65536,
+      "engine": "iq3",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 131072,
+      "engine": "pdx",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "length",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 131072,
+      "engine": "q4",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    },
+    {
+      "depth": 131072,
+      "engine": "iq3",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 2048,
+      "reasoning_tokens": 2048
+    }
+  ],
+  "extended": [
+    {
+      "depth": 32768,
+      "engine": "pdx",
+      "hits": 15,
+      "total": 15,
+      "answered": 15,
+      "by_family": {
+        "passkey": 5,
+        "tool": 5,
+        "signature": 5
+      },
+      "by_position": {
+        "5": 3,
+        "25": 3,
+        "50": 3,
+        "75": 3,
+        "95": 3
+      },
+      "finish": "stop",
+      "completion_tokens": 2613,
+      "reasoning_tokens": 2380
+    },
+    {
+      "depth": 32768,
+      "engine": "q4",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "depth": 32768,
+      "engine": "iq3",
+      "hits": 15,
+      "total": 15,
+      "answered": 15,
+      "by_family": {
+        "passkey": 5,
+        "tool": 5,
+        "signature": 5
+      },
+      "by_position": {
+        "5": 3,
+        "25": 3,
+        "50": 3,
+        "75": 3,
+        "95": 3
+      },
+      "finish": "eos",
+      "completion_tokens": 3942,
+      "reasoning_tokens": 3709
+    },
+    {
+      "depth": 65536,
+      "engine": "pdx",
+      "hits": 15,
+      "total": 15,
+      "answered": 15,
+      "by_family": {
+        "passkey": 5,
+        "tool": 5,
+        "signature": 5
+      },
+      "by_position": {
+        "5": 3,
+        "25": 3,
+        "50": 3,
+        "75": 3,
+        "95": 3
+      },
+      "finish": "stop",
+      "completion_tokens": 2237,
+      "reasoning_tokens": 2004
+    },
+    {
+      "depth": 65536,
+      "engine": "q4",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "depth": 65536,
+      "engine": "iq3",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "depth": 131072,
+      "engine": "pdx",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "length",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "depth": 131072,
+      "engine": "q4",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "depth": 131072,
+      "engine": "iq3",
+      "hits": 0,
+      "total": 15,
+      "answered": 0,
+      "by_family": {
+        "passkey": 0,
+        "tool": 0,
+        "signature": 0
+      },
+      "by_position": {
+        "5": 0,
+        "25": 0,
+        "50": 0,
+        "75": 0,
+        "95": 0
+      },
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    }
+  ],
+  "diagnostic_five": [
+    {
+      "engine": "iq3",
+      "hits": 0,
+      "answered": 0,
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "engine": "pdx",
+      "hits": 0,
+      "answered": 0,
+      "finish": "length",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    },
+    {
+      "engine": "q4",
+      "hits": 0,
+      "answered": 0,
+      "finish": "limit",
+      "completion_tokens": 8192,
+      "reasoning_tokens": 8192
+    }
+  ],
+  "method": "Pass covers evidence integrity, unchanged v0.9.2 logits and capacity invariance. Retrieval reports observed exact hits without a minimum score."
+}

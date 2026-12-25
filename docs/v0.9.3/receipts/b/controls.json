@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "checks": {
+    "mtp_tensors": true,
+    "has_nextn": true,
+    "q4_blocks": true,
+    "q4_tokenizer": true,
+    "iq3_blocks": true,
+    "iq3_tokenizer": true,
+    "draft_blocks": true,
+    "draft_tokenizer": true,
+    "server_libs": true
+  },
+  "driver_sha256": "4490c1445994d86d2aa3968259d363d0b34027791cead87bd33065f5483b2671",
+  "sources": {
+    "donor.gguf": {
+      "repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+      "revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae"
+    },
+    "Qwen3.5-9B-Q4_K_S.gguf": {
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5"
+    },
+    "Qwen3.5-9B.i1-IQ3_M.gguf": {
+      "repo": "mradermacher/Qwen3.5-9B-i1-GGUF",
+      "revision": "c5044c600a7e15246d54d13e4532382bc44ef41b"
+    }
+  },
+  "file_bytes": {
+    "llama-server": 16000,
+    "donor.gguf": 5577290080,
+    "draft.gguf": 1571145632,
+    "Qwen3.5-9B-Q4_K_S.gguf": 5394097376,
+    "Qwen3.5-9B.i1-IQ3_M.gguf": 4415383040
+  },
+  "pins": {
+    "llama-server": "47c3800cb2a2164637b05e60d728843595e34227e07ddf3bf6260e3fe144308a",
+    "donor.gguf": "8870a76668f73457fc109e1564d0ba9ed7b3fc23e552227ee062618831f9c9d2",
+    "draft.gguf": "751f63a802ea4aae7918e289467afa30f3f3a5144df06ff26ec7a56aa679025e",
+    "Qwen3.5-9B-Q4_K_S.gguf": "023713a5240bf58a84d2890a30deb2e0485abb5b9b9c33ba67596e9248b35f80",
+    "Qwen3.5-9B.i1-IQ3_M.gguf": "c2a56651d5c4e29be2dcedaacfaf0dfee20909821cc214aa8bd7aa6a839f4c6d"
+  },
+  "server_libraries": {
+    "libggml-base.so.1.1.1": "5951bb0ffb0169344bcfc510bf96b53f7d2d4bd9f7c955299d5b4386b54ba8d5",
+    "libggml-cpu.so.1.1.1": "79d6efef2dbb14a7ed2946d3e51b49f4f443a23b2ae04895274fc3ae1ad7f403",
+    "libggml-hip.so.1.1.1": "bbeeea4894ff9e9b44528ae0d2d523536f8ac22d6322636b67e4342c37f95121",
+    "libggml.so.1.1.1": "ae56f4be4c81ef1f8307ec2234c8461359890e0c3fd45330a98426bff687ae83",
+    "libllama-common.so.1.1.0": "e92223df3435a897011796134bda9914c3d680287f514a93ad972d1b70f9d7bb",
+    "libllama-server-impl.so": "7150a3059f9e6cead920b48237c8b5fec448f2c801ca0e3853ef39ac1a56936b",
+    "libllama.so.1.1.0": "9624ba78405044164a9e2d02a8f8542a23cfd9a26c6f1984b39b42e80f1c89ac",
+    "libmtmd.so.1.1.0": "e7adae7b6373d7fb82530976a3cce30b3cbc045384816c9967b24c2c852cd886"
+  },
+  "mtp_tensors": {
+    "output.weight": {
+      "dtype": "Q6_K",
+      "shape": [
+        4096,
+        248320
+      ],
+      "bytes": 834355200,
+      "sha256": "b363940730dcf627551b0b4f4f89e1858deee9a64226f4c9d36a5676ddfc65fa"
+    },
+    "output_norm.weight": {
+      "dtype": "F32",
+      "shape": [
+        4096
+      ],
+      "bytes": 16384,
+      "sha256": "f67aa9ec5f5ad12fcbb403b0e995bac965b0b30cfa61022d34abc9c1f85bdebc"
+    },
+    "token_embd.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        248320
+      ],
+      "bytes": 572129280,
+      "sha256": "c8557659f65bf858fd9c503f36fea17c9b5d60990559a9fbc838a0991634e22e"
+    },
+    "blk.32.attn_k.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        1024
+      ],
+      "bytes": 2359296,
+      "sha256": "b99c37d15c4e798367a2e4bedd7b8dedb40e2db7113d45dc8788d806c036ae9b"
+    },
+    "blk.32.attn_k_norm.weight": {
+      "dtype": "F32",
+      "shape": [
+        256
+      ],
+      "bytes": 1024,
+      "sha256": "98476785f79e1dc4670298b1657672b3c4d2b78538c46758a43dc0717933bbf6"
+    },
+    "blk.32.attn_norm.weight": {
+      "dtype": "F32",
+      "shape": [
+        4096
+      ],
+      "bytes": 16384,
+      "sha256": "5c46ea0e0e46234e0130a6a3e02300fab65d5b3dc1f2cb07de7bbda3ffc0f1a8"
+    },
+    "blk.32.attn_output.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        4096
+      ],
+      "bytes": 9437184,
+      "sha256": "f139bb00436769b102070ce673ff98475f7c9544e5243f6b4a8b5ad81c83936f"
+    },
+    "blk.32.attn_q.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        8192
+      ],
+      "bytes": 18874368,
+      "sha256": "cf449103b02f84c32e209b01cf858328a6deba04bec8e393d07ede91db969407"
+    },
+    "blk.32.attn_q_norm.weight": {
+      "dtype": "F32",
+      "shape": [
+        256
+      ],
+      "bytes": 1024,
+      "sha256": "51307d8e17905a182743c73afccbe2d90cbbcbbdbc2af06cc59c4975969a4c88"
+    },
+    "blk.32.attn_v.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        1024
+      ],
+      "bytes": 2359296,
+      "sha256": "52c11ebd666839edd887e8a7ff8511512d21799b8d33a8c43e1a831c5315f3c6"
+    },
+    "blk.32.ffn_down.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        12288,
+        4096
+      ],
+      "bytes": 28311552,
+      "sha256": "2dfa5e77d342b5e0b5671a9bcb0544353d55e034343d9ce7669c77d8f75034f8"
+    },
+    "blk.32.ffn_gate.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        12288
+      ],
+      "bytes": 28311552,
+      "sha256": "6ff8e67ba56c94836160cf04cc94c8b2d85de18ecfb7939ed112b6b227819812"
+    },
+    "blk.32.ffn_up.weight": {
+      "dtype": "Q4_K",
+      "shape": [
+        4096,
+        12288
+      ],
+      "bytes": 28311552,
+      "sha256": "71114a32dfbae20baa34d5bca2d71bf4645e35e3ea8f534f3c8e017448e43da7"
+    },
+    "blk.32.nextn.eh_proj.weight": {
+      "dtype": "Q8_0",
+      "shape": [
+        8192,
+        4096
+      ],
+      "bytes": 35651584,
+      "sha256": "1a0ad2b833b7339b2af8ca7995c42824dead6c888e2e54801c725da888fefc3d"
+    },
+    "blk.32.nextn.enorm.weight": {
+      "dtype": "F32",
+      "shape": [
+        4096
+      ],
+      "bytes": 16384,
+      "sha256": "f99f9a1d2434b95ea27233288d61f8caec27ce00900f141bbf5755b7b88da236"
+    },
+    "blk.32.nextn.hnorm.weight": {
+      "dtype": "F32",
+      "shape": [
+        4096
+      ],
+      "bytes": 16384,
+      "sha256": "6a8fd754ad413841379f7b99934a7be048b088707f6cb3dce2af3f2fa83006cb"
+    },
+    "blk.32.nextn.shared_head_norm.weight": {
+      "dtype": "F32",
+      "shape": [
+        4096
+      ],
+      "bytes": 16384,
+      "sha256": "81da43ca0a3244e26600c47170e1c9a01e90db7911a1f12d7da6c56ffed1aa41"
+    },
+    "blk.32.post_attention_norm.weight": {
+      "dtype": "F32",
+      "shape": [
+        4096
+      ],
+      "bytes": 16384,
+      "sha256": "31cc37eafaffa9b7a529c6d5a50b4cfc7ed6a2098fbf5dee8b4c8bc6d3e57e3a"
+    }
+  },
+  "status": "PASS"
+}

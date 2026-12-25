@@ -1,0 +1,141 @@
+{
+  "status": "PASS",
+  "model": "Qwen3.5-9B-pdx",
+  "before": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "after": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "telemetry": {
+    "peak_c": 72.0,
+    "pascal_peak_c": 32,
+    "min_free_mib": 7240.9765625,
+    "soft_pauses": 0,
+    "peak_vram_bytes": 7475974144,
+    "peak_gtt_bytes": 10555392,
+    "peak_pascal_bytes": 583008256,
+    "peak_worker_anon_kib": 1036276,
+    "cap_w": 281,
+    "offset_mv": 0
+  },
+  "elfs": {
+    "bin/hip-gfx1030/paradox-run": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+    "bin/cuda-sm_61/paradox-run": "a25ce0b1edb751c42574ebeb2923bef870cdd38d589aa55f8d83a73867cb66da"
+  },
+  "artifacts": {
+    "Qwen3.5-9B-idp-v2-v0.5.1.pdx": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+    "Qwen3.5-9B-vision-v0.8.pdxv": "32b788e8e097a9d6ef1e290f7988fd9d03d239b6e465c511abe0c75ad0e0d316"
+  },
+  "wire_sha256": "d5d589cb565e35aa7ab053b0749ec58b17f4e8a0bf0e8b20feae069ac8dce026",
+  "same_worker": true,
+  "clients": [
+    {
+      "client": "pi",
+      "package": {
+        "version": "1.10.0"
+      },
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "context_length": 131072,
+      "max_model_len": 131072,
+      "max_ctx": 131072,
+      "arena_bytes": 7302000640,
+      "client_tag": "pi",
+      "wire_surface": "chat_completions",
+      "prompt_tokens": 420,
+      "completion_tokens": 49,
+      "tools_called": 0,
+      "reply_checked": true,
+      "exit": 0,
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 0,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "8e984e1c6218a82cbffee5b03cb1a0d04441623859aa45dd6dc42b11fa4c7a99"
+      }
+    },
+    {
+      "client": "codex",
+      "package": {
+        "sha256": "a0cf6db450c63382a7b403e7a099c0e1e039d5c920462a670bd8bdcb5b0c1ea4"
+      },
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "context_length": 131072,
+      "max_model_len": 131072,
+      "max_ctx": 131072,
+      "arena_bytes": 7302000640,
+      "client_tag": "codex",
+      "wire_surface": "responses",
+      "prompt_tokens": 5741,
+      "completion_tokens": 2,
+      "tools_called": 0,
+      "reply_checked": true,
+      "exit": 0,
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "responses",
+          "tools": 4,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "8e984e1c6218a82cbffee5b03cb1a0d04441623859aa45dd6dc42b11fa4c7a99"
+      }
+    },
+    {
+      "client": "hermes",
+      "package": {
+        "revision": "7911d1967194b2fa9bfb659c8576000d875231b2",
+        "minimum_context": 64000,
+        "discovered_context": 131072
+      },
+      "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+      "context_length": 131072,
+      "max_model_len": 131072,
+      "max_ctx": 131072,
+      "arena_bytes": 7302000640,
+      "client_tag": "hermes",
+      "wire_surface": "chat_completions",
+      "prompt_tokens": 11371,
+      "completion_tokens": 2,
+      "tools_called": 0,
+      "reply_checked": true,
+      "exit": 0,
+      "http": [
+        {
+          "status": 200,
+          "streaming": true,
+          "surface": "completions",
+          "tools": 19,
+          "explicit_client": true,
+          "call_outputs": 0
+        }
+      ],
+      "isolation": "bwrap --unshare-all, model-scoped loopback bridge",
+      "driver_sha256": {
+        "matrix.py": "7e149aba492afc218721f1bc34e597e1367d7fc12f5a740c4e637a56062fbf17",
+        "scenario.py": "8e984e1c6218a82cbffee5b03cb1a0d04441623859aa45dd6dc42b11fa4c7a99"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "inputs_sha256": {
+    "controls.json": "ec1cd9c1eda2d95ac0fa580de56cddd71d902c3d5248b12987df7871c4986931",
+    "retrieval-and-kl.json": "260f11282f8ab6c776ffb21d2a94c379f0c07e130d12d8ca9eb14e5c48bf1aa4",
+    "scorecard.json": "ed957cd35c177398b960059a91fbcba1a079f54a529a23c4d9c08e26116fcaa9"
+  },
+  "allocated_bytes": {
+    "gemma-compare": 16985391104,
+    "gemma-depth-64-128": 28471296
+  },
+  "removed_allocated_bytes": 17013862400,
+  "free_before_bytes": 470174457856,
+  "free_after_bytes": 470174457856,
+  "measured_delta_bytes": 0,
+  "free_after_sync_bytes": 487134945280,
+  "delta_after_sync_bytes": 16960487424
+}

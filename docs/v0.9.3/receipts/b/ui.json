@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "passed": 16,
+  "failed": 0,
+  "tests": [
+    "tap::tests::commands_only_use_safe_local_pdx_ids",
+    "audio_only_and_legacy_turns_are_distinct",
+    "media_survives_disconnect_and_snapshot_replay",
+    "budget_changes_hud_live_turn_and_inverted_receipt_pixels",
+    "grid_tracks_last_24_verifications_and_resets_at_next_turn",
+    "multimodal_pdxv_and_dflash_atem_receipts",
+    "external_turns_are_visible_after_switching_from_a_scrolled_history",
+    "split_view_keeps_focus_drafts_controls_and_scroll_local",
+    "encoder_receipts_and_dual_lane",
+    "golden_hud_and_workbench_invariants_and_frame_budget",
+    "standby_is_stable_and_only_offers_configured_pi_models",
+    "scroll_clips_turn_pixels_and_clicks_at_both_edges",
+    "observer_cache_belongs_to_its_turn_and_matches_the_snapshot",
+    "launchers_follow_the_selected_route_and_reject_shell_syntax",
+    "both_hud_and_workbench_xdg_toplevel_zero_idle_commits_and_invert_ctl",
+    "hud_zero_idle_commits_zero_gpu_fds_and_ctl_lifecycle"
+  ],
+  "csrc": "227267c40b46e5b237d5930757d17b6099a21489",
+  "ui_tree": "de8549b82d169a46dafe212a7a7b28f8ef33f16f"
+}

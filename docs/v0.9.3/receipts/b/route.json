@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "model": "Qwen3.5-9B-pdx",
+  "prior_limit": 32768,
+  "new_limit": 131072,
+  "unchanged_other_routes": true,
+  "backup_verified": true,
+  "pre": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  },
+  "post": {
+    "health_http": 200,
+    "running_models": 0,
+    "gpu_fds": 0,
+    "router_gpu_vram_bytes": 0
+  }
+}

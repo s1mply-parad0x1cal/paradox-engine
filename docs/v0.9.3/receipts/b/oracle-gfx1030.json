@@ -1,0 +1,835 @@
+{
+  "schema": 1,
+  "hardware": "gfx1030",
+  "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+  "runs": [
+    {
+      "schema": 1,
+      "hardware": "gfx1030",
+      "context": 32768,
+      "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+      "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+      "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "profile_sha256": "c0a13980bea27582a883aaadf63c6bcd341858bfdbcb3588769f35c3b58a5484",
+      "driver_sha256": "cfc5ad80bb648144c8091c5e71f13f2ed7b7e3fdd8cbb1cd69efdfeca8969918",
+      "arena_map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 5169451008,
+        "image_bytes": 3702685696,
+        "context": 32768,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 641728512,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4344414208,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4570906624,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4581523456,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4581539840,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4598317056,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4640391168,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4715888640,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4723752960,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4774084608,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 4975411200,
+            "bytes": 96468992,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5071880192,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5076074496,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5143183360,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5161062400,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 4.598317003278658,
+        "compute_pct": 0.0022093153961920864
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 45.0,
+          "core_mhz": 16.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 2,
+          "free_mib": 14728.64453125
+        },
+        "rss_anon_peak_kib": 102244,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 78.0,
+        "board_min_free_mib": 9576.78515625,
+        "samples": 3000,
+        "exit_traffic": [
+          [
+            1,
+            5169451008,
+            1
+          ]
+        ]
+      },
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.01,
+        "offset_mv": 0
+      },
+      "depth": 32768,
+      "metrics": {
+        "rows": 64,
+        "vocabulary": 248320,
+        "native_sha256": "ddf59221978a9998b5e617a28c51deb4283d3c17605f10af4f7575f9298bd320",
+        "reference_sha256": "7a9df5488a10a296f71a027f09f203c8eaec312f336b011285a7219e3ebb9c66",
+        "bit_differences": 15892456,
+        "top1_flips": 0,
+        "mean_kl": 0.0008698557440623626,
+        "max_kl": 0.033730169068833006,
+        "mean_cosine": 0.9996144509373637,
+        "mean_centered_cosine": 0.9989993281503382
+      },
+      "oracle_sha256": "06328bd934708a34cf19009494a3dc9c49eb726b889523196ae97600e1992f0c"
+    },
+    {
+      "schema": 1,
+      "hardware": "gfx1030",
+      "context": 65536,
+      "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+      "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+      "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "profile_sha256": "c0a13980bea27582a883aaadf63c6bcd341858bfdbcb3588769f35c3b58a5484",
+      "driver_sha256": "cfc5ad80bb648144c8091c5e71f13f2ed7b7e3fdd8cbb1cd69efdfeca8969918",
+      "arena_map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 5875675136,
+        "image_bytes": 3702685696,
+        "context": 65536,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 1283457024,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4986142720,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5212635136,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5223251968,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5223268352,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5240045568,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5282119680,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5357617152,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5365481472,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5415813120,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5617139712,
+            "bytes": 160964608,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5778104320,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5782298624,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5849407488,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5867286528,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 2.853958314565612,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 49.0,
+          "core_mhz": 36.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 3,
+          "free_mib": 14742.61328125
+        },
+        "rss_anon_peak_kib": 102756,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 83.0,
+        "board_min_free_mib": 8797.75,
+        "samples": 5803,
+        "exit_traffic": [
+          [
+            1,
+            5875675136,
+            1
+          ]
+        ]
+      },
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.01,
+        "offset_mv": 0
+      },
+      "depth": 65536,
+      "metrics": {
+        "rows": 64,
+        "vocabulary": 248320,
+        "native_sha256": "4804d2efd9ff4b91fd6d6a98f5f668b754ca7093a066435b694b4d71401b6a8c",
+        "reference_sha256": "e2d6b1aaa4020a4e303023f0f315dedb1703fc44b49d6dbc6242e015c74c728c",
+        "bit_differences": 15892435,
+        "top1_flips": 0,
+        "mean_kl": 1.4492692020534095e-05,
+        "max_kl": 0.0001434470273942391,
+        "mean_cosine": 0.9999269344576629,
+        "mean_centered_cosine": 0.9998388454435527
+      },
+      "oracle_sha256": "06328bd934708a34cf19009494a3dc9c49eb726b889523196ae97600e1992f0c"
+    },
+    {
+      "schema": 1,
+      "hardware": "gfx1030",
+      "context": 131072,
+      "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+      "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+      "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "profile_sha256": "c0a13980bea27582a883aaadf63c6bcd341858bfdbcb3588769f35c3b58a5484",
+      "driver_sha256": "cfc5ad80bb648144c8091c5e71f13f2ed7b7e3fdd8cbb1cd69efdfeca8969918",
+      "arena_map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 7302000640,
+        "image_bytes": 3702685696,
+        "context": 131072,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 2566914048,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6269599744,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6496092160,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6506708992,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6506725376,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6523502592,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6565576704,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6641074176,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6648938496,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6699270144,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 6900596736,
+            "bytes": 303833088,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 7204429824,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7208624128,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7275732992,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7293612032,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 2.1269519174663616,
+        "compute_pct": 0.0
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 50.0,
+          "core_mhz": 40.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 6,
+          "free_mib": 14736.59765625
+        },
+        "rss_anon_peak_kib": 103012,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 86.0,
+        "board_min_free_mib": 7267.5546875,
+        "samples": 13922,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.01,
+        "offset_mv": 0
+      },
+      "depth": 131072,
+      "metrics": {
+        "rows": 64,
+        "vocabulary": 248320,
+        "native_sha256": "8a0c775d627b3fd8a4895875cc9eadaf60866191ca9c691ba6355c88f425cc4d",
+        "reference_sha256": "6c6b21cbf611770a3866d3cf9ad5a3252f78934e06804f6790de9a2410e70a04",
+        "bit_differences": 15892431,
+        "top1_flips": 0,
+        "mean_kl": 1.4903901355018768e-06,
+        "max_kl": 2.447069805691698e-05,
+        "mean_cosine": 0.9999203136546536,
+        "mean_centered_cosine": 0.9998073270678755
+      },
+      "oracle_sha256": "06328bd934708a34cf19009494a3dc9c49eb726b889523196ae97600e1992f0c"
+    },
+    {
+      "schema": 1,
+      "hardware": "gfx1030",
+      "context": 131072,
+      "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+      "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+      "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+      "profile_sha256": "c0a13980bea27582a883aaadf63c6bcd341858bfdbcb3588769f35c3b58a5484",
+      "driver_sha256": "cfc5ad80bb648144c8091c5e71f13f2ed7b7e3fdd8cbb1cd69efdfeca8969918",
+      "arena_map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 7302000640,
+        "image_bytes": 3702685696,
+        "context": 131072,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 2566914048,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6269599744,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6496092160,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6506708992,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6506725376,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6523502592,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6565576704,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6641074176,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6648938496,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6699270144,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 6900596736,
+            "bytes": 303833088,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 7204429824,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7208624128,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7275732992,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7293612032,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 2.8952151585401324,
+        "compute_pct": 0.03292395382456142
+      },
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 50.0,
+          "core_mhz": 5.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14664.44140625
+        },
+        "rss_anon_peak_kib": 102248,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 81.0,
+        "board_min_free_mib": 7383.984375,
+        "samples": 2998,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.01,
+        "offset_mv": 0
+      },
+      "depth": 32768,
+      "metrics": {
+        "rows": 64,
+        "vocabulary": 248320,
+        "native_sha256": "ddf59221978a9998b5e617a28c51deb4283d3c17605f10af4f7575f9298bd320",
+        "reference_sha256": "7a9df5488a10a296f71a027f09f203c8eaec312f336b011285a7219e3ebb9c66",
+        "bit_differences": 15892456,
+        "top1_flips": 0,
+        "mean_kl": 0.0008698557440623626,
+        "max_kl": 0.033730169068833006,
+        "mean_cosine": 0.9996144509373637,
+        "mean_centered_cosine": 0.9989993281503382
+      },
+      "oracle_sha256": "06328bd934708a34cf19009494a3dc9c49eb726b889523196ae97600e1992f0c"
+    }
+  ],
+  "checks": {
+    "native_sha256_invariant": true,
+    "reference_sha256_invariant": true
+  },
+  "method": [
+    "Repeated P0 IDs. Shared prefix up to depth minus 64. Restore GDN and KV cursors.",
+    "Final 64 trunk rows use identical scheduling except in the eight GQA layers.",
+    "The reference computes attention one row at a time using the decode kernel. Both paths retain Q8 Q/K/V.",
+    "Decode uses FP32 softmax and weighted accumulation. Native prefill uses packed P8/V8 on full tiles.",
+    "KL(reference || native), raw and centered cosines use FP64. Capacity comparison uses raw bytes."
+  ],
+  "status": "PASS"
+}

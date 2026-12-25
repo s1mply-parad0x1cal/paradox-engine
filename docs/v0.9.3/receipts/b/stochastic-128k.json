@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "binary_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+  "profile_sha256": "c0a13980bea27582a883aaadf63c6bcd341858bfdbcb3588769f35c3b58a5484",
+  "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+  "driver_sha256": "f3726069ff0ac13819189cdf5a9f93a63f48c48d783ea1d032b24ee2c8412ed4",
+  "hardware": "gfx1030",
+  "context": 131072,
+  "runs": [
+    {
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 50.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14417.17578125
+        },
+        "rss_anon_peak_kib": 97484,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 74.0,
+        "board_min_free_mib": 7222.390625,
+        "samples": 2030,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "map_sha256": "40ec99eb39a8c8ff12cd3ba72382ce4ad8742bfbc3c8809118962d1f57b0c9f5",
+      "log_sha256": "3e07aef9392cda3771dc13078671615f482c55f75beb55780d8a2df837b92f95",
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.005,
+        "offset_mv": 0
+      },
+      "top_k": 0,
+      "top_p": 1,
+      "position": 512,
+      "prompt_sha256": "23e9a4d74056f8fb5ceefedbf140c19585fdd161d63fe7eb19bd71a0e56de473",
+      "tokens_sha256": "0a96ad3f8c18b1ea1aa196d2d9a772a49554fb846b92757083646a9586c70d6f",
+      "emitted": 120,
+      "accepted": 96,
+      "control_bytes_detected": 11,
+      "control_bytes_after_restore": 0,
+      "guarded_bytes_per_step": 704,
+      "steps_checked": 26,
+      "verified_end_pos": 634,
+      "corrupt_bytes": 0
+    },
+    {
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 49.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14417.17578125
+        },
+        "rss_anon_peak_kib": 97684,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 72.0,
+        "board_min_free_mib": 7222.36328125,
+        "samples": 2022,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "map_sha256": "40ec99eb39a8c8ff12cd3ba72382ce4ad8742bfbc3c8809118962d1f57b0c9f5",
+      "log_sha256": "f651267bab67ad67c9b3f58eaebeed3e5a96f4e033fe6cbb29d3d6e7925f6e13",
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.005,
+        "offset_mv": 0
+      },
+      "top_k": 64,
+      "top_p": 0.9,
+      "position": 512,
+      "prompt_sha256": "23e9a4d74056f8fb5ceefedbf140c19585fdd161d63fe7eb19bd71a0e56de473",
+      "tokens_sha256": "0bf1ccd59d1542bf4c74e4bd6244c4d9a0e93ca333c3e80511385262a7d29ec1",
+      "emitted": 120,
+      "accepted": 96,
+      "control_bytes_detected": 11,
+      "control_bytes_after_restore": 0,
+      "guarded_bytes_per_step": 704,
+      "steps_checked": 26,
+      "verified_end_pos": 634,
+      "corrupt_bytes": 0
+    },
+    {
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 47.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14419.17578125
+        },
+        "rss_anon_peak_kib": 98784,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 87.0,
+        "board_min_free_mib": 7220.32421875,
+        "samples": 25272,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 0.0,
+        "compute_pct": 0.0
+      },
+      "map_sha256": "40ec99eb39a8c8ff12cd3ba72382ce4ad8742bfbc3c8809118962d1f57b0c9f5",
+      "log_sha256": "09fc4f1661f9fc738cba9db4df819b8ef8cc1b5f6150b8034dcf4cba3a3375db",
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.005,
+        "offset_mv": 0
+      },
+      "top_k": 300,
+      "top_p": 0.9,
+      "position": 130944,
+      "prompt_sha256": "4fe1a9cb574dc9057fba821e11124c7b64dfaddfe0c24bea09b30abafbf81a78",
+      "tokens_sha256": "4cc0efded8953ffae25bd807e2001d349e3bb0c9ef732fadb3bd59a78a9a6eb9",
+      "emitted": 120,
+      "accepted": 103,
+      "control_bytes_detected": 11,
+      "control_bytes_after_restore": 0,
+      "guarded_bytes_per_step": 704,
+      "steps_checked": 19,
+      "verified_end_pos": 131066,
+      "corrupt_bytes": 0
+    }
+  ],
+  "vocab": 248320,
+  "hot_vocab": 32768,
+  "k": 8,
+  "seed": 123456,
+  "temperature": 0.7,
+  "presence_penalty": 0.6,
+  "observer": {
+    "source_sha256": "3f7fd69ee2b0030356bc1f4a13e8d23eef516b2555748b7e86daae3a7026dae8",
+    "observer_sha256": "deba81f31de2239ed7cf0e2e59e3f7de071e754cbcfff26c2d1aceece7df98c6",
+    "guard_offsets": {
+      "cursor_and_rope_after": 6506709028,
+      "ids_before": 6506709440,
+      "ids_after": 6506709540,
+      "verdict_before": 6506712928,
+      "verdict_after": 6506713032,
+      "draft_probabilities_before": 6741213120,
+      "draft_physical_after": 6742261792,
+      "penalty_histogram_after": 6800926720,
+      "sort_reservation_before": 6802030528,
+      "sort_reservation_after": 6816710656,
+      "target_probabilities_after": 7284672512
+    },
+    "unobserved_top_k_64": {
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 48.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14417.17578125
+        },
+        "rss_anon_peak_kib": 97672,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 72.0,
+        "board_min_free_mib": 7224.359375,
+        "samples": 2016,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "desktop": {
+        "gfx_pct": 0.0594120451698442,
+        "compute_pct": 0.0
+      },
+      "map_sha256": "40ec99eb39a8c8ff12cd3ba72382ce4ad8742bfbc3c8809118962d1f57b0c9f5",
+      "log_sha256": "56b7d4070bca59d55e8bb095da6dc42e5ca3410b4b30fdc330542901209dc6c7",
+      "limits": {
+        "pause_c": 93,
+        "resume_c": 55,
+        "sample_interval": 0.005,
+        "offset_mv": 0
+      },
+      "tokens_sha256": "0bf1ccd59d1542bf4c74e4bd6244c4d9a0e93ca333c3e80511385262a7d29ec1",
+      "steps": 26,
+      "seconds": 0.736329,
+      "token_s": 162.97062861845723,
+      "accepted": 96,
+      "timed_d2h": 1040,
+      "timed_h2d": 0,
+      "prompt_position": 512
+    }
+  },
+  "method": [
+    "Test-only HIP observer in the child process. The packaged executable is unchanged.",
+    "At the decode root upload, mutate one byte in each 64-byte pad, detect each mutation and restore each pad.",
+    "Check all 11 pads on every 40-byte verdict copy, plus cursor progress, zero text m-RoPE delta and the range of all eight draft indices.",
+    "The 1 MiB draft probability matrix and the eight physical indices are contiguous and fenced together.",
+    "The sort guards bound the reserved 14 MiB region. They do not delimit rocPRIM internal suballocations.",
+    "Top-k 0 and 64 are short controls. Top-k 300 exercises full sorting at 130944 populated positions.",
+    "Replay the top-k 64 control without the observer and require identical tokens, step and acceptance counts.",
+    "Observation adds synchronous diagnostic traffic. These trials are excluded from timing and DMA results."
+  ],
+  "canary_corrupted_bytes": 0,
+  "checks": {
+    "controls": true,
+    "unobserved_replay": true,
+    "positions": true,
+    "canary": true
+  },
+  "status": "PASS"
+}
