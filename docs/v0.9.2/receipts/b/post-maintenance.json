@@ -1,0 +1,709 @@
+{
+  "phase": "post-maintenance",
+  "status": "PASS",
+  "model": "Gemma 4 12B IT",
+  "hardware": "gfx1030",
+  "interface": "PTM7950",
+  "relocated_same_room": true,
+  "ambient_c": null,
+  "notes": "Initial conditioning under normal curve at 266 W and -50 mV. Paired runs and 281 W diagnostics use an 85% fan floor. Diagnostic temperatures include setup. No claim of factory fan behavior or isolated causality.",
+  "cycles": [
+    {
+      "tokens": 64,
+      "prefix": "panel row 0",
+      "trace_sha256": "e5eb545712627040e1487c6215843b84e3868296ac6623c4c6b3e2af822f38e5",
+      "thermal": {
+        "samples": 4528,
+        "peak_junction_c": 50.0,
+        "peak_delta_c": 17.0,
+        "max_rise_c_per_s_100ms": 128.91395791581456,
+        "loaded_samples": 51,
+        "median_loaded_delta_c_per_w": 0.06493506493506493,
+        "rpm_range": [
+          922.0,
+          1049.0
+        ],
+        "pwm_range": [
+          46.0,
+          59.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 34.0,
+        "peak_mem_c": 40.0,
+        "peak_w": 243.0,
+        "edge_above_45_s": 0,
+        "cooled_c": 29.0
+      }
+    },
+    {
+      "tokens": 1024,
+      "prefix": "panel row 0",
+      "trace_sha256": "e58b9116ccc4f079028782299ed7df716480852990f3a862db488286dbf74dfa",
+      "thermal": {
+        "samples": 8729,
+        "peak_junction_c": 52.0,
+        "peak_delta_c": 17.0,
+        "max_rise_c_per_s_100ms": 119.66980706826753,
+        "loaded_samples": 52,
+        "median_loaded_delta_c_per_w": 0.06263075313807531,
+        "rpm_range": [
+          921.0,
+          1177.0
+        ],
+        "pwm_range": [
+          46.0,
+          67.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 43.0,
+        "peak_mem_c": 54.0,
+        "peak_w": 243.0,
+        "edge_above_45_s": 0,
+        "cooled_c": 35.0
+      }
+    },
+    {
+      "tokens": 1024,
+      "prefix": "panel row 0",
+      "trace_sha256": "f074dfc65c1eb1187b73728e3a0961ef49a1e664e240a5c525b4dc2a45d69300",
+      "thermal": {
+        "samples": 8769,
+        "peak_junction_c": 56.0,
+        "peak_delta_c": 17.0,
+        "max_rise_c_per_s_100ms": 134.4456921750413,
+        "loaded_samples": 56,
+        "median_loaded_delta_c_per_w": 0.0645164274086133,
+        "rpm_range": [
+          922.0,
+          1365.0
+        ],
+        "pwm_range": [
+          46.0,
+          79.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 46.0,
+        "peak_mem_c": 58.0,
+        "peak_w": 248.0,
+        "edge_above_45_s": 6.62,
+        "cooled_c": 38.0
+      }
+    },
+    {
+      "tokens": 1024,
+      "prefix": "panel row 0",
+      "trace_sha256": "64d5b3ea146ad535e7ab8b3fc04ddbc0b7ee9276f2f29746aa8e5bc1ec43894c",
+      "thermal": {
+        "samples": 8755,
+        "peak_junction_c": 58.0,
+        "peak_delta_c": 17.0,
+        "max_rise_c_per_s_100ms": 134.74793252867718,
+        "loaded_samples": 56,
+        "median_loaded_delta_c_per_w": 0.06316041415502446,
+        "rpm_range": [
+          924.0,
+          1454.0
+        ],
+        "pwm_range": [
+          46.0,
+          87.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 48.0,
+        "peak_mem_c": 58.0,
+        "peak_w": 249.0,
+        "edge_above_45_s": 14.4,
+        "cooled_c": 38.0
+      }
+    },
+    {
+      "tokens": 64,
+      "prefix": 4096,
+      "trace_sha256": "7ffcc8a973bd955685c848597b6f6581a46ca7f3e59040fe834cdf7f5bd3020f",
+      "thermal": {
+        "samples": 4810,
+        "peak_junction_c": 67.0,
+        "peak_delta_c": 21.0,
+        "max_rise_c_per_s_100ms": 174.68451781996473,
+        "loaded_samples": 689,
+        "median_loaded_delta_c_per_w": 0.07142857142857142,
+        "rpm_range": [
+          925.0,
+          2300.0
+        ],
+        "pwm_range": [
+          46.0,
+          173.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 48.0,
+        "peak_mem_c": 50.0,
+        "peak_w": 267.0,
+        "edge_above_45_s": 3.24,
+        "cooled_c": 36.0
+      }
+    },
+    {
+      "tokens": 64,
+      "prefix": 12288,
+      "trace_sha256": "bdf58b742b769cc0f21390c0b76f0209462273c7f4fd5765af8007eb959100a4",
+      "thermal": {
+        "samples": 6365,
+        "peak_junction_c": 70.0,
+        "peak_delta_c": 21.0,
+        "max_rise_c_per_s_100ms": 182.9690184240408,
+        "loaded_samples": 2249,
+        "median_loaded_delta_c_per_w": 0.0708955223880597,
+        "rpm_range": [
+          926.0,
+          2527.0
+        ],
+        "pwm_range": [
+          46.0,
+          195.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 53.0,
+        "peak_mem_c": 52.0,
+        "peak_w": 268.0,
+        "edge_above_45_s": 13.94,
+        "cooled_c": 37.0
+      }
+    },
+    {
+      "tokens": 64,
+      "prefix": 12288,
+      "trace_sha256": "ab0c4ce4729253d46be0996bcd8bc30e0f8c2973da9c114d4f3c2dde2c093784",
+      "thermal": {
+        "samples": 6376,
+        "peak_junction_c": 72.0,
+        "peak_delta_c": 21.0,
+        "max_rise_c_per_s_100ms": 186.5296860717219,
+        "loaded_samples": 2249,
+        "median_loaded_delta_c_per_w": 0.06844106463878327,
+        "rpm_range": [
+          926.0,
+          2608.0
+        ],
+        "pwm_range": [
+          46.0,
+          208.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "peak_edge_c": 54.0,
+        "peak_mem_c": 54.0,
+        "peak_w": 268.0,
+        "edge_above_45_s": 14.38,
+        "cooled_c": 37.0
+      }
+    }
+  ],
+  "comparison_266w": {
+    "before": {
+      "samples": 23140,
+      "peak_junction_c": 101.0,
+      "peak_delta_c": 45.0,
+      "max_rise_c_per_s_100ms": 392.1598655242994,
+      "loaded_samples": 62,
+      "median_loaded_delta_c_per_w": 0.16044776119402984,
+      "rpm_range": [
+        2410.0,
+        2775.0
+      ],
+      "pwm_range": [
+        214.0,
+        255.0
+      ],
+      "thermal_spans": null,
+      "thermal_flags_or": null,
+      "pauses": 925,
+      "max_observed_busy_after_pause_ms": 311.4236340043135,
+      "trace_sha256": "4d5dca15630530b6dda6c569229a958e0982511bf7ed1d7ce35b8a6bcd938592",
+      "hard_stop_observed": true
+    },
+    "after": {
+      "samples": 12436,
+      "peak_junction_c": 77.0,
+      "peak_delta_c": 23.0,
+      "max_rise_c_per_s_100ms": 194.14552235876306,
+      "loaded_samples": 7074,
+      "median_loaded_delta_c_per_w": 0.0708955223880597,
+      "rpm_range": [
+        2613.0,
+        2786.0
+      ],
+      "pwm_range": [
+        214.0,
+        234.0
+      ],
+      "thermal_spans": 0,
+      "thermal_flags_or": 0,
+      "pauses": 57,
+      "max_observed_busy_after_pause_ms": 23.51043900011973
+    }
+  },
+  "power_checks": [
+    {
+      "profile_mv": -50,
+      "cap_w": 281,
+      "depth": 32768,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 17.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 2,
+          "free_mib": 15234.0546875
+        },
+        "rss_anon_peak_kib": 94916,
+        "soft_pauses": 279,
+        "soft_pause_s": 35.581719992002036,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 77.0,
+        "board_min_free_mib": 5886.17578125,
+        "samples": 16210,
+        "exit_traffic": [
+          [
+            1,
+            9568583680,
+            1
+          ]
+        ],
+        "trace_sha256": "c1b72983cc97c1387785a5be913af330756a1923ea8b9cb43f6b3e35e36159e9",
+        "thermal": {
+          "samples": 16210,
+          "peak_junction_c": 77.0,
+          "peak_delta_c": 23.0,
+          "max_rise_c_per_s_100ms": 203.83920465228422,
+          "loaded_samples": 4283,
+          "median_loaded_delta_c_per_w": 0.06859205776173286,
+          "rpm_range": [
+            2562.0,
+            2777.0
+          ],
+          "pwm_range": [
+            214.0,
+            238.0
+          ],
+          "thermal_spans": 0,
+          "thermal_flags_or": 0,
+          "pauses": 279,
+          "max_observed_busy_after_pause_ms": 23.366646997601492
+        }
+      },
+      "binary_sha256": "f40ce96bca397a6f856222c99221740209ece898e3214f6c69e4e6c69cf81e21",
+      "pp512": {
+        "samples": 156,
+        "peak_junction_c": 73.0,
+        "peak_delta_c": 22.0,
+        "max_rise_c_per_s_100ms": 117.32362519418348,
+        "loaded_samples": 135,
+        "median_loaded_delta_c_per_w": 0.06761565836298933,
+        "rpm_range": [
+          2562.0,
+          2569.0
+        ],
+        "pwm_range": [
+          214.0,
+          220.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 44.0,
+        "peak_w": 285.0
+      },
+      "tg64": {
+        "samples": 329,
+        "peak_junction_c": 71.0,
+        "peak_delta_c": 20.0,
+        "max_rise_c_per_s_100ms": 19.61427046455902,
+        "loaded_samples": 16,
+        "median_loaded_delta_c_per_w": 0.04761127902184366,
+        "rpm_range": [
+          2563.0,
+          2597.0
+        ],
+        "pwm_range": [
+          220.0,
+          220.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 71.0,
+        "peak_w": 270.0
+      },
+      "max_edge_c": 60.0,
+      "max_memory_c": 60.0
+    },
+    {
+      "profile_mv": -50,
+      "cap_w": 281,
+      "depth": 65536,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 44.0,
+          "core_mhz": 17.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 2,
+          "free_mib": 15237.90625
+        },
+        "rss_anon_peak_kib": 95224,
+        "soft_pauses": 1056,
+        "soft_pause_s": 110.55245365605515,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 78.0,
+        "board_min_free_mib": 5740.3125,
+        "samples": 38248,
+        "exit_traffic": [
+          [
+            1,
+            9711190016,
+            1
+          ]
+        ],
+        "trace_sha256": "7ea33a1728d18d77d05ac222f4b42934ec966439762e492bf2287e6fd9548a33",
+        "thermal": {
+          "samples": 38248,
+          "peak_junction_c": 78.0,
+          "peak_delta_c": 23.0,
+          "max_rise_c_per_s_100ms": 213.5526428367012,
+          "loaded_samples": 6421,
+          "median_loaded_delta_c_per_w": 0.07509881422924901,
+          "rpm_range": [
+            2553.0,
+            2876.0
+          ],
+          "pwm_range": [
+            214.0,
+            244.0
+          ],
+          "thermal_spans": 0,
+          "thermal_flags_or": 0,
+          "pauses": 1056,
+          "max_observed_busy_after_pause_ms": 36.249667002266506
+        }
+      },
+      "binary_sha256": "f40ce96bca397a6f856222c99221740209ece898e3214f6c69e4e6c69cf81e21",
+      "pp512": {
+        "samples": 238,
+        "peak_junction_c": 75.0,
+        "peak_delta_c": 23.0,
+        "max_rise_c_per_s_100ms": 117.23535469507499,
+        "loaded_samples": 214,
+        "median_loaded_delta_c_per_w": 0.06863079282936428,
+        "rpm_range": [
+          2555.0,
+          2560.0
+        ],
+        "pwm_range": [
+          214.0,
+          214.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 44.0,
+        "peak_w": 284.0
+      },
+      "tg64": {
+        "samples": 349,
+        "peak_junction_c": 70.0,
+        "peak_delta_c": 18.0,
+        "max_rise_c_per_s_100ms": 29.399968113198653,
+        "loaded_samples": 16,
+        "median_loaded_delta_c_per_w": 0.050608284489976854,
+        "rpm_range": [
+          2553.0,
+          2557.0
+        ],
+        "pwm_range": [
+          214.0,
+          214.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 74.0,
+        "peak_w": 268.0
+      },
+      "max_edge_c": 60.0,
+      "max_memory_c": 62.0
+    },
+    {
+      "profile_mv": 0,
+      "cap_w": 281,
+      "depth": 32768,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 42.0,
+          "core_mhz": 31.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 5,
+          "free_mib": 15245.73046875
+        },
+        "rss_anon_peak_kib": 94916,
+        "soft_pauses": 567,
+        "soft_pause_s": 54.09777742104052,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 79.0,
+        "board_min_free_mib": 5876.6328125,
+        "samples": 18611,
+        "exit_traffic": [
+          [
+            1,
+            9568583680,
+            1
+          ]
+        ],
+        "trace_sha256": "d429a7fd195d07fbf9158634155b103a76a879a4418541b30d490eb975de97ff",
+        "thermal": {
+          "samples": 18611,
+          "peak_junction_c": 79.0,
+          "peak_delta_c": 25.0,
+          "max_rise_c_per_s_100ms": 235.17714238112356,
+          "loaded_samples": 3431,
+          "median_loaded_delta_c_per_w": 0.06761565836298933,
+          "rpm_range": [
+            2552.0,
+            2888.0
+          ],
+          "pwm_range": [
+            214.0,
+            248.0
+          ],
+          "thermal_spans": 50,
+          "thermal_flags_or": 16,
+          "pauses": 567,
+          "max_observed_busy_after_pause_ms": 23.45269199940958
+        }
+      },
+      "binary_sha256": "f40ce96bca397a6f856222c99221740209ece898e3214f6c69e4e6c69cf81e21",
+      "pp512": {
+        "samples": 159,
+        "peak_junction_c": 75.0,
+        "peak_delta_c": 24.0,
+        "max_rise_c_per_s_100ms": 155.0257642613515,
+        "loaded_samples": 145,
+        "median_loaded_delta_c_per_w": 0.06785714285714285,
+        "rpm_range": [
+          2553.0,
+          2560.0
+        ],
+        "pwm_range": [
+          214.0,
+          220.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 44.0,
+        "peak_w": 285.0
+      },
+      "tg64": {
+        "samples": 327,
+        "peak_junction_c": 68.0,
+        "peak_delta_c": 17.0,
+        "max_rise_c_per_s_100ms": 29.41746967658461,
+        "loaded_samples": 82,
+        "median_loaded_delta_c_per_w": 0.048458149779735685,
+        "rpm_range": [
+          2560.0,
+          2590.0
+        ],
+        "pwm_range": [
+          220.0,
+          220.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 70.0,
+        "peak_w": 273.0
+      },
+      "max_edge_c": 59.0,
+      "max_memory_c": 60.0
+    },
+    {
+      "profile_mv": 0,
+      "cap_w": 281,
+      "depth": 65536,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 45.0,
+          "core_mhz": 47.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 7,
+          "free_mib": 15237.89453125
+        },
+        "rss_anon_peak_kib": 95220,
+        "soft_pauses": 2005,
+        "soft_pause_s": 168.81479735494577,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 81.0,
+        "board_min_free_mib": 5750.15625,
+        "samples": 45387,
+        "exit_traffic": [
+          [
+            1,
+            9711190016,
+            1
+          ]
+        ],
+        "trace_sha256": "68f460e09e1f360fdb5b81b81c1836021dfbaea67a3ef57d1cc82cb2478b40e8",
+        "thermal": {
+          "samples": 45387,
+          "peak_junction_c": 81.0,
+          "peak_delta_c": 26.0,
+          "max_rise_c_per_s_100ms": 249.96710432593684,
+          "loaded_samples": 4381,
+          "median_loaded_delta_c_per_w": 0.07407407407407407,
+          "rpm_range": [
+            2538.0,
+            2892.0
+          ],
+          "pwm_range": [
+            214.0,
+            255.0
+          ],
+          "thermal_spans": 344,
+          "thermal_flags_or": 16,
+          "pauses": 2005,
+          "max_observed_busy_after_pause_ms": 36.185157998261275
+        }
+      },
+      "binary_sha256": "f40ce96bca397a6f856222c99221740209ece898e3214f6c69e4e6c69cf81e21",
+      "pp512": {
+        "samples": 243,
+        "peak_junction_c": 75.0,
+        "peak_delta_c": 22.0,
+        "max_rise_c_per_s_100ms": 166.13473906453441,
+        "loaded_samples": 229,
+        "median_loaded_delta_c_per_w": 0.06810035842293907,
+        "rpm_range": [
+          2544.0,
+          2547.0
+        ],
+        "pwm_range": [
+          214.0,
+          230.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 44.0,
+        "peak_w": 285.0
+      },
+      "tg64": {
+        "samples": 347,
+        "peak_junction_c": 72.0,
+        "peak_delta_c": 19.0,
+        "max_rise_c_per_s_100ms": 39.22236599748526,
+        "loaded_samples": 346,
+        "median_loaded_delta_c_per_w": 0.048034934497816595,
+        "rpm_range": [
+          2546.0,
+          2650.0
+        ],
+        "pwm_range": [
+          230.0,
+          230.0
+        ],
+        "thermal_spans": 0,
+        "thermal_flags_or": 0,
+        "pauses": 0,
+        "max_observed_busy_after_pause_ms": null,
+        "start_c": 72.0,
+        "peak_w": 275.0
+      },
+      "max_edge_c": 61.0,
+      "max_memory_c": 62.0
+    }
+  ],
+  "restored": {
+    "cap_w": 281,
+    "offset_mv": -50,
+    "original_fan_curve": true
+  }
+}

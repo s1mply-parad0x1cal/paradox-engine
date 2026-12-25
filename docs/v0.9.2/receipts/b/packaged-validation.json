@@ -1,0 +1,80 @@
+{
+  "release": "v0.9.2",
+  "source_ref": "dec6ec557ee1fdfe394846c2626dcbdc7c8e58ee",
+  "source_tree": "e2ec39fa10c74013065f5014541078506262e0f6",
+  "csrc_tree": "ffeb8f69af92a7926735f5883ddc778da849acf7",
+  "source_date_epoch": 1798010914,
+  "exported_files": 711,
+  "shared_files": 255,
+  "mismatched_blobs": 0,
+  "external_panels_sha256": {
+    "panel_qwen4.bin": "06fa78217a1226b688f01ee7d90204d74a70e6303dcd8c851aab41463043cd45",
+    "panel_muse.bin": "052033f078cd87206165cd4982208e86217ec4d130817d3cb31fb0770e1bdb8d",
+    "panel_9b.bin": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+    "panel_27b.bin": "e2540be1f5a005789801acf77c30e1755166dce6690ce646e83f6f38cdcb0b74"
+  },
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "archives": [
+    {
+      "name": "paradox-engine-v0.9.2-linux-x86_64-cuda.tar.gz",
+      "sha256": "3a20d1c3e1b8ad56c9cca5271e6b3e2db466872d7aeb4a0170d82b21c7b188f4",
+      "size_bytes": 75302537,
+      "elf_count": 6,
+      "panels": 0
+    },
+    {
+      "name": "paradox-engine-v0.9.2-linux-x86_64-rocm.tar.gz",
+      "sha256": "ea2b88eb58505483f4370da3b293503db67a29688ef5ca76f384ccf4233a4c53",
+      "size_bytes": 23177316,
+      "elf_count": 6,
+      "panels": 0
+    },
+    {
+      "name": "paradox-probe-v0.2.8-v0.9.2-linux-x86_64-cuda.tar.gz",
+      "sha256": "6363587bab5625a2f0de8ae8dd293ca6adeff2666297f90b38667d8bd31109e1",
+      "size_bytes": 116978174,
+      "elf_count": 10,
+      "panels": 4
+    },
+    {
+      "name": "paradox-probe-v0.2.8-v0.9.2-linux-x86_64-rocm.tar.gz",
+      "sha256": "6ccf57118258817702d4c345f6191319d4f350d82943f72fa566423e3ae8e134",
+      "size_bytes": 25870033,
+      "elf_count": 10,
+      "panels": 4
+    }
+  ],
+  "sha256sums_sha256": "7150d10e1fc1a61b7fc5e771a2a8962ce0d12d81916c3286d7a86927f118fe12",
+  "elf_sha256": {
+    "bin/paradox-ui": "dfabc4141f56d4b1f22682f5767bf02ade0818badd084a0ffc2b0555160dd2c4",
+    "bin/cuda-sm_89/paradox-run": "b5884ece492181623a1d3d902c732d6ccef356f27689d3f4e727a8bf4904f514",
+    "bin/cuda-sm_86/paradox-run": "010aede5ce7a09d261d68bf7255c7c8b9dfde9f112e3ff90432282c71aa4bdd4",
+    "bin/cuda-sm_75/paradox-run": "4f212522a3efbd2e8549ce910d7da0ca987cbea75bd7ce533a1eab7d856a4c62",
+    "bin/cuda-sm_61/paradox-run": "e02e74545c064bd82815dfbaea46033e8fd79961a5c72eb6a4dcffa41bd6fc64",
+    "bin/cuda-sm_120/paradox-run": "4d498a6d117165ede6581466cbeefa8caaad601a19918325cecd314f16569830",
+    "bin/hip-gfx1201/paradox-run": "5ed7102097d1176bc56b7d7c2d9b1a555633ee1de35a5e7ffae3789c1450e56e",
+    "bin/hip-gfx1101/paradox-run": "f1f9af47f9accb4cdec2904f37cf1f598c92997f2e315197ce1626f6140d1584",
+    "bin/hip-gfx1100/paradox-run": "e1660c4d49af94b440ddabd32e276186beeec4d96080285058fdd1220e60d0c0",
+    "bin/hip-gfx1031/paradox-run": "3c370774587c54462a6061cb91a7e8764bac35257ec39143c22caa4871ff3dc6",
+    "bin/hip-gfx1030/paradox-run": "7afa6da3f9ea5ceea805a206b8baebfbf9fc189e23a812044a2334a0ab4f7632",
+    "bin/cuda-sm_89/paradox-primitives": "fcd8f7c7de966030a74f8b94775ac562268ebb84209f386795deab0e78129c59",
+    "bin/cuda-sm_86/paradox-primitives": "0f41c5a298fba66e03e964284c5ca84b47ef86383847d1ce2e8ffc237e6929bc",
+    "bin/cuda-sm_75/paradox-primitives": "5a4055896721acb9926039e75c04231c0b677118b9a8480993cba8f91c22db9f",
+    "bin/cuda-sm_61/paradox-primitives": "9fcf58adce43deb93746cd23e417c68d71663ed17e7075bedad64b42570bedf0",
+    "bin/cuda-sm_120/paradox-primitives": "8369559f945fca3a26454a9a84919a1ee6df0e05adbdf9da1d86131401cf2fc9",
+    "bin/hip-gfx1201/paradox-primitives": "fc2ec02160c3e14afd51990600ce3a156821f2c15d492dda4c347e7ca7343de5",
+    "bin/hip-gfx1101/paradox-primitives": "181bb389f118cbc28376cc642c3173e306193efb6463ccd60e1746ca80f03278",
+    "bin/hip-gfx1100/paradox-primitives": "545b412eac92ac74d60a286996d8250e35d02df94044db9b7f7aa40d32d26dec",
+    "bin/hip-gfx1031/paradox-primitives": "474697d4bd846047d73cc5cdbf7fcc1794f6e27783d2491231c726e25b2b638a",
+    "bin/hip-gfx1030/paradox-primitives": "f5da601621592768d51a6bd98f334ce129eecac2dd124c836190f57d721de3b7"
+  },
+  "elf_count": 32,
+  "kit_runner_identity": true,
+  "host_literal_hits": 0,
+  "images": {
+    "cuda": "sha256:23229124558c4cd81495b3a81fa4db9445d104f9f4010d35391b8a6e44f0aa53",
+    "hip": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+    "ui": "sha256:48a984ca9018c5bd36f49898bd0832e4bcda2e563fa0264467ba17508e3f298f"
+  },
+  "status": "PASS"
+}
