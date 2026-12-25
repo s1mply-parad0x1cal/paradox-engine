@@ -122,6 +122,12 @@ struct ModelShape {
     PDX_HD constexpr int gdn_conv_size() const { return 3 * conv_width(); }
 };
 
+// Absolute positions remain unwrapped for RoPE and causal masking. Only
+// physical KV addressing wraps, including at non-power-of-two capacities.
+PDX_HD constexpr unsigned qwen_ring_row(unsigned absolute, unsigned context) {
+    return absolute < context ? absolute : absolute % context;
+}
+
 struct AttnShape {
     int query_heads = 16;
     int kv_heads = 4;

@@ -11,6 +11,20 @@ curl -fsS "$PDX_BASE/models"
 
 The key is a dummy value for clients that require a credential. Keep the worker on loopback. In Workbench, select a model and client to copy its command. To supply model IDs independently of Pi, set `PARADOX_UI_MODELS` to a comma-separated list of decoder route IDs ending in `-pdx` before starting `paradox-ui --both`.
 
+## Qwen3.5-9B context
+
+Choose the worker limit first. Set the same value in your client. A router command that already contains `--ctx-size 32768` keeps that limit after an upgrade.
+
+| Worker option | Tokens available for prompt and generation | Intended use |
+|---|---:|---|
+| `--ctx-size 131072` | 131,072 | 16 GiB tier, long tool traces |
+| `--ctx-size 65536` | 65,536 | 8 GiB tier, Hermes with a large tool inventory |
+| `--ctx-size 32768` | 32,768 | Low VRAM or concurrent workloads |
+
+The optional `qwen35_9b_context` profile field accepts one of those token counts. It can lower the automatic default for an architecture. An explicit size overrides the profile and still has to pass the VRAM reserve check. Restart the worker to resize its arena.
+
+Use `Qwen3.5-9B-pdx` if that is the ID on your router. On the worker, check `context_length` and `max_model_len` from `/v1/models` and `max_ctx` from `/v1/paradox/state`. Some routers return their own model list. Set Pi’s `contextWindow`, Codex CLI’s `model_context_window` and Hermes’s `context_length` explicitly when the router omits the limit.
+
 ## Pi
 
 Add this provider to `~/.pi/agent/models.json`. Launch with `pi --model "llama-local/$PDX_MODEL"`. Set the context window to the worker's configured limit.

@@ -32,6 +32,14 @@ struct ArchProfile {
     int gdn_verify_threads = 0;
     ProjectionProfile projection{};
     std::string support_level;
+    // A profile can lower the default. Explicit --ctx-size still goes through
+    // the normal device reserve check, including any vision sidecar.
+    int qwen35_9b_context = 131072;
+    int qwen9b_default(size_t total_bytes) const {
+        const int tier = total_bytes >= (15ull << 30) ? 131072 :
+                         total_bytes >= (7ull << 30) ? 65536 : 32768;
+        return qwen35_9b_context < tier ? qwen35_9b_context : tier;
+    }
 };
 
 struct DeviceInventory {
@@ -161,10 +169,10 @@ inline ArchProfile load_and_validate_profile(const std::string &path) {
     Json json(1024);
     json.parse(buf.data(), buf.size());
 
-    static constexpr std::array<std::string_view, 11> kTopKeys = {
+    static constexpr std::array<std::string_view, 12> kTopKeys = {
         "schema_version", "arch", "backend", "display_name", "wave_size",
         "max_shared_mem_bytes", "max_registers_per_thread", "use_model_rsqrt",
-        "gdn_verify_threads", "projection", "support_level"
+        "gdn_verify_threads", "projection", "support_level", "qwen35_9b_context"
     };
     profile_detail::reject_unknown_keys(json, 0, kTopKeys, "profile");
 
@@ -173,6 +181,11 @@ inline ArchProfile load_and_validate_profile(const std::string &path) {
     if (p.schema_version != 1)
         throw std::runtime_error("unsupported profile schema_version");
 
+    if (json.field(0, "qwen35_9b_context") >= 0) {
+        p.qwen35_9b_context = profile_detail::require_int(json, 0, "qwen35_9b_context");
+        if (p.qwen35_9b_context != 32768 && p.qwen35_9b_context != 65536 && p.qwen35_9b_context != 131072)
+            throw std::runtime_error("invalid profile qwen35_9b_context");
+    }
     p.arch = profile_detail::require_string(json, 0, "arch");
     p.backend = profile_detail::require_string(json, 0, "backend");
     p.display_name = profile_detail::require_string(json, 0, "display_name");

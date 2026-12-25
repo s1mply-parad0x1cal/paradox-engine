@@ -1704,7 +1704,7 @@ static void build_state_json(std::string &out,
     out += "]}";
 }
 
-void serve(int fd, const Options &opts, Engine *(*load)(const Options &)) {
+void serve(int fd, Options opts, Engine *(*load)(Options &)) {
     // Keep worker & HTTP threads sharing the pre-warmed main glibc arena (0 B steady-state RssAnon growth)
     mallopt(M_ARENA_MAX, 1);
     Fd listener{fd};
@@ -2099,7 +2099,7 @@ int render_chat_cli(const char *mode, const char *tokenizer_path, const char *fa
         Json j(65536);
         j.parse(body.data(), body.size());
         demand(j[0].type == '{', "expected object");
-        Tokenizer tok(tokenizer_path, 65536);
+        Tokenizer tok(tokenizer_path, kMaxServerContext);
         View eff_mode = View(mode);
         demand(eff_mode == "auto" || eff_mode == "qwen35" || eff_mode == "qwen4" || eff_mode == "muse_atem" || eff_mode == "gemma4_unified",
                "render-chat mode must be auto, qwen35, qwen4, muse_atem, or gemma4_unified");

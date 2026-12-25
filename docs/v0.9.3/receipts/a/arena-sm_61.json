@@ -1,0 +1,1213 @@
+{
+  "status": "PASS",
+  "binary_sha256": "8432cff313d93a167f541a7e8907044192385ea51c82bb61b059af350791f3fb",
+  "arch": "sm_61",
+  "profile_sha256": "0da6629393cba86fd03797659f38a0126cdb226a03379f98ce39082e138e1ee9",
+  "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "data": [
+    {
+      "requested": null,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 5.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14738.921875
+        },
+        "rss_anon_peak_kib": 11868,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14738.91796875,
+        "samples": 274,
+        "exit_traffic": [
+          [
+            1,
+            5875675136,
+            1
+          ]
+        ]
+      },
+      "rc": 0,
+      "map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 5875675136,
+        "image_bytes": 3702685696,
+        "context": 65536,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 1283457024,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4986142720,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5212635136,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5223251968,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5223268352,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5240045568,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5282119680,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5357617152,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5365481472,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5415813120,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5617139712,
+            "bytes": 160964608,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5778104320,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5782298624,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5849407488,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5867286528,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      }
+    },
+    {
+      "requested": 1,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 4.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14738.91796875
+        },
+        "rss_anon_peak_kib": 11764,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14736.921875,
+        "samples": 274,
+        "exit_traffic": [
+          [
+            1,
+            4537749504,
+            1
+          ]
+        ]
+      },
+      "rc": 0,
+      "map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 4537749504,
+        "image_bytes": 3702685696,
+        "context": 1,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 10027008,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3712712704,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3939205120,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3949821952,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 3949838336,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 3966615552,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4008689664,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4084187136,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4092051456,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4142383104,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 4343709696,
+            "bytes": 96468992,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 4440178688,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4444372992,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4511481856,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4529360896,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      }
+    },
+    {
+      "requested": 32768,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 13.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 1,
+          "free_mib": 14762.7734375
+        },
+        "rss_anon_peak_kib": 11768,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14762.7734375,
+        "samples": 273,
+        "exit_traffic": [
+          [
+            1,
+            5169451008,
+            1
+          ]
+        ]
+      },
+      "rc": 0,
+      "map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 5169451008,
+        "image_bytes": 3702685696,
+        "context": 32768,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 641728512,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4344414208,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4570906624,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4581523456,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4581539840,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4598317056,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4640391168,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4715888640,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4723752960,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 4774084608,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 4975411200,
+            "bytes": 96468992,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5071880192,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5076074496,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5143183360,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5161062400,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      }
+    },
+    {
+      "requested": 65536,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 63.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 10,
+          "free_mib": 14765.0390625
+        },
+        "rss_anon_peak_kib": 11768,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14765.0390625,
+        "samples": 272,
+        "exit_traffic": [
+          [
+            1,
+            5875675136,
+            1
+          ]
+        ]
+      },
+      "rc": 0,
+      "map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 5875675136,
+        "image_bytes": 3702685696,
+        "context": 65536,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 1283457024,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4986142720,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5212635136,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5223251968,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5223268352,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5240045568,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5282119680,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5357617152,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5365481472,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5415813120,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5617139712,
+            "bytes": 160964608,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5778104320,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5782298624,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5849407488,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5867286528,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      }
+    },
+    {
+      "requested": 65537,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 22.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 1,
+          "free_mib": 14765.0390625
+        },
+        "rss_anon_peak_kib": 11872,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14741.5078125,
+        "samples": 272,
+        "exit_traffic": [
+          [
+            1,
+            5875695616,
+            1
+          ]
+        ]
+      },
+      "rc": 0,
+      "map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 5875695616,
+        "image_bytes": 3702685696,
+        "context": 65537,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 1283477504,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 4986163200,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5212655616,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 5223272448,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5223288832,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5240066048,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5282140160,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5357637632,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5365501952,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5415833600,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5617160192,
+            "bytes": 160964608,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 5778124800,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5782319104,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5849427968,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 5867307008,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      }
+    },
+    {
+      "requested": 131072,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 35.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 5,
+          "free_mib": 14751.5078125
+        },
+        "rss_anon_peak_kib": 13716,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14749.5078125,
+        "samples": 274,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "rc": 0,
+      "map": {
+        "schema_version": 1,
+        "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+        "arena_bytes": 7302000640,
+        "image_bytes": 3702685696,
+        "context": 131072,
+        "is_muse_dflash": false,
+        "is_moe_qsa": false,
+        "draft_probs_capacity_bytes": 1048576,
+        "best_tiles_capacity_records": 4096,
+        "best_tiles_capacity_bytes": 32768,
+        "entries": [
+          {
+            "name": "kv_ring",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 3702685696,
+            "bytes": 2566914048,
+            "align": 4096
+          },
+          {
+            "name": "gdn_state",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6269599744,
+            "bytes": 226492416,
+            "align": 4096
+          },
+          {
+            "name": "conv_history",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6496092160,
+            "bytes": 10616832,
+            "align": 4096
+          },
+          {
+            "name": "cursor",
+            "slab": "HYBRID_STATE",
+            "lifetime": "persistent",
+            "offset": 6506708992,
+            "bytes": 16384,
+            "align": 4096
+          },
+          {
+            "name": "residual",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6506725376,
+            "bytes": 16777216,
+            "align": 4096
+          },
+          {
+            "name": "layer",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6523502592,
+            "bytes": 42074112,
+            "align": 4096
+          },
+          {
+            "name": "gate_up",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6565576704,
+            "bytes": 75497472,
+            "align": 4096
+          },
+          {
+            "name": "q8",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6641074176,
+            "bytes": 7864320,
+            "align": 4096
+          },
+          {
+            "name": "hidden",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6648938496,
+            "bytes": 50331648,
+            "align": 4096
+          },
+          {
+            "name": "gdn_and_checkpoint",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 6699270144,
+            "bytes": 201326592,
+            "align": 4096
+          },
+          {
+            "name": "attention",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 6900596736,
+            "bytes": 303833088,
+            "align": 4096
+          },
+          {
+            "name": "tentative_kv",
+            "slab": "SCRATCHPAD",
+            "lifetime": "attention",
+            "offset": 7204429824,
+            "bytes": 4194304,
+            "align": 4096
+          },
+          {
+            "name": "projection",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7208624128,
+            "bytes": 67108864,
+            "align": 4096
+          },
+          {
+            "name": "logits",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7275732992,
+            "bytes": 17879040,
+            "align": 4096
+          },
+          {
+            "name": "dispatch",
+            "slab": "SCRATCHPAD",
+            "lifetime": "runtime",
+            "offset": 7293612032,
+            "bytes": 8388608,
+            "align": 4096
+          }
+        ]
+      }
+    },
+    {
+      "requested": 0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 68.0,
+          "mem_mhz": 1000.0,
+          "power_w": 35.0,
+          "busy_pct": 9,
+          "free_mib": 14749.5078125
+        },
+        "rss_anon_peak_kib": 0,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 40.0,
+        "board_min_free_mib": 14749.5078125,
+        "samples": 1,
+        "exit_traffic": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "rc": 1
+    },
+    {
+      "requested": -1,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 8.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14749.5078125
+        },
+        "rss_anon_peak_kib": 0,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 40.0,
+        "board_min_free_mib": 14749.5078125,
+        "samples": 1,
+        "exit_traffic": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "rc": 1
+    },
+    {
+      "requested": 131073,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 10.0,
+          "mem_mhz": 1000.0,
+          "power_w": 34.0,
+          "busy_pct": 0,
+          "free_mib": 14749.5078125
+        },
+        "rss_anon_peak_kib": 2304,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14749.5078125,
+        "samples": 178,
+        "exit_traffic": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "rc": 1
+    },
+    {
+      "requested": 262145,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 40.0,
+          "core_mhz": 6.0,
+          "mem_mhz": 1000.0,
+          "power_w": 33.0,
+          "busy_pct": 0,
+          "free_mib": 14751.5078125
+        },
+        "rss_anon_peak_kib": 2588,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14749.5078125,
+        "samples": 177,
+        "exit_traffic": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "rc": 1
+    }
+  ]
+}

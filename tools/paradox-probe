@@ -1322,6 +1322,14 @@ def model_capacity_bytes(entry: dict[str, Any]) -> int:
     return int(entry.get("arena_bytes", entry["byte_size"]))
 
 
+def fixture_context_args(entry: dict[str, Any]) -> list[str]:
+    # The 9B fixture's capacity and sidecar checks use the published 32K
+    # arena, independently of the runtime's 64K/128K device default.
+    if entry.get("model_id") == "Qwen3.5-9B-idp-v2-v0.5.1":
+        return ["--ctx-size", "32768"]
+    return []
+
+
 def resolve_sidecar_spec(
     entry: dict[str, Any], models_dir: Path, explicit_pdxe: Path | None = None
 ) -> tuple[dict[str, Any], Path]:
@@ -1557,6 +1565,7 @@ def run_vision_sidecar_probe(
             if is_enc:
                 return [str(exe), "--embed", str(pdx_path), "--device", str(dev.ordinal), "--vision", str(pdxv_path), "vit-dump", img_spec, str(out_p)]
             c = [str(exe), "--profile", str(prof_path), "--device", str(dev.ordinal), "--vram-reserve-mib", str(vram_reserve_mib), "--expect-sha256", entry["sha256"], "--vision", str(pdxv_path)]
+            c.extend(fixture_context_args(entry))
             if pdxe_path is not None:
                 c.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
             c.extend([str(pdx_path), "vision-eval", "vit-dump", img_spec, str(out_p)])
@@ -1608,6 +1617,7 @@ def run_vision_sidecar_probe(
             span_s = toks.index(img_id)
             tok_path.write_bytes(struct.pack(f"<{len(toks)}i", *toks))
             cmd_g = [str(exe), "--profile", str(prof_path), "--device", str(dev.ordinal), "--vram-reserve-mib", str(vram_reserve_mib), "--expect-sha256", entry["sha256"], "--vision", str(pdxv_path)]
+            cmd_g.extend(fixture_context_args(entry))
             if pdxe_path is not None:
                 cmd_g.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
             cmd_g.extend([str(pdx_path), "vision-eval", "mm-generate", str(tok_path), img_spec, str(span_s), "16", "0", "full"])
@@ -2034,6 +2044,7 @@ def run_stage3_operators(
                 cmd.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
             if simulate_avail_mib is not None:
                 cmd.extend(["--simulate-mem-available-mib", str(simulate_avail_mib)])
+            cmd.extend(fixture_context_args(entry))
             cmd.extend([str(pdx_path), "rollback", str(panel), str(pos)])
             res = run_child_timed(
                 cmd,
@@ -2062,6 +2073,8 @@ def run_stage3_operators(
                     for l in lines
                 )
             traffic_ok = traffic is not None and traffic[0] == 1 and traffic[2] == 1
+            if fixture_context_args(entry):
+                traffic_ok = traffic == (1, req_bytes, 1)
             if res["returncode"] != 0 or not diffs_ok or not traffic_ok:
                 model_ok = False
             total_rollbacks += len(lines)
@@ -2283,6 +2296,7 @@ def run_stage4_qualify(
             cmd.extend(["--pdxe", str(pdxe_path), "--pdxe-mode", eff_pdxe_mode])
         if simulate_avail_mib is not None:
             cmd.extend(["--simulate-mem-available-mib", str(simulate_avail_mib)])
+        cmd.extend(fixture_context_args(entry))
         cmd.extend([str(pdx_path), "bench", str(panel), "4096"])
         m_start = time.monotonic()
         with EnergyMonitor(dev) as emon:
@@ -2339,6 +2353,8 @@ def run_stage4_qualify(
         summary = summarize_bench(records, has_pdxe=(pdxe_path is not None), is_muse=is_muse)
         traffic = parse_exit_traffic(res["stderr"])
         traffic_ok = traffic is not None and traffic[0] == 1 and traffic[2] == 1
+        if fixture_context_args(entry):
+            traffic_ok = traffic == (1, req_bytes, 1)
 
         drm_summary: dict[str, Any] = {}
         gtt_ok = True

@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "base": "4b7d833baadb88d2182ff7317aa6e9679e6bb66c",
+  "inputs_sha256": {
+    "jammy.json": "170e223a811379e7905571417979c9fd8ca2af3431f3cd8589ba2be3e18aa109",
+    "arena-gfx1030.json": "b1eb77ff6282f6f643ae493e333fb648af5f1c71cc1430b607a2707db08abe8f",
+    "cache-gfx1030.json": "8de7a3bbe42e25643b4ed283919d5306e692d24e0bd4405fca47325e00fcd622",
+    "depth-gfx1030-32768.json": "e0b5a247fb73442c724eca0f200ac5a5ef924643420efd5fb10cc77443c20f14",
+    "depth-gfx1030-65536.json": "a009624721a5f457aa11b0ce786bc09457b3feb7f255a7a91561a2b0c3230eac",
+    "depth-gfx1030-131072.json": "144a5645b16c30264b378b08ce75ae86569a61d72fbe08eefb6f61467539de87",
+    "arena-sm_61.json": "a4d34d1ae9e959c839e3822bdc99130fe830992f3ab6b7b2964d3d00a8f49c93",
+    "cache-sm_61.json": "1f0136a2cdfbd8f407d7c08642b2efafb6eda2cc786b0c879ab2989bf3ca8db0",
+    "depth-sm_61-32768.json": "f70a3b8bedda96b8279684226c0681a66bd779647fd926be327df76b2532d941",
+    "depth-sm_61-65536.json": "61cde27ca108a540df83170cbbf28a39d0f8aedd030aea4f7d57ca1e53c46ed2",
+    "depth-sm_61-131072.json": "de23c473c7f7331f0ed58465cc7459631753184d3493cbc0509fcb9f0ff0c6f6"
+  },
+  "hardware": {
+    "gfx1030": {
+      "elf": "085ea8e916402ce6ba6e806bc49253b744ceb51cac0f526edc50138520c38bda",
+      "default": 131072,
+      "cache_cases": 13,
+      "runs": [
+        {
+          "context": 32768,
+          "arena_bytes": 5169451008,
+          "peak_bytes": 5325860864,
+          "release_ms": 18.982534,
+          "rollbacks": 27,
+          "comparison_tokens": 640,
+          "mixed_partition": {
+            "partition": "mixed",
+            "pos": 31744,
+            "bytes": 43646976,
+            "state_equal": 0,
+            "logits_equal": 0,
+            "top1_match": 1,
+            "kl": 8.34422696342e-05
+          },
+          "steady": {
+            "samples": 546,
+            "vram_peak_bytes": 5325713408,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0
+          }
+        },
+        {
+          "context": 65536,
+          "arena_bytes": 5875675136,
+          "peak_bytes": 6032596992,
+          "release_ms": 16.642389,
+          "rollbacks": 27,
+          "comparison_tokens": 640,
+          "mixed_partition": {
+            "partition": "mixed",
+            "pos": 64512,
+            "bytes": 43646976,
+            "state_equal": 0,
+            "logits_equal": 0,
+            "top1_match": 1,
+            "kl": 0.000170635191164
+          },
+          "steady": {
+            "samples": 673,
+            "vram_peak_bytes": 6032449536,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0
+          }
+        },
+        {
+          "context": 131072,
+          "arena_bytes": 7302000640,
+          "peak_bytes": 7458672640,
+          "release_ms": 17.180157,
+          "rollbacks": 27,
+          "comparison_tokens": 640,
+          "mixed_partition": {
+            "partition": "mixed",
+            "pos": 130048,
+            "bytes": 43646976,
+            "state_equal": 0,
+            "logits_equal": 0,
+            "top1_match": 1,
+            "kl": 3.10491951785e-05
+          },
+          "steady": {
+            "samples": 782,
+            "vram_peak_bytes": 7458529280,
+            "vram_span_bytes": 0,
+            "gtt_peak_bytes": 10555392,
+            "gtt_span_bytes": 0
+          }
+        }
+      ]
+    },
+    "sm_61": {
+      "elf": "8432cff313d93a167f541a7e8907044192385ea51c82bb61b059af350791f3fb",
+      "default": 65536,
+      "cache_cases": 9,
+      "runs": [
+        {
+          "context": 32768,
+          "arena_bytes": 5169451008,
+          "peak_bytes": 5282725888,
+          "release_ms": 188.502455,
+          "rollbacks": 27,
+          "comparison_tokens": 640,
+          "mixed_partition": {
+            "partition": "mixed",
+            "pos": 31744,
+            "bytes": 43646976,
+            "state_equal": 0,
+            "logits_equal": 0,
+            "top1_match": 1,
+            "kl": 0.000111461393641
+          },
+          "steady": {
+            "samples": 337,
+            "vram_peak_bytes": 5282725888,
+            "vram_span_bytes": 0,
+            "rx_kib_s_peak": 36035,
+            "tx_kib_s_peak": 10302
+          }
+        },
+        {
+          "context": 65536,
+          "arena_bytes": 5875675136,
+          "peak_bytes": 5989466112,
+          "release_ms": 173.566042,
+          "rollbacks": 27,
+          "comparison_tokens": 640,
+          "mixed_partition": {
+            "partition": "mixed",
+            "pos": 64512,
+            "bytes": 43646976,
+            "state_equal": 0,
+            "logits_equal": 0,
+            "top1_match": 1,
+            "kl": 1.6075569699e-05
+          },
+          "steady": {
+            "samples": 425,
+            "vram_peak_bytes": 5989466112,
+            "vram_span_bytes": 0,
+            "rx_kib_s_peak": 51513,
+            "tx_kib_s_peak": 9765
+          }
+        },
+        {
+          "context": 131072,
+          "arena_bytes": 7302000640,
+          "peak_bytes": 7415529472,
+          "release_ms": 225.148391,
+          "rollbacks": 27,
+          "comparison_tokens": 640,
+          "mixed_partition": {
+            "partition": "mixed",
+            "pos": 130048,
+            "bytes": 43646976,
+            "state_equal": 0,
+            "logits_equal": 0,
+            "top1_match": 1,
+            "kl": 0.000159044707094
+          },
+          "steady": {
+            "samples": 512,
+            "vram_peak_bytes": 7415529472,
+            "vram_span_bytes": 0,
+            "rx_kib_s_peak": 47216,
+            "tx_kib_s_peak": 9228
+          }
+        }
+      ]
+    }
+  },
+  "host": {
+    "arena": {
+      "exit_code": 0,
+      "sha256": "418898e9efa34a08ebe713d2de357e06bed0d75577c3638bfa07f6b39e97c6d1",
+      "capacities": {
+        "1": 4537749504,
+        "511": 4537749504,
+        "512": 4537749504,
+        "513": 4537769984,
+        "4097": 4607959040,
+        "32767": 5169434624,
+        "32768": 5169451008,
+        "32769": 5169471488,
+        "64000": 5842247680,
+        "65536": 5875675136,
+        "65537": 5875695616,
+        "131071": 7301984256,
+        "131072": 7302000640
+      },
+      "cycles": 3,
+      "invalid": 6
+    },
+    "profile": {
+      "exit_code": 0,
+      "sha256": "89af4f0dcd29edf2c0d8a4cf34e8c69cb11ce8ec90d680dd79af95c3adbf9592"
+    }
+  },
+  "targets": 10,
+  "asan_ubsan_runs": 250000,
+  "fuzz_log_sha256": "e746cf65e23031a721d017ad3123c5508f7f461379411a58983f6fb06f2d9d53",
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "partition_contract": "Bit-exact aligned chunks and repeated irregular chunks. Report top-1 and next-token KL for mixed short steps."
+}

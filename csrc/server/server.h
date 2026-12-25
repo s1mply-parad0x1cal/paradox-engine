@@ -132,6 +132,6 @@ struct EmbeddingRequest {
 };
 using EmbedFn = bool (*)(void *, const EmbeddingRequest &);
 void serve_embeddings(int fd, const Options &, const EngineInfo &, void *, EmbedFn);
-void serve(int fd, const Options &opts, Engine *(*load)(const Options &));
+void serve(int fd, Options opts, Engine *(*load)(Options &));
 int render_chat_cli(const char *mode, const char *tokenizer_path, const char *image_path = nullptr);
 } // namespace pdx::server

@@ -4,6 +4,12 @@ Public releases are listed newest first. For binaries and checksums, see [GitHub
 
 <!-- Add each release here and replace the single "New in" section in README.md. -->
 
+## v0.9.3
+
+- **Extended** Qwen3.5-9B to 131,072 tokens on the existing PDX v2 image. The context limit sets the size of the nine KV rings and attention workspace at launch.
+- **Changed** the default 9B context to 128K on the RX 6900 XT and 64K on the GTX 1070. Existing explicit `--ctx-size` settings take precedence.
+- **Kept** the Qwen3.5-9B hardware probe at the original 32K manifest setting for comparable results.
+
 ## v0.9.2
 
 - **Improved** Gemma 4 12B IT long-context prefill, single-token projections and five-row output scoring. Short prompt tails use the same tiled attention as full chunks. Decode and verification keep FP32 attention.

@@ -1,0 +1,362 @@
+{
+  "status": "EXCLUDED",
+  "reason": "First use of unprimed modes increased residency between phases. Rebuild diagnostic to warm each dispatch before measuring all modes.",
+  "runs": [
+    {
+      "hardware": "gfx1030",
+      "context": 32768,
+      "binary_sha256": "d81d2456e48ed71f95cd0deed687232e52dc286b652b61c2ca5ee8992535e38c",
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 37.0,
+          "core_mhz": 77.0,
+          "mem_mhz": 1000.0,
+          "power_w": 38.0,
+          "busy_pct": 13,
+          "free_mib": 14542.89453125
+        },
+        "rss_anon_peak_kib": 229364,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 76.0,
+        "board_min_free_mib": 9345.71484375,
+        "samples": 4172,
+        "exit_traffic": [
+          [
+            1,
+            5169451008,
+            1
+          ]
+        ]
+      },
+      "steady": {
+        "samples": 545,
+        "vram_peak_bytes": 5325709312,
+        "vram_span_bytes": 565248,
+        "gtt_peak_bytes": 10555392,
+        "gtt_span_bytes": 0
+      },
+      "checks": {
+        "rollbacks": true,
+        "aligned_exact": true,
+        "mixed_repeat_exact": true,
+        "mixed_top1": true,
+        "spec_parity": true,
+        "vram": false,
+        "gtt": true,
+        "release": true
+      },
+      "phase_memory": [
+        {
+          "k": 0,
+          "hot": null,
+          "samples": 37,
+          "vram_peak_bytes": 5325144064,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 6,
+          "hot": null,
+          "samples": 36,
+          "vram_peak_bytes": 5325144064,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 0,
+          "hot": 0,
+          "samples": 83,
+          "vram_peak_bytes": 5325144064,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 6,
+          "hot": 1,
+          "samples": 30,
+          "vram_peak_bytes": 5325144064,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 6,
+          "hot": 0,
+          "samples": 35,
+          "vram_peak_bytes": 5325144064,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 1,
+          "hot": 1,
+          "samples": 51,
+          "vram_peak_bytes": 5325320192,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 1,
+          "hot": 0,
+          "samples": 52,
+          "vram_peak_bytes": 5325320192,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 2,
+          "hot": 1,
+          "samples": 39,
+          "vram_peak_bytes": 5325508608,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 2,
+          "hot": 0,
+          "samples": 43,
+          "vram_peak_bytes": 5325508608,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 4,
+          "hot": 1,
+          "samples": 33,
+          "vram_peak_bytes": 5325709312,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 4,
+          "hot": 0,
+          "samples": 37,
+          "vram_peak_bytes": 5325709312,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 8,
+          "hot": 1,
+          "samples": 31,
+          "vram_peak_bytes": 5325709312,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        },
+        {
+          "k": 8,
+          "hot": 0,
+          "samples": 34,
+          "vram_peak_bytes": 5325709312,
+          "vram_span_bytes": 0,
+          "gtt_peak_bytes": 10555392,
+          "gtt_span_bytes": 0
+        }
+      ]
+    },
+    {
+      "hardware": "sm_61",
+      "context": 4096,
+      "binary_sha256": "e038eef366bcf7c51a1135d5a3a667d0e88af5d68f1ed809faeb68eeed42b2bd",
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 41.0,
+          "core_mhz": 28.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 4,
+          "free_mib": 14734.25390625
+        },
+        "rss_anon_peak_kib": 192208,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 41.0,
+        "board_min_free_mib": 14724.55078125,
+        "samples": 1061,
+        "exit_traffic": [
+          [
+            1,
+            4607938560,
+            1
+          ]
+        ],
+        "pascal_peak_c": 54,
+        "pascal_min_free_mib": 3595.625
+      },
+      "steady": {
+        "samples": 295,
+        "vram_peak_bytes": 4722786304,
+        "vram_span_bytes": 2097152,
+        "rx_kib_s_peak": 748632,
+        "tx_kib_s_peak": 63232
+      },
+      "checks": {
+        "rollbacks": true,
+        "aligned_exact": true,
+        "mixed_repeat_exact": true,
+        "mixed_top1": true,
+        "spec_parity": true,
+        "vram": false,
+        "gtt": true,
+        "release": true
+      },
+      "phase_memory": [
+        {
+          "k": 0,
+          "hot": null,
+          "samples": 15,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 20898,
+          "tx_kib_s_peak": 3710
+        },
+        {
+          "k": 6,
+          "hot": null,
+          "samples": 16,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 11230,
+          "tx_kib_s_peak": 5810
+        },
+        {
+          "k": 0,
+          "hot": 0,
+          "samples": 39,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 49658,
+          "tx_kib_s_peak": 6494
+        },
+        {
+          "k": 6,
+          "hot": 1,
+          "samples": 18,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 37402,
+          "tx_kib_s_peak": 5371
+        },
+        {
+          "k": 6,
+          "hot": 0,
+          "samples": 21,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 428710,
+          "tx_kib_s_peak": 36914
+        },
+        {
+          "k": 1,
+          "hot": 1,
+          "samples": 24,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 26904,
+          "tx_kib_s_peak": 6835
+        },
+        {
+          "k": 1,
+          "hot": 0,
+          "samples": 25,
+          "vram_peak_bytes": 4720689152,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 748242,
+          "tx_kib_s_peak": 27441
+        },
+        {
+          "k": 2,
+          "hot": 1,
+          "samples": 24,
+          "vram_peak_bytes": 4722786304,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 22998,
+          "tx_kib_s_peak": 5566
+        },
+        {
+          "k": 2,
+          "hot": 0,
+          "samples": 27,
+          "vram_peak_bytes": 4722786304,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 748632,
+          "tx_kib_s_peak": 63232
+        },
+        {
+          "k": 4,
+          "hot": 1,
+          "samples": 19,
+          "vram_peak_bytes": 4722786304,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 25097,
+          "tx_kib_s_peak": 9423
+        },
+        {
+          "k": 4,
+          "hot": 0,
+          "samples": 21,
+          "vram_peak_bytes": 4722786304,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 34228,
+          "tx_kib_s_peak": 7031
+        },
+        {
+          "k": 8,
+          "hot": 1,
+          "samples": 21,
+          "vram_peak_bytes": 4722786304,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 32714,
+          "tx_kib_s_peak": 5761
+        },
+        {
+          "k": 8,
+          "hot": 0,
+          "samples": 25,
+          "vram_peak_bytes": 4722786304,
+          "vram_span_bytes": 0,
+          "rx_kib_s_peak": 26025,
+          "tx_kib_s_peak": 7666
+        }
+      ]
+    }
+  ]
+}

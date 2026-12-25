@@ -108,7 +108,7 @@ $(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/se
 	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/server.o: csrc/common/gemma_depth.h
-$(OBJ_DIR)/runner.o: csrc/server/server.h csrc/runtime/gemma_attention_r2.cuh
+$(OBJ_DIR)/runner.o: csrc/server/server.h csrc/runtime/gemma_attention_r2.cuh csrc/runtime/qwen9b_qualify.inc
 $(OBJ_DIR)/runner.o: csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc csrc/common/encoder_mm_layout.h
 $(OBJ_DIR)/runner.o: csrc/runtime/encoder_math.cuh csrc/runtime/encoder_poly.inc
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h

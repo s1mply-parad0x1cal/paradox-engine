@@ -204,6 +204,10 @@ struct Runtime {
     pdx::backend::Stream stream{};
     pdx::ModelShape S{};
     int H = 4096, L = 32, G = 24, RING = 32768;
+    bool is_qwen9b = false;
+    int qwen_context = 0;
+    size_t qwen_attention_bytes = 92ull << 20;
+    int context_limit() const { return is_qwen9b ? qwen_context : RING; }
     int key_width = 2048, value_width = 4096, conv_width = 8192, qkvz = 12288;
     int query_width = 4096, kv_width = 1024, gated_qkv = 10240;
     size_t state_size = 32 * 128 * 128, conv_size = 3 * 8192;
@@ -365,7 +369,7 @@ struct Runtime {
         std::string js;
         js.reserve(4096);
         js += "{\"schema_version\":1,\"model_id\":\"" + model_id + "\",\"arena_bytes\":" + std::to_string(arena_bytes) +
-              ",\"image_bytes\":" + std::to_string(image_bytes) + ",\"context\":" + std::to_string(RING) +
+              ",\"image_bytes\":" + std::to_string(image_bytes) + ",\"context\":" + std::to_string(context_limit()) +
               ",\"is_muse_dflash\":" + (is_muse_dflash ? "true" : "false") +
               ",\"is_moe_qsa\":" + (is_moe_qsa ? "true" : "false");
         if (is_muse_dflash) {
@@ -503,10 +507,14 @@ struct Runtime {
             std::string_view expected_sha = {}, const char *inventory_out = nullptr,
             int requested_device = -1, const char *cli_pdxe = nullptr,
             bool verify_pdxe_sha = false, long long simulate_avail_mib = -1,
-            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host, int gemma_context = 0) {
+            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host, int requested_context = 0) {
         MappedPdxImage image(fname, expected_sha);
-        if (gemma_context && image.meta.chat_template_family == "gemma4_unified")
-            image.meta.size_gemma_context(gemma_context);
+        if (requested_context && image.meta.chat_template_family == "gemma4_unified")
+            image.meta.size_gemma_context(requested_context);
+        is_qwen9b = image.meta.is_qwen9b();
+        if (is_qwen9b)
+            require(requested_context >= 0 && requested_context <= PdxImageMetadata::qwen9b_max_context,
+                    "invalid Qwen3.5-9B context size (1..131072)");
         is_muse_dflash = image.meta.is_muse_dflash;
         is_moe_qsa = image.meta.is_moe_qsa;
         chat_template_family = image.meta.chat_template_family;
@@ -533,8 +541,6 @@ struct Runtime {
         conv_size = S.gdn_conv_size();
         use_replay = image.meta.use_replay;
         model_id = image.meta.model_id;
-        hybrid_state = std::move(image.meta.hybrid_state);
-        scratchpad = std::move(image.meta.scratchpad);
         tensors = std::move(image.meta.tensors);
         attention_layer = std::move(image.meta.attention_layers);
 
@@ -564,6 +570,34 @@ struct Runtime {
             pdxe_probe.present ? pdx::required_host_ram_for_sidecar(pdxe_probe.file_size, eff_pdxe_mode) : 0;
         profile = validate_preflight(profile_path, inventory_out, inventory, false,
                                      requested_device, min_host_ram, simulate_avail_mib);
+        if (is_qwen9b) {
+            static_assert(sizeof(PackedKV) == PdxImageMetadata::packed_kv_bytes);
+            static_assert(sizeof(Partial) == PdxImageMetadata::partial_bytes);
+            qwen_context = requested_context ? requested_context : profile.qwen9b_default(inventory.total_vram_bytes);
+            image.meta.size_qwen9b_context(qwen_context);
+            S.context = RING = image.meta.shape.context;
+            arena_bytes = image.meta.arena_bytes;
+            qwen_attention_bytes = image.meta.scratchpad.at(6).bytes - PdxImageMetadata::tentative_kv_bytes;
+        }
+        hybrid_state = std::move(image.meta.hybrid_state);
+        scratchpad = std::move(image.meta.scratchpad);
+        if (is_qwen9b) {
+            const char *state_names[] = {"kv_ring", "gdn_state", "conv_history", "cursor"};
+            const char *work_names[] = {"residual", "layer", "gate_up", "q8", "hidden", "gdn_and_checkpoint",
+                                        "attention", "projection", "logits", "dispatch"};
+            for (size_t i = 0; i < hybrid_state.size(); ++i)
+                record_arena_entry(state_names[i], "HYBRID_STATE", "persistent",
+                                   hybrid_state[i].offset, hybrid_state[i].bytes, 4096);
+            for (size_t i = 0; i < scratchpad.size(); ++i) {
+                const auto &s = scratchpad[i];
+                if (i == 6) {
+                    record_arena_entry(work_names[i], "SCRATCHPAD", "attention", s.offset, qwen_attention_bytes, 4096);
+                    record_arena_entry("tentative_kv", "SCRATCHPAD", "attention", s.offset + qwen_attention_bytes,
+                                       PdxImageMetadata::tentative_kv_bytes, 4096);
+                } else
+                    record_arena_entry(work_names[i], "SCRATCHPAD", "runtime", s.offset, s.bytes, 4096);
+            }
+        }
         if (inventory.device_count > 1) {
             std::cerr << "{\"selected_gpu\":" << inventory.device_index
                       << ",\"device_count\":" << inventory.device_count
@@ -834,7 +868,7 @@ struct Runtime {
                     S.kv_heads};
         }
         uint8_t *k_raw = hybrid<uint8_t>(0) + size_t(layer) * size_t(RING) * 2 * rb;
-        uint8_t *tk_raw = large ? scratch<uint8_t>(6, 92 << 20)
+        uint8_t *tk_raw = large ? scratch<uint8_t>(6, qwen_attention_bytes, 1024 * rb)
                                 : (scratch<uint8_t>(9, 2 << 20) + size_t(layer) * 18 * rb);
         return {reinterpret_cast<KvRow *>(k_raw),
                 reinterpret_cast<KvRow *>(k_raw + size_t(RING) * rb),
@@ -993,7 +1027,7 @@ struct Runtime {
             if (use_replay)
                 require(48 * MiB + bytes <= 232 * MiB, "attention workspace overlaps tentative KV");
             else
-                require(bytes <= (92ull << 20), "attention workspace overlaps tentative KV");
+                require(bytes <= qwen_attention_bytes, "attention workspace overlaps tentative KV");
             auto parts = use_replay ? scratch<Partial>(7, 48 * MiB, bytes) : scratch<Partial>(6, 0, bytes);
             bool mtp_flag = (l.attention == L - G);
             if (use_replay && large && coexist.enabled && m >= 192 && maxpos >= 8192)
@@ -1775,6 +1809,8 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     const int max_k = r.is_muse_dflash ? 15 : 8;
     require(!prompt.empty() && length > 0 && (adaptive || k >= 0) && k <= max_k, "invalid generation shape");
     int pos = prompt.size() - 1;
+    if (r.is_qwen9b)
+        require(length <= r.context_limit() - pos, "Qwen3.5-9B context exhausted");
     r.coexist.reset_metrics();
     if (!prepared) {
         r.reset();
@@ -2122,14 +2158,19 @@ struct Prefix {
             move(r.hybrid<U16>(2), 88 << 20, size_t(r.G) * r.conv_size * 2);
             move(r.last(), 90 << 20, 16384);
             move(r.cursor(), (90 << 20) + 16384, 4096);
+            // The warm checkpoint can rewind up to 16 writes across a wrap.
+            // Keep the ring head and the overwritten rows disjoint in scratch.
+            constexpr int saved_rows = 16;
+            static_assert(9 * 2 * saved_rows * sizeof(KvRow) <= (1 << 20));
             for (int l = 0; l < 9; l++) {
                 Kv kv = r.cache(l, false);
-                move(kv.k, (91 << 20) + l * 18 * sizeof(KvRow), 9 * sizeof(KvRow));
-                move(kv.v, (91 << 20) + (l * 18 + 9) * sizeof(KvRow), 9 * sizeof(KvRow));
-                for (int j = 0; j < 9; j++) {
+                const size_t base = l * 2 * saved_rows;
+                move(kv.k, (91 << 20) + base * sizeof(KvRow), saved_rows * sizeof(KvRow));
+                move(kv.v, (91 << 20) + (base + saved_rows) * sizeof(KvRow), saved_rows * sizeof(KvRow));
+                for (int j = 0; j < saved_rows; j++) {
                     int at = (position + j) % r.RING;
-                    move(kv.k + at, (92 << 20) + (l * 18 + 2 * j) * sizeof(KvRow), sizeof(KvRow));
-                    move(kv.v + at, (92 << 20) + (l * 18 + 2 * j + 1) * sizeof(KvRow), sizeof(KvRow));
+                    move(kv.k + at, (92 << 20) + (base + 2 * j) * sizeof(KvRow), sizeof(KvRow));
+                    move(kv.v + at, (92 << 20) + (base + 2 * j + 1) * sizeof(KvRow), sizeof(KvRow));
                 }
             }
         }
@@ -2433,7 +2474,7 @@ void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos, int max_k = 
     }
 }
 
-void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8) {
+void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8, bool prepared = false) {
     if (r.is_muse_dflash) {
         check_rollback_muse(r, tokens, pos, max_k);
         return;
@@ -2443,7 +2484,8 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8) {
         return;
     }
     require(pos >= 0 && pos < int(tokens.size()) && pos <= r.RING + KEY_SEG, "invalid rollback prefix");
-    fill(r, tokens, pos, false);
+    if (!prepared)
+        fill(r, tokens, pos, false);
     if (r.use_replay)
         std::cerr << "rollback populated " << pos << std::endl;
     r.upload(r.ids(), tokens.data() + pos, 1);
@@ -2528,17 +2570,23 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8) {
             }
         unsigned changed[4];
         Verdict vote{};
+        Cursor committed{};
+        CU(pdx::backend::memcpy_d2h_async(&committed, r.cursor(), sizeof(committed), r.stream));
         CU(pdx::backend::memcpy_d2h_async(changed, stats, 16, r.stream));
         CU(pdx::backend::memcpy_d2h_async(&vote, r.vote(), sizeof(vote), r.stream));
         CU(pdx::backend::stream_sync(r.stream));
         std::cout << "{\"pos\":" << pos << ",\"accepted_drafts\":" << count - 1 << ",\"vote_count\":" << vote.count
+                  << ",\"cursor_pos\":" << committed.pos
                   << ",\"state_diff_u32\":" << changed[0] << ",\"conv_diff_u32\":" << changed[1]
                   << ",\"hidden_diff_u32\":" << changed[2] << ",\"ring_diff_u32\":" << changed[3] << "}\n"
                   << std::flush;
         require(vote.count == count && std::equal(roots + 1, roots + count + 1, vote.ids), "verifier index mismatch");
+        require(committed.pos == pos + count, "rollback cursor mismatch");
         require(!changed[0] && !changed[1] && !changed[2] && !changed[3], "rollback state mismatch");
     }
 }
+
+#include "qwen9b_qualify.inc"
 
 void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     Tokens corpus;
@@ -3349,6 +3397,15 @@ int main(int argc, char **argv) try {
         else
 #endif
         if (mode == "init") {
+        } else if (mode == "qwen9b-depth") {
+            require(r.is_qwen9b && pargc == 4, "qwen9b-depth PANEL");
+            qwen9b_depth(r, panel(pargv[3], r.S.vocab_size));
+        } else if (mode == "qwen9b-replay") {
+            require(r.is_qwen9b && pargc == 5, "qwen9b-replay PANEL K");
+            qwen9b_replay(r, panel(pargv[3], r.S.vocab_size), std::stoi(pargv[4]));
+        } else if (mode == "qwen9b-oracle") {
+            require(r.is_qwen9b && pargc == 6, "qwen9b-oracle PANEL DEPTH OUT.f32");
+            qwen9b_oracle(r, panel(pargv[3], r.S.vocab_size), std::stoi(pargv[4]), pargv[5]);
         } else if (mode == "gemma-replay") {
             require(r.is_gemma && pargc == 5, "gemma-replay requires PANEL K");
             gemma_replay(r, panel(pargv[3], r.S.vocab_size), parse_k(pargv[4]));
@@ -3521,7 +3578,7 @@ int main(int argc, char **argv) try {
                     (mode == "generate" && (pargc == draft_mode+1 || pargc == draft_mode+2)),
                     "generate TOKENS.i32 LENGTH [K] full|hot [eager]");
             size_t n = std::filesystem::file_size(pargv[3]);
-            require(n && n % 4 == 0 && n / 4 <= size_t(r.RING), "invalid token file");
+            require(n && n % 4 == 0 && n / 4 <= size_t(r.context_limit()), "invalid token file");
             Tokens tokens(n / 4);
             std::ifstream in(pargv[3], std::ios::binary);
             require(bool(in.read(reinterpret_cast<char *>(tokens.data()), n)), "read prompt");

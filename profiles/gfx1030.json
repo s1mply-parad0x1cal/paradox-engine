@@ -15,5 +15,6 @@
     "split_k_batch_goal": 160,
     "split_k_max": 8
   },
+  "qwen35_9b_context": 131072,
   "support_level": "L6"
 }

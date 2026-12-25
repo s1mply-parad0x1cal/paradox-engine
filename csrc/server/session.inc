@@ -70,7 +70,7 @@ class ServingEngine final : public server::Engine {
 
   public:
     std::string_view model_id() const override { return r.model_id; }
-    int max_context() const override { return r.RING; }
+    int max_context() const override { return r.context_limit(); }
     std::string_view chat_template_family() const override { return r.chat_template_family; }
     int default_speculative_k() const override { return r.is_muse_dflash || r.is_gemma ? 4 : ((!r.is_moe_qsa && r.H <= 2048) ? 4 : 6); }
     int current_pos() const override { return cur_ring_pos; }
@@ -120,19 +120,23 @@ class ServingEngine final : public server::Engine {
         }
         inf.spec_mode = r.is_muse_dflash ? "MTP_DFLASH_16" : "MTP";
         inf.chat_family = r.chat_template_family;
-        inf.max_ctx = r.RING;
+        inf.max_ctx = r.context_limit();
         inf.default_spec_k = default_speculative_k();
         inf.device_ordinal = r.inventory.device_index;
         return inf;
     }
 
-    explicit ServingEngine(const server::Options &opts)
+    explicit ServingEngine(server::Options &opts)
         : r(opts.image, opts.profile, opts.vram_reserve_mib, {}, nullptr,
             opts.device_selector ? backend::resolve_device_selector(opts.device_selector) : opts.device,
             opts.pdxe, false, -1,
             pdx::parse_pdxe_residency(opts.pdxe_mode ? opts.pdxe_mode : "host"),
-            opts.context),
+            opts.context_explicit ? opts.context : 0),
           checkpoint(r, 0), serve_opts(opts) {
+        // Publish the device-tier default before creating the tokenizer, HTTP
+        // handler and beacon. Explicit limits always take precedence.
+        if (r.is_qwen9b && !opts.context_explicit)
+            serve_opts.context = opts.context = r.context_limit();
         server::prefault(saved, r.RING);
         saved_visuals.reserve(16);
         req_keys_buf.reserve(16);
@@ -736,7 +740,7 @@ int serve_main(int argc, char **argv) {
         return 0;
     }
     int fd = server::listen_local(opts.port);
-    server::serve(fd, opts, [](const server::Options &o) -> server::Engine * { return new ServingEngine(o); });
+    server::serve(fd, opts, [](server::Options &o) -> server::Engine * { return new ServingEngine(o); });
     return 0;
 }
 } // namespace pdx::runtime

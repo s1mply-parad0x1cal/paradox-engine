@@ -11,7 +11,7 @@ struct Kv {
     PDX_HD size_t row_bytes() const { return size_t(kv_heads) * 272; }
     PDX_HD const uint8_t *row_ptr(const KvRow *ring, const KvRow *tail, int pos, int absolute, int context) const {
         const uint8_t *base = reinterpret_cast<const uint8_t *>(absolute < pos ? ring : tail);
-        const size_t idx = size_t(absolute < pos ? (absolute & (context - 1)) : (absolute - pos));
+        const size_t idx = absolute < pos ? qwen_ring_row(absolute, context) : unsigned(absolute - pos);
         return base + idx * row_bytes();
     }
     PDX_HD uint8_t *raw_ptr(KvRow *base, size_t idx) const {
@@ -94,9 +94,6 @@ PDX_DEVICE float max_warp(float x) {
     for (int i = 16; i; i >>= 1)
         x = fmaxf(x, __shfl_xor(x, i, 32));
     return x;
-}
-PDX_DEVICE const KvRow *key_row(const KvRow *ring, const KvRow *tail, int pos, int absolute, int context) {
-    return absolute < pos ? ring + (absolute & (context - 1)) : tail + (absolute - pos);
 }
 PDX_DEVICE int4 read_int4(const int *p) {
     return cached(reinterpret_cast<const int4 *>(p));

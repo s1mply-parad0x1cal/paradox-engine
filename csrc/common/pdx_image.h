@@ -76,6 +76,58 @@ struct PdxImageMetadata {
     State64kDesc state_64k{};
     EngramSidecarDesc engram{};
 
+    bool is_qwen9b() const {
+        return model_id == "Qwen3.5-9B-idp-v2-v0.5.1" && chat_template_family == "qwen35";
+    }
+
+    // The disk image stops before the rings. Reuse its original attention
+    // workspace, growing only the packed KV and split partials beyond 92 MiB.
+    // Reserve the HIP two-split upper bound on CUDA too for identical ledgers.
+    static constexpr int qwen9b_max_context = 131072;
+    static constexpr size_t packed_kv_bytes = 17440, partial_bytes = 1032;
+    static constexpr size_t tentative_kv_bytes = 4ull << 20;
+    void size_qwen9b_context(int context) {
+        if (context < 1 || context > qwen9b_max_context)
+            throw std::runtime_error("invalid Qwen3.5-9B context size (1..131072)");
+        if (!is_qwen9b() || use_replay || is_moe_qsa || is_muse_dflash || engram.present ||
+            shape.hidden != 4096 || shape.context != 32768 || shape.decoder_layers != 32 ||
+            shape.linear_layers != 24 || shape.kv_heads != 4 || shape.query_heads != 16 ||
+            shape.head_dim != 256 || shape.rotary_dim != 64 || hybrid_state.size() != 4 ||
+            scratchpad.size() != 10 || hybrid_state[0].bytes != 641728512 ||
+            scratchpad[6].bytes != (96ull << 20) || arena_bytes != 5169451008ull)
+            throw std::runtime_error("unsupported Qwen3.5-9B arena layout");
+        size_t end = file_bytes;
+        for (const auto *slab : {&hybrid_state, &scratchpad})
+            for (const auto &s : *slab) {
+                if (s.offset != end || end > arena_bytes || !s.bytes || s.bytes > arena_bytes - end ||
+                    (s.offset | s.bytes) % 4096)
+                    throw std::runtime_error("invalid Qwen3.5-9B arena slice");
+                end += s.bytes;
+            }
+        if (end != arena_bytes)
+            throw std::runtime_error("incomplete Qwen3.5-9B arena");
+
+        auto align = [](size_t n) { return (n + 4095) & ~size_t(4095); };
+        // One whole warmup tile must fit even with a tiny logical limit.
+        shape.context = context < 512 ? 512 : context;
+        const size_t stride = size_t(shape.decoder_layers - shape.linear_layers + 1) * 2 * shape.kv_heads * 272;
+        hybrid_state[0].bytes = align(stride * shape.context);
+        // Up to context-1 committed rows, 512 tentative rows and 31 leading
+        // masked keys when the oldest row straddles a 32-key tile.
+        const size_t tiles = (shape.context - 1 + 512 + 31 + 31) / 32;
+        const size_t workspace = align(tiles * shape.kv_heads * packed_kv_bytes +
+                                       512 * shape.query_heads * 2 * partial_bytes);
+        if (workspace + tentative_kv_bytes > scratchpad[6].bytes)
+            scratchpad[6].bytes = workspace + tentative_kv_bytes;
+        end = file_bytes;
+        for (auto *slab : {&hybrid_state, &scratchpad})
+            for (auto &s : *slab) {
+                s.offset = end;
+                end += s.bytes;
+            }
+        arena_bytes = end;
+    }
+
     // Called after verifying the fixed Gemma directory. Only the in-memory
     // layout changes. The image and the original DiskHeader stay intact.
     void size_gemma_context(int context) {

@@ -92,6 +92,10 @@
         }
       }
     },
+    "qwen35_9b_context": {
+      "type": "integer",
+      "enum": [32768, 65536, 131072]
+    },
     "support_level": {
       "type": "string",
       "enum": ["L0", "L1", "L2", "L3", "L4", "L5", "L6"]

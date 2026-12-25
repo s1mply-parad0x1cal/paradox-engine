@@ -1,14 +1,20 @@
-# Paradox Engine (`paradox-inference v0.9.2`)
+# Paradox Engine (`paradox-inference v0.9.3`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine serves Gemma 4 12B IT, Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
 
-## New in v0.9.2
+## New in v0.9.3
 
-**Gemma 4 12B IT uses less VRAM at shorter contexts.** Set `--ctx-size` to 32K, 64K or 128K in tokens to save 952, 816 or 544 MiB respectively compared with the default 256K arena. Use `--spec-depth auto` to adapt drafting to the current token position, or choose a fixed depth of 0, 1, 2 or 4.
+**Qwen3.5-9B now supports a 128K context with the existing model download.** The RX 6900 XT defaults to 131,072 tokens. The GTX 1070 defaults to 65,536. Select a smaller context at startup to leave more VRAM for other workloads. The worker allocates the KV ring and attention workspace once.
 
-On the RX 6900 XT, [512-token prefill stage measurements](docs/v0.9.2/a1r4-results.md) improved by 1.92× at 64K and 1.78× at 128K against the scalar reference. Short prefill tails use the same arithmetic as full chunks for consistent cache reuse. Existing model downloads still work.
+| Launch option | Text arena | Recommended use |
+|---|---:|---|
+| `--ctx-size 32768` | 4.81 GiB | Coexistence and the original 32K comparison |
+| `--ctx-size 65536` | 5.47 GiB | 8 GiB GPUs and clients requiring at least 64,000 tokens |
+| `--ctx-size 131072` | 6.80 GiB | 16 GiB GPUs and long agent sessions |
+
+Allow additional room for the driver, desktop and optional vision sidecar. Check [client configuration and context discovery](docs/harnesses.md#qwen35-9b-context) when upgrading an existing route.
 
 See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
@@ -16,12 +22,12 @@ See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-The [v0.9.2 build audit](docs/v0.9.2/receipts/a1r4/jammy-role.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
+The [v0.9.3 build audit](docs/v0.9.3/receipts/a/jammy.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
-| **Physically Qualified (`L6`)** | `cuda` | `sm_61` (`NVIDIA Pascal`) | End-to-end silicon qualification on **NVIDIA GeForce GTX 1070 FE (`8 GiB`)**: `Qwen3.5-2B` (`64K`, `137.8 tok/s` `Hot K=4`, `4.889 W` `P8` resident with `.pdxv` + `10/10` exact cold wakes), `Qwen3.5-9B` (`32K`), `EmbeddingGemma-2-270M` (`8K` + `.pdxv`), `3`-model `.pdxv v1` co-residency, synthetic `Muse + DFlash` `L3`, cross-GPU `--vision-device` offload (`0`-ULP parity), and `KL(sm_61 \|\| gfx1030) = 1.68e-06` (`98.52%` bit-exact cross-backend logits). |
-| **Physically Qualified (`L6`)** | `hip` | `gfx1030` (`AMD RDNA2`, Wave32) | End-to-end silicon qualification on **AMD Radeon RX 6900 XT (`16 GiB`)**: `Muse-Glimmer-30B` (`64K`, `12.59 GiB`, `13.70 GiB` co-resident with `PE_VIT`), `Qwen4-35B-A3B` + `PDXE_HOST_Q6`/`Q4` (`64K`), `Qwen3.5-27B` (`64K`), `Qwen3.5-9B` (`32K`), `Qwen3.5-2B` (`64K`, `371.3 tok/s` `Hot K=4`), `EmbeddingGemma-2-270M` (`8K`), `6`-model `.pdxv v1` sidecar co-residency (`0 B` GTT spill), `--coexist` stress, dual-GPU `1070 + 6900 XT` offload, and `Joules/tok` telemetry (independently reproduced at `L4` on external `RX 6900 XT` host in [#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)). |
+| **Physically Qualified (`L6`)** | `cuda` | `sm_61` (`NVIDIA Pascal`) | End-to-end silicon qualification on **NVIDIA GeForce GTX 1070 FE (`8 GiB`)**: `Qwen3.5-2B` (`64K`, `137.8 tok/s` `Hot K=4`, `4.889 W` `P8` resident with `.pdxv` + `10/10` exact cold wakes), `Qwen3.5-9B` (64K default, 128K headless text), `EmbeddingGemma-2-270M` (`8K` + `.pdxv`), `3`-model `.pdxv v1` co-residency, synthetic `Muse + DFlash` `L3`, cross-GPU `--vision-device` offload (`0`-ULP parity), and `KL(sm_61 \|\| gfx1030) = 1.68e-06` (`98.52%` bit-exact cross-backend logits). |
+| **Physically Qualified (`L6`)** | `hip` | `gfx1030` (`AMD RDNA2`, Wave32) | End-to-end silicon qualification on **AMD Radeon RX 6900 XT (`16 GiB`)**: `Muse-Glimmer-30B` (`64K`, `12.59 GiB`, `13.70 GiB` co-resident with `PE_VIT`), `Qwen4-35B-A3B` + `PDXE_HOST_Q6`/`Q4` (`64K`), `Qwen3.5-27B` (`64K`), `Qwen3.5-9B` (128K default), `Qwen3.5-2B` (`64K`, `371.3 tok/s` `Hot K=4`), `EmbeddingGemma-2-270M` (`8K`), `6`-model `.pdxv v1` sidecar co-residency (`0 B` GTT spill), `--coexist` stress, dual-GPU `1070 + 6900 XT` offload, and `Joules/tok` telemetry (independently reproduced at `L4` on external `RX 6900 XT` host in [#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)). |
 | **Silicon Bringup Verified (`L2`)** | `hip` | `gfx1201` (`AMD RDNA4` Navi 48, Wave32) | Independent on-silicon `paradox-probe v0.2.2 --suite bringup` verification on **AMD Radeon RX 9070 XT (`16 GiB`)** ([#1](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/1#issuecomment-7574374305)): `7/7` primitive tests PASS (`0`-bit `1MAD`/trellis `8..16`, `Q6`, `FP16`/`BF16`, `GDN` rollback, causal split-KV, HIP Graph capture/replay; `0`-ULP `FWHT-128` `Q8` projections) and `556.7–609.6 GB/s` GDDR6 bandwidth; awaiting `--suite qualify` model run for `L4+`. |
 | **Cross-Compiled (`L1`)** | `cuda` | `sm_75` (Turing), `sm_86` (Ampere), `sm_89` (Ada), `sm_120` (Blackwell) | Cross-compiled zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills, `0` unmasked warp collectives); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
 | **Cross-Compiled (`L1`)** | `hip` | `gfx1031` (Navi 22), `gfx1100` (Navi 31), `gfx1101` (Navi 32) | Cross-compiled Wave32 (`-mno-wavefrontsize64`) zero-spill binary targets and architecture profiles shipped and ISA-audited in CI (`0` spills); awaiting independent on-silicon verification via `paradox-probe` ([guide](docs/hardware-qualification.md)). |
@@ -45,12 +51,12 @@ The [v0.9.2 build audit](docs/v0.9.2/receipts/a1r4/jammy-role.json) covers five 
 
 ## Qualified Model Manifest & Throughput ([`manifests/models.json`](manifests/models.json))
 
-The Qwen rows report throughput at each model’s maximum qualified context on `L6` hardware. Muse includes the short v0.8.0 sweep and the populated-depth v0.8.1 benchmarks. The short sweep used eight prose prompts (342–366 tokens) and eight ATEM prompts (759–826 tokens), each generating 128 tokens. Combined rates use total tokens divided by total decode time.
+The Qwen rows report throughput at the original manifest depths on `L6` hardware. The 9B rates below were measured at 32K. Muse includes the short v0.8.0 sweep and the populated-depth v0.8.1 benchmarks. The short sweep used eight prose prompts (342–366 tokens) and eight ATEM prompts (759–826 tokens), each generating 128 tokens. Combined rates use total tokens divided by total decode time.
 
 | Model ID | VRAM Tier | Container | Max Context | Single Arena | Ordinary `K=0` Greedy (`tg128`) | Verified `Hot K*` Speculative (`tg128`) |
 |---|---|---|---:|---:|---|---|
 | **`Qwen3.5-2B-idp-v2-v0.6`** | **`4 GB+`** | `.pdx v2` (`1.01 GB`, tied head + `1L` MTP) | **`65,536`** | **`1.84 GB` (`1.72 GiB`)** | `67.7 tok/s` (`GTX 1070`, `64K`) · `153.4 tok/s` (`RX 6900 XT`, `64K`) | **`K=4` greedy:** `137.78 tok/s` (`GTX 1070`) · `371.30 tok/s` (`RX 6900 XT`) · **`K=6` `T=0.6`:** `143.91 tok/s` (`GTX 1070`, estimated `0.8470 J/tok`) · `349.69 tok/s` (`RX 6900 XT`, estimated `0.6208 J/tok`) |
-| `Qwen3.5-9B-idp-v2-v0.5.1` | `8 GB+` | `.pdx v2` (`3.70 GB`) | `32,768` | `5.17 GB` | `28.66 tok/s` (`GTX 1070`) · `71.09 tok/s` (`RX 6900 XT`) | `71.79 tok/s` greedy / `72.11 tok/s` `T=0.6` (`GTX 1070`) · `223.00 tok/s` greedy / `215.14 tok/s` `T=0.6` (`RX 6900 XT`) |
+| `Qwen3.5-9B-idp-v2-v0.5.1` | `8 GB+` | `.pdx v2` (`3.70 GB`) | `131,072` | 5.17–7.30 GB | `28.66 tok/s` (`GTX 1070`) · `71.09 tok/s` (`RX 6900 XT`) | `71.79 tok/s` greedy / `72.11 tok/s` `T=0.6` (`GTX 1070`) · `223.00 tok/s` greedy / `215.14 tok/s` `T=0.6` (`RX 6900 XT`) |
 | `Qwen3.5-27B-idp-v2-v0.5.1` | `16 GB+` | `.pdx v2` (`10.77 GB`) | `65,536` | `13.71 GB` | `23.24 tok/s` (`RX 6900 XT`, `64K`) | `63.33 tok/s` greedy / `58.12 tok/s` `T=0.6` (`RX 6900 XT`, `64K`) |
 | `Qwen4-35B-A3B-idp-v2-v0.5` | `16 GB+` | `.pdx v2` (`12.42 GB`) + **CPU-RAM** `Q6` (`16.64 GB`) or `Q4` (`11.52 GB`) `.pdxe` (`--pdxe-vram` needs `>= 24 GiB`) | `65,536` | `13.68 GB` (`host`) · `25.20 GB` (`Q4 --pdxe-vram`) | `79.54 tok/s` (`RX 6900 XT`, `64K`) | `148.89 tok/s` greedy @ `1.34 J/tok` (`RX 6900 XT`, `64K`; `171.97 / 241.6 tok/s` thinking / non-thinking `--serve`) |
 | `Muse-Glimmer-30B-idp-v2-v0.8` | `16 GB+` | `.pdx v2` (`12.06 GiB`, `5L` `MTP_DFLASH_16`) + optional `PE_VIT` `.pdxv` (`1.11 GiB`) | `65,536` | `12.59 GiB` (`text`) · `13.70 GiB` (`+PE_VIT`) | `20.24 tok/s` (`342–366` tok prose) / `17.26 tok/s` (ATEM) / `18.63 tok/s` (combined) · `17.42` (`4K` bench) · `9.68` (`32K` bench) · `6.42` (`64K` bench) (`RX 6900 XT`) | `26.06 tok/s` (`342–366` tok prose) / `20.17 tok/s` (ATEM) / `22.74 tok/s` (combined, `Hot K=4`) · `23.73` (`4K` bench, `24.19` `T=0.6`) · `21.56` (`32K` bench, `22.21` `T=0.6`) · `11.82` (`64K` bench, `11.51` `T=0.6`) (`RX 6900 XT`) |
@@ -85,7 +91,7 @@ The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fix
 
 ## Source and release packages
 
-Build v0.9.2 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.9.3 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 
