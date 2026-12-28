@@ -21,7 +21,7 @@ All 10 targets pass automated static ISA verification (`0` register/LDS/local-me
 
 ---
 
-## Encoder qualification with probe v0.2.6
+## Encoder qualification with probe v0.2.8
 
 For EmbeddingGemma 2, stage 3 checks the projection digest and a single allocation and free. Stage 4 checks synthetic retrieval, cosine ≥0.99999 and unit-norm error ≤1e-5 at all four dimensions. The decoder rollback and generation checks in the table apply to Qwen workers. Only GTX 1070 FE and RX 6900 XT have [measured encoder qualification](v0.7/embeddinggemma2/results.md).
 
@@ -61,7 +61,7 @@ Use `make ui` and `ui/target/release/paradox-ui --both` in the same desktop sess
      --out-dir ./probe-runs
    ```
 
-   For `8 GiB+` / `16 GiB+` tiers, also download `s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX` (`rev 7d5059b02ea597195687676ec2ea9cc7ecbb7400`), `s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX` (`rev db4529ef0c3b2edaed62c5ceea9a9166bb10bc9c`), or `s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX` (`rev b9fd43d3709fe1297aeafcead72d035817dd2f2c`). `paradox-probe v0.2.6` checks the selected models that fit the target GPU's VRAM and marks larger models `unsupported_capacity`.
+   For `8 GiB+` / `16 GiB+` tiers, also download `s1mply-parad0x1cal/Qwen3.5-9B-IDP-PDX` (`rev 7d5059b02ea597195687676ec2ea9cc7ecbb7400`), `s1mply-parad0x1cal/Qwen3.5-27B-IDP-PDX` (`rev db4529ef0c3b2edaed62c5ceea9a9166bb10bc9c`), or `s1mply-parad0x1cal/Qwen4-35B-A3B-IDP-PDX` (`rev b9fd43d3709fe1297aeafcead72d035817dd2f2c`). `paradox-probe v0.2.8` checks the selected models that fit the target GPU's VRAM and marks larger models `unsupported_capacity`.
 
 ---
 

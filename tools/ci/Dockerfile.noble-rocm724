@@ -1,0 +1,24 @@
+# Local GitHub Actions parity image matching .github/workflows/ci.yml
+# rocm-zero-spill-matrix (Ubuntu 24.04 noble + AMD ROCm 7.2.4 hipcc).
+FROM paradox-ci-noble:host
+
+RUN set -eu; \
+    mkdir -p --mode=0755 /etc/apt/keyrings; \
+    wget -q -O - https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor > /etc/apt/keyrings/rocm.gpg; \
+    printf 'deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/7.2.4 noble main\n' \
+        > /etc/apt/sources.list.d/rocm.list; \
+    printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' \
+        > /etc/apt/preferences.d/rocm-pin-600; \
+    apt-get -o Acquire::Retries=2 update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        hip-dev \
+        hipcc \
+        hipcub-dev \
+        rocm-device-libs \
+        rocprim-dev; \
+    rm -rf /var/lib/apt/lists/*; \
+    if [ -x /opt/rocm/bin/hipcc ]; then \
+        /opt/rocm/bin/hipcc --version; \
+    else \
+        "$(ls /opt/rocm-*/bin/hipcc | head -n 1)" --version; \
+    fi

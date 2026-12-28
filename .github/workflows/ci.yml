@@ -15,63 +15,24 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: Install host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev zlib1g-dev python3 python3-pil pkg-config libxkbcommon-dev fonts-dejavu-core fonts-liberation
-      - name: Validate JSON manifests and architecture profiles
+          sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev zlib1g-dev python3 python3-pil python3-jsonschema pkg-config libxkbcommon-dev fonts-dejavu-core fonts-liberation
+      - name: Validate JSON manifests, schemas, and architecture profiles
+        run: python3 tools/ci/check_manifests.py
+      - name: Validate Hybrid AI-Only provenance rules
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 - <<'PY'
-          import glob, json, pathlib, re
-          m = json.load(open("manifests/models.json"))
-          assert m["schema_version"] == 1 and len(m["models"]) >= 7
-          for entry in m["models"]:
-              mid = entry["model_id"]
-              assert re.fullmatch(r"[0-9a-f]{40}", entry["hf_revision"]), f"Invalid hf_revision on {mid}"
-              assert entry["hf_revision"] != "0" * 40, f"Unpinned hf_revision on {mid}"
-              assert ",<0.10.0" in entry["compatible_engine_range"], f"Stale compatible_engine_range on {mid}"
-              if entry.get("topology") == "ENCODER":
-                  qp = "docs/v0.7/embeddinggemma2/p1-results.md"
-                  gate = json.load(open("docs/v0.7/embeddinggemma2/receipts/p1/gate.json"))
-                  assert gate["status"] == "PASS" and gate["image_sha256"] == entry["sha256"]
-              else:
-                  qp = entry["sealed_panel_bf16_quality"]["quality_report_path"]
-              assert pathlib.Path(qp).is_file(), f"Missing {qp}"
-              for qm in entry["qualified_matrix"]:
-                  rp = qm["receipt_path"]
-                  assert pathlib.Path(rp).is_file(), f"Missing {rp}"
-              vs = entry.get("vision_sidecar")
-              assert isinstance(vs, dict), f"Missing vision_sidecar on {mid}"
-              assert vs.get("pdxv_format_version") == 1
-              assert vs.get("parent_pdx_sha256") == entry["sha256"]
-              assert re.fullmatch(r"[0-9a-f]{64}", vs.get("sha256", ""))
-              if entry.get("chat_template_family") == "gemma4_unified":
-                  assert entry["hf_repo"] == vs.get("hf_repo") == "s1mply-parad0x1cal/Gemma-4-12B-IT-IDP-PDX"
-                  assert entry["hf_revision"] == vs["hf_revision"]
-                  assert vs["vision_operator"] == "GEMMA4_UNIFIED_MM"
-              else:
-                  assert vs.get("hf_repo") in (
-                      "s1mply-parad0x1cal/Muse-Glimmer-30B-IDP-PDX",
-                      "s1mply-parad0x1cal/Paradox-Vision-Sidecars-v0.8-PDXV",
-                  ), f"Unexpected vision_sidecar hf_repo on {mid}"
-              assert re.fullmatch(r"[0-9a-f]{40}", vs.get("hf_revision", "")) and vs["hf_revision"] != "0" * 40
-              vrp = vs["receipt_path"]
-              assert pathlib.Path(vrp).is_file(), f"Missing {vrp}"
-          up = json.load(open("manifests/upstream_preservation.json"))
-          assert up["schema_version"] == 1 and len(up["repos"]) >= 6
-          for r in up["repos"]:
-              if r.get("role") != "preservation_non_apache":
-                  assert r["apache_2_0"] is True
-              assert re.fullmatch(r"[0-9a-f]{40}", r["hf_revision"])
-          g4 = json.load(open("docs/v0.8/receipts/p4/gate.json"))
-          assert g4["verdict"] == "GATE_V8_P4_PASS" and g4["all_pass"] is True
-          for p in sorted(glob.glob("profiles/*.json")):
-              if p.endswith("schema.json"):
-                  continue
-              d = json.load(open(p))
-              assert d["backend"] in ("cuda", "hip") and d["support_level"] in ("L1", "L2", "L3", "L4", "L5", "L6")
-          print("Manifest links, sidecars, v0.8 receipts, and 10 architecture profiles valid.")
-          PY
+          python3 tools/ci/check_provenance.py --self-test
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            python3 tools/ci/check_provenance.py --base "${BASE_SHA}" --head "${HEAD_SHA}"
+          fi
       - name: Run ASan/UBSan parser regression & 250k libFuzzer gate
         env:
           FUZZ_RUNS: "250000"
@@ -80,15 +41,22 @@ jobs:
         env:
           FUZZ_RUNS: "250000"
         run: bash tests/fuzz/run_image_fuzz.sh
-      - name: Verify canonical input tiles and opt-in retrieval
+      - name: Verify canonical input tiles, opt-in retrieval, and host suites
         run: |
           mkdir -p build
-          g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -Icsrc/common tests/v93/client_tag.cpp -o build/check-client-tag
+          g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -isystem csrc/common tests/v93/client_tag.cpp -o build/check-client-tag
           build/check-client-tag
+          g++ -std=c++20 -Wall -Wextra -Werror -O2 -isystem csrc/common tests/v93/profile.cpp -o build/check-profile
+          build/check-profile
           g++ -std=c++20 -Wall -Wextra -Werror -O2 tests/v94/canonical_prefill.cpp -o build/check-prefill
           build/check-prefill
-          python3 tests/v94/test_retrieval.py
-          bash tests/fuzz/run_retrieval_fuzz.sh
+          g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -isystem csrc/common tests/v94/retrieval_replay.cpp -o build/check-retrieval-replay
+          python3 -c 'import json,subprocess; m=json.loads(subprocess.check_output(["build/check-retrieval-replay"],input=json.dumps({"source":"KEY A = 7","retrieval":{"mode":"copy","ids":["A"]},"candidates":["KEY A = 7"]})+"\n",text=True)); assert m["verified"]==1'
+          g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -isystem csrc/common tests/v94/host.cpp csrc/server/server.cpp csrc/server/embeddings.cpp -pthread -lpcre2-8 -lz -ldl -o build/check-v94-host
+          PDX_TEST_HOST=build/check-v94-host python3 tests/v94/test_retrieval.py
+          python3 tests/v94/test_provenance.py
+          python3 tests/v93/test_probe.py
+          FUZZ_RUNS=250000 bash tests/fuzz/run_retrieval_fuzz.sh
       - name: Run pure-Rust paradox-ui golden raster & mock Wayland tests
         run: cd ui && cargo test --release
 
@@ -119,39 +87,10 @@ jobs:
             PARADOX_BACKEND=cuda PARADOX_ARCH="${arch}" \
             BUILD_DIR="build/ci/cuda-${arch}" HOST_OBJ_DIR="build/ci/host-obj-cuda" \
             all primitives
-          python3 - "${CUDA_DIR}/bin/cuobjdump" "${arch}" <<'PY'
-          import glob, pathlib, re, subprocess, sys
-          cuobjdump, arch = sys.argv[1], sys.argv[2]
-          bin_p = f"build/ci/cuda-{arch}/paradox-run"
-
-          ru = subprocess.check_output([cuobjdump, "--dump-resource-usage", bin_p], text=True)
-          kernels = 0
-          for line in ru.splitlines():
-              m = re.search(r"REG:(\d+)\s+STACK:(\d+)", line)
-              if m:
-                  kernels += 1
-                  if int(m.group(2)) != 0:
-                      sys.exit(f"CUDA STACK SPILL on {arch}: {line}")
-          assert kernels > 0, f"No CUDA kernels found in {bin_p}"
-
-          for log in sorted(glob.glob(f"build/ci/cuda-{arch}/logs/*.ptxas")):
-              if log.endswith("primitive_suite.ptxas"):
-                  continue
-              txt = pathlib.Path(log).read_text(errors="replace")
-              for m in re.finditer(r"(\d+) bytes stack frame,\s+(\d+) bytes spill stores,\s+(\d+) bytes spill loads", txt):
-                  if any(int(v) != 0 for v in m.groups()):
-                      sys.exit(f"PTXAS SPILL in {log}: {m.group(0)}")
-
-          ptx = subprocess.check_output([cuobjdump, "--dump-ptx", bin_p], text=True)
-          if arch != "sm_61":
-              for raw in ptx.splitlines():
-                  s = raw.strip()
-                  if not s or s.startswith("//"):
-                      continue
-                  if re.match(r"^(?:@\S+\s+)?(?:shfl|vote)\.", s) and ".sync." not in s:
-                      sys.exit(f"UNMASKED POST-VOLTA WARP OP on {arch}: {s}")
-          print(f"CUDA {arch}: {kernels} kernels, 0 spills, warp-mask clean.")
-          PY
+          python3 tools/ci/audit_cuda_spills.py \
+            --cuobjdump "${CUDA_DIR}/bin/cuobjdump" \
+            --arch "${arch}" \
+            --build-dir "build/ci/cuda-${arch}"
 
   rocm-zero-spill-matrix:
     name: ROCm ${{ matrix.arch }} Wave32 Zero-Spill Gate
@@ -191,52 +130,7 @@ jobs:
             PARADOX_BACKEND=hip PARADOX_ARCH="${arch}" \
             BUILD_DIR="build/ci/hip-${arch}" HOST_OBJ_DIR="build/ci/host-obj-hip" \
             all primitives
-          python3 - "${LLVM_BIN}" "${arch}" <<'PY'
-          import pathlib, re, subprocess, sys, tempfile, yaml
-          llvm_bin = pathlib.Path(sys.argv[1])
-          arch = sys.argv[2]
-          data = pathlib.Path(f"build/ci/hip-{arch}/paradox-run").read_bytes()
-          magic = b"__CLANG_OFFLOAD_BUNDLE__"
-          pos = 0
-          objs = []
-          while True:
-              pos = data.find(magic, pos)
-              if pos < 0:
-                  break
-              n = int.from_bytes(data[pos + 24 : pos + 32], "little")
-              cur = pos + 32
-              for _ in range(n):
-                  off = int.from_bytes(data[cur : cur + 8], "little")
-                  sz = int.from_bytes(data[cur + 8 : cur + 16], "little")
-                  idsz = int.from_bytes(data[cur + 16 : cur + 24], "little")
-                  cur += 24
-                  tid = data[cur : cur + idsz].decode("utf-8", errors="replace")
-                  cur += idsz
-                  if tid.startswith("hip"):
-                      assert tid.endswith(f"--{arch}"), f"Unexpected target {tid}"
-                      objs.append(data[pos + off : pos + off + sz])
-              pos += len(magic)
-          assert objs, f"No uncompressed HIP code objects extracted for {arch}"
-
-          kernels = 0
-          with tempfile.TemporaryDirectory() as td:
-              for idx, blob in enumerate(objs):
-                  ep = pathlib.Path(td) / f"co-{idx}.elf"
-                  ep.write_bytes(blob)
-                  notes = subprocess.check_output([str(llvm_bin / "llvm-readelf"), "-n", str(ep)], text=True)
-                  meta = yaml.safe_load(notes.split("---\n", 1)[1].split("...", 1)[0])
-                  dis = subprocess.check_output([str(llvm_bin / "llvm-objdump"), "-d", str(ep)], text=True)
-                  if re.search(r"(?m)^\s*scratch_(?:load|store)\w*", dis):
-                      sys.exit(f"HIP SCRATCH INSTRUCTION on {arch} in bundle {idx}")
-                  for k in meta.get("amdhsa.kernels", []):
-                      kernels += 1
-                      if (
-                          int(k[".wavefront_size"]) != 32
-                          or int(k[".private_segment_fixed_size"]) != 0
-                          or int(k[".vgpr_spill_count"]) != 0
-                          or int(k[".sgpr_spill_count"]) != 0
-                      ):
-                          sys.exit(f"HIP ISA VIOLATION on {arch}: {k['.name']} -> {k}")
-          assert kernels > 0, f"No AMDGPU kernels audited for {arch}"
-          print(f"HIP {arch}: {kernels} Wave32 kernels, 0 VGPR/SGPR/scratch spills.")
-          PY
+          python3 tools/ci/audit_hip_spills.py \
+            --llvm-bin "${LLVM_BIN}" \
+            --arch "${arch}" \
+            --build-dir "build/ci/hip-${arch}"

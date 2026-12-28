@@ -48,7 +48,7 @@ body:
     attributes:
       label: Qualification Suite Executed
       options:
-        - L3 Bringup (stage0_inventory, stage1_primitives, stage2_microbench)
+        - L2 Bringup (stage0_inventory, stage1_primitives, stage2_microbench)
         - L6 Full Model Qualification (bringup + stage3_operators + stage4_qualify)
     validations:
       required: true

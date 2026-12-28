@@ -1,0 +1,8 @@
+# Exclude generated tables, vendored headers, receipts, and frozen historical archives from default ripgrep searches.
+# All paths remain tracked in Git; pass `rg --no-ignore` to inspect history.
+csrc/server/unicode.inc
+csrc/common/third_party/
+/docs/v0.[5-8]*/
+/docs/v0.9/
+/docs/v0.9.[0-3]/
+docs/**/receipts/*.json
