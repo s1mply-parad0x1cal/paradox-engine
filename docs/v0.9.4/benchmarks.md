@@ -29,7 +29,7 @@ GTX 1070 FE populated-context anchors use the separate coexistence replay, one o
 | --- | ---: | ---: | ---: | ---: |
 | 32K | 402.96 | 27.25 | 400.11 | 60.94 |
 | 64K | 294.99 | 24.89 | 293.44 | 43.02 |
-| 128K | Pending | Pending | Pending | Pending |
+| 128K | 194.82 | 21.62 | 193.17 | 38.53 |
 
 [All engine trials](receipts/b/tier1.json) · [v0.9.3 comparison and timing uncertainty](a-results.md)
 

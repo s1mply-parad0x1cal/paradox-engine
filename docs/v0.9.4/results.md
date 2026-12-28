@@ -2,7 +2,7 @@
 
 [Canonical input and retrieval](a-results.md) · [Retrieval study](retrieval-study.md) · [Three-tier measurements](benchmarks.md) · [Client and wire contract](../harnesses.md#source-verified-retrieval)
 
-**V9.4-A passed. V9.4-B remains open** for the GTX 1070 FE 128K populated replay and subsequent release checks.
+**Both local qualification gates passed.** The [V9.4-A receipt](receipts/a/gate.json) covers canonical input and verified retrieval. The [V9.4-B receipt](receipts/b/gate.json) binds the measurements to the packaged runners, archived inputs and live installation. Remote CI is checked separately on the release commit and tag.
 
 ## What changed
 
@@ -18,11 +18,13 @@ Ordinary requests do not opt into retrieval. Cached Qwen3.5-9B continuations rep
 | [Greedy vs hot K=6](receipts/b/greedy-40960.json) | 0 differences in 40,960 tokens |
 | [Stochastic verifier](receipts/b/stochastic-128k.json) | 128K, 0 corrupted canary bytes |
 | [Chunk partitions](receipts/a/partitions.json) | 72/72 for both fragment patterns. Packaged HTTP cold and warm replays matched in 75/75 cases per GPU |
-| Forced rollbacks | 135/135 completed so far. All three Radeon capacities and Pascal 32K and 64K passed. Pascal 128K remains pending |
+| Forced rollbacks | 162/162 bit-exact. Both cards passed 27 cases at each capacity, including accepted drafts 0–8 starting four tokens before ring wrap |
 | Shipped models | 7/7 v0.9.3 output comparisons, 16/16 artifact hashes |
 | [Retrieval fuzzing](receipts/a/host.json) and [general fuzzing](receipts/b/fuzz.json) | 250,000 plus 750,000 sanitizer runs |
 | [Workbench](receipts/b/ui.json) | 16/16 tests including launcher and raster checks |
 | [Pascal](receipts/b/probe-sm_61.json) and [Radeon](receipts/b/probe-gfx1030.json) | L4 on each card with probe v0.2.8. The L4 fixture uses a 32K arena at 4K depth |
+
+The [GTX 1070 FE 128K replay](receipts/b/depth-sm_61-131072.json) used one 7,302,000,640-byte text arena and freed it on exit. It retained at least 972.9 MiB free, reached 78°C and showed zero steady VRAM growth. Both fragmented input orders reproduced the contiguous state and logits. All ten speculative settings matched the 64-token greedy control.
 
 ### Mixed HTTP stress
 
