@@ -1,7 +1,7 @@
 #pragma once
 #include "../common/encoder_mm_layout.h"
 #include "encoder_kernels.cuh"
-#include "vision.cuh"
+#include "vision.h"
 #include <array>
 #include <poll.h>
 
@@ -603,7 +603,7 @@ class Engine {
 
 // Standalone packed-ID transport for offline verification. Little-endian
 // int32 T,B,d, B+1 cumulative lengths, T ids -> B*d floats. EOF shuts down.
-inline int run(int argc, char **argv) {
+int run(int argc, char **argv) {
     const char *cli_vision = nullptr;
     const char *cli_vision_device = "same";
     int req_dev = -1;

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Submit line records from a file or stdin to a local Paradox worker."""
+import argparse
+import hashlib
+import http.client
+import json
+from pathlib import Path
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", help="UTF-8 file or - for stdin")
+    parser.add_argument("--model", default="Qwen3.5-9B-pdx")
+    parser.add_argument("--port", type=int, default=18080)
+    parser.add_argument("--responses", action="store_true", help="Use /v1/responses")
+    parser.add_argument("--mode", choices=("lookup", "copy"), default="lookup")
+    parser.add_argument("--field", default="auto")
+    parser.add_argument("--id", dest="ids", required=True, action="append", help="Repeat for each ID")
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535 or not 1 <= len(args.ids) <= 32:
+        parser.error("Expected port 1..65535 and 1..32 IDs")
+    if args.source == "-":
+        raw = sys.stdin.buffer.read(4194305)
+    else:
+        with Path(args.source).open("rb") as f:
+            raw = f.read(4194305)
+    if not 0 < len(raw) <= 4194304:
+        parser.error("Source must contain 1..4194304 bytes")
+    source = raw.decode("utf-8")
+    payload = dict(model=args.model, temperature=0, stream=False,
+                   retrieval=dict(mode=args.mode, ids=args.ids, field=args.field))
+    if args.responses:
+        path = "/v1/responses"
+        payload.update(input=source, store=False)
+    else:
+        path = "/v1/chat/completions"
+        payload.update(messages=[dict(role="user", content=source)])
+    conn = http.client.HTTPConnection("127.0.0.1", args.port, timeout=1800)
+    try:
+        conn.request("POST", path, json.dumps(payload, ensure_ascii=False, allow_nan=False).encode(),
+                     {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            sys.exit(f"Retrieval failed (HTTP {response.status})")
+        reply = json.load(response)
+    finally:
+        conn.close()
+    result = reply.get("retrieval", {})
+    if (result.get("source_sha256") != hashlib.sha256(raw).hexdigest() or
+            result.get("mode") != args.mode or [i["id"] for i in result["items"]] != args.ids):
+        sys.exit("Server did not confirm this retrieval request")
+    for item in result["items"]:
+        if item.get("source_verified") is True and item.get("status") == "verified":
+            if not (0 <= item["start"] < item["end"] <= len(raw)) or "value" not in item:
+                sys.exit("Incomplete verification metadata")
+        elif "value" in item:
+            sys.exit("Server returned an unverified value")
+    print(json.dumps(result, indent=2))
+    if any(i.get("source_verified") is not True or i.get("status") != "verified" for i in result["items"]):
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,12 +1,16 @@
-# Paradox Engine (`paradox-inference v0.9.3`)
+# Paradox Engine (`paradox-inference v0.9.4`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine serves Gemma 4 12B IT, Qwen chat models, Muse-Glimmer-30B (`ATEM` + `DFlash`), and EmbeddingGemma 2 text and code embeddings—with optional companion `.pdxv v1` vision sidecars—on NVIDIA CUDA and AMD HIP. Each worker loads a PDX v2 image into one static GPU arena (plus one static `VISION_ARENA` when `--vision` is enabled). The optional Rust Wayland HUD and workbench use shared CPU memory and open no GPU devices.
 
-## New in v0.9.3
+## New in v0.9.4
 
-**Qwen3.5-9B now supports a 128K context with the existing model download.** The RX 6900 XT defaults to 131,072 tokens. The GTX 1070 defaults to 65,536. Select a smaller context at startup to leave more VRAM for other workloads. The worker allocates the KV ring and attention workspace once.
+**Look up structured records by ID with source verification.** Send an opt-in `retrieval` object to Chat Completions or Responses. Direct lookup reads fields from the supplied lines. Qwen3.5-9B can also copy one record per ID against a shared prompt prefix. Only exact copies of the requested record yield values. See the [wire format and CLI examples](docs/harnesses.md#source-verified-retrieval).
+
+Qwen3.5-9B replays incomplete input tiles on cached continuations to keep prompt arithmetic consistent. Workbench now lists [Paradox Harness](docs/harnesses.md#paradox-harness-pdxh) first in the client picker. The existing 16 model artifacts and context limits are unchanged.
+
+## Qwen3.5-9B context sizing
 
 | Launch option | Text arena | Recommended use |
 |---|---:|---|
@@ -22,7 +26,7 @@ See the [changelog](CHANGELOG.md) for earlier releases, fixes and upgrade notes.
 
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
-The [v0.9.3 build audit](docs/v0.9.3/receipts/a/jammy.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
+The [v0.9.4 build audit](docs/v0.9.4/receipts/b/packaged-isa.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile records how far testing has progressed on hardware. See the [hardware qualification guide](docs/hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.
 
 | Tier | Backend | Architecture (`PARADOX_ARCH`) | Hardware / Verification Status |
 |---|---|---|---|
@@ -91,7 +95,7 @@ The v0.8.0 incremental `.pdxv v1` sidecar `Mean KL(BF16 ViT || PDXV)` on the fix
 
 ## Source and release packages
 
-Build v0.9.3 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
+Build v0.9.4 from source using the commands below. The [releases page](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) lists available prebuilt packages by version. Use a matching engine, probe and manifest.
 
 ## Building & Fuzzing from Source
 

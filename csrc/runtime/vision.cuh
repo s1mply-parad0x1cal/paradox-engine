@@ -1,30 +1,16 @@
 #pragma once
-#include "../common/image_io.h"
+#include "vision.h"
 #include "../common/pdx_math.h"
-#include "../common/pdxv_image.h"
-#include "pdx_v2_kernels.cuh"
-#include <algorithm>
+#include "v2_device_primitives.cuh"
 #include <cmath>
-#include <chrono>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <filesystem>
-#include <stdexcept>
-#include <string>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <vector>
 
 namespace pdx::vision {
 
 #ifdef __HIP_PLATFORM_AMD__
-using vis_stream_t = hipStream_t;
-inline void vis_check(hipError_t err, const char *what) {
-    if (err != hipSuccess)
-        throw std::runtime_error(std::string(what) + ": " + hipGetErrorString(err));
-}
 inline void vis_malloc(void **p, size_t n) { vis_check(hipMalloc(p, n), "hipMalloc VISION_ARENA"); }
 inline void vis_free(void *p) { if (p) (void)hipFree(p); }
 inline void vis_h2d(void *dst, const void *src, size_t n) { vis_check(hipMemcpy(dst, src, n, hipMemcpyHostToDevice), "hipMemcpy H2D"); }
@@ -47,11 +33,6 @@ PDX_DEVICE float vis_bf16_to_f32(uint16_t u) {
     return __uint_as_float(uint32_t(u) << 16);
 }
 #else
-using vis_stream_t = cudaStream_t;
-inline void vis_check(cudaError_t err, const char *what) {
-    if (err != cudaSuccess)
-        throw std::runtime_error(std::string(what) + ": " + cudaGetErrorString(err));
-}
 inline void vis_malloc(void **p, size_t n) { vis_check(cudaMalloc(p, n), "cudaMalloc VISION_ARENA"); }
 inline void vis_free(void *p) { if (p) (void)cudaFree(p); }
 inline void vis_h2d(void *dst, const void *src, size_t n) { vis_check(cudaMemcpy(dst, src, n, cudaMemcpyHostToDevice), "cudaMemcpy H2D"); }
@@ -1084,14 +1065,13 @@ __global__ void vis_pixel_shuffle_pe_k(
 // Host Engine + Cross-Device (--vision-device) Pipe Bridge
 // ---------------------------------------------------------------------------
 
-#include "vision_trace.inc"
-
-class VisionEngine {
+class VisionEngineImpl {
   public:
-    VisionEngine() = default;
-    ~VisionEngine() { reset(); }
-    VisionEngine(const VisionEngine &) = delete;
-    VisionEngine &operator=(const VisionEngine &) = delete;
+    using ScratchPlan = VisionEngine::ScratchPlan;
+    VisionEngineImpl() = default;
+    ~VisionEngineImpl() { reset(); }
+    VisionEngineImpl(const VisionEngineImpl &) = delete;
+    VisionEngineImpl &operator=(const VisionEngineImpl &) = delete;
 
     void reset() {
         if (worker_pid_ > 0) {
@@ -1137,20 +1117,6 @@ class VisionEngine {
         pdx::image::compute_visual_grid(height, width, mapped_->meta, n_tok, gh, gw);
     }
     const pdx::PdxvMetadata &meta() const { return mapped_->meta; }
-
-    struct ScratchPlan {
-        bool valid = false;
-        bool multi_tile = false;
-        bool ln1_is_q8 = false;
-        int deq_rows = 0;
-        int chunk_sz = 0;
-        int kv_tile = 0;
-        size_t after_x_off = 0;
-        size_t union_off = 0;
-        size_t ln1_bytes = 0;
-        size_t peak_bytes = 0;
-        size_t scratch_cap = 0;
-    };
 
     static ScratchPlan plan_scratch_budget(const pdx::PdxvMetadata &m, int oh, int ow,
                                            int force_kv_tile = 0, bool force_ln1_q8 = false) {

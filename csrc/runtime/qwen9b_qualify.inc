@@ -50,8 +50,8 @@ void qwen9b_replay(Runtime &r, const std::vector<Row> &rows, int k) {
 }
 
 // Compare all 512 final hidden rows, committed GDN + convolution state,
-// and the 512 new K/V rows of all eight trunk layers. Also report final
-// next-token KL when a short tail changes the GDN or GQA arithmetic.
+// and the 512 new K/V rows of all eight trunk layers. Partition sizes
+// describe incoming fragments, not arbitrary GPU dispatches.
 static void qwen9b_partitions(Runtime &r, const Tokens &tokens) {
     int start = r.RING - 1024;
     Prefix saved(r, start);
@@ -71,11 +71,15 @@ static void qwen9b_partitions(Runtime &r, const Tokens &tokens) {
             at += n;
         };
         int pos = start;
-        for (int m : blocks) {
+        CanonicalPrefill input(512);
+        auto submit = [&](int m) {
             r.pref(tokens.data() + pos, m, pos, false);
             copy(r.target_h(), size_t(m) * r.H * 4);
             pos += m;
-        }
+        };
+        for (int m : blocks)
+            input.append(m, submit);
+        input.flush(submit);
         require(pos == start + 512, "Qwen partition length");
         copy(r.hybrid<U16>(1), size_t(r.G) * r.state_size * 2);
         copy(r.hybrid<U16>(2), size_t(r.G) * r.conv_size * 2);

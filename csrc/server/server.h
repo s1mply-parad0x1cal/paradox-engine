@@ -65,6 +65,9 @@ struct MultimodalBeginStats {
 using PrefillProgressFn = void (*)(void *ctx, int pos, int chunk, int total);
 struct Engine {
     virtual int begin(std::span<const int> prompt, int checkpoint, sampling::Params config, int k) = 0;
+    virtual int begin_copy(std::span<const int>, int, int, bool) {
+        throw std::runtime_error("copy retrieval requires Qwen3.5-9B");
+    }
     virtual MultimodalBeginStats begin_multimodal(std::span<const int> prompt, int checkpoint,
                                                   std::span<const MultimodalImageInput> images,
                                                   sampling::Params config, int k) {

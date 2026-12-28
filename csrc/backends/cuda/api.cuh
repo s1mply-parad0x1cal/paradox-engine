@@ -14,10 +14,12 @@
 #include "../../common/pdx_image.h"
 #include "../../common/profile.h"
 #include "../../common/vram_guard.h"
+#ifndef PDX_BACKEND_NO_OPS
 #include "../../cuda/idp_trellis_sm61.cuh"
 #include "../../cuda/gdn_sm61.cuh"
 #include "../../cuda/fattn_gqa_sm61.cuh"
 #include "../../cuda/mtp_verify_sm61.cuh"
+#endif
 
 namespace pdx::backend {
 
@@ -88,9 +90,11 @@ inline void profiler_init_roi() {}
 inline void profiler_start() { PDX_CHECK(cudaProfilerStart()); }
 inline void profiler_stop() { PDX_CHECK(cudaProfilerStop()); }
 
+#ifndef PDX_BACKEND_NO_OPS
 inline size_t prefill_workspace_bytes(int maxpos, int m, pdx::AttnShape s) {
     return size_t(pdx::runtime::prefill_tiles(maxpos, m, s.context)) * 4 * sizeof(pdx::runtime::PackedKV);
 }
+#endif
 
 inline int resolve_device_selector(std::string_view sel) {
     if (sel.empty() || sel == "auto" || sel == "same")
@@ -221,6 +225,7 @@ class StaticArena {
     }
 };
 
+#ifndef PDX_BACKEND_NO_OPS
 namespace kernels {
 
 __global__ void fixed_count_k(pdx::Cursor *cur, int n) { cur->count = n; }
@@ -426,5 +431,6 @@ inline OpDispatchTable resolve_dispatch(const pdx::ArchProfile &profile) {
 }
 
 inline void initialize_dispatch_queue_if_needed(Stream) {}
+#endif // PDX_BACKEND_NO_OPS
 
 } // namespace pdx::backend

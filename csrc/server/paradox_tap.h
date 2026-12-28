@@ -23,12 +23,13 @@
 namespace pdx::server {
 
 // Only these labels may cross the observer boundary. No raw HTTP field survives.
-enum class ClientTag : uint8_t { Http, Pi, Codex, OpenCode, Freehand, Hermes, Cline, Aider, Goose, OpenAiSdk };
+enum class ClientTag : uint8_t { Http, Pi, Codex, OpenCode, Freehand, Hermes, Cline, Aider, Goose, OpenAiSdk, Pdxh };
 enum class WireSurface : uint8_t { Chat, Responses, Embeddings };
 
 inline constexpr const char *client_name(ClientTag tag) {
     constexpr const char *names[]{"http", "pi", "codex", "opencode", "freehand", "hermes", "cline", "aider",
-                                  "goose", "openai-sdk"};
+                                  "goose", "openai-sdk", "pdxh"};
+    static_assert(std::size(names) == static_cast<size_t>(ClientTag::Pdxh) + 1, "ClientTag names mismatch");
     return names[static_cast<size_t>(tag)];
 }
 
@@ -49,13 +50,14 @@ inline ClientTag infer_client_tag(std::string_view explicit_tag, std::string_vie
             }
             return true;
         };
-        for (int i = 1; i <= int(ClientTag::OpenAiSdk); ++i)
+        for (int i = 1; i <= int(ClientTag::Pdxh); ++i)
             if (eq(client_name(ClientTag(i))))
                 return ClientTag(i);
         if (eq("pi-coding-agent") || eq("pi-ai")) return ClientTag::Pi;
         if (eq("codex_cli_rs") || eq("codex-cli")) return ClientTag::Codex;
         if (eq("hermes-agent")) return ClientTag::Hermes;
         if (eq("cline-cli")) return ClientTag::Cline;
+        if (eq("paradox-harness")) return ClientTag::Pdxh;
         if (eq("openai") || eq("openai-python") || eq("openai-js") || eq("openai-node"))
             return ClientTag::OpenAiSdk;
         return ClientTag::Http;

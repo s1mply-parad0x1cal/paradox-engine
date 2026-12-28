@@ -251,6 +251,7 @@ static void warm(std::string &s, size_t n) {
 #include "gemma_chat.h"
 #include "tool_parse.h"
 #include "response_events.h"
+#include "retrieval.h"
 namespace pdx::server {
 
 struct Handler {
@@ -276,6 +277,8 @@ struct Handler {
     bool is_dflash_model = false;
     ResponseStore store;
     ResponseEvents events{send_all};
+    retrieval::Plan lookup;
+    std::string retrieval_metadata;
     std::string history;
     int reasoning_tokens = 0;
     ParadoxEventRing &ring;
@@ -329,6 +332,7 @@ struct Handler {
         }
         warm(wire, kMaxHttpWireBytes + max_input_bytes);
         warm(history, max_input_bytes);
+        warm(retrieval_metadata, 256 << 10);
         auto *tp = reinterpret_cast<volatile unsigned char *>(&tr);
         for (size_t i = 0; i < sizeof(tr); i += 4096)
             tp[i] = 0;
@@ -376,7 +380,7 @@ struct Handler {
         s += "\",\"choices\":[{\"index\":0,";
     }
 
-    bool event(int fd, View key, View value, const char *finish = nullptr) {
+    bool event(int fd, View key, View value, const char *finish = nullptr, View metadata = {}) {
         if (fd < 0)
             return true;
         if (events.enabled)
@@ -393,7 +397,12 @@ struct Handler {
             quote(packet, finish);
         else
             packet += "null";
-        packet += "}]}";
+        packet += "}]";
+        if (!metadata.empty()) {
+            packet += R"(,"retrieval":)";
+            packet += metadata;
+        }
+        packet += '}';
         return send_all(fd, "data: ") && send_all(fd, packet) && send_all(fd, "\n\n");
     }
 
@@ -572,6 +581,8 @@ struct Handler {
         events.store = store.put(events.id(), history);
     }
 
+#include "retrieval_turn.inc"
+
     // The same decoder and prefix checkpoint serve both wire protocols.
     void execute_turn(int fd, char *body, size_t bytes, bool detached, uint64_t assigned_turn_id,
                       uint64_t pre_start_seq, bool &started, ClientTag client, WireSurface surface) {
@@ -582,6 +593,12 @@ struct Handler {
         reasoning_tokens = 0;
         json.parse(body, bytes);
         demand(json[0].type == '{', "expected object");
+        int retrieval_index = json.field(0, "retrieval");
+        if (retrieval_index >= 0) {
+            demand(!detached, "retrieval requires a connected client");
+            execute_retrieval(fd, retrieval_index, assigned_turn_id, started, client, surface);
+            return;
+        }
         if (events.enabled) {
             auto range = normalize_responses(json, store, wire);
             history.clear();

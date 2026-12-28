@@ -4,6 +4,13 @@ Public releases are listed newest first. For binaries and checksums, see [GitHub
 
 <!-- Add each release here and replace the single "New in" section in README.md. -->
 
+## v0.9.4
+
+- **Added** opt-in structured retrieval on both OpenAI endpoints and a loopback helper, `tools/paradox-retrieve`. A verified value includes its source byte range. A failed copy returns no value.
+- **Fixed** Qwen3.5-9B prompt partition drift by buffering incomplete input tiles and replaying the uncached tail from the last complete checkpoint.
+- **Added** Paradox Harness as the first Workbench launcher. The client selector still supports all eight earlier tools.
+- **Kept** the model downloads, KV precision, reasoning defaults and GPU arena sizes unchanged.
+
 ## v0.9.3
 
 - **Extended** Qwen3.5-9B to 131,072 tokens on the existing PDX v2 image. The context limit sets the size of the nine KV rings and attention workspace at launch.

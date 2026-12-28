@@ -55,21 +55,77 @@ endif
 
 BUILD_DIR ?= build/v0.9/$(PARADOX_BACKEND)-$(PARADOX_ARCH)
 OBJ_DIR := $(BUILD_DIR)/obj
+HOST_OBJ_DIR ?= $(OBJ_DIR)
 LOG_DIR := $(BUILD_DIR)/logs
 TARGET := $(BUILD_DIR)/paradox-run
 PRIMITIVES_TARGET := $(BUILD_DIR)/paradox-primitives
+
+PARADOX_CCACHE ?= auto
+PARADOX_BATCH_LIST ?= 1 2 3 4 5 6 7 8 9
+ALL_BATCHES := 1 2 3 4 5 6 7 8 9
+
+ifeq ($(PARADOX_REPRODUCIBLE),1)
+  CCACHE_PREFIX :=
+  EFFECTIVE_BATCH_LIST := $(ALL_BATCHES)
+else
+  ifeq ($(PARADOX_CCACHE),1)
+    CCACHE_PREFIX := ccache # Keep the space before the compiler executable.
+  else ifeq ($(PARADOX_CCACHE),0)
+    CCACHE_PREFIX :=
+  else ifeq ($(PARADOX_CCACHE),auto)
+    CCACHE_BIN := $(shell command -v ccache 2>/dev/null)
+    CCACHE_PREFIX := $(if $(CCACHE_BIN),$(CCACHE_BIN) ,)
+  else
+    $(error Unsupported PARADOX_CCACHE='$(PARADOX_CCACHE)'. Expected 0, 1, or auto)
+  endif
+  ifeq ($(strip $(PARADOX_BATCH_LIST)),)
+    $(error PARADOX_BATCH_LIST must not be empty)
+  endif
+  ifneq ($(filter-out $(ALL_BATCHES),$(PARADOX_BATCH_LIST)),)
+    $(error Unsupported entries in PARADOX_BATCH_LIST='$(PARADOX_BATCH_LIST)'. Allowed: $(ALL_BATCHES))
+  endif
+  EFFECTIVE_BATCH_LIST := $(PARADOX_BATCH_LIST)
+endif
 
 VERIFY_DEFS :=
 ifeq ($(PARADOX_VERIFY_VARIANT),lds)
   VERIFY_DEFS += -DPDX_VERIFY_LDS
 endif
 
-COMMON_DEFS := -DPDX_SERVER -DPARADOX_ARCH_STR=\"$(PARADOX_ARCH)\"
+PARADOX_QUALIFY ?= 1
+ifeq ($(PARADOX_REPRODUCIBLE),1)
+  EFFECTIVE_QUALIFY := 1
+  QUALIFY_DEFS :=
+else ifeq ($(PARADOX_QUALIFY),0)
+  EFFECTIVE_QUALIFY := 0
+  QUALIFY_DEFS := -DPDX_NO_QUALIFY
+else ifeq ($(PARADOX_QUALIFY),1)
+  EFFECTIVE_QUALIFY := 1
+  QUALIFY_DEFS :=
+else
+  $(error Unsupported PARADOX_QUALIFY='$(PARADOX_QUALIFY)'. Expected 0 or 1)
+endif
 
-BATCH_OBJS := $(patsubst %,$(OBJ_DIR)/batch-%.o,1 2 3 4 5 6 7 8 9)
-OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(OBJ_DIR)/runner.o $(OBJ_DIR)/server.o $(OBJ_DIR)/telemetry.o
-OBJS += $(OBJ_DIR)/encoder_math.o $(OBJ_DIR)/embeddings.o
-PRIMITIVES_OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(OBJ_DIR)/telemetry.o $(OBJ_DIR)/primitive_suite.o
+RUNNER_FLAGS_STAMP := $(BUILD_DIR)/.runner-flags
+RUNNER_FLAGS_SIG := backend=$(PARADOX_BACKEND) arch=$(PARADOX_ARCH) verify=$(PARADOX_VERIFY_VARIANT) repro=$(PARADOX_REPRODUCIBLE) qualify=$(EFFECTIVE_QUALIFY)
+DEP_FLAGS = -MMD -MP -MF $(@:.o=.d) -MT $@
+
+COMMON_DEFS := -DPDX_SERVER -DPARADOX_ARCH_STR=\"$(PARADOX_ARCH)\" $(QUALIFY_DEFS)
+
+ENCODER_MATH_OBJ := $(HOST_OBJ_DIR)/encoder_math.o
+EMBEDDINGS_OBJ := $(HOST_OBJ_DIR)/embeddings.o
+SERVER_OBJ := $(HOST_OBJ_DIR)/server.o
+ifeq ($(HOST_OBJ_DIR),$(OBJ_DIR))
+  TELEMETRY_OBJ := $(OBJ_DIR)/telemetry.o
+else
+  TELEMETRY_OBJ := $(HOST_OBJ_DIR)/telemetry-$(PARADOX_BACKEND).o
+endif
+HOST_OBJS := $(SERVER_OBJ) $(EMBEDDINGS_OBJ) $(ENCODER_MATH_OBJ) $(TELEMETRY_OBJ)
+
+BATCH_OBJS := $(patsubst %,$(OBJ_DIR)/batch-%.o,$(EFFECTIVE_BATCH_LIST))
+OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(OBJ_DIR)/vision.o $(OBJ_DIR)/encoder.o $(OBJ_DIR)/gemma_mm.o $(OBJ_DIR)/runner.o $(SERVER_OBJ) $(TELEMETRY_OBJ)
+OBJS += $(ENCODER_MATH_OBJ) $(EMBEDDINGS_OBJ)
+PRIMITIVES_OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(TELEMETRY_OBJ) $(OBJ_DIR)/primitive_suite.o
 
 ifeq ($(PARADOX_BACKEND),cuda)
   BACKEND_DEFS := -DPARADOX_BACKEND_CUDA
@@ -92,87 +148,116 @@ else
   LINK_LIBS ?= $(PCRE2_LIB) -lz -ldl
 endif
 
-.PHONY: all primitives clean
+MKDIR_DIRS := $(sort $(BUILD_DIR) $(OBJ_DIR) $(LOG_DIR) $(HOST_OBJ_DIR))
+
+.PHONY: all primitives host-objs clean FORCE_RUNNER_FLAGS
 
 all: $(TARGET)
 
 primitives: $(PRIMITIVES_TARGET)
 
-$(OBJ_DIR) $(LOG_DIR):
+host-objs: $(HOST_OBJS)
+
+$(MKDIR_DIRS):
 	@mkdir -p $@
 
-$(OBJ_DIR)/encoder_math.o: csrc/runtime/encoder_math.S csrc/runtime/encoder_math.z | $(OBJ_DIR)
+$(RUNNER_FLAGS_STAMP): FORCE_RUNNER_FLAGS | $(BUILD_DIR)
+	@sig='$(RUNNER_FLAGS_SIG)'; \
+	if [ ! -f "$@" ] || [ "$$(cat "$@")" != "$$sig" ]; then \
+	  printf '%s\n' "$$sig" > "$@"; \
+	fi
+
+$(ENCODER_MATH_OBJ): csrc/runtime/encoder_math.S csrc/runtime/encoder_math.z | $(HOST_OBJ_DIR)
 	$(CXX_HOST) -c $< -o $@
 
-$(OBJ_DIR)/embeddings.o: csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h csrc/common/encoder_mm_layout.h | $(OBJ_DIR)
-	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
+$(EMBEDDINGS_OBJ): csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h csrc/common/encoder_mm_layout.h | $(HOST_OBJ_DIR)
+	$(CCACHE_PREFIX)$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
-$(OBJ_DIR)/runner.o $(OBJ_DIR)/server.o: csrc/common/gemma_depth.h
-$(OBJ_DIR)/runner.o: csrc/server/server.h csrc/runtime/gemma_attention_r2.cuh csrc/runtime/qwen9b_qualify.inc
-$(OBJ_DIR)/runner.o: csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc csrc/common/encoder_mm_layout.h
-$(OBJ_DIR)/runner.o: csrc/runtime/encoder_math.cuh csrc/runtime/encoder_poly.inc
-$(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h
+$(OBJ_DIR)/runner.o $(SERVER_OBJ): csrc/common/gemma_depth.h
+$(OBJ_DIR)/runner.o: csrc/server/server.h csrc/runtime/canonical_prefill.h csrc/runtime/gemma_attention_r2.cuh csrc/runtime/qwen9b_qualify.inc csrc/runtime/runner_common.h csrc/runtime/v2_device_primitives.cuh
+$(SERVER_OBJ): csrc/server/retrieval.h csrc/server/retrieval_turn.inc
+$(OBJ_DIR)/runner.o $(OBJ_DIR)/encoder.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h
 ifeq ($(PARADOX_BACKEND),hip)
-$(OBJ_DIR)/runner.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
+$(OBJ_DIR)/runner.o $(OBJ_DIR)/encoder.o $(OBJ_DIR)/vision.o $(OBJ_DIR)/gemma_mm.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
 endif
 
-$(OBJ_DIR)/server.o: csrc/server/server.cpp csrc/server/turn_queue.h csrc/server/responses.h csrc/server/response_events.h csrc/server/gemma_chat.h csrc/server/gemma_tool.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(OBJ_DIR)
-	$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
+$(SERVER_OBJ): csrc/server/server.cpp csrc/server/turn_queue.h csrc/server/responses.h csrc/server/response_events.h csrc/server/gemma_chat.h csrc/server/gemma_tool.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/server/server.h csrc/server/paradox_tap.h csrc/server/http_parse.h csrc/server/tool_parse.h csrc/server/tokenizer.h csrc/server/chat_template.h csrc/server/unicode.inc csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h | $(HOST_OBJ_DIR)
+	$(CCACHE_PREFIX)$(CXX_HOST) -O3 -std=c++20 -Icsrc/server -Icsrc/common -c $< -o $@
 
-$(OBJ_DIR)/telemetry.o: csrc/server/telemetry.cpp csrc/server/telemetry.h | $(OBJ_DIR)
-	$(CXX_HOST) -O3 -std=c++20 $(TELEM_INCS) -c $< -o $@
+$(TELEMETRY_OBJ): csrc/server/telemetry.cpp csrc/server/telemetry.h | $(HOST_OBJ_DIR)
+	$(CCACHE_PREFIX)$(CXX_HOST) -O3 -std=c++20 $(TELEM_INCS) -c $< -o $@
 
 ifeq ($(PARADOX_BACKEND),cuda)
 $(OBJ_DIR)/batch-%.o: csrc/cuda/batch_sm61.cu csrc/cuda/idp_trellis_sm61.cuh csrc/cuda/fwht_q8_sm61.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
 	$(if $(NVCC_REPRO_FLAGS),@mkdir -p $(dir $(CUDA_BATCH_OUTPUT)))
-	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -DBATCH=$* -c $< -o $(CUDA_BATCH_OUTPUT) 2>$(LOG_DIR)/batch-$*.ptxas || (cat $(LOG_DIR)/batch-$*.ptxas >&2; exit 1)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -DBATCH=$* -c $< -o $(CUDA_BATCH_OUTPUT) 2>$(LOG_DIR)/batch-$*.ptxas || (cat $(LOG_DIR)/batch-$*.ptxas >&2; exit 1)
 	$(if $(NVCC_REPRO_FLAGS),@mv $(CUDA_BATCH_OUTPUT) $@)
 
 $(OBJ_DIR)/prefill.o: csrc/cuda/prefill_sm61.cu csrc/cuda/idp_trellis_prefill_sm61.cuh csrc/cuda/idp_trellis_sm61.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/prefill.ptxas || (cat $(LOG_DIR)/prefill.ptxas >&2; exit 1)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/prefill.ptxas || (cat $(LOG_DIR)/prefill.ptxas >&2; exit 1)
 
 $(OBJ_DIR)/launch.o: csrc/cuda/launch_sm61.cu csrc/cuda/idp_trellis_sm61.cuh csrc/cuda/fwht_q8_sm61.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(NVCC) $(NVCC_FLAGS) -c $< -o $@ 2>$(LOG_DIR)/launch.ptxas || (cat $(LOG_DIR)/launch.ptxas >&2; exit 1)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) -c $< -o $@ 2>$(LOG_DIR)/launch.ptxas || (cat $(LOG_DIR)/launch.ptxas >&2; exit 1)
 
 $(OBJ_DIR)/sampling.o: csrc/server/sampling.cu csrc/server/sampling.h csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(NVCC) $(NVCC_FLAGS) -c $< -o $@ 2>$(LOG_DIR)/sampling.ptxas || (cat $(LOG_DIR)/sampling.ptxas >&2; exit 1)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) -c $< -o $@ 2>$(LOG_DIR)/sampling.ptxas || (cat $(LOG_DIR)/sampling.ptxas >&2; exit 1)
 
-$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/runtime/ops.cuh csrc/runtime/vision.cuh csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.cuh csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/gemma_qualify.inc csrc/runtime/muse_audit.inc csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
-	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/runner.ptxas || (cat $(LOG_DIR)/runner.ptxas >&2; exit 1)
+$(OBJ_DIR)/vision.o: csrc/runtime/vision.cu csrc/runtime/vision.h csrc/runtime/vision.cuh csrc/runtime/vision_trace.inc csrc/runtime/v2_device_primitives.cuh csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdxv_image.h csrc/common/image_io.h | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -c $< -o $@ 2>$(LOG_DIR)/vision.ptxas || (cat $(LOG_DIR)/vision.ptxas >&2; exit 1)
+
+$(OBJ_DIR)/encoder.o: csrc/runtime/encoder.cu csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc csrc/runtime/encoder_math.cuh csrc/runtime/encoder_poly.inc csrc/common/encoder_mm_layout.h csrc/runtime/vision.h csrc/runtime/runner_common.h csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/profile.h csrc/common/image_io.h csrc/server/server.h csrc/server/telemetry.h | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -c $< -o $@ 2>$(LOG_DIR)/encoder.ptxas || (cat $(LOG_DIR)/encoder.ptxas >&2; exit 1)
+
+$(OBJ_DIR)/gemma_mm.o: csrc/runtime/gemma_mm.cu csrc/runtime/gemma_mm.h csrc/runtime/gemma_mm.cuh csrc/runtime/v2_device_primitives.cuh csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/common/image_io.h | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -c $< -o $@ 2>$(LOG_DIR)/gemma_mm.ptxas || (cat $(LOG_DIR)/gemma_mm.ptxas >&2; exit 1)
+
+$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu $(RUNNER_FLAGS_STAMP) csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/runtime/ops.cuh csrc/runtime/vision.h csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.h csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/gemma_qualify.inc csrc/runtime/muse_audit.inc csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/runner.ptxas || (cat $(LOG_DIR)/runner.ptxas >&2; exit 1)
 
 $(TARGET): $(OBJS)
 	$(NVCC) -ccbin=$(CXX_HOST) -arch=$(PARADOX_ARCH) $(OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 
 $(OBJ_DIR)/primitive_suite.o: tests/primitives/primitive_suite.cu csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/profile.h csrc/runtime/ops.cuh csrc/server/sampling.h csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
-	$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/primitive_suite.ptxas || (cat $(LOG_DIR)/primitive_suite.ptxas >&2; exit 1)
+	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/primitive_suite.ptxas || (cat $(LOG_DIR)/primitive_suite.ptxas >&2; exit 1)
 
 $(PRIMITIVES_TARGET): $(PRIMITIVES_OBJS)
 	$(NVCC) -ccbin=$(CXX_HOST) -arch=$(PARADOX_ARCH) $(PRIMITIVES_OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 else
 $(OBJ_DIR)/batch-%.o: csrc/hip/batch_gfx1030.hip csrc/hip/idp_trellis_verify_gfx1030.hiph csrc/hip/idp_trellis_gfx1030.hiph csrc/hip/fwht_q8_gfx1030.hiph csrc/hip/wave32_gfx1030.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -DBATCH=$* -c $< -o $@ >$(LOG_DIR)/batch-$*.log 2>&1 || (cat $(LOG_DIR)/batch-$*.log >&2; exit 1)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -DBATCH=$* -c $< -o $@ >$(LOG_DIR)/batch-$*.log 2>&1 || (cat $(LOG_DIR)/batch-$*.log >&2; exit 1)
 
 $(OBJ_DIR)/prefill.o: csrc/hip/prefill_gfx1030.hip csrc/hip/idp_trellis_prefill_gfx1030.hiph csrc/hip/idp_trellis_gfx1030.hiph csrc/hip/wave32_gfx1030.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ >$(LOG_DIR)/prefill.log 2>&1 || (cat $(LOG_DIR)/prefill.log >&2; exit 1)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ >$(LOG_DIR)/prefill.log 2>&1 || (cat $(LOG_DIR)/prefill.log >&2; exit 1)
 
 $(OBJ_DIR)/launch.o: csrc/hip/launch_gfx1030.hip csrc/hip/idp_trellis_gfx1030.hiph csrc/hip/fwht_q8_gfx1030.hiph csrc/hip/wave32_gfx1030.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(HIPCC) $(HIPCC_FLAGS) -c $< -o $@ >$(LOG_DIR)/launch.log 2>&1 || (cat $(LOG_DIR)/launch.log >&2; exit 1)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) -c $< -o $@ >$(LOG_DIR)/launch.log 2>&1 || (cat $(LOG_DIR)/launch.log >&2; exit 1)
 
 $(OBJ_DIR)/sampling.o: csrc/server/sampling.cu csrc/server/sampling.h csrc/common/pdx_math.h csrc/common/pdx_descriptors.h | $(OBJ_DIR) $(LOG_DIR)
-	$(HIPCC) $(HIPCC_FLAGS) -x hip -c $< -o $@ >$(LOG_DIR)/sampling.log 2>&1 || (cat $(LOG_DIR)/sampling.log >&2; exit 1)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) -x hip -c $< -o $@ >$(LOG_DIR)/sampling.log 2>&1 || (cat $(LOG_DIR)/sampling.log >&2; exit 1)
 
-$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/gdn_replay_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/runtime/vision.cuh csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.cuh csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/gemma_qualify.inc csrc/runtime/muse_audit.inc csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc | $(OBJ_DIR) $(LOG_DIR)
-	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/runner.log 2>&1 || (cat $(LOG_DIR)/runner.log >&2; exit 1)
+$(OBJ_DIR)/vision.o: csrc/runtime/vision.cu csrc/runtime/vision.h csrc/runtime/vision.cuh csrc/runtime/vision_trace.inc csrc/runtime/v2_device_primitives.cuh csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdxv_image.h csrc/common/image_io.h | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -x hip -c $< -o $@ >$(LOG_DIR)/vision.log 2>&1 || (cat $(LOG_DIR)/vision.log >&2; exit 1)
+
+$(OBJ_DIR)/encoder.o: csrc/runtime/encoder.cu csrc/runtime/encoder.cuh csrc/runtime/encoder_kernels.cuh csrc/runtime/encoder_rope.inc csrc/runtime/encoder_math.cuh csrc/runtime/encoder_poly.inc csrc/common/encoder_mm_layout.h csrc/runtime/vision.h csrc/runtime/runner_common.h csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/profile.h csrc/common/image_io.h csrc/server/server.h csrc/server/telemetry.h | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -x hip -c $< -o $@ >$(LOG_DIR)/encoder.log 2>&1 || (cat $(LOG_DIR)/encoder.log >&2; exit 1)
+
+$(OBJ_DIR)/gemma_mm.o: csrc/runtime/gemma_mm.cu csrc/runtime/gemma_mm.h csrc/runtime/gemma_mm.cuh csrc/runtime/v2_device_primitives.cuh csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/common/image_io.h | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -x hip -c $< -o $@ >$(LOG_DIR)/gemma_mm.log 2>&1 || (cat $(LOG_DIR)/gemma_mm.log >&2; exit 1)
+
+$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu $(RUNNER_FLAGS_STAMP) csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/gdn_replay_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/runtime/vision.h csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.h csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/gemma_qualify.inc csrc/runtime/muse_audit.inc csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc | $(OBJ_DIR) $(LOG_DIR)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/runner.log 2>&1 || (cat $(LOG_DIR)/runner.log >&2; exit 1)
 
 $(TARGET): $(OBJS)
 	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(HIP_RELEASE_LINK_FLAGS) $(OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 
 $(OBJ_DIR)/primitive_suite.o: tests/primitives/primitive_suite.cu csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/profile.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/server/sampling.h | $(OBJ_DIR) $(LOG_DIR)
-	$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/primitive_suite.log 2>&1 || (cat $(LOG_DIR)/primitive_suite.log >&2; exit 1)
+	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/primitive_suite.log 2>&1 || (cat $(LOG_DIR)/primitive_suite.log >&2; exit 1)
 
 $(PRIMITIVES_TARGET): $(PRIMITIVES_OBJS)
 	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(HIP_RELEASE_LINK_FLAGS) $(PRIMITIVES_OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 endif
+
+-include $(OBJ_DIR)/vision.d $(OBJ_DIR)/encoder.d $(OBJ_DIR)/gemma_mm.d $(OBJ_DIR)/runner.d
 
 clean:
 	rm -rf $(BUILD_DIR)

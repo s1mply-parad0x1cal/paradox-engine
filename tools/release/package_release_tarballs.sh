@@ -48,13 +48,21 @@ engine="paradox-engine-$version-$vendor"
 probe="paradox-probe-v$probe_version-$vendor"
 stage=/work/stage
 dist=/work/dist
-mkdir -p "$stage" "$dist"
+repro=${PARADOX_REPRODUCIBLE:-1}
+host_obj_dir="${HOST_OBJ_DIR:-/work/build/host-objs-$backend}"
+mkdir -p "$stage" "$dist" "$host_obj_dir"
+
+# Compile arch-independent host C++ objects once per backend and reuse across all 5 arches.
+make -j"$RELEASE_JOBS" PARADOX_BACKEND="$backend" PARADOX_ARCH="${architectures[0]}" \
+    PARADOX_REPRODUCIBLE="$repro" BUILD_DIR="/work/build/$backend-${architectures[0]}" \
+    HOST_OBJ_DIR="$host_obj_dir" CXX_HOST="/work/$backend-werror-g++" "${compiler[@]}" host-objs
 
 for arch in "${architectures[@]}"; do
     target="$backend-$arch"
     build="/work/build/$target"
     make -j"$RELEASE_JOBS" PARADOX_BACKEND="$backend" PARADOX_ARCH="$arch" \
-        PARADOX_REPRODUCIBLE=1 BUILD_DIR="$build" CXX_HOST="/work/$backend-werror-g++" "${compiler[@]}" all primitives
+        PARADOX_REPRODUCIBLE="$repro" BUILD_DIR="$build" \
+        HOST_OBJ_DIR="$host_obj_dir" CXX_HOST="/work/$backend-werror-g++" "${compiler[@]}" all primitives
     install -Dm755 "$build/paradox-run" "$stage/$engine/bin/$target/paradox-run"
     install -Dm755 "$build/paradox-run" "$stage/$probe/bin/$target/paradox-run"
     install -Dm755 "$build/paradox-primitives" "$stage/$probe/bin/$target/paradox-primitives"
@@ -69,6 +77,7 @@ for tree in "$engine" "$probe"; do
 done
 install -Dm755 /work/ui-build/ui/release/paradox-ui "$stage/$engine/bin/paradox-ui"
 install -Dm644 tools/llama_swap_pdx.py "$stage/$engine/tools/llama_swap_pdx.py"
+install -Dm755 tools/paradox-retrieve "$stage/$engine/tools/paradox-retrieve"
 install -Dm755 tools/cold_mirror.py "$stage/$engine/tools/cold_mirror.py"
 install -Dm644 manifests/upstream_preservation.json "$stage/$engine/manifests/upstream_preservation.json"
 install -Dm644 manifests/embeddinggemma-2-probe.json "$stage/$probe/manifests/embeddinggemma-2-probe.json"
@@ -90,9 +99,13 @@ done
 
 pack() {
     local tree=$1 name=$2
+    local compressor=(gzip -n -9)
+    if [[ $repro != 1 ]] && command -v pigz >/dev/null 2>&1; then
+        compressor=(pigz -n -9)
+    fi
     tar --sort=name --format=gnu --mtime="@$SOURCE_DATE_EPOCH" \
         --owner=0 --group=0 --numeric-owner -C "$stage" -cf - "$tree" |
-        gzip -n -9 > "$dist/$name"
+        "${compressor[@]}" > "$dist/$name"
     (cd "$dist" && sha256sum -- "$name" > "$name.SHA256SUMS")
 }
 

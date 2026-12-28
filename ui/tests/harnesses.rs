@@ -10,11 +10,11 @@ fn launchers_follow_the_selected_route_and_reject_shell_syntax() {
     state.harness_picker = true;
     let mut pm = Pixmap::new(640, 420).unwrap();
     let hits = renderer.render_workbench(&mut pm, &state, 1);
-    let commands = ["pi", "codex", "opencode", "freehand", "hermes", "cline", "aider", "goose"];
+    let commands = ["pdxh", "pi", "codex", "opencode", "freehand", "hermes", "cline", "aider", "goose"];
     assert_eq!(commands.len(), Client::HARNESSES.len());
     for (i, cmd) in commands.iter().enumerate() {
-        let x = 60. + (i / 4) as f64 * 126.;
-        let y = 240. + (i % 4) as f64 * 32.;
+        let x = 60. + (i / 5) as f64 * 180.;
+        let y = 208. + (i % 5) as f64 * 32.;
         assert_eq!(hits.at(x, y), Some(Action::PickHarness(i)));
         state.harness_index = i;
         for model in 0..2 {
@@ -64,4 +64,15 @@ fn observer_cache_belongs_to_its_turn_and_matches_the_snapshot() {
     assert_eq!(old.source.wire_surface, WireSurface::ChatCompletions);
     let batch: TurnReceipt = serde_json::from_str(r#"{"turn_id":3,"client_tag":"openai-sdk","wire_surface":"embeddings"}"#).unwrap();
     assert_eq!(batch.source.label(), "OpenAI SDK · Embeddings");
+    let pdxh: TurnReceipt = serde_json::from_str(r#"{"turn_id":4,"client_tag":"pdxh","wire_surface":"chat_completions"}"#).unwrap();
+    assert_eq!(pdxh.source.client_tag, Client::Pdxh);
+    assert_eq!(pdxh.source.label(), "PDXH · Chat");
+    let mut live_app = AppState::new(true, true);
+    live_app.instances.push(InstanceState::from_beacon(BeaconInfo::default()));
+    assert!(live_app.instances[0].apply_event_json(
+        r#"{"type":"turn_start","turn_id":5,"client_tag":"pdxh","wire_surface":"chat_completions","prompt_tokens":64}"#
+    ));
+    let pdxh_active = live_app.instances[0].active_turn.as_ref().unwrap();
+    assert_eq!(pdxh_active.source.client_tag, Client::Pdxh);
+    assert_eq!(pdxh_active.source.label(), "PDXH · Chat");
 }

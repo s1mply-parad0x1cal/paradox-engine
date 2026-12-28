@@ -11,6 +11,21 @@ curl -fsS "$PDX_BASE/models"
 
 The key is a dummy value for clients that require a credential. Keep the worker on loopback. In Workbench, select a model and client to copy its command. To supply model IDs independently of Pi, set `PARADOX_UI_MODELS` to a comma-separated list of decoder route IDs ending in `-pdx` before starting `paradox-ui --both`.
 
+## Paradox Harness (`pdxh`)
+
+`paradox-harness` (`pdxh`) is the first-party loopback coding client targeting `paradox-engine` over `/v1/chat/completions` on `http://127.0.0.1:18080/v1`.
+
+- **Attribution** — Send `X-Paradox-Client: pdxh` (or `User-Agent: pdxh/<version>`) on `/v1/models` and `/v1/chat/completions` requests so turns attribute as `"pdxh"` in `/v1/paradox/state`, `/v1/paradox/events`, and Workbench instead of generic `"http"`.
+- **Context sizing and usage** — Read `context_length` / `max_model_len` from `GET /v1/models` (or match the worker's `--ctx-size` when routing through a proxy that omits limits). Send `"stream_options":{"include_usage":true}` and `enable_thinking` to receive `cached_tokens` and `reasoning_tokens` in stream usage telemetry.
+- **Queue and cold loads** — The worker serves one active turn per slot. Back off and retry with jitter on HTTP `429` (`queue_full`) and HTTP `503` (`{"status":"loading"}` during cold model load) instead of failing the turn immediately.
+
+```sh
+PDXH_ENGINE_PORT=18080 pdxh chat "$PDX_MODEL"
+PDXH_ENGINE_PORT=18080 pdxh headless --json --max-turns 4 "$PDX_MODEL" 'Read README.md and cite its first heading.'
+```
+
+Workbench copies the command for the selected route. Run it from the intended project. Older clients that identify only as `blood` appear as generic HTTP unless a trusted local adapter supplies the client tag.
+
 ## Qwen3.5-9B context
 
 Choose the worker limit first. Set the same value in your client. A router command that already contains `--ctx-size 32768` keeps that limit after an upgrade.
@@ -150,6 +165,26 @@ aider --model "openai/$PDX_MODEL" --openai-api-base "$PDX_BASE" --openai-api-key
 OPENAI_API_KEY="$PARADOX_API_KEY" OPENAI_HOST=http://127.0.0.1:18080 \
   GOOSE_PROVIDER=openai GOOSE_MODEL="$PDX_MODEL" goose session
 ```
+
+## Source-verified retrieval
+
+Use this opt-in extension when the caller holds the original records and knows their IDs. Omit `retrieval` for ordinary generation. Put the source alone in one user message or a Responses string `input`. Each nonblank line is a JSON object with a string `id`, a `KEY id = value` pair, or a `src/id.py | def name(...):` or `src/id.cpp | name(...);` signature.
+
+```sh
+printf '%s\n' '{"result":{"station":"BAY"},"id":"R1"}' 'KEY R2 = blue' |
+  tools/paradox-retrieve --model Qwen3.5-9B-pdx --id R1 --id R2 -
+```
+
+Add `--responses` to use Responses or `--mode copy` to check model copies. Exit 2 signals partial coverage. In the SDK, pass the following object as `extra_body` with a non-thinking request at temperature zero.
+
+```json
+{"retrieval":{"mode":"lookup","ids":["R1","R2"],"field":"auto"}}
+```
+
+- **Lookup** indexes the supplied records directly. The automatic selector reads `result.station` from JSON, the value after `=`, or the signature after `|`. Use `--field` or `field` for a dotted scalar JSON path, `key` or `signature`. Duplicate IDs are ambiguous. Duplicate JSON keys or malformed records invalidate the request.
+- **Copy** requires Qwen3.5-9B. It runs greedy single-ID queries with an immutable prefix checkpoint and stops at the first complete line or EOS. Each copy gets up to 128 generated tokens within the shared output budget. A wrong line, incomplete generation or unmatched byte causes abstention. Long lists can be expensive. Token usage sums the branches, including cached tokens.
+- **Limits** include 32 distinct IDs of at most 64 ASCII letters, digits, dots, dashes or underscores each, 8,192 bytes per line and 2,048 bytes per value. Supply one self-contained input without tools, history references or custom stops.
+- **Results** include a `retrieval` object with `source_sha256`, `verified`, `rejected_unverified`, `cached_tokens` and ordered `items`. Only entries with `status="verified"` and `source_verified=true` carry values. `[start,end)` selects the line without its terminator in the decoded source's UTF-8 bytes. Other statuses are `unverified`, `not_found`, `field_not_found` and `ambiguous`. Read the terminal event for streaming metadata. Verification establishes correspondence to the user's source. It cannot validate the truth of that source.
 
 ## Routing, history and evidence
 

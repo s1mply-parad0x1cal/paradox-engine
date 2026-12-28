@@ -139,6 +139,10 @@ class ResponseEvents {
             dst += R"(},"total_tokens":)";
             dst += std::to_string(input + generated);
             dst += '}';
+            if (!retrieval_metadata.empty() && status != "failed") {
+                dst += R"(,"retrieval":)";
+                dst += retrieval_metadata;
+            }
         }
         dst += '}';
     }
@@ -151,6 +155,7 @@ class ResponseEvents {
 
   public:
     int input = 0, cached = 0, generated = 0, thought = 0;
+    View retrieval_metadata;
     bool enabled = false, store = false;
     explicit ResponseEvents(Write w) : send(w) {
         for (auto *s : {&options, &output, &part, &item, &text, &frame})
@@ -159,6 +164,7 @@ class ResponseEvents {
     View id() const { return rid; }
     void reset(int client, const Json &j, View model_id) {
         fd = client;
+        retrieval_metadata = {};
         stream = j.boolean(j.field(0, "stream"), false);
         store = j.boolean(j.field(0, "store"), true);
         channel = Channel::None;

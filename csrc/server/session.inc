@@ -47,6 +47,7 @@ class ServingEngine final : public server::Engine {
     std::vector<Runtime::VisualSpan> spans_buf;
     Prefix checkpoint;
     bool valid = false;
+    bool copy_scope = false;
     server::Options serve_opts;
     int draft_count = 0;
     int cached_prefix_len = 0;
@@ -333,10 +334,22 @@ class ServingEngine final : public server::Engine {
     int begin(std::span<const int> prompt, int boundary, sampling::Params p, int k) override {
         return begin_multimodal(prompt, boundary, {}, p, k).cached_tokens;
     }
+    int begin_copy(std::span<const int> prompt, int boundary, int shared, bool first) override {
+        require(r.is_qwen9b, "copy retrieval requires Qwen3.5-9B");
+        require(shared > 0 && shared <= boundary, "invalid copy prefix");
+        if (first)
+            valid = false;
+        return begin_impl(prompt, boundary, {}, {}, 0, shared).cached_tokens;
+    }
 
     server::MultimodalBeginStats begin_multimodal(std::span<const int> prompt, int boundary,
                                                   std::span<const server::MultimodalImageInput> images,
                                                   sampling::Params p, int k) override {
+        return begin_impl(prompt, boundary, images, p, k, 0);
+    }
+    server::MultimodalBeginStats begin_impl(std::span<const int> prompt, int boundary,
+                                             std::span<const server::MultimodalImageInput> images,
+                                             sampling::Params p, int k, int shared) {
         server::MultimodalBeginStats stats{};
         int root = int(prompt.size()) - 1;
         require(root >= 0 && boundary >= 0 && boundary <= root, "invalid prefix checkpoint");
@@ -380,8 +393,16 @@ class ServingEngine final : public server::Engine {
             cached_prefix_len = 0;
         };
 
+        int limit = serve_opts.prefill_chunk ? serve_opts.prefill_chunk
+                                            : (serve_opts.coexist ? Runtime::default_coexist_chunk : 512);
+        if (!shared && !r.use_replay && !serve_opts.prefill_chunk && !serve_opts.coexist)
+            limit = 64;
+        const bool canonical = r.is_qwen9b && images.empty();
+        CanonicalPrefill input(limit);
+        int anchor = shared ? shared : (canonical ? input.checkpoint(boundary, serve_opts.coexist) : boundary);
         int cached = 0;
-        if (valid && checkpoint.can_restore(cur_ring_pos) && int(saved.size()) <= boundary &&
+        if (valid && copy_scope == bool(shared) && checkpoint.can_restore(cur_ring_pos) &&
+            int(saved.size()) <= anchor &&
             std::equal(saved.begin(), saved.end(), prompt.begin()) &&
             visuals_prefix_match(int(saved.size()))) {
             checkpoint.copy(false);
@@ -393,6 +414,7 @@ class ServingEngine final : public server::Engine {
         // Invalidate session checkpoint BEFORE any trunk or DFlash ring mutation.
         // It is only re-marked valid after BOTH trunk and DFlash commits complete cleanly.
         mark_dirty();
+        copy_scope = bool(shared);
         // Count from immutable token IDs so changing penalty settings across turns
         // never reuses a frequency table from a different decode.
         const int eff_vocab = (r.S.vocab_size > 0) ? r.S.vocab_size : vocab;
@@ -480,29 +502,35 @@ class ServingEngine final : public server::Engine {
             valid = true;
             stats.trunk_wall_ms = pdx::vision::VisionTrace::since(trunk_start);
         } else if (images.empty()) {
-            int limit = serve_opts.prefill_chunk ? serve_opts.prefill_chunk
-                                                 : (serve_opts.coexist ? Runtime::default_coexist_chunk : 512);
+            auto submit = [&](int m) {
+                require(!server::interrupted(), "request interrupted");
+                r.pref(prompt.data() + pos, m, pos, true);
+                pos += m;
+                cur_ring_pos = pos;
+                if (prefill_cb)
+                    prefill_cb(prefill_cb_ctx, pos, m, root);
+                r.sync_slice(true, r.coexist.enabled);
+            };
             auto extend = [&](int end) {
-                while (pos < end) {
-                    require(!server::interrupted(), "request interrupted");
-                    int m = chunk(end - pos, limit);
-                    if (!r.use_replay && !serve_opts.prefill_chunk && !serve_opts.coexist)
-                        m = std::min(64, m);
-                    r.pref(prompt.data() + pos, m, pos, true);
-                    pos += m;
-                    cur_ring_pos = pos;
-                    if (prefill_cb)
-                        prefill_cb(prefill_cb_ctx, pos, m, root);
-                    r.sync_slice(true, r.coexist.enabled);
+                if (canonical) {
+                    input.append(end - pos, submit);
+                    input.flush(submit);
+                } else {
+                    while (pos < end)
+                        submit(chunk(end - pos, limit));
                 }
             };
-            extend(boundary);
+            extend(anchor);
             checkpoint.position = pos;
-            checkpoint.copy(true);
+            if (!shared || cached != anchor)
+                checkpoint.copy(true);
+            if (shared)
+                r.fp32_state_pos = -1;
             saved.assign(prompt.begin(), prompt.begin() + pos);
             saved_visuals.clear();
             cached_prefix_len = int(saved.size());
             valid = true;
+            extend(boundary);
             extend(root);
         } else {
             std::span<const Runtime::VisualSpan> active_spans(spans_buf.data(), images.size());
@@ -690,55 +718,8 @@ int serve_main(int argc, char **argv) {
         if (!opts.context_explicit)
             opts.context = 262144;
     }
-    if (family == "NONE") {
-        require(!opts.pdxe && opts.default_spec_k <= 0 && !opts.render_chat_override,
-                "decoder options on an encoder");
-        MappedPdxImage image(opts.image, encoder::model_sha);
-        DeviceInventory inv;
-        int req_dev = opts.device_selector ? backend::resolve_device_selector(opts.device_selector) : opts.device;
-        validate_preflight(opts.profile, nullptr, inv, false, req_dev);
-        encoder::Engine engine(image);
-        vision::VisionEngine ve{};
-        if (opts.vision != nullptr)
-            ve.init(opts.vision, opts.vision_device ? opts.vision_device : "same", encoder::model_sha,
-                    opts.allow_pdxv_dev_mismatch, engine.encoder_stream(), opts.self_exe ? opts.self_exe : "",
-                    inv.pci_bdf);
-        size_t need_vram = encoder::arena_bytes + (ve.has_local_arena() ? ve.arena_bytes() : 0) + (opts.vram_reserve_mib << 20);
-        require(inv.free_vram_bytes >= need_vram, "insufficient encoder VRAM");
-        server::EngineInfo info;
-        info.encoder = true;
-        info.backend = inv.backend;
-        info.arch = inv.compiled_arch;
-        info.device_bdf = inv.pci_bdf;
-        info.device_ordinal = inv.device_index;
-        info.model_id = image.meta.model_id;
-        info.engram_mode = "NONE";
-        info.arena_bytes = encoder::arena_bytes;
-        info.weight_bytes = encoder::image_bytes;
-        info.scratch_bytes = encoder::arena_bytes - encoder::image_bytes;
-        info.vram_total_bytes = inv.total_vram_bytes;
-        info.vision_enabled = ve.is_active();
-        if (ve.is_active()) {
-            info.vision_local_arena = ve.has_local_arena();
-            info.vision_offload = ve.is_cross_device();
-            info.vision_operator = ve.vision_operator();
-            info.vision_device_bdf = ve.is_cross_device() ? ve.device_bdf() : inv.pci_bdf;
-            info.vision_arena_bytes = ve.arena_bytes();
-            info.vision_worker_pid = ve.is_cross_device() ? int(ve.worker_pid()) : 0;
-            info.vision_role = ve.is_cross_device() ? "offload_worker" : "co_resident";
-        }
-        info.spec_mode = "NONE";
-        info.chat_family = "NONE";
-        info.max_ctx = std::min(opts.context, encoder::max_tokens);
-        info.default_spec_k = 0;
-        struct Worker { encoder::Engine &engine; vision::VisionEngine *ve; const server::Options &opts; } worker{engine, ve.is_active() ? &ve : nullptr, opts};
-        server::serve_embeddings(server::listen_local(opts.port), opts, info, &worker,
-            [](void *ctx, const server::EmbeddingRequest &r) {
-                auto &w = *static_cast<Worker *>(ctx);
-                return w.engine.serve_batch(r, w.opts, w.ve);
-            });
-        return 0;
-    }
+    if (family == "NONE")
+        return encoder::serve(opts);
     int fd = server::listen_local(opts.port);
     server::serve(fd, opts, [](server::Options &o) -> server::Engine * { return new ServingEngine(o); });
     return 0;

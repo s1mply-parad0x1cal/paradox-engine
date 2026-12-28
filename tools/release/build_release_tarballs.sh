@@ -33,9 +33,17 @@ if [[ "${VERIFY_PANELS_ONLY:-0}" == "1" ]]; then
 fi
 
 epoch=${SOURCE_DATE_EPOCH:-$(git -C "$repo" log -1 --format=%ct)}
-jobs=${RELEASE_JOBS:-4}
+default_jobs=$(nproc 2>/dev/null || echo 4)
+if (( default_jobs > 16 )); then default_jobs=16; fi
+jobs=${RELEASE_JOBS:-$default_jobs}
+parallel_backends=${PARALLEL_BACKENDS:-0}
+repro=${PARADOX_REPRODUCIBLE:-1}
 if [[ ! $epoch =~ ^[0-9]+$ || ! $jobs =~ ^[1-9][0-9]*$ ]]; then
     echo "SOURCE_DATE_EPOCH must be nonnegative and RELEASE_JOBS must be positive" >&2
+    exit 2
+fi
+if [[ $parallel_backends != 0 && $parallel_backends != 1 ]]; then
+    echo "PARALLEL_BACKENDS must be 0 or 1" >&2
     exit 2
 fi
 
@@ -56,6 +64,18 @@ fi
 rust_sysroot=$(rustc --print sysroot)
 cargo vendor --manifest-path "$repo/ui/Cargo.toml" --locked --versioned-dirs "$work/vendor" >/dev/null
 
+# Build pinned images and paradox-ui first so both engine tarballs can reuse the UI binary.
+"${docker_build[@]}" --platform linux/amd64 --tag paradox-release-jammy:ui \
+    --file "$repo/tools/release/Dockerfile.ui" "$repo/tools/release"
+mkdir -p "$work/ui-build"
+docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
+    --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$jobs" --env NVIDIA_VISIBLE_DEVICES=void \
+    --mount "type=bind,src=$repo,dst=/src,readonly" \
+    --mount "type=bind,src=$rust_sysroot,dst=/opt/rust,readonly" \
+    --mount "type=bind,src=$work/vendor,dst=/vendor,readonly" \
+    --mount "type=bind,src=$work/ui-build,dst=/work" \
+    --workdir /src --entrypoint /bin/bash paradox-release-jammy:ui tools/release/build_ui.sh
+
 for backend in cuda hip; do
     base=$ubuntu_image
     if [[ $backend == cuda ]]; then base=$cuda_image; fi
@@ -64,22 +84,14 @@ for backend in cuda hip; do
         --build-arg "CUDA_IMAGE=$cuda_image" --build-arg "BASE_IMAGE=$base" \
         --build-arg "RELEASE_BACKEND=$backend" \
         --file "$repo/tools/release/Dockerfile.ubuntu2204" "$repo/tools/release"
+done
 
-    if [[ $backend == cuda ]]; then
-        "${docker_build[@]}" --platform linux/amd64 --tag paradox-release-jammy:ui \
-            --file "$repo/tools/release/Dockerfile.ui" "$repo/tools/release"
-        mkdir -p "$work/ui-build"
-        docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
-            --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$jobs" --env NVIDIA_VISIBLE_DEVICES=void \
-            --mount "type=bind,src=$repo,dst=/src,readonly" \
-            --mount "type=bind,src=$rust_sysroot,dst=/opt/rust,readonly" \
-            --mount "type=bind,src=$work/vendor,dst=/vendor,readonly" \
-            --mount "type=bind,src=$work/ui-build,dst=/work" \
-            --workdir /src --entrypoint /bin/bash paradox-release-jammy:ui tools/release/build_ui.sh
-    fi
-
+run_backend_container() {
+    local backend=$1 bjobs=$2
+    local image="paradox-release-jammy:$backend"
     docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
-        --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$jobs" --env NVIDIA_VISIBLE_DEVICES=void \
+        --env "SOURCE_DATE_EPOCH=$epoch" --env "RELEASE_JOBS=$bjobs" \
+        --env "PARADOX_REPRODUCIBLE=$repro" --env NVIDIA_VISIBLE_DEVICES=void \
         --mount "type=bind,src=$repo,dst=/src,readonly" \
         --mount "type=bind,src=$work,dst=/work" \
         --mount "type=bind,src=$panel_9b,dst=/inputs/panel_9b.bin,readonly" \
@@ -87,7 +99,23 @@ for backend in cuda hip; do
         --mount "type=bind,src=$panel_qwen4,dst=/inputs/panel_qwen4.bin,readonly" \
         --mount "type=bind,src=$panel_muse,dst=/inputs/panel_muse.bin,readonly" \
         --workdir /src --entrypoint /bin/bash "$image" tools/release/package_release_tarballs.sh "$backend" "$version"
-done
+}
+
+if [[ $parallel_backends == 1 ]]; then
+    per_backend_jobs=$(( (jobs + 1) / 2 ))
+    run_backend_container cuda "$per_backend_jobs" &
+    cuda_pid=$!
+    run_backend_container hip "$per_backend_jobs" &
+    hip_pid=$!
+    rc=0
+    wait "$cuda_pid" || rc=$?
+    wait "$hip_pid" || rc=$?
+    if (( rc != 0 )); then exit "$rc"; fi
+else
+    for backend in cuda hip; do
+        run_backend_container "$backend" "$jobs"
+    done
+fi
 
 (
     cd "$work/dist"

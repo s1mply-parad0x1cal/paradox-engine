@@ -14,11 +14,13 @@
 #include "../../common/profile.h"
 #include "../../common/roctx_lazy.h"
 #include "../../common/vram_guard.h"
+#ifndef PDX_BACKEND_NO_OPS
 #include "../../hip/idp_trellis_gfx1030.hiph"
 #include "../../hip/gdn_gfx1030.hiph"
 #include "../../hip/fattn_gqa_gfx1030.hiph"
 #include "../../hip/mtp_verify_gfx1030.hiph"
 #include "../../hip/gdn_replay_gfx1030.hiph"
+#endif
 
 namespace pdx::backend {
 
@@ -100,9 +102,11 @@ inline void profiler_stop() {
         roctx::profiler_pause(0);
 }
 
+#ifndef PDX_BACKEND_NO_OPS
 inline size_t prefill_workspace_bytes(int maxpos, int m, pdx::AttnShape s) {
     return pdx::runtime::prefill_workspace(maxpos, m, s);
 }
+#endif
 
 inline int resolve_device_selector(std::string_view sel) {
     if (sel.empty() || sel == "auto" || sel == "same")
@@ -237,6 +241,7 @@ class StaticArena {
     }
 };
 
+#ifndef PDX_BACKEND_NO_OPS
 namespace kernels {
 
 __global__ void initialize_dispatch_queue_k() {}
@@ -440,5 +445,6 @@ inline OpDispatchTable resolve_dispatch(const pdx::ArchProfile &profile) {
 inline void initialize_dispatch_queue_if_needed(Stream s) {
     kernels::initialize_dispatch_queue_k<<<1, 32, 0, s>>>();
 }
+#endif // PDX_BACKEND_NO_OPS
 
 } // namespace pdx::backend

@@ -348,12 +348,14 @@ impl Renderer {
         self.label(pm, area(332, y, room, 60), &preview, if compact { 11. } else { 13. }, Mono, BODY, 1);
         self.button(pm, hits, area(a.w - 98, y + 14, 80, 32), state.copy_status, Action::Copy, true);
         if state.harness_picker {
-            let py = y - 4 * 32 - 6;
-            self.rounded(pm, area(16, py - 4, 260, 136), 7, RAISED);
+            let rows = Client::HARNESSES.len().div_ceil(2) as i32;
+            let py = y - rows * 32 - 6;
+            self.rounded(pm, area(16, py - 4, 368, rows * 32 + 8), 7, RAISED);
             for (idx, harness) in Client::HARNESSES.iter().enumerate() {
-                let x = 20 + 126 * (idx as i32 / 4);
-                let row = py + 32 * (idx as i32 % 4);
-                self.button(pm, hits, area(x, row, 126, 32), harness.label(),
+                let x = 20 + 180 * (idx as i32 / rows);
+                let row = py + 32 * (idx as i32 % rows);
+                let label = if *harness == Client::Pdxh { "Paradox Harness (pdxh)" } else { harness.label() };
+                self.button(pm, hits, area(x, row, 180, 32), label,
                             Action::PickHarness(idx), idx == state.harness_index);
             }
         } else if state.pi_picker {

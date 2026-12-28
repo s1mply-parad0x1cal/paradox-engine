@@ -14,6 +14,7 @@ pub enum Client {
     Cline,
     Aider,
     Goose,
+    Pdxh,
     #[serde(rename = "openai-sdk")]
     OpenAiSdk,
     #[serde(other)]
@@ -22,8 +23,8 @@ pub enum Client {
 }
 
 impl Client {
-    pub const HARNESSES: [Self; 8] = [
-        Self::Pi, Self::Codex, Self::OpenCode, Self::Freehand, Self::Hermes, Self::Cline, Self::Aider, Self::Goose,
+    pub const HARNESSES: [Self; 9] = [
+        Self::Pdxh, Self::Pi, Self::Codex, Self::OpenCode, Self::Freehand, Self::Hermes, Self::Cline, Self::Aider, Self::Goose,
     ];
 
     pub fn label(self) -> &'static str {
@@ -36,6 +37,7 @@ impl Client {
             Self::Cline => "Cline CLI",
             Self::Aider => "Aider",
             Self::Goose => "Goose",
+            Self::Pdxh => "PDXH",
             Self::OpenAiSdk => "OpenAI SDK",
             Self::Http => "HTTP",
         }
@@ -60,6 +62,7 @@ impl Client {
             Self::Goose => format!(
                 "OPENAI_API_KEY=local-pdx OPENAI_HOST=http://127.0.0.1:18080 GOOSE_PROVIDER=openai GOOSE_MODEL={id} goose session"
             ),
+            Self::Pdxh => format!("PDXH_ENGINE_PORT=18080 pdxh chat {id}"),
             Self::OpenAiSdk | Self::Http => return None,
         })
     }

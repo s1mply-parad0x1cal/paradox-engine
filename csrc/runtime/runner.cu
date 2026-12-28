@@ -3,11 +3,11 @@
 #include "pdx_v2_kernels.cuh"
 #include "muse_kernels.cuh"
 #include "pdxe_host.h"
-#include "vision.cuh"
+#include "vision.h"
 #include "gemma_kernels.cuh"
 #include "../common/gemma_depth.h"
 #include "gemma_attention.cuh"
-#include "gemma_mm.cuh"
+#include "gemma_mm.h"
 
 #include <algorithm>
 #include <atomic>
@@ -33,101 +33,10 @@
 #include "../server/server.h"
 #endif
 
+#include "runner_common.h"
+#include "canonical_prefill.h"
+
 namespace pdx::runtime {
-
-using std::string;
-using Clock = std::chrono::steady_clock;
-
-#define CU(expr) PDX_CHECK(expr)
-
-inline void require(bool condition, const char *message) {
-    if (!condition)
-        throw std::runtime_error(message);
-}
-
-#ifdef PDX_SERVER
-using pdx::server::quitting;
-#else
-inline volatile sig_atomic_t quitting = 0;
-#endif
-
-inline void check_stop() {
-    if (quitting)
-        throw std::runtime_error("request interrupted");
-}
-
-// Opt-in for correctness replays only. Never pace timed queries here.
-inline void panel_cooldown(const char *sensor) {
-    if (!sensor)
-        return;
-    auto deadline = Clock::now() + std::chrono::seconds(60);
-    for (int threshold = 88000;; threshold = 70000) {
-        check_stop();
-        int junction = 0;
-        require(bool(std::ifstream(sensor) >> junction) && junction > 0, "missing panel junction sensor");
-        require(junction < 100000 && Clock::now() < deadline, "panel junction stop");
-        if (junction <= threshold)
-            return;
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-}
-
-inline void write_inventory_receipt(const string &json, const char *out_path) {
-    std::cerr << json << "\n" << std::flush;
-    if (out_path != nullptr && out_path[0] != '\0') {
-        std::ofstream out(out_path, std::ios::binary | std::ios::trunc);
-        if (out)
-            out << json << "\n";
-    }
-}
-
-struct PreflightFailure : std::runtime_error {
-    using std::runtime_error::runtime_error;
-};
-
-inline ArchProfile validate_preflight(const char *profile_path, const char *inventory_out,
-                                      DeviceInventory &out_inv, bool emit_on_ok,
-                                      int requested_device = -1, size_t min_host_ram_bytes = 0,
-                                      long long simulate_avail_mib = -1) {
-    out_inv = pdx::backend::query_device_inventory(requested_device);
-    out_inv.host_mem_available_bytes = pdx::query_host_mem_available_bytes(simulate_avail_mib);
-    out_inv.host_mem_required_bytes = min_host_ram_bytes;
-    ArchProfile profile;
-    try {
-        profile = profile_path ? load_and_validate_profile(profile_path) : default_compiled_profile();
-    } catch (const std::exception &e) {
-        string receipt = format_l0_inventory_json(out_inv, nullptr, "invalid_profile", e.what());
-        write_inventory_receipt(receipt, inventory_out);
-        throw PreflightFailure(e.what());
-    }
-    string status, reason;
-    validate_profile_and_device(profile, out_inv, status, reason);
-    if (status == "ok" && min_host_ram_bytes > 0 && out_inv.host_mem_available_bytes < min_host_ram_bytes) {
-        status = "unsupported_host_ram";
-        const double avail_gib = double(out_inv.host_mem_available_bytes) / double(1ull << 30);
-        const double req_gib = double(min_host_ram_bytes) / double(1ull << 30);
-        char msg[256];
-        snprintf(msg, sizeof(msg),
-                 "insufficient host MemAvailable for .pdxe sidecar: available=%.2f GiB, required=%.2f GiB",
-                 avail_gib, req_gib);
-        reason = msg;
-    }
-    if (status != "ok") {
-        string receipt = format_l0_inventory_json(out_inv, &profile, status, reason);
-        write_inventory_receipt(receipt, inventory_out);
-        throw PreflightFailure(reason);
-    }
-    if (emit_on_ok) {
-        string receipt = format_l0_inventory_json(out_inv, &profile, "ok", "");
-        if (inventory_out != nullptr && inventory_out[0] != '\0') {
-            std::ofstream out(inventory_out, std::ios::binary | std::ios::trunc);
-            if (out)
-                out << receipt << "\n";
-        }
-        std::cout << receipt << "\n" << std::flush;
-    }
-    return profile;
-}
 
 struct Group {
     Projection p{};
@@ -1743,8 +1652,8 @@ int chunk(int n, int limit = 512) { return n >= 64 ? std::min(limit, n) : std::m
 void fill(Runtime &r, const Tokens &tokens, int end, bool mtp) {
     int limit = r.coexist.enabled ? r.coexist.prefill_chunk : 512;
     r.coexist.last_sync = Clock::now();
-    for (int p = 0; p < end;) {
-        int m = chunk(end - p, limit);
+    int p = 0;
+    auto submit = [&](int m) {
         bool chunk_mtp = mtp && (!r.is_muse_dflash || (p + m > end - muse::kSwaWindow));
         r.pref(tokens.data() + p, m, p, chunk_mtp);
         if (r.coexist.enabled || r.coexist.poll_interrupt)
@@ -1752,6 +1661,14 @@ void fill(Runtime &r, const Tokens &tokens, int end, bool mtp) {
         else if (r.is_muse_dflash && (((p + m) & 2047) == 0))
             CU(pdx::backend::stream_sync(r.stream));
         p += m;
+    };
+    if (r.is_qwen9b) {
+        CanonicalPrefill input(limit);
+        input.append(end, submit);
+        input.flush(submit);
+    } else {
+        while (p < end)
+            submit(chunk(end - p, limit));
     }
     CU(pdx::backend::stream_sync(r.stream));
 }
@@ -2180,7 +2097,9 @@ struct Prefix {
     }
 };
 
+#ifndef PDX_NO_QUALIFY
 #include "gemma_qualify.inc"
+#endif
 
 void suite(Runtime &r, const Tokens &prompt, int wanted) {
     int pos = prompt.size() - 1;
@@ -2586,7 +2505,9 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8, bo
     }
 }
 
+#ifndef PDX_NO_QUALIFY
 #include "qwen9b_qualify.inc"
+#endif
 
 void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     Tokens corpus;
@@ -2989,33 +2910,6 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
               << std::flush;
 }
 
-static pdx::image::RgbImage load_image_or_raw(const string &spec) {
-    if (spec.rfind("raw:", 0) == 0) {
-        size_t p1 = spec.find(':', 4);
-        size_t p2 = (p1 != string::npos) ? spec.find(':', p1 + 1) : string::npos;
-        require(p1 != string::npos && p2 != string::npos, "invalid raw:W:H:PATH image spec");
-        int w = std::stoi(spec.substr(4, p1 - 4));
-        int h = std::stoi(spec.substr(p1 + 1, p2 - p1 - 1));
-        string path = spec.substr(p2 + 1);
-        std::ifstream in(path, std::ios::binary);
-        require(bool(in), "cannot open raw RGB image");
-        pdx::image::RgbImage img{w, h, std::vector<uint8_t>(size_t(w) * size_t(h) * 3)};
-        require(bool(in.read(reinterpret_cast<char *>(img.rgb.data()), img.rgb.size())), "truncated raw RGB image");
-        return img;
-    }
-    if (spec.rfind("data:image/", 0) == 0) {
-        auto bytes = pdx::image::decode_data_image_uri(spec);
-        return pdx::image::decode_image_rgb(bytes.data(), bytes.size());
-    }
-    std::ifstream in(spec, std::ios::binary | std::ios::ate);
-    require(bool(in), "cannot open image file");
-    size_t sz = size_t(in.tellg());
-    in.seekg(0);
-    std::vector<uint8_t> raw(sz);
-    require(bool(in.read(reinterpret_cast<char *>(raw.data()), sz)), "cannot read image file");
-    return pdx::image::decode_image_rgb(raw.data(), raw.size());
-}
-
 static Tokens read_i32_tokens(const string &path, int vocab_size) {
     size_t n = std::filesystem::file_size(path);
     require(n && n % 4 == 0, "invalid token file");
@@ -3027,7 +2921,9 @@ static Tokens read_i32_tokens(const string &path, int vocab_size) {
     return tokens;
 }
 
+#ifndef PDX_NO_QUALIFY
 #include "muse_audit.inc"
+#endif
 
 static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
     require(r.has_vision, "vision-eval requires --vision PATH.pdxv");
@@ -3126,7 +3022,12 @@ static void run_vision_eval(Runtime &r, int pargc, char **pargv) {
 
 } // namespace pdx::runtime
 
-#include "encoder.cuh"
+namespace pdx::encoder {
+int run(int argc, char **argv);
+#ifdef PDX_SERVER
+int serve(const pdx::server::Options &opts);
+#endif
+} // namespace pdx::encoder
 
 #ifdef PDX_SERVER
 #include "../server/session.inc"
@@ -3397,6 +3298,7 @@ int main(int argc, char **argv) try {
         else
 #endif
         if (mode == "init") {
+#ifndef PDX_NO_QUALIFY
         } else if (mode == "qwen9b-depth") {
             require(r.is_qwen9b && pargc == 4, "qwen9b-depth PANEL");
             qwen9b_depth(r, panel(pargv[3], r.S.vocab_size));
@@ -3420,7 +3322,9 @@ int main(int argc, char **argv) try {
                 gemma_check(r, rows);
             else
                 gemma_depth(r, rows);
+#endif
         } else if (mode == "gemma-mm-logits") {
+#ifndef PDX_NO_QUALIFY
             require(r.is_gemma && r.mm.active() && pargc == 5, "gemma-mm-logits MANIFEST OUTDIR requires --vision");
             pdx::gemma_mm::logits(r.mm, pargv[3], pargv[4],
                 [&](const Tokens &tokens, int first, int n, const float *soft, bool vision, float *dst) {
@@ -3432,6 +3336,9 @@ int main(int argc, char **argv) try {
                     CU(pdx::backend::memcpy_d2h_async(dst, r.logit_buffer(), size_t(pdx::gemma::vocab) * 4, r.stream));
                     CU(pdx::backend::stream_sync(r.stream));
                 });
+#else
+            require(false, "gemma-mm-logits disabled (PARADOX_QUALIFY=0)");
+#endif
         } else if (mode == "gemma-mm-eval") {
             require(r.is_gemma && r.mm.active() && pargc == 5, "gemma-mm-eval MANIFEST OUTDIR requires --vision");
             pdx::gemma_mm::evaluate(r.mm, pargv[3], pargv[4]);
@@ -3442,6 +3349,7 @@ int main(int argc, char **argv) try {
             int from = pargc == 7 ? std::stoi(pargv[5]) : 0, end = pargc == 7 ? std::stoi(pargv[6]) : 64;
             require(from >= 0 && from < end && end <= 64, "invalid panel range");
             score(r, panel(pargv[3], r.S.vocab_size), pargv[4], from, end);
+#ifndef PDX_NO_QUALIFY
         } else if (mode == "muse-trace") {
             muse_trace_run(r, pargc, pargv);
         } else if (mode == "muse-projections") {
@@ -3450,6 +3358,7 @@ int main(int argc, char **argv) try {
             muse_cache_parity(r, pargc, pargv);
         } else if (mode == "muse-cache-isolate") {
             muse_cache_isolate(r, pargc, pargv);
+#endif
         } else if (mode == "prefill-parity") {
             require(pargc == 4 || pargc == 5, "prefill-parity TOKENS.i32 [OUT_LOGITS.f32]");
             require(r.is_muse_dflash, "prefill-parity requires Muse DFlash model");

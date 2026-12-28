@@ -270,7 +270,7 @@ fn standby_is_stable_and_only_offers_configured_pi_models() {
     let hits = renderer.render_workbench(&mut pm, &state, 1);
     assert_eq!(hits.at(198., 722.), Some(Action::Pick(1)));
     state.pi_index = 1;
-    assert_eq!(state.launch_command().as_deref(), Some("pi --model llama-local/Qwen3.5-9B-pdx"));
+    assert_eq!(state.launch_command().as_deref(), Some("PDXH_ENGINE_PORT=18080 pdxh chat Qwen3.5-9B-pdx"));
     state.pi_picker = false;
     state.diagnostics = true;
     renderer.render_workbench(&mut pm, &state, 1);
