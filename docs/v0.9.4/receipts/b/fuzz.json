@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "engine": "libFuzzer",
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "targets": {
+    "server_surface": {
+      "status": "PASS",
+      "stats": {
+        "number_of_executed_units": 250000,
+        "average_exec_per_sec": 5102,
+        "new_units_added": 3153,
+        "slowest_unit_time_sec": 0,
+        "peak_rss_mb": 971
+      },
+      "log_sha256": "9b6f8cc0bcbd1925cf2bbfabd7a3e745992e89905aee6be3666cc3ab1fa0cb7e",
+      "seed": 1217881469,
+      "source_sha256": "89dfd389aa120b5fa7a6832f440218ae80797c64bc5e03ddb02158b429edabf7"
+    },
+    "audio_io": {
+      "status": "PASS",
+      "stats": {
+        "number_of_executed_units": 250000,
+        "average_exec_per_sec": 250000,
+        "new_units_added": 48,
+        "slowest_unit_time_sec": 0,
+        "peak_rss_mb": 407
+      },
+      "log_sha256": "ae0003a94f9887a0ad90ecc12b8fa82eaec2f74c5857ad583c011c1f9952898a",
+      "seed": 90912,
+      "source_sha256": "d038405c4bceda009dd9518e833bcf7626a61562b5738dcb5e82a833ddc33711"
+    },
+    "image_io": {
+      "status": "PASS",
+      "stats": {
+        "number_of_executed_units": 250000,
+        "average_exec_per_sec": 781,
+        "new_units_added": 3880,
+        "slowest_unit_time_sec": 0,
+        "peak_rss_mb": 424
+      },
+      "log_sha256": "421f24b8d8896cda59d2b1bbd1d32b1b4a48d4168852ce1f73d21d939f5edfb5",
+      "seed": 1278760242,
+      "source_sha256": "a0c9294be8802034297a57810e940f7d8ad83c18a9c319725de34075ed107b21"
+    }
+  },
+  "csrc": "21d9fff7edf346dc81222b99554be366c6dd0cca",
+  "ui_tree": "ee376fada21ab5a97dcac280db465892681c07e8"
+}

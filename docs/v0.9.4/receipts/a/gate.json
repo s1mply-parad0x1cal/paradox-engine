@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "gate": "V9.4-A",
+  "csrc": "21d9fff7edf346dc81222b99554be366c6dd0cca",
+  "manifest_sha256": "f7b400f046ea5ca6e92a9800ba21681b1e73963a3854dd3c1ac8e1aaf3c595c5",
+  "runner_sha256": {
+    "gfx1030": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+    "sm_61": "9b52e3e4eb5d20bbcafc3309c7a813af05cdf282b3445c33365add173f2c661e"
+  },
+  "completions": {
+    "archived": 72,
+    "irregular": 72,
+    "halves": 72
+  },
+  "cache_pairs": {
+    "gfx1030": 75,
+    "sm_61": 75
+  },
+  "radeon_rollback_cases": 81,
+  "mean_KL": 0.018428411507951024,
+  "delta_KL": 0,
+  "arena_delta_bytes": 0,
+  "strict": 69,
+  "lookup": 90,
+  "false_accepted": 0,
+  "rejected_archived": 14,
+  "fuzz_runs": 250000,
+  "paired": {
+    "pp512": {
+      "pairs": 18,
+      "median_ratio": 0.9999273973914844,
+      "slower": 11,
+      "slowdown_sign_p": 0.2403411865234375
+    },
+    "speculative_tg64": {
+      "pairs": 9,
+      "median_ratio": 0.9991485427528136,
+      "slower": 6,
+      "slowdown_sign_p": 0.25390625
+    }
+  },
+  "receipts": {
+    "b/packaged-validation": "321a7aa64886e94c205191354117d61293ffe15a0a4d6b4695c040a47ec6abf4",
+    "b/packaged-isa": "89d48a3ac52d746303c0e3d2691bab57c046b72a163c8e4d46ee01436b5b85d5",
+    "b/packaged-abi": "fa2d4c20be7c6bde97577417917656484f2b790160676edcbb4049e311a401e5",
+    "a/host": "41aae8bbe4c020544fa6e86cf1d898dec90da2040011c210831a90987690ca82",
+    "a/verifier": "9ea840d35fa947164202d3b7ff1f7ce2d025e408326b9e3a0f22f81cb2e36883",
+    "a/partitions": "76fb8c01c24de15de3bddbfbe5224533b9406f77f4c3f141e89cbc7667c75118",
+    "a/quality": "21e8cd6ca6d86ff6e841f6fc679f56b6db1d4ca8b15c8500999dc22f8b0027a6",
+    "a/arena-gfx1030": "995a95280908c1a1b4ae5d2e5aaf73dfee9aed27676283ccee1a5ff331fe9406",
+    "a/cache-gfx1030": "81f14e6cef67cb27888d8fe7d95ce19efba034d05e95713a65a1cfa7b60228df",
+    "a/cache-sm_61": "febb7777a36e6aa6413f48f2e7c7b5ae54fc02af6b16a67588942dd34e6a393f",
+    "b/depth-gfx1030-32768": "2479276b0a7f935c30705128813d382ae053e11d6c3a79db10100839c82241e9",
+    "b/depth-gfx1030-65536": "acde9f5837d94731d9203867e4c81f898f23c43a7a27f3bc15ba212be3d9ebe8",
+    "b/depth-gfx1030-131072": "3c40fe4e7fc4e94516bf71ab8f625dc3668b585ce3bdf3300814429abfe30eff",
+    "a/copies": "8e31c7b8cd28819351d1cd8b13c51a63688a312d1608f07f32b16c1a83172ede",
+    "a/instructions": "deda9543371aa405277ef2fe12aba666fdccce0d48a1b0c4038f771dc4385999",
+    "a/paired-speed": "0f857c199886902df53e7d5e4c90a59d20b65f50d1055da92b30772488f29023"
+  }
+}

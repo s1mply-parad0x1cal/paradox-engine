@@ -1,0 +1,611 @@
+{
+  "status": "PASS",
+  "pdxh": {
+    "installed_sha256": "feca703d36380391cb0b5a159ca69e27aa72842cc662351d289c8e254f170fa6",
+    "version": "pdxh 0.9.1 (Blood 0.0.22)",
+    "source_commit": "59ddb848c32447936cef5944945aa74c3e30358e",
+    "smoke_sha256": "54fc3986fe2733e8293250f3bb03f9d8e6e000a62ff38b2fb6385d1653401cec",
+    "driver_sha256": "39f679b09db4a509710b4816c4d2e298c1e93f1b8e4d41088b391b0588be99c1"
+  },
+  "driver_sha256": "511f8c960724a6962ea1ab97cef58553cfdd64cd5630207747c618446b24dfcc",
+  "elf_sha256": {
+    "bin/hip-gfx1030/paradox-run": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+    "bin/cuda-sm_61/paradox-run": "9b52e3e4eb5d20bbcafc3309c7a813af05cdf282b3445c33365add173f2c661e"
+  },
+  "model_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "cases": {
+    "H0": {
+      "route": "Qwen3.5-9B-pdx",
+      "context": 131072,
+      "pdxh_discovered": true,
+      "port": 18080
+    },
+    "H1": {
+      "prompt_sha256": "b3bfb8b40a8490840782901bd26c868631779ac39dc994f1265d712f76551529",
+      "exit": 0,
+      "seconds": 16.152255609020358,
+      "budget_limits": [
+        131072,
+        131072
+      ],
+      "turns": [
+        {
+          "prompt_tokens": 2507,
+          "cached_tokens": 0,
+          "completion_tokens": 29,
+          "ttft_ms": 14893,
+          "total_ms": 14917
+        },
+        {
+          "prompt_tokens": 3377,
+          "cached_tokens": 2048,
+          "completion_tokens": 40,
+          "ttft_ms": 884,
+          "total_ms": 1226
+        }
+      ],
+      "tools": [
+        "fs_read"
+      ],
+      "receipts_matched": true,
+      "tool_exits": [
+        0
+      ],
+      "completed": true,
+      "answer_sha256": "c7131356c0693f184b532f659fdec3068f62e6a64ab08c4619ebcc51387f2eda",
+      "read_only": true,
+      "source_sha256": "54fc3986fe2733e8293250f3bb03f9d8e6e000a62ff38b2fb6385d1653401cec",
+      "line": 4,
+      "citation": true,
+      "receipt": true
+    },
+    "H2": {
+      "exit": 0,
+      "verifier": true,
+      "undo": true,
+      "restored": true
+    },
+    "H3": {
+      "prompt_sha256": "a72f07c3d946fe2efd0a20646ad1330bca8e3ddc0e1ceb51e5f2e9581d47991b",
+      "exit": 0,
+      "seconds": 1.213053849991411,
+      "budget_limits": [
+        131072,
+        131072
+      ],
+      "turns": [
+        {
+          "prompt_tokens": 1287,
+          "cached_tokens": 0,
+          "completion_tokens": 28,
+          "ttft_ms": 912,
+          "total_ms": 936
+        },
+        {
+          "prompt_tokens": 1396,
+          "cached_tokens": 1024,
+          "completion_tokens": 5,
+          "ttft_ms": 269,
+          "total_ms": 269
+        }
+      ],
+      "tools": [
+        "fs_read"
+      ],
+      "receipts_matched": true,
+      "tool_exits": [
+        0
+      ],
+      "completed": true,
+      "answer_sha256": "9baed8fceea6e36d36670d72429d909547165efc038c293a14a41ef2edf83141",
+      "citation": true,
+      "read_only": true,
+      "receipt": true
+    },
+    "H4": {
+      "worker_capacity": 131072,
+      "client_budget": 8192,
+      "client_output": 256,
+      "pressures": [
+        {
+          "projected_pressure_pct": 71,
+          "reductions": 0,
+          "instruction_recalled": true,
+          "usage": {
+            "prompt": 5244,
+            "generated": 5,
+            "cached": 0,
+            "reasoning": 0
+          }
+        },
+        {
+          "projected_pressure_pct": 86,
+          "reductions": 1,
+          "instruction_recalled": true,
+          "usage": {
+            "prompt": 3593,
+            "generated": 5,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ],
+      "before": 5614,
+      "after": 3533,
+      "mode": "auto",
+      "omitted_tool": "fs_read",
+      "resumed": true,
+      "refused_before_exchange": true,
+      "exhausted_exit": 4
+    },
+    "H6": {
+      "controls_equal": true,
+      "answer_sha256": "f7ee27d51434ae1e8af11131f2cec0224f8dbb927fcfa9547573d03c92aceb1f",
+      "same_worker": true,
+      "aborted": true,
+      "generated_before_abort": 30,
+      "client_exit": 5,
+      "cancel_to_observed_idle_ms": 68.55076900683343
+    },
+    "H7": {
+      "prompt_sha256": "58158611d6f011386ef63c9185b89917dd864ed8ac024b1c2ad00fe85edcb950",
+      "file": "scripts/smoke.sh",
+      "line": 28,
+      "old": "if [[ \"${1:-}\" == \"-h\" || \"${1:-}\" == \"--help\" ]]; then",
+      "new": "if [[ \"${1:-}\" == \"-h\" || \"${1:-}\" == \"--help\" || \"${1:-}\" == \"--usage\" ]]; then",
+      "before": "54fc3986fe2733e8293250f3bb03f9d8e6e000a62ff38b2fb6385d1653401cec",
+      "after": "a7d78bdd68eff216aa78ca8d6a1f4dd0c489df77c57b10bbea62002d0f20451b",
+      "approved_once": 1,
+      "changed_files": 1,
+      "help_alias_tests": 3
+    },
+    "H5": [
+      {
+        "seed": 910,
+        "depth_k": 32,
+        "direct_tokens": 32768,
+        "source_bytes": 77028,
+        "source_sha256": "d0b8958228f1ed73ec4a1ba9b44cc6b6f25f4e29273ac9a1c5f9cd700adcf451",
+        "question_sha256": "fecb52cf3d6ac653232b8da65b3862a2480a6dcbeb8bcfdf1b7ca3d685a488fb",
+        "register": "original",
+        "method": "Direct mixed T=0 K=0 versus opt-in copy + exact verification and host lookup. All use the same register. Host lookup does not run a model forward pass.",
+        "direct": {
+          "elapsed_s": 38.871647172025405,
+          "strict_hits": 5,
+          "total": 15,
+          "by_family": {
+            "passkey": 4,
+            "tool": 1,
+            "signature": 0
+          },
+          "usage": {
+            "prompt_tokens": 32768,
+            "completion_tokens": 170,
+            "total_tokens": 32938,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "c490c18453d39728f5f7961447e67f05d38748687ec8de0b0d0e53686a873a3f"
+        },
+        "copy": {
+          "elapsed_s": 34.414301084005274,
+          "strict_hits": 10,
+          "total": 15,
+          "by_family": {
+            "passkey": 4,
+            "tool": 4,
+            "signature": 2
+          },
+          "usage": {
+            "prompt_tokens": 491520,
+            "completion_tokens": 331,
+            "total_tokens": 491851,
+            "prompt_tokens_details": {
+              "cached_tokens": 451584
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "0f40da3bd58b8008ac14597e33c576c6af43af4b7285298c7eae659f40e11578",
+          "verified": 10,
+          "rejected": 5,
+          "cached_tokens": 451584,
+          "unverified_emissions": 0
+        },
+        "lookup": {
+          "elapsed_s": 0.0121015349868685,
+          "strict_hits": 15,
+          "total": 15,
+          "by_family": {
+            "passkey": 5,
+            "tool": 5,
+            "signature": 5
+          },
+          "usage": {
+            "prompt_tokens": 32592,
+            "completion_tokens": 0,
+            "total_tokens": 32592,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "ef8749bea7562287149a27c6e715744d14cfbd76538d2c3bc9f8f7adb7004c7d",
+          "verified": 15,
+          "rejected": 0,
+          "cached_tokens": 0,
+          "unverified_emissions": 0
+        },
+        "adapter": {
+          "scope": "Fixed-source lookup adapter. Native pdxh has no retrieval field. Maps a registered prompt to lookup and relays its SSE body unchanged.",
+          "upstream_port": 18080,
+          "upstream_client_header": "pdxh",
+          "content_preserved": true,
+          "client": {
+            "prompt_sha256": "6ce54b783f89967fdb9bd52bfce96336cc6fe6802c9e1c8b350beaa4c98b8e2c",
+            "exit": 0,
+            "seconds": 0.019402923993766308,
+            "budget_limits": [
+              131072
+            ],
+            "turns": [
+              {
+                "prompt_tokens": 32592,
+                "cached_tokens": 0,
+                "completion_tokens": 0,
+                "ttft_ms": 12,
+                "total_ms": 12
+              }
+            ],
+            "tools": [],
+            "receipts_matched": true,
+            "tool_exits": [],
+            "completed": true,
+            "answer_sha256": "ef8749bea7562287149a27c6e715744d14cfbd76538d2c3bc9f8f7adb7004c7d"
+          }
+        }
+      },
+      {
+        "seed": 910,
+        "depth_k": 64,
+        "direct_tokens": 65536,
+        "source_bytes": 152362,
+        "source_sha256": "230014303feb11b5cea58c7019d54c265fb6e2228bf6029feec84e1fba4aa665",
+        "question_sha256": "753553b0a832e21a7790bad9140157052173f8283578bad839f6693ef2a5b0e0",
+        "register": "downsampled-128K",
+        "method": "Direct mixed T=0 K=0 versus opt-in copy + exact verification and host lookup. All use the same register. Host lookup does not run a model forward pass.",
+        "direct": {
+          "elapsed_s": 72.07878385900403,
+          "strict_hits": 3,
+          "total": 15,
+          "by_family": {
+            "passkey": 2,
+            "tool": 1,
+            "signature": 0
+          },
+          "usage": {
+            "prompt_tokens": 65536,
+            "completion_tokens": 152,
+            "total_tokens": 65688,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "346bc58c0f3b04c493948143deac1a41f6299702d116795221eb39bd42c12c45"
+        },
+        "copy": {
+          "elapsed_s": 71.23395452401019,
+          "strict_hits": 9,
+          "total": 15,
+          "by_family": {
+            "passkey": 0,
+            "tool": 5,
+            "signature": 4
+          },
+          "usage": {
+            "prompt_tokens": 983040,
+            "completion_tokens": 383,
+            "total_tokens": 983423,
+            "prompt_tokens_details": {
+              "cached_tokens": 910336
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "3eaa020afe1da8438ddc926c60c2762b27b586888d99f1ed0f1abb8ec5335373",
+          "verified": 9,
+          "rejected": 6,
+          "cached_tokens": 910336,
+          "unverified_emissions": 0
+        },
+        "lookup": {
+          "elapsed_s": 0.021183108998229727,
+          "strict_hits": 15,
+          "total": 15,
+          "by_family": {
+            "passkey": 5,
+            "tool": 5,
+            "signature": 5
+          },
+          "usage": {
+            "prompt_tokens": 65351,
+            "completion_tokens": 0,
+            "total_tokens": 65351,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "ef8749bea7562287149a27c6e715744d14cfbd76538d2c3bc9f8f7adb7004c7d",
+          "verified": 15,
+          "rejected": 0,
+          "cached_tokens": 0,
+          "unverified_emissions": 0
+        },
+        "adapter": {
+          "scope": "Fixed-source lookup adapter. Native pdxh has no retrieval field. Maps a registered prompt to lookup and relays its SSE body unchanged.",
+          "upstream_port": 18080,
+          "upstream_client_header": "pdxh",
+          "content_preserved": true,
+          "client": {
+            "prompt_sha256": "6ce54b783f89967fdb9bd52bfce96336cc6fe6802c9e1c8b350beaa4c98b8e2c",
+            "exit": 0,
+            "seconds": 0.027682924002874643,
+            "budget_limits": [
+              131072
+            ],
+            "turns": [
+              {
+                "prompt_tokens": 65351,
+                "cached_tokens": 0,
+                "completion_tokens": 0,
+                "ttft_ms": 20,
+                "total_ms": 20
+              }
+            ],
+            "tools": [],
+            "receipts_matched": true,
+            "tool_exits": [],
+            "completed": true,
+            "answer_sha256": "ef8749bea7562287149a27c6e715744d14cfbd76538d2c3bc9f8f7adb7004c7d"
+          }
+        }
+      },
+      {
+        "seed": 910,
+        "depth_k": 128,
+        "direct_tokens": 122880,
+        "source_bytes": 289826,
+        "source_sha256": "c00fc71c0994481e123bc63f396ae75fcbd205f1eaa3ee7d5b09e3cb74d53562",
+        "question_sha256": "903a5416bdbac6344bb7886e83cd9b46f1b0982957ae45a9114c2289a4cc9fe3",
+        "register": "original",
+        "method": "Direct mixed T=0 K=0 versus opt-in copy + exact verification and host lookup. All use the same register. Host lookup does not run a model forward pass.",
+        "direct": {
+          "elapsed_s": 154.84999091300415,
+          "strict_hits": 0,
+          "total": 15,
+          "by_family": {
+            "passkey": 0,
+            "tool": 0,
+            "signature": 0
+          },
+          "usage": {
+            "prompt_tokens": 122880,
+            "completion_tokens": 129,
+            "total_tokens": 123009,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "1d01209d3d116c801d169d331f66ab272540affb82789178777dcbcaabadf129"
+        },
+        "copy": {
+          "elapsed_s": 158.11813054198865,
+          "strict_hits": 11,
+          "total": 15,
+          "by_family": {
+            "passkey": 4,
+            "tool": 4,
+            "signature": 3
+          },
+          "usage": {
+            "prompt_tokens": 1843200,
+            "completion_tokens": 338,
+            "total_tokens": 1843538,
+            "prompt_tokens_details": {
+              "cached_tokens": 1713152
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "ead545835ee57ca24750ca72cad8a246e21db4d3d3354a2088f9d2f22c3492fd",
+          "verified": 11,
+          "rejected": 4,
+          "cached_tokens": 1713152,
+          "unverified_emissions": 0
+        },
+        "lookup": {
+          "elapsed_s": 0.0377755880181212,
+          "strict_hits": 15,
+          "total": 15,
+          "by_family": {
+            "passkey": 5,
+            "tool": 5,
+            "signature": 5
+          },
+          "usage": {
+            "prompt_tokens": 122704,
+            "completion_tokens": 0,
+            "total_tokens": 122704,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          },
+          "answer_sha256": "ef8749bea7562287149a27c6e715744d14cfbd76538d2c3bc9f8f7adb7004c7d",
+          "verified": 15,
+          "rejected": 0,
+          "cached_tokens": 0,
+          "unverified_emissions": 0
+        },
+        "adapter": {
+          "scope": "Fixed-source lookup adapter. Native pdxh has no retrieval field. Maps a registered prompt to lookup and relays its SSE body unchanged.",
+          "upstream_port": 18080,
+          "upstream_client_header": "pdxh",
+          "content_preserved": true,
+          "client": {
+            "prompt_sha256": "6ce54b783f89967fdb9bd52bfce96336cc6fe6802c9e1c8b350beaa4c98b8e2c",
+            "exit": 0,
+            "seconds": 0.04581817000871524,
+            "budget_limits": [
+              131072
+            ],
+            "turns": [
+              {
+                "prompt_tokens": 122704,
+                "cached_tokens": 0,
+                "completion_tokens": 0,
+                "ttft_ms": 37,
+                "total_ms": 37
+              }
+            ],
+            "tools": [],
+            "receipts_matched": true,
+            "tool_exits": [],
+            "completed": true,
+            "answer_sha256": "ef8749bea7562287149a27c6e715744d14cfbd76538d2c3bc9f8f7adb7004c7d"
+          }
+        }
+      }
+    ]
+  },
+  "guards": [
+    {
+      "selection": "core",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "telemetry": {
+        "peak_c": 77.0,
+        "pascal_peak_c": 30,
+        "min_free_mib": 6894.3828125,
+        "soft_pauses": 0,
+        "peak_vram_bytes": 7474180096,
+        "peak_gtt_bytes": 10563584,
+        "peak_pascal_bytes": 583008256,
+        "peak_worker_anon_kib": 1035676,
+        "cap_w": 281,
+        "offset_mv": 0
+      }
+    },
+    {
+      "selection": "32",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "telemetry": {
+        "peak_c": 80.0,
+        "pascal_peak_c": 33,
+        "min_free_mib": 6896.2578125,
+        "soft_pauses": 0,
+        "peak_vram_bytes": 7472214016,
+        "peak_gtt_bytes": 10563584,
+        "peak_pascal_bytes": 583008256,
+        "peak_worker_anon_kib": 1035684,
+        "cap_w": 281,
+        "offset_mv": 0
+      }
+    },
+    {
+      "selection": "64",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "telemetry": {
+        "peak_c": 83.0,
+        "pascal_peak_c": 32,
+        "min_free_mib": 6893.99609375,
+        "soft_pauses": 0,
+        "peak_vram_bytes": 7474585600,
+        "peak_gtt_bytes": 10563584,
+        "peak_pascal_bytes": 583008256,
+        "peak_worker_anon_kib": 1036000,
+        "cap_w": 281,
+        "offset_mv": 0
+      }
+    },
+    {
+      "selection": "128",
+      "pre": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "post": {
+        "health_http": 200,
+        "running_models": 0,
+        "gpu_fds": 0,
+        "router_gpu_vram_bytes": 0
+      },
+      "telemetry": {
+        "peak_c": 87.0,
+        "pascal_peak_c": 31,
+        "min_free_mib": 6895.08984375,
+        "soft_pauses": 0,
+        "peak_vram_bytes": 7473438720,
+        "peak_gtt_bytes": 10563584,
+        "peak_pascal_bytes": 583008256,
+        "peak_worker_anon_kib": 1036000,
+        "cap_w": 281,
+        "offset_mv": 0
+      }
+    }
+  ]
+}

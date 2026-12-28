@@ -1,0 +1,387 @@
+{
+  "disposition": "A single +216 KiB host RSS step moved between workloads. Extending the test reproduced it. Inspect transparent huge-page promotion before and across an independent fixed test window. Preserve the stock allocator and kernel settings.",
+  "original": {
+    "32768": {
+      "source_receipt_sha256": "b7429e39db5020b7aca7edc838d94d753cdee2e0f8ad46fad1704ab512e9af7f",
+      "status": "PASS",
+      "warmups": 50,
+      "requests": 50,
+      "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+      "driver_sha256": "7641715484eaa7bf362ed77f2dc46b5854fa8b1ae1b52cf0bb660cff0d4e765e",
+      "steady_span_bytes_5_to_50": {
+        "vram": 0,
+        "gtt": 0,
+        "rss_anon": 0,
+        "rss": 0
+      },
+      "checks": {
+        "flat_residency": true,
+        "history": true,
+        "adversarial": true,
+        "abort": true,
+        "mixed": true,
+        "branch_reuse": true,
+        "source_verified": true,
+        "exit": true
+      },
+      "changes": [
+        [
+          1,
+          1070960640
+        ]
+      ]
+    },
+    "65536": {
+      "source_receipt_sha256": "f75ef4cb1a6c4e066216b71f3c4c93977e84f85cfde6e7c1b5ba815ba7289795",
+      "status": "FAIL",
+      "warmups": 50,
+      "requests": 50,
+      "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+      "driver_sha256": "7641715484eaa7bf362ed77f2dc46b5854fa8b1ae1b52cf0bb660cff0d4e765e",
+      "steady_span_bytes_5_to_50": {
+        "vram": 0,
+        "gtt": 0,
+        "rss_anon": 221184,
+        "rss": 221184
+      },
+      "checks": {
+        "flat_residency": false,
+        "history": true,
+        "adversarial": true,
+        "abort": true,
+        "mixed": true,
+        "branch_reuse": true,
+        "source_verified": true,
+        "exit": true
+      },
+      "changes": [
+        [
+          1,
+          1071620096
+        ],
+        [
+          35,
+          1071841280
+        ]
+      ]
+    }
+  },
+  "matched_shapes": {
+    "32768": {
+      "source_receipt_sha256": "12b1e5bea2a2ffd78c425ce5405d3127738bc83cbdbaa1646497cbd28b2db88d",
+      "status": "PASS",
+      "warmups": 50,
+      "requests": 50,
+      "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+      "driver_sha256": "53a7373b1de62f0874c51e05962a5b1aae6c8d2c38d6b19e9e8545ae6e253afe",
+      "steady_span_bytes_5_to_50": {
+        "vram": 0,
+        "gtt": 0,
+        "rss_anon": 0,
+        "rss": 0
+      },
+      "checks": {
+        "flat_residency": true,
+        "history": true,
+        "adversarial": true,
+        "abort": true,
+        "mixed": true,
+        "warmed_shapes": true,
+        "branch_reuse": true,
+        "source_verified": true,
+        "exit": true
+      },
+      "host_resident_bytes": {
+        "warm-34": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "warm-35": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "warm-36": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "warm-50": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "measured-34": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "measured-35": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "measured-36": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        },
+        "measured-50": {
+          "heap": 207081472,
+          "other_anonymous": 860979200,
+          "file_backed": 451227648
+        }
+      },
+      "changes": [
+        [
+          1,
+          1071177728
+        ]
+      ]
+    },
+    "65536": {
+      "source_receipt_sha256": "5b07b39eb60994ff7dcc2f8fcc325968f4a934e3713f9eeea40193f050c6baca",
+      "status": "PASS",
+      "warmups": 50,
+      "requests": 50,
+      "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+      "driver_sha256": "53a7373b1de62f0874c51e05962a5b1aae6c8d2c38d6b19e9e8545ae6e253afe",
+      "steady_span_bytes_5_to_50": {
+        "vram": 0,
+        "gtt": 0,
+        "rss_anon": 0,
+        "rss": 0
+      },
+      "checks": {
+        "flat_residency": true,
+        "history": true,
+        "adversarial": true,
+        "abort": true,
+        "mixed": true,
+        "warmed_shapes": true,
+        "branch_reuse": true,
+        "source_verified": true,
+        "exit": true
+      },
+      "host_resident_bytes": {
+        "warm-34": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "warm-35": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "warm-36": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "warm-50": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "measured-34": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "measured-35": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "measured-36": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        },
+        "measured-50": {
+          "heap": 207519744,
+          "other_anonymous": 860979200,
+          "file_backed": 451457024
+        }
+      },
+      "changes": [
+        [
+          1,
+          1071616000
+        ]
+      ]
+    },
+    "131072": {
+      "source_receipt_sha256": "d8996d4f68735f4ddbac32e584b09f10c052ff519234e19030cb7434990eea1e",
+      "status": "FAIL",
+      "warmups": 50,
+      "requests": 50,
+      "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+      "driver_sha256": "53a7373b1de62f0874c51e05962a5b1aae6c8d2c38d6b19e9e8545ae6e253afe",
+      "steady_span_bytes_5_to_50": {
+        "vram": 0,
+        "gtt": 0,
+        "rss_anon": 221184,
+        "rss": 221184
+      },
+      "checks": {
+        "flat_residency": false,
+        "history": true,
+        "adversarial": true,
+        "abort": true,
+        "mixed": true,
+        "warmed_shapes": true,
+        "branch_reuse": true,
+        "source_verified": true,
+        "exit": true
+      },
+      "host_resident_bytes": {
+        "warm-34": {
+          "heap": 208310272,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "warm-35": {
+          "heap": 208310272,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "warm-36": {
+          "heap": 208310272,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "warm-50": {
+          "heap": 208310272,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "measured-34": {
+          "heap": 208531456,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "measured-35": {
+          "heap": 208531456,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "measured-36": {
+          "heap": 208531456,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        },
+        "measured-50": {
+          "heap": 208531456,
+          "other_anonymous": 860979200,
+          "file_backed": 451706880
+        }
+      },
+      "changes": [
+        [
+          1,
+          1072406528
+        ],
+        [
+          13,
+          1072627712
+        ]
+      ]
+    }
+  },
+  "extended_32k": {
+    "source_receipt_sha256": "0de245f4ce8c07beda20b6a8a7b5c54ce5fdc9417c89af518c92759ddcf1df4a",
+    "status": "FAIL",
+    "warmups": 150,
+    "requests": 150,
+    "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+    "driver_sha256": "c3244909c273ad587234bcb3d92b433c27fd90ca292a3f154b251db3f5f04f5b",
+    "steady_span_bytes_1_to_150": {
+      "vram": 0,
+      "gtt": 0,
+      "rss_anon": 221184,
+      "rss": 221184
+    },
+    "checks": {
+      "flat_residency": false,
+      "history": true,
+      "adversarial": true,
+      "abort": true,
+      "mixed": true,
+      "warmed_shapes": true,
+      "branch_reuse": true,
+      "source_verified": true,
+      "exit": true
+    },
+    "changes": [
+      [
+        1,
+        1070964736
+      ],
+      [
+        49,
+        1071185920
+      ]
+    ]
+  },
+  "diagnostic": {
+    "method": "Separate 32K process with glibc mallinfo2 sampling. Heap mapping Size, Rss, AnonHugePages. First observed increase coincided with huge-page promotion. In-use totals at the ends of cycles drift and do not demonstrate zero host allocation.",
+    "hashes": {
+      "observe.c": "e9e80206a7632a88b8a23ad44aacf84426bb9757e6599cce1eb182c4f2784075",
+      "test.py": "a7912f56961126bfbc5d82fd1e31c780509113a31f3b3dc50d7fdab743aeb386",
+      "heap.csv": "32d114e77586572951514345a68f38a485d443b53847044f0c99ec39313cfb2a",
+      "thp.log": "6fd96b23c4e3c445b378eac7e283fe7d3fcb61b08b1a38d2194c74608a14c3ee",
+      "trace.log": "36869d06022a8fcd2d4320781c87f3b694619121f872096db3858d96e75ecd48"
+    },
+    "heap_pages": [
+      [
+        207286272,
+        206864384,
+        121634816
+      ],
+      [
+        207286272,
+        207085568,
+        134217728
+      ],
+      [
+        207286272,
+        207085568,
+        150994944
+      ],
+      [
+        207286272,
+        207085568,
+        167772160
+      ]
+    ],
+    "cycle5": [
+      {
+        "request": 43,
+        "rss_anon": 1071009792,
+        "arena": 207286272,
+        "in_use": 194217248,
+        "free": 13069024,
+        "mmap_total": 776036352
+      },
+      {
+        "request": 44,
+        "rss_anon": 1071230976,
+        "arena": 207286272,
+        "in_use": 194206976,
+        "free": 13079296,
+        "mmap_total": 776036352
+      }
+    ],
+    "cycle_end_in_use": [
+      194084496,
+      194113472,
+      194144688,
+      194180960,
+      194209888,
+      194236096
+    ]
+  }
+}

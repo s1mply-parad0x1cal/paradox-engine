@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "seed": 910,
+      "lookup": 15,
+      "verified": 10,
+      "rejected_parsed": 3,
+      "source_sha256": "c00fc71c0994481e123bc63f396ae75fcbd205f1eaa3ee7d5b09e3cb74d53562",
+      "candidate_input_sha256": "e757ec8f4cd02a7f928807c380bd7a60238323ba64e78713dc243e396176f822"
+    },
+    {
+      "seed": 911,
+      "lookup": 15,
+      "verified": 9,
+      "rejected_parsed": 3,
+      "source_sha256": "527fadad1465e13fba6bec7d743f73c02f6115614d8ee14ca12ced36ddfb51bf",
+      "candidate_input_sha256": "ce43e50161c3ec463feeb4fab00f198003ccc025b790fad3a31969bf1c7351f9"
+    },
+    {
+      "seed": 912,
+      "lookup": 15,
+      "verified": 11,
+      "rejected_parsed": 2,
+      "source_sha256": "37bfd25186bea92402f83d9b924798471288c8dd0a71c1ccd524c83fc14b1af1",
+      "candidate_input_sha256": "e27cb97f08cb224e5f67aa9cb19e1aab26a81fa636eaf6dcc63a027387d1a038"
+    },
+    {
+      "seed": 913,
+      "lookup": 15,
+      "verified": 13,
+      "rejected_parsed": 2,
+      "source_sha256": "8453f9342b7154006b6586797e3b5d5e97fd4943881e05bfe299c27290b58eec",
+      "candidate_input_sha256": "8d34976ef660fceec0c9ef726d60c290c2ab525cf53bb4c83a0697b117ad2800"
+    },
+    {
+      "seed": 914,
+      "lookup": 15,
+      "verified": 13,
+      "rejected_parsed": 2,
+      "source_sha256": "fee3d913532bd916f19a8416007edcafd12af4dfc883b9e47b1b344c94c6a3bf",
+      "candidate_input_sha256": "e6fb717110c347e7832fe4dba5f65ef88ae97ec4526114ea88fc088dbeb72f9b"
+    },
+    {
+      "seed": 915,
+      "lookup": 15,
+      "verified": 12,
+      "rejected_parsed": 2,
+      "source_sha256": "b0b168a3038c383fe51b51d24ff4b911e7a3ac8091af870f5defbf9169f6a7ac",
+      "candidate_input_sha256": "7671f89f624b52910041fe1079f1779536b9303b1c7271805ea653b6f24623bf"
+    }
+  ],
+  "parsed": 82,
+  "false_accepted": 0,
+  "rejected_parsed": 14,
+  "lookup": 90,
+  "verified": 68,
+  "verifier_sha256": "c2d8b6e0fdffa9d0e0de98bc83af9adc4f305cab22bdbaeaeb067b3f30e2e0d5",
+  "header_sha256": "d857b1a496ca792d8b13064b1e2197c1c68aa604a5b40096c40a66845d153a5d",
+  "evidence_sha256": "7f564fcf6ab19d8e5a2b1327ca5965576a3428ab10762922fac3d07c356e72e7"
+}

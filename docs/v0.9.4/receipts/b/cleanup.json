@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "scores": {
+    "controls.json": "16a6f0ad22242fdb39053bd6927df7bf95624a46a63c157c8954609a9f5afe36",
+    "quality.json": "21e8cd6ca6d86ff6e841f6fc679f56b6db1d4ca8b15c8500999dc22f8b0027a6",
+    "tier1.json": "35b47f1187b27ee59dcdf83ce87b955bf40984d80f64eb08257c88af4e2311a6",
+    "tiers23.json": "80ff2235cadae5fb21548bc5e3fe6bd6c6fd545989414dc5e33f8480b7fda210"
+  },
+  "reclaimed_bytes": 36264309791,
+  "verified": [
+    {
+      "file": "config.json",
+      "bytes": 3126,
+      "sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05"
+    },
+    {
+      "file": "model.safetensors-00001-of-00004.safetensors",
+      "bytes": 5276436216,
+      "sha256": "db6f444b43d318c92f360a13a25561a6a65b10c0631b8ed305a426dbaa6c380e"
+    },
+    {
+      "file": "model.safetensors-00002-of-00004.safetensors",
+      "bytes": 5335161512,
+      "sha256": "31c7d7e2dd5d207840b31cc59083c8f4c4718959149e0358c0364052bb9a0330"
+    },
+    {
+      "file": "model.safetensors-00003-of-00004.safetensors",
+      "bytes": 5368717440,
+      "sha256": "7ec36ba3a4176a44c3c0876ad80c56a2f70c84bf008d82e9501df642f17dadec"
+    },
+    {
+      "file": "model.safetensors-00004-of-00004.safetensors",
+      "bytes": 3325995712,
+      "sha256": "b62b0c4cd7e44edee103ee8f4fe225f246d5e768e07bfd5f25b63a8aa1fdd0c6"
+    },
+    {
+      "file": "model.safetensors.index.json",
+      "bytes": 79657,
+      "sha256": "26d3539b516be613f39563617cb9d33b3f83d401298125be392c80cefb8f7fe5"
+    },
+    {
+      "file": "donor.gguf",
+      "bytes": 5577290080,
+      "sha256": "8870a76668f73457fc109e1564d0ba9ed7b3fc23e552227ee062618831f9c9d2"
+    },
+    {
+      "file": "Qwen3.5-9B-Q4_K_S.gguf",
+      "bytes": 5394097376,
+      "sha256": "023713a5240bf58a84d2890a30deb2e0485abb5b9b9c33ba67596e9248b35f80"
+    },
+    {
+      "file": "Qwen3.5-9B.i1-IQ3_M.gguf",
+      "bytes": 4415383040,
+      "sha256": "c2a56651d5c4e29be2dcedaacfaf0dfee20909821cc214aa8bd7aa6a839f4c6d"
+    },
+    {
+      "file": "draft.gguf",
+      "bytes": 1571145632,
+      "sha256": "751f63a802ea4aae7918e289467afa30f3f3a5144df06ff26ec7a56aa679025e"
+    }
+  ],
+  "staging_present": false
+}

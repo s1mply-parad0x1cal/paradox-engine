@@ -1,0 +1,1416 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "57dfd8a50fbab484bb40b78b7a59ca45c5fdd7f06709cee36efb88dfbc8722b4",
+        "arm": "pdx",
+        "seed": 903
+      },
+      "start_c": 44.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 43.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.72265625
+        },
+        "rss_anon_peak_kib": 94808,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 85.0,
+        "board_min_free_mib": 6913.1875,
+        "samples": 15347,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 144,
+          "token_sha256": "9cd4e38174b05182fbd100bcedabce25777b02239b9163e05d1fa4a53c48aae1",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 81,
+          "token_sha256": "474d1e30db7db7261e214eeff5f34825f43a72fac01cc9eefb0bf1126612a5cf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 48,
+          "token_sha256": "1f04ec84e9761d5fb4a3cc2c01955d2f9df1975901fea016cd52316a4d86f416",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 103,
+          "token_sha256": "606bad719e5c73a7e6a31e7e96b3ccfd394abd303f1c7a937a9089e192fe6bfc",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "2a8397f4ea1eadd70be4be1d403e227b554f0e19e6844aa45f4fe7f35ea84fad",
+        "arm": "pdx",
+        "seed": 904
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.72265625
+        },
+        "rss_anon_peak_kib": 94800,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 85.0,
+        "board_min_free_mib": 6910.7734375,
+        "samples": 15326,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 174,
+          "token_sha256": "643da1eea93d67054131ecf92d3629dfa82987ff0c0f7a6b203c2be2dd2c53ff",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 88,
+          "token_sha256": "88b760949fe175ef6e3bb2ca5319d618a20850be7b6ab3225220a9ae69c17d32",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 44,
+          "token_sha256": "361cce5020ea41148c6229b123c7e39d9046dbc31e9ad121e7a81eca6d2e04ab",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 53,
+          "token_sha256": "29c8f95545d09bf88f5f5194de989a21d03c0c95801d7ff75968d5c2b30eaf23",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "745783e67433078f6ad2c3e84d92c8426b18da032617507516ca2081be75cf1a",
+        "arm": "pdx",
+        "seed": 905
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.72265625
+        },
+        "rss_anon_peak_kib": 94812,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 86.0,
+        "board_min_free_mib": 6912.85546875,
+        "samples": 14912,
+        "exit_traffic": [
+          [
+            1,
+            7302000640,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 140,
+          "token_sha256": "39598e1d2f6c6499da5599eae6848ee3568c080779d573e5794eb2b45d3f364d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 49,
+          "token_sha256": "d5955df7148bb2c6e8e7bc82486dfd20c65781547f07c04c13daaf9e7c90fc4c",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 42,
+          "token_sha256": "aac1e0ace89ba2af2e1557a7e43c1e44951c928223c6fcbe519f73e2eb346365",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "55a0a05dbd6ed967895aada2eb9112995d6544d54f830047fd72d4e241eacd4a",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "21d89af30c2fbab4b7be8601eb5e06202fd2e70bbe12734299b88e0b9fe12b82",
+        "arm": "bridge",
+        "seed": 903
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 45.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 5354.57421875,
+        "samples": 38670,
+        "exit_traffic": [
+          [
+            1,
+            8933584896,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 144,
+          "token_sha256": "9cd4e38174b05182fbd100bcedabce25777b02239b9163e05d1fa4a53c48aae1",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 81,
+          "token_sha256": "474d1e30db7db7261e214eeff5f34825f43a72fac01cc9eefb0bf1126612a5cf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 48,
+          "token_sha256": "1f04ec84e9761d5fb4a3cc2c01955d2f9df1975901fea016cd52316a4d86f416",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 103,
+          "token_sha256": "606bad719e5c73a7e6a31e7e96b3ccfd394abd303f1c7a937a9089e192fe6bfc",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "a476dbca10d826689c37ff248f158e5ce5e8562185cba7a48015615d7f9544c4",
+        "arm": "bridge",
+        "seed": 904
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 5356.25,
+        "samples": 38374,
+        "exit_traffic": [
+          [
+            1,
+            8933584896,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 174,
+          "token_sha256": "643da1eea93d67054131ecf92d3629dfa82987ff0c0f7a6b203c2be2dd2c53ff",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 88,
+          "token_sha256": "88b760949fe175ef6e3bb2ca5319d618a20850be7b6ab3225220a9ae69c17d32",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 44,
+          "token_sha256": "361cce5020ea41148c6229b123c7e39d9046dbc31e9ad121e7a81eca6d2e04ab",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 53,
+          "token_sha256": "29c8f95545d09bf88f5f5194de989a21d03c0c95801d7ff75968d5c2b30eaf23",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "2cdb95e242a508e0cc0c3827905f914ea5e10a51257c258d0874469e9d399f9e",
+        "arm": "bridge",
+        "seed": 905
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 5354.62109375,
+        "samples": 34838,
+        "exit_traffic": [
+          [
+            1,
+            8933584896,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 140,
+          "token_sha256": "39598e1d2f6c6499da5599eae6848ee3568c080779d573e5794eb2b45d3f364d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 49,
+          "token_sha256": "d5955df7148bb2c6e8e7bc82486dfd20c65781547f07c04c13daaf9e7c90fc4c",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 42,
+          "token_sha256": "aac1e0ace89ba2af2e1557a7e43c1e44951c928223c6fcbe519f73e2eb346365",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "55a0a05dbd6ed967895aada2eb9112995d6544d54f830047fd72d4e241eacd4a",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "374db9d03630e9dc8d3e68fee6b41d82815fd11f9de4c4445107147b6fea810a",
+        "arm": "attn",
+        "seed": 903
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 83.0,
+        "board_min_free_mib": 5356.30078125,
+        "samples": 38649,
+        "exit_traffic": [
+          [
+            1,
+            8933584896,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 144,
+          "token_sha256": "9cd4e38174b05182fbd100bcedabce25777b02239b9163e05d1fa4a53c48aae1",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 81,
+          "token_sha256": "474d1e30db7db7261e214eeff5f34825f43a72fac01cc9eefb0bf1126612a5cf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 48,
+          "token_sha256": "1f04ec84e9761d5fb4a3cc2c01955d2f9df1975901fea016cd52316a4d86f416",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 103,
+          "token_sha256": "606bad719e5c73a7e6a31e7e96b3ccfd394abd303f1c7a937a9089e192fe6bfc",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "0614532acbf6848e6552343e2498de7cbdd2469e665339fe1b3d2cbd3f1cf9bb",
+        "arm": "attn",
+        "seed": 904
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 45.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 5354.57421875,
+        "samples": 37547,
+        "exit_traffic": [
+          [
+            1,
+            8933584896,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 174,
+          "token_sha256": "9cf6f20cbbb9554f4c23eab71dcfc8f1a613d25a5f046a26dfb82a75d15eae2b",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 88,
+          "token_sha256": "88b760949fe175ef6e3bb2ca5319d618a20850be7b6ab3225220a9ae69c17d32",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 44,
+          "token_sha256": "361cce5020ea41148c6229b123c7e39d9046dbc31e9ad121e7a81eca6d2e04ab",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "996535a77f3a7bb4769d810970213f32350564249359afd45348261b3543023d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "7c488b279288bc3d44258daf6e0fe8c3ee8cb922d56d978a738d9b3db75f0845",
+        "arm": "attn",
+        "seed": 905
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 5356.30078125,
+        "samples": 34760,
+        "exit_traffic": [
+          [
+            1,
+            8933584896,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 140,
+          "token_sha256": "39598e1d2f6c6499da5599eae6848ee3568c080779d573e5794eb2b45d3f364d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 48,
+          "token_sha256": "f4fdffcf0c9d4fb6a8f19fdebeacba5ac4de944b9c1b934da1839e98f42ce692",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 42,
+          "token_sha256": "aac1e0ace89ba2af2e1557a7e43c1e44951c928223c6fcbe519f73e2eb346365",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "55a0a05dbd6ed967895aada2eb9112995d6544d54f830047fd72d4e241eacd4a",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "5a5819088f116f306035aeca18c61d0701910c4218c0114535854b077dfc5f7b",
+        "arm": "kv16",
+        "seed": 903
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 83.0,
+        "board_min_free_mib": 1258.6875,
+        "samples": 38567,
+        "exit_traffic": [
+          [
+            1,
+            13228552192,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 144,
+          "token_sha256": "9cd4e38174b05182fbd100bcedabce25777b02239b9163e05d1fa4a53c48aae1",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 81,
+          "token_sha256": "474d1e30db7db7261e214eeff5f34825f43a72fac01cc9eefb0bf1126612a5cf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 48,
+          "token_sha256": "1f04ec84e9761d5fb4a3cc2c01955d2f9df1975901fea016cd52316a4d86f416",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 103,
+          "token_sha256": "606bad719e5c73a7e6a31e7e96b3ccfd394abd303f1c7a937a9089e192fe6bfc",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "9d44e1e32542bef4e90f591bed811866533911f506d14b4954ace46ec1e2c39f",
+        "arm": "kv16",
+        "seed": 904
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 100032,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 1259.96484375,
+        "samples": 37297,
+        "exit_traffic": [
+          [
+            1,
+            13228552192,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 174,
+          "token_sha256": "643da1eea93d67054131ecf92d3629dfa82987ff0c0f7a6b203c2be2dd2c53ff",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 88,
+          "token_sha256": "88b760949fe175ef6e3bb2ca5319d618a20850be7b6ab3225220a9ae69c17d32",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 44,
+          "token_sha256": "361cce5020ea41148c6229b123c7e39d9046dbc31e9ad121e7a81eca6d2e04ab",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "996535a77f3a7bb4769d810970213f32350564249359afd45348261b3543023d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "960ee58bd0b92a045841df28ba933b4ed710e563b65440caf5b342fdbf966524",
+        "arm": "kv16",
+        "seed": 905
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 1258.74609375,
+        "samples": 35926,
+        "exit_traffic": [
+          [
+            1,
+            13228552192,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 140,
+          "token_sha256": "39598e1d2f6c6499da5599eae6848ee3568c080779d573e5794eb2b45d3f364d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 49,
+          "token_sha256": "d5955df7148bb2c6e8e7bc82486dfd20c65781547f07c04c13daaf9e7c90fc4c",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 42,
+          "token_sha256": "aac1e0ace89ba2af2e1557a7e43c1e44951c928223c6fcbe519f73e2eb346365",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 77,
+          "token_sha256": "e4a3a737c51fcbb59897b0527b20c399f8bcdca08371ba69fd00406be57394fd",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "a6c92f04d1670c98c9f3e53bfa9eab9c67002d77424ca1cd34b60c109c62cc1c",
+        "arm": "gdn",
+        "seed": 903
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 94808,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 87.0,
+        "board_min_free_mib": 6719.97265625,
+        "samples": 15557,
+        "exit_traffic": [
+          [
+            1,
+            7503327232,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 144,
+          "token_sha256": "0502d58313f9e51cfbc996874af453c5034fc9a64f6f3ff1629158853305fecf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 81,
+          "token_sha256": "474d1e30db7db7261e214eeff5f34825f43a72fac01cc9eefb0bf1126612a5cf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 48,
+          "token_sha256": "1f04ec84e9761d5fb4a3cc2c01955d2f9df1975901fea016cd52316a4d86f416",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 103,
+          "token_sha256": "606bad719e5c73a7e6a31e7e96b3ccfd394abd303f1c7a937a9089e192fe6bfc",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "1927e80e76da2b69293ad98fc668b9f7323c78a4dbb4ca8d40ac026a1f955e71",
+        "arm": "gdn",
+        "seed": 904
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 94812,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 86.0,
+        "board_min_free_mib": 6720.234375,
+        "samples": 15346,
+        "exit_traffic": [
+          [
+            1,
+            7503327232,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 174,
+          "token_sha256": "9cf6f20cbbb9554f4c23eab71dcfc8f1a613d25a5f046a26dfb82a75d15eae2b",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 88,
+          "token_sha256": "88b760949fe175ef6e3bb2ca5319d618a20850be7b6ab3225220a9ae69c17d32",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 44,
+          "token_sha256": "361cce5020ea41148c6229b123c7e39d9046dbc31e9ad121e7a81eca6d2e04ab",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "996535a77f3a7bb4769d810970213f32350564249359afd45348261b3543023d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "5eeb1302cf4021fc0684c0a3164ecb4c2f051416a622bd526f4766ff4b874055",
+        "arm": "gdn",
+        "seed": 905
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 45.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 94812,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 86.0,
+        "board_min_free_mib": 6719.91015625,
+        "samples": 14845,
+        "exit_traffic": [
+          [
+            1,
+            7503327232,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 140,
+          "token_sha256": "39598e1d2f6c6499da5599eae6848ee3568c080779d573e5794eb2b45d3f364d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 45,
+          "token_sha256": "c193224fc0510fcb98b17d231789430f09e0b7c944ac5f03c7257b8a291d2675",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 42,
+          "token_sha256": "aac1e0ace89ba2af2e1557a7e43c1e44951c928223c6fcbe519f73e2eb346365",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "55a0a05dbd6ed967895aada2eb9112995d6544d54f830047fd72d4e241eacd4a",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "c758772980c3a32e3e0367254f47097f842ecff478ed6dd8aa0d134c18094555",
+        "arm": "combined",
+        "seed": 903
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 99864,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 1260.12890625,
+        "samples": 38318,
+        "exit_traffic": [
+          [
+            1,
+            13228552192,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 144,
+          "token_sha256": "9cd4e38174b05182fbd100bcedabce25777b02239b9163e05d1fa4a53c48aae1",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 81,
+          "token_sha256": "474d1e30db7db7261e214eeff5f34825f43a72fac01cc9eefb0bf1126612a5cf",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 48,
+          "token_sha256": "1f04ec84e9761d5fb4a3cc2c01955d2f9df1975901fea016cd52316a4d86f416",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 103,
+          "token_sha256": "606bad719e5c73a7e6a31e7e96b3ccfd394abd303f1c7a937a9089e192fe6bfc",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "c72c98042e10017af1cf8719b1fd14cec69f0232f90953b6fd43473713770c23",
+        "arm": "combined",
+        "seed": 904
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 100136,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 1258.6171875,
+        "samples": 37305,
+        "exit_traffic": [
+          [
+            1,
+            13228552192,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 174,
+          "token_sha256": "9cf6f20cbbb9554f4c23eab71dcfc8f1a613d25a5f046a26dfb82a75d15eae2b",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 88,
+          "token_sha256": "88b760949fe175ef6e3bb2ca5319d618a20850be7b6ab3225220a9ae69c17d32",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 44,
+          "token_sha256": "361cce5020ea41148c6229b123c7e39d9046dbc31e9ad121e7a81eca6d2e04ab",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 41,
+          "token_sha256": "996535a77f3a7bb4769d810970213f32350564249359afd45348261b3543023d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    },
+    {
+      "link": {
+        "diagnostic_sha256": "f9f46fd2dff8bfc834c8ee0fe37f4af3567ac39b01b51d769b4578191a5acf62",
+        "runner_cu": "21582665fe4c000b80c2538ab582a92cee01c68da352a219ee1630b2793b4cb2",
+        "helper": "65e87e4a7425952d53270b41f9fc6bd391caa0c55a2192c94c289a7b56790b7e",
+        "image": "sha256:44980b67635a0f87bdf2203a57c6297b40c44281c11e604ab59a7614829a76e0",
+        "archived_sha256": "c261398aa19ec50eb4ddb0fc79bb8526e83b8f740ba75d3abba4ac6a26fc8e52",
+        "arm": "combined",
+        "seed": 905
+      },
+      "start_c": 45.0,
+      "guards": {
+        "pre": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "baseline": {
+          "junction_c": 46.0,
+          "core_mhz": 0.0,
+          "mem_mhz": 1000.0,
+          "power_w": 32.0,
+          "busy_pct": 0,
+          "free_mib": 14103.52734375
+        },
+        "rss_anon_peak_kib": 100228,
+        "soft_pauses": 0,
+        "soft_pause_s": 0.0,
+        "abort": null,
+        "post": {
+          "health_http": 200,
+          "running_models": 0,
+          "gpu_fds": 0,
+          "router_gpu_vram_bytes": 0
+        },
+        "junction_peak_c": 82.0,
+        "board_min_free_mib": 1260.16015625,
+        "samples": 34450,
+        "exit_traffic": [
+          [
+            1,
+            13228552192,
+            1
+          ]
+        ]
+      },
+      "cases": {
+        "mixed": {
+          "token_count": 140,
+          "token_sha256": "39598e1d2f6c6499da5599eae6848ee3568c080779d573e5794eb2b45d3f364d",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-passkey": {
+          "token_count": 45,
+          "token_sha256": "c193224fc0510fcb98b17d231789430f09e0b7c944ac5f03c7257b8a291d2675",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-tool": {
+          "token_count": 42,
+          "token_sha256": "aac1e0ace89ba2af2e1557a7e43c1e44951c928223c6fcbe519f73e2eb346365",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        },
+        "hom-signature": {
+          "token_count": 46,
+          "token_sha256": "2bc2a8bd666c15ceaa765c9b1f007266dade8b2088a96c437e52f16c7fb3c292",
+          "archived": true,
+          "irregular": true,
+          "halves": true
+        }
+      }
+    }
+  ],
+  "counts": {
+    "archived": 72,
+    "irregular": 72,
+    "halves": 72
+  },
+  "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "comparison": "Research-only diagnostic with six original arithmetic controls. Greedy token IDs through EOS."
+}

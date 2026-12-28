@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "test": "canonical_prefill",
+      "source": "e717bf7de5518783b59c13e9c6fd995f98b65aa6d6bfb438b89bdc69446e76fa",
+      "exe_sha256": "534a70b3e259fa570ca32cee89379dbce50ada302afec49414584c5d8e5d9e1c"
+    },
+    {
+      "test": "client_tag",
+      "source": "b22156c8edcb003ad42c0eccabc21dd93f61fe9794df59193177e9c41a1f88de",
+      "exe_sha256": "09b3c1e91e63c53dab4d8f3247fbce481626db9e9f15fd0c745a62757e8783dd"
+    }
+  ],
+  "http_regression": true,
+  "retrieval_fuzz": 250000,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "detect_leaks": true,
+  "log_sha256": "e35b7451684eb741d350425a14f6f14a1a53226f07dd5e4ebeaa3f546451cbd1",
+  "driver_sha256": "b8266e053bbd21117584febe9b875e01b5bb3d4608a2428deb0c8cb9889f6c98",
+  "header_sha256": "d857b1a496ca792d8b13064b1e2197c1c68aa604a5b40096c40a66845d153a5d",
+  "csrc": "21d9fff7edf346dc81222b99554be366c6dd0cca"
+}

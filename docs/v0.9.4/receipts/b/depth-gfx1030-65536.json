@@ -1,0 +1,955 @@
+{
+  "schema": 1,
+  "hardware": "gfx1030",
+  "context": 65536,
+  "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+  "panel_sha256": "078f57ec92b486c0718d3fa0a9d56fada080e7bf591d20cf7324a7655c9d18d0",
+  "image_sha256": "effb8ac224083f5ec8b6b809819232eaba09cc15f99c792af3c16b55619bc541",
+  "profile_sha256": "c0a13980bea27582a883aaadf63c6bcd341858bfdbcb3588769f35c3b58a5484",
+  "driver_sha256": "cfc5ad80bb648144c8091c5e71f13f2ed7b7e3fdd8cbb1cd69efdfeca8969918",
+  "arena_map": {
+    "schema_version": 1,
+    "model_id": "Qwen3.5-9B-idp-v2-v0.5.1",
+    "arena_bytes": 5875675136,
+    "image_bytes": 3702685696,
+    "context": 65536,
+    "is_muse_dflash": false,
+    "is_moe_qsa": false,
+    "draft_probs_capacity_bytes": 1048576,
+    "best_tiles_capacity_records": 4096,
+    "best_tiles_capacity_bytes": 32768,
+    "entries": [
+      {
+        "name": "kv_ring",
+        "slab": "HYBRID_STATE",
+        "lifetime": "persistent",
+        "offset": 3702685696,
+        "bytes": 1283457024,
+        "align": 4096
+      },
+      {
+        "name": "gdn_state",
+        "slab": "HYBRID_STATE",
+        "lifetime": "persistent",
+        "offset": 4986142720,
+        "bytes": 226492416,
+        "align": 4096
+      },
+      {
+        "name": "conv_history",
+        "slab": "HYBRID_STATE",
+        "lifetime": "persistent",
+        "offset": 5212635136,
+        "bytes": 10616832,
+        "align": 4096
+      },
+      {
+        "name": "cursor",
+        "slab": "HYBRID_STATE",
+        "lifetime": "persistent",
+        "offset": 5223251968,
+        "bytes": 16384,
+        "align": 4096
+      },
+      {
+        "name": "residual",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5223268352,
+        "bytes": 16777216,
+        "align": 4096
+      },
+      {
+        "name": "layer",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5240045568,
+        "bytes": 42074112,
+        "align": 4096
+      },
+      {
+        "name": "gate_up",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5282119680,
+        "bytes": 75497472,
+        "align": 4096
+      },
+      {
+        "name": "q8",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5357617152,
+        "bytes": 7864320,
+        "align": 4096
+      },
+      {
+        "name": "hidden",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5365481472,
+        "bytes": 50331648,
+        "align": 4096
+      },
+      {
+        "name": "gdn_and_checkpoint",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5415813120,
+        "bytes": 201326592,
+        "align": 4096
+      },
+      {
+        "name": "attention",
+        "slab": "SCRATCHPAD",
+        "lifetime": "attention",
+        "offset": 5617139712,
+        "bytes": 160964608,
+        "align": 4096
+      },
+      {
+        "name": "tentative_kv",
+        "slab": "SCRATCHPAD",
+        "lifetime": "attention",
+        "offset": 5778104320,
+        "bytes": 4194304,
+        "align": 4096
+      },
+      {
+        "name": "projection",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5782298624,
+        "bytes": 67108864,
+        "align": 4096
+      },
+      {
+        "name": "logits",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5849407488,
+        "bytes": 17879040,
+        "align": 4096
+      },
+      {
+        "name": "dispatch",
+        "slab": "SCRATCHPAD",
+        "lifetime": "runtime",
+        "offset": 5867286528,
+        "bytes": 8388608,
+        "align": 4096
+      }
+    ]
+  },
+  "desktop": {
+    "gfx_pct": 0.0,
+    "compute_pct": 0.0
+  },
+  "guards": {
+    "pre": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "baseline": {
+      "junction_c": 45.0,
+      "core_mhz": 0.0,
+      "mem_mhz": 1000.0,
+      "power_w": 33.0,
+      "busy_pct": 0,
+      "free_mib": 14103.52734375
+    },
+    "rss_anon_peak_kib": 229192,
+    "soft_pauses": 0,
+    "soft_pause_s": 0.0,
+    "abort": null,
+    "post": {
+      "health_http": 200,
+      "running_models": 0,
+      "gpu_fds": 0,
+      "router_gpu_vram_bytes": 0
+    },
+    "junction_peak_c": 82.0,
+    "board_min_free_mib": 8270.37109375,
+    "samples": 7099,
+    "exit_traffic": [
+      [
+        1,
+        5875675136,
+        1
+      ]
+    ]
+  },
+  "limits": {
+    "pause_c": 93,
+    "resume_c": 55,
+    "sample_interval": 0.01,
+    "offset_mv": 0
+  },
+  "rollbacks": [
+    {
+      "pos": 511,
+      "accepted_drafts": 0,
+      "vote_count": 1,
+      "cursor_pos": 512,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 1,
+      "vote_count": 2,
+      "cursor_pos": 513,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 2,
+      "vote_count": 3,
+      "cursor_pos": 514,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 3,
+      "vote_count": 4,
+      "cursor_pos": 515,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 4,
+      "vote_count": 5,
+      "cursor_pos": 516,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 5,
+      "vote_count": 6,
+      "cursor_pos": 517,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 6,
+      "vote_count": 7,
+      "cursor_pos": 518,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 7,
+      "vote_count": 8,
+      "cursor_pos": 519,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 511,
+      "accepted_drafts": 8,
+      "vote_count": 9,
+      "cursor_pos": 520,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 0,
+      "vote_count": 1,
+      "cursor_pos": 4096,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 1,
+      "vote_count": 2,
+      "cursor_pos": 4097,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 2,
+      "vote_count": 3,
+      "cursor_pos": 4098,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 3,
+      "vote_count": 4,
+      "cursor_pos": 4099,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 4,
+      "vote_count": 5,
+      "cursor_pos": 4100,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 5,
+      "vote_count": 6,
+      "cursor_pos": 4101,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 6,
+      "vote_count": 7,
+      "cursor_pos": 4102,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 7,
+      "vote_count": 8,
+      "cursor_pos": 4103,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 4095,
+      "accepted_drafts": 8,
+      "vote_count": 9,
+      "cursor_pos": 4104,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 0,
+      "vote_count": 1,
+      "cursor_pos": 65533,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 1,
+      "vote_count": 2,
+      "cursor_pos": 65534,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 2,
+      "vote_count": 3,
+      "cursor_pos": 65535,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 3,
+      "vote_count": 4,
+      "cursor_pos": 65536,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 4,
+      "vote_count": 5,
+      "cursor_pos": 65537,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 5,
+      "vote_count": 6,
+      "cursor_pos": 65538,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 6,
+      "vote_count": 7,
+      "cursor_pos": 65539,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 7,
+      "vote_count": 8,
+      "cursor_pos": 65540,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    },
+    {
+      "pos": 65532,
+      "accepted_drafts": 8,
+      "vote_count": 9,
+      "cursor_pos": 65541,
+      "state_diff_u32": 0,
+      "conv_diff_u32": 0,
+      "hidden_diff_u32": 0,
+      "ring_diff_u32": 0
+    }
+  ],
+  "partitions": {
+    "halves": {
+      "partition": "halves",
+      "pos": 64512,
+      "bytes": 43646976,
+      "state_equal": 1,
+      "logits_equal": 1,
+      "top1_match": 1,
+      "kl": 0
+    },
+    "mixed": {
+      "partition": "mixed",
+      "pos": 64512,
+      "bytes": 43646976,
+      "state_equal": 1,
+      "logits_equal": 1,
+      "top1_match": 1,
+      "kl": 0
+    },
+    "mixed_repeat": {
+      "partition": "mixed_repeat",
+      "pos": 64512,
+      "bytes": 43646976,
+      "state_equal": 1,
+      "logits_equal": 1,
+      "top1_match": 1,
+      "kl": 0
+    }
+  },
+  "prefill": [
+    {
+      "pp": 512,
+      "root": 10785,
+      "k": 0,
+      "seconds": 0.541950989,
+      "tok_s": 944.7348752785465,
+      "j_tok": 0.2969766620562666,
+      "resources": {
+        "samples": 50,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 50,
+        "wall_s": 0.5419509889907204,
+        "max_gap_s": 0.0112,
+        "amd_j": 152.0520509728085,
+        "start_c": 78.0,
+        "peak_c": 81.0,
+        "core_mhz": 2354.539829004334,
+        "mem_mhz": 1000.0,
+        "board_j": 152.0520509728085
+      }
+    },
+    {
+      "pp": 512,
+      "root": 10785,
+      "k": 6,
+      "seconds": 0.544064218,
+      "tok_s": 941.065379896018,
+      "j_tok": 0.29837332120337123,
+      "resources": {
+        "samples": 50,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 50,
+        "wall_s": 0.5440642180037685,
+        "max_gap_s": 0.0112,
+        "amd_j": 152.76714045612607,
+        "start_c": 73.0,
+        "peak_c": 81.0,
+        "core_mhz": 2358.852700084926,
+        "mem_mhz": 1000.0,
+        "board_j": 152.76714045612607
+      }
+    }
+  ],
+  "decode": [
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 475,
+      "k": 0,
+      "hot": 0,
+      "graph": 1,
+      "steps": 64,
+      "seconds": 0.991575412,
+      "drafts_accepted": 0,
+      "timed_h2d": 0,
+      "timed_d2h": 2560,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 64.5437545399724,
+      "j_tok": 4.310919603605498,
+      "resources": {
+        "samples": 90,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 90,
+        "wall_s": 0.9915754119865596,
+        "max_gap_s": 0.0112,
+        "amd_j": 275.8988546307519,
+        "start_c": 79.0,
+        "peak_c": 79.0,
+        "core_mhz": 2492.4760160194046,
+        "mem_mhz": 1000.0,
+        "board_j": 275.8988546307519
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 616,
+      "k": 6,
+      "hot": 1,
+      "graph": 1,
+      "steps": 13,
+      "seconds": 0.45704511,
+      "drafts_accepted": 52,
+      "timed_h2d": 0,
+      "timed_d2h": 520,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 140.0299414646401,
+      "j_tok": 2.00048834147492,
+      "resources": {
+        "samples": 42,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 42,
+        "wall_s": 0.4570451100007631,
+        "max_gap_s": 0.0111,
+        "amd_j": 128.0312538543949,
+        "start_c": 76.0,
+        "peak_c": 78.0,
+        "core_mhz": 2485.3415695002013,
+        "mem_mhz": 1000.0,
+        "board_j": 128.0312538543949
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 6,
+      "hot": 0,
+      "graph": 0,
+      "steps": 12,
+      "seconds": 0.48899848,
+      "drafts_accepted": 53,
+      "timed_h2d": 0,
+      "timed_d2h": 480,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 130.8797524278603,
+      "j_tok": 2.1440770064514254,
+      "resources": {
+        "samples": 44,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 44,
+        "wall_s": 0.4889984799956437,
+        "max_gap_s": 0.0112,
+        "amd_j": 137.22092841289123,
+        "start_c": 75.0,
+        "peak_c": 77.0,
+        "core_mhz": 2456.1345853656503,
+        "mem_mhz": 1000.0,
+        "board_j": 137.22092841289123
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 1,
+      "hot": 1,
+      "graph": 0,
+      "steps": 32,
+      "seconds": 0.576596453,
+      "drafts_accepted": 32,
+      "timed_h2d": 0,
+      "timed_d2h": 1280,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 110.9961736098297,
+      "j_tok": 2.5049344979847774,
+      "resources": {
+        "samples": 53,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 53,
+        "wall_s": 0.5765964530000929,
+        "max_gap_s": 0.0111,
+        "amd_j": 160.31580787102575,
+        "start_c": 74.0,
+        "peak_c": 77.0,
+        "core_mhz": 2492.4062605573695,
+        "mem_mhz": 1000.0,
+        "board_j": 160.31580787102575
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 1,
+      "hot": 0,
+      "graph": 0,
+      "steps": 32,
+      "seconds": 0.602263177,
+      "drafts_accepted": 32,
+      "timed_h2d": 0,
+      "timed_d2h": 1280,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 106.26583600677283,
+      "j_tok": 2.638226747727458,
+      "resources": {
+        "samples": 55,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 55,
+        "wall_s": 0.6022631769883446,
+        "max_gap_s": 0.0112,
+        "amd_j": 168.84651185455732,
+        "start_c": 72.0,
+        "peak_c": 76.0,
+        "core_mhz": 2485.9464444265354,
+        "mem_mhz": 1000.0,
+        "board_j": 168.84651185455732
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 2,
+      "hot": 1,
+      "graph": 0,
+      "steps": 23,
+      "seconds": 0.483743953,
+      "drafts_accepted": 42,
+      "timed_h2d": 0,
+      "timed_d2h": 920,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 132.30139540369615,
+      "j_tok": 2.1197387184201943,
+      "resources": {
+        "samples": 44,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 44,
+        "wall_s": 0.4837439529947005,
+        "max_gap_s": 0.0111,
+        "amd_j": 135.66327797889244,
+        "start_c": 72.0,
+        "peak_c": 76.0,
+        "core_mhz": 2488.8544922724723,
+        "mem_mhz": 1000.0,
+        "board_j": 135.66327797889244
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 2,
+      "hot": 0,
+      "graph": 0,
+      "steps": 23,
+      "seconds": 0.52416024,
+      "drafts_accepted": 42,
+      "timed_h2d": 0,
+      "timed_d2h": 920,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 122.10006619349838,
+      "j_tok": 2.2969869577032114,
+      "resources": {
+        "samples": 48,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 48,
+        "wall_s": 0.5241602399910334,
+        "max_gap_s": 0.0111,
+        "amd_j": 147.00716529300553,
+        "start_c": 75.0,
+        "peak_c": 77.0,
+        "core_mhz": 2466.763018299521,
+        "mem_mhz": 1000.0,
+        "board_j": 147.00716529300553
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 4,
+      "hot": 1,
+      "graph": 0,
+      "steps": 15,
+      "seconds": 0.415187295,
+      "drafts_accepted": 50,
+      "timed_h2d": 0,
+      "timed_d2h": 600,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 154.14729875103717,
+      "j_tok": 1.8190840006657254,
+      "resources": {
+        "samples": 37,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 37,
+        "wall_s": 0.41518729500239715,
+        "max_gap_s": 0.0112,
+        "amd_j": 116.42137604260643,
+        "start_c": 72.0,
+        "peak_c": 77.0,
+        "core_mhz": 2482.8528455797577,
+        "mem_mhz": 1000.0,
+        "board_j": 116.42137604260643
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 4,
+      "hot": 0,
+      "graph": 0,
+      "steps": 15,
+      "seconds": 0.467524385,
+      "drafts_accepted": 50,
+      "timed_h2d": 0,
+      "timed_d2h": 600,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 136.89125541547955,
+      "j_tok": 2.049255268411571,
+      "resources": {
+        "samples": 42,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 42,
+        "wall_s": 0.46752438499243,
+        "max_gap_s": 0.0113,
+        "amd_j": 131.15233717834053,
+        "start_c": 74.0,
+        "peak_c": 77.0,
+        "core_mhz": 2451.835915182075,
+        "mem_mhz": 1000.0,
+        "board_j": 131.15233717834053
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 8,
+      "hot": 1,
+      "graph": 0,
+      "steps": 13,
+      "seconds": 0.551274688,
+      "drafts_accepted": 52,
+      "timed_h2d": 0,
+      "timed_d2h": 520,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 116.0945738905393,
+      "j_tok": 2.4142231169994375,
+      "resources": {
+        "samples": 50,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 50,
+        "wall_s": 0.5512746880121995,
+        "max_gap_s": 0.0112,
+        "amd_j": 154.510279487964,
+        "start_c": 75.0,
+        "peak_c": 77.0,
+        "core_mhz": 2485.227093610324,
+        "mem_mhz": 1000.0,
+        "board_j": 154.510279487964
+      }
+    },
+    {
+      "pos": 65464,
+      "kernel_nodes_per_step": 0,
+      "k": 8,
+      "hot": 0,
+      "graph": 0,
+      "steps": 13,
+      "seconds": 0.64264484,
+      "drafts_accepted": 52,
+      "timed_h2d": 0,
+      "timed_d2h": 520,
+      "tokens_sha256": "5774309af40c20cca0fcd75732d3cdf61e7bbcfde4b69123a0e677255929971f",
+      "mismatches": 0,
+      "tok_s": 99.58844452870733,
+      "j_tok": 2.8184097557686982,
+      "resources": {
+        "samples": 58,
+        "vram_peak_bytes": 6032588800,
+        "vram_span_bytes": 0,
+        "gtt_peak_bytes": 10563584,
+        "gtt_span_bytes": 0
+      },
+      "sensors": {
+        "samples": 58,
+        "wall_s": 0.6426448400015943,
+        "max_gap_s": 0.0112,
+        "amd_j": 180.3782243691967,
+        "start_c": 74.0,
+        "peak_c": 77.0,
+        "core_mhz": 2445.9049349262414,
+        "mem_mhz": 1000.0,
+        "board_j": 180.3782243691967
+      }
+    }
+  ],
+  "steady": {
+    "samples": 665,
+    "vram_peak_bytes": 6032588800,
+    "vram_span_bytes": 0,
+    "gtt_peak_bytes": 10563584,
+    "gtt_span_bytes": 0
+  },
+  "process_exit_after_done_ms": 17.158287,
+  "process_peak_vram_bytes": 6032617472,
+  "method": [
+    "Coexist 512-row fill. One common prefix per device and capacity.",
+    "Compare 512 vs 256+256 vs 75+9+7+421 and its identical repeat.",
+    "All 512 IDs are delivered in fragments using the canonical ingestion buffer.",
+    "Partition KL compares next-token logits. Short-tail arithmetic is separately reported.",
+    "Native timers for 512 prompt tokens through first token and 64 more tokens.",
+    "Graphs for K0 and hot K6. Remaining modes eager. Power integrated without idle subtraction.",
+    "Steady memory from first PP window through final TG. Exit latency includes process teardown."
+  ],
+  "checks": {
+    "rollbacks": true,
+    "aligned_exact": true,
+    "mixed_repeat_exact": true,
+    "mixed_top1": true,
+    "spec_parity": true,
+    "vram": true,
+    "gtt": true,
+    "release": true,
+    "same_arena": true,
+    "same_rollback": true,
+    "same_decode": true,
+    "mixed_exact": true
+  },
+  "qualification_sha256": "ff4f88160d47f69cfa8f9aa382e9f91e7613d55e068398cfcbfeb3af36e896c2",
+  "status": "PASS"
+}

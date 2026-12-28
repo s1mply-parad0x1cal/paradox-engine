@@ -1,0 +1,191 @@
+{
+  "status": "PASS",
+  "prior_sha256": "b4b57604621bf742468b1ca73941dc94e9b26674b59d30eedaafc9d298121e34",
+  "binary_sha256": "b303112b4e6a634f7c1b24e1c64c318cdc53a3c4e31d8329376829dde50ff407",
+  "method": "Compare every non-empty gfx1030 .dynsym text function and resolve changed PC-relative constants.",
+  "functions": 418,
+  "byte_identical": 404,
+  "instruction_changes": 0,
+  "relocations": [
+    {
+      "symbol": "_ZN3pdx10gemma_attn11global_r2_kILb0EEEvNS0_5LayerENS0_4SpanEPKfiPKtPfi",
+      "offset": 5080,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 0,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn11global_r2_kILb1EEEvNS0_5LayerENS0_4SpanEPKfiPKtPfi",
+      "offset": 9052,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 0,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn13global_tile_kILb0EEEvNS0_5LayerENS0_4SpanEPKfiPKtPfi",
+      "offset": 728,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 0,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn13global_tile_kILb0EEEvNS0_5LayerENS0_4SpanEPKfiPKtPfi",
+      "offset": 2104,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 128,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn13global_tile_kILb1EEEvNS0_5LayerENS0_4SpanEPKfiPKtPfi",
+      "offset": 2232,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 0,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn8global_kENS0_5LayerENS0_4SpanEPKfiPKtPf",
+      "offset": 1336,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 0,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn9prepare_kILi256EEEvPfPKfS4_PKtS6_PNS0_3RowIXT_EEEiii",
+      "offset": 1336,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL8kSwaFreqE",
+        "offset": 0,
+        "size": 512,
+        "sha256": "c82b2359721e28d88e0524313d53e30230dda0c24e6c4c59061a5931b33d13ef"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx10gemma_attn9prepare_kILi512EEEvPfPKfS4_PKtS6_PNS0_3RowIXT_EEEiii",
+      "offset": 1084,
+      "table": {
+        "name": "_ZN3pdx10gemma_attnL11kGlobalFreqE",
+        "offset": 0,
+        "size": 256,
+        "sha256": "1c562cd384d56e27ee9b5dafe431b0422873f679bbee03e99e377e2a0550e342"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx4muse19muse_df_commit_kv_kEPKfPKtPNS0_10MuseKvRow8ES6_PKNS_6CursorEii",
+      "offset": 1120,
+      "table": {
+        "name": "_ZN3pdx4museL12kRopeFreq5e5E",
+        "offset": 0,
+        "size": 512,
+        "sha256": "f722c24c0a514dfed83d4dda6bbd2e2a7f3d260a5bf79c66f2420d4af00dd8ad"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx4muse21muse_trunk_prep_qkv_kEPKfPKNS_6CursorEibPfPNS0_10MuseKvRow2ES8_",
+      "offset": 1280,
+      "table": {
+        "name": "_ZN3pdx4museL12kRopeFreq5e5E",
+        "offset": 0,
+        "size": 512,
+        "sha256": "f722c24c0a514dfed83d4dda6bbd2e2a7f3d260a5bf79c66f2420d4af00dd8ad"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx4muse21muse_trunk_prep_qkv_kEPKfPKNS_6CursorEibPfPNS0_10MuseKvRow2ES8_",
+      "offset": 2852,
+      "table": {
+        "name": "_ZN3pdx4museL12kRopeFreq5e5E",
+        "offset": 0,
+        "size": 512,
+        "sha256": "f722c24c0a514dfed83d4dda6bbd2e2a7f3d260a5bf79c66f2420d4af00dd8ad"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx4muse24muse_df_prep_block_qkv_kEPKfPKtS4_PKNS_6CursorEiPfS8_S8_",
+      "offset": 752,
+      "table": {
+        "name": "_ZN3pdx4museL12kRopeFreq5e5E",
+        "offset": 0,
+        "size": 512,
+        "sha256": "f722c24c0a514dfed83d4dda6bbd2e2a7f3d260a5bf79c66f2420d4af00dd8ad"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx4muse24muse_df_prep_block_qkv_kEPKfPKtS4_PKNS_6CursorEiPfS8_S8_",
+      "offset": 2024,
+      "table": {
+        "name": "_ZN3pdx4museL12kRopeFreq5e5E",
+        "offset": 0,
+        "size": 512,
+        "sha256": "f722c24c0a514dfed83d4dda6bbd2e2a7f3d260a5bf79c66f2420d4af00dd8ad"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx7encoder7softmaxILi256EEEvNS0_5SweepE",
+      "offset": 948,
+      "table": {
+        "name": "_ZN3pdx7encoderL10polynomialE",
+        "offset": 0,
+        "size": 1536,
+        "sha256": "73fa130eb2895a47831ee6761a4bb19824da13334022927313997fb2ed5d58b7"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx7encoder7softmaxILi512EEEvNS0_5SweepE",
+      "offset": 892,
+      "table": {
+        "name": "_ZN3pdx7encoderL10polynomialE",
+        "offset": 0,
+        "size": 1536,
+        "sha256": "73fa130eb2895a47831ee6761a4bb19824da13334022927313997fb2ed5d58b7"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx7encoder8modulateEPKNS0_7RequestEPfPKfiS4_PKj",
+      "offset": 244,
+      "table": {
+        "name": "_ZN3pdx7encoderL10polynomialE",
+        "offset": 0,
+        "size": 1536,
+        "sha256": "73fa130eb2895a47831ee6761a4bb19824da13334022927313997fb2ed5d58b7"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx7encoder8modulateEPKNS0_7RequestEPfPKfiS4_PKj",
+      "offset": 456,
+      "table": {
+        "name": "_ZN3pdx7encoderL10polynomialE",
+        "offset": 768,
+        "size": 1536,
+        "sha256": "73fa130eb2895a47831ee6761a4bb19824da13334022927313997fb2ed5d58b7"
+      }
+    },
+    {
+      "symbol": "_ZN3pdx7runtime13prepare_headsEPKfPKtS4_PKNS_6CursorEiNS0_2KvEPNS0_5QueryENS_9AttnShapeEPKi",
+      "offset": 1320,
+      "table": {
+        "name": "_ZN3pdxL12kRopeFreq1e7E",
+        "offset": 0,
+        "size": 256,
+        "sha256": "f3a7bcca65caf6c02264573b671ae12acba231d928d1fc954ee72f0a56bd7c52"
+      }
+    }
+  ]
+}
