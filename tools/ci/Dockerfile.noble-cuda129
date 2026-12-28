@@ -1,0 +1,18 @@
+# Local GitHub Actions parity image matching .github/workflows/ci.yml
+# cuda-zero-spill-matrix (Ubuntu 24.04 noble + NVIDIA CUDA 12.9 + g++-14).
+FROM paradox-ci-noble:host
+
+RUN set -eu; \
+    cd /tmp; \
+    wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb; \
+    dpkg -i cuda-keyring_1.1-1_all.deb; \
+    rm -f cuda-keyring_1.1-1_all.deb; \
+    apt-get -o Acquire::Retries=2 update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        cuda-cccl-12-9 \
+        cuda-cudart-dev-12-9 \
+        cuda-cuobjdump-12-9 \
+        cuda-nvcc-12-9 \
+        cuda-profiler-api-12-9; \
+    rm -rf /var/lib/apt/lists/*; \
+    /usr/local/cuda-12.9/bin/nvcc --version

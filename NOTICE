@@ -50,7 +50,17 @@ repository are derived from the following upstream Apache-2.0 open-weight models
    Source: https://huggingface.co/google/gemma-4-12B-it-assistant
 
 Third-Party C/C++ Components:
+- PCRE2 (`libpcre2-8`, statically linked via `libpcre2-8.a` in `Makefile`; Philip Hazel / University of Cambridge / PCRE2 contributors): BSD-3-Clause License.
+- zlib (`-lz`; Jean-loup Gailly and Mark Adler): zlib License.
 - csrc/common/third_party/stb_image.h (Sean Barrett / contributors): Public Domain or MIT License.
+
+Third-Party Rust Crates (`paradox-ui`, `ui/Cargo.toml` & `ui/Cargo.lock`):
+- smithay-client-toolkit (Smithay contributors): MIT License.
+- tiny-skia (Yevhenii Reizner / contributors): BSD-3-Clause License.
+- cosmic-text (System76 / contributors): MIT OR Apache-2.0 License.
+- serde & serde_json (Erick Tryzelaar, David Tolnay / contributors): MIT OR Apache-2.0 License.
+- libc (The Rust Project Developers): MIT OR Apache-2.0 License.
+- Transitive Wayland, font/shaping, image/compression, and runtime crates locked in `ui/Cargo.lock` (`wayland-*`, `calloop`, `rustybuzz`, `ttf-parser`, `swash`, `skrifa`, `read-fonts`, `fontdb`, `png`, `flate2`, `miniz_oxide`, `zlib-rs`, `rustix`, `linux-raw-sys`, `xkbcommon`, `unicode-*`, `self_cell` under Apache-2.0, and utility dependencies): permissive MIT, Apache-2.0 (including Apache-2.0 WITH LLVM-exception), BSD-2-Clause, BSD-3-Clause, 0BSD, Zlib, Unlicense, and Unicode-3.0 licenses.
 
 Portions of host-side tokenizers, chat-template logic, and evaluation panels
 reproduce upstream Hugging Face `tokenizer.json` / `chat_template.jinja`

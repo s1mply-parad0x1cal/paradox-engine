@@ -20,6 +20,48 @@ else ifeq ($(MAKECMDGOALS),ui)
 ui:
 	@command -v cargo >/dev/null 2>&1 || (echo "cargo not found; install Rust toolchain to build optional paradox-ui" >&2; exit 1)
 	cd ui && RUSTFLAGS="--remap-path-prefix=$$PWD=/paradox-ui --remap-path-prefix=$$HOME=/user --remap-path-prefix=$${CARGO_HOME:-$$HOME/.cargo}=/cargo" cargo build --release
+else ifeq ($(MAKECMDGOALS),check-host)
+HOST_CHECK_DIR ?= build/check-host
+.PHONY: check-host
+check-host:
+	@set -euo pipefail; \
+	mkdir -p "$(HOST_CHECK_DIR)/bin"; \
+	run_quiet() { local out; out="$$( "$$@" 2>&1 )" || { printf '%s\n' "$$out" >&2; exit 1; }; }; \
+	run_quiet python3 tools/ci/check_manifests.py; \
+	run_quiet python3 tools/ci/check_provenance.py --self-test; \
+	build_if_stale() { \
+	  local out="$$1" src="$$2"; shift 2; \
+	  if [ ! -x "$$out" ] || [ "$$src" -nt "$$out" ] || [ -n "$$(find csrc/common csrc/server csrc/runtime -maxdepth 2 \( -name '*.h' -o -name '*.inc' -o -name '*.cpp' \) -newer "$$out" -print -quit 2>/dev/null)" ]; then \
+	    $(CXX_HOST) -std=c++20 -Wall -Wextra -Werror -O2 "$$@" -o "$$out"; \
+	  fi; \
+	}; \
+	build_if_stale "$(HOST_CHECK_DIR)/bin/client_tag" tests/v93/client_tag.cpp -Icsrc/server -isystem csrc/common tests/v93/client_tag.cpp; \
+	run_quiet "$(HOST_CHECK_DIR)/bin/client_tag"; \
+	build_if_stale "$(HOST_CHECK_DIR)/bin/profile" tests/v93/profile.cpp -isystem csrc/common tests/v93/profile.cpp; \
+	run_quiet "$(HOST_CHECK_DIR)/bin/profile"; \
+	build_if_stale "$(HOST_CHECK_DIR)/bin/arena" tests/v93/arena.cpp -isystem csrc/common tests/v93/arena.cpp -lz; \
+	run_quiet python3 -c 'import hashlib,json,os,struct,subprocess,sys,zlib; exe,stub=sys.argv[1],sys.argv[2]; fb,ab=3702685696,5169451008; hs=[(fb,641728512),(4344414208,22368256),(4366782464,22368256),(4389150720,22372352)]; sc=[(4411523072+i*67108864,67108864) for i in range(6)]+[(4814176256,100663296),(4914839552,83886080),(4998725632,83886080),(5082611712,86839296)]; doc={"pdx_format_version":2,"model_id":"Qwen3.5-9B-idp-v2-v0.5.1","chat_template_family":"qwen35","model_descriptor":{"hidden_size":4096,"hc_count":1,"num_hidden_layers":32,"mtp_num_hidden_layers":1,"context":32768,"vocab_size":248320,"num_attention_heads":16,"num_key_value_heads":4,"head_dim":256,"rotary_dim":64,"layer_types":["linear_attention"]*24+["full_attention"]*8},"slabs":[{"slab":"HYBRID_STATE","offset":fb,"bytes":708837376},{"slab":"SCRATCHPAD","offset":4411523072,"bytes":757927936}],"hybrid_state_slices":[{"offset":o,"bytes":b} for o,b in hs],"scratchpad_slices":[{"offset":o,"bytes":b} for o,b in sc],"entries":[]}; z=zlib.compress(json.dumps(doc).encode()); hdr=struct.pack("<8sIIQQ32s",b"PDXIDP1\0",2,len(z),fb,ab,hashlib.sha256(z).digest()); f=open(stub,"wb"); f.write(hdr); f.seek(4096); f.write(z); os.truncate(f.fileno(),fb); f.close(); rc=subprocess.run([exe,stub],env=dict(os.environ,PDX_SKIP_FILE_SHA256="1"),stdout=subprocess.DEVNULL).returncode; os.unlink(stub); sys.exit(rc)' "$(HOST_CHECK_DIR)/bin/arena" "$(HOST_CHECK_DIR)/qwen9b_stub.pdx"; \
+	build_if_stale "$(HOST_CHECK_DIR)/bin/canonical_prefill" tests/v94/canonical_prefill.cpp tests/v94/canonical_prefill.cpp; \
+	run_quiet "$(HOST_CHECK_DIR)/bin/canonical_prefill"; \
+	build_if_stale "$(HOST_CHECK_DIR)/bin/retrieval_replay" tests/v94/retrieval_replay.cpp -Icsrc/server -isystem csrc/common tests/v94/retrieval_replay.cpp; \
+	run_quiet python3 -c 'import json,subprocess,sys; p="\n".join([json.dumps({"source":"KEY A = 7\nKEY B = 9","retrieval":{"ids":["A","C"]}}),json.dumps({"source":"KEY A = 7\nKEY B = 9","retrieval":{"mode":"copy","ids":["A","B"]},"candidates":["KEY A = 7","KEY B = wrong"]})])+"\n"; r=[json.loads(x) for x in subprocess.check_output([sys.argv[1]],input=p,text=True).splitlines()]; assert r[0]["verified"]==1 and r[1]["verified"]==1 and r[1]["rejected_unverified"]==1' "$(HOST_CHECK_DIR)/bin/retrieval_replay"; \
+	build_if_stale "$(HOST_CHECK_DIR)/bin/v94_host" tests/v94/host.cpp -Icsrc/server -isystem csrc/common tests/v94/host.cpp csrc/server/server.cpp csrc/server/embeddings.cpp -pthread $(PCRE2_LIB) -lz -ldl; \
+	PDX_TEST_HOST="$(HOST_CHECK_DIR)/bin/v94_host" run_quiet python3 -m unittest -q tests/v94/test_retrieval.py; \
+	run_quiet python3 -m unittest -q tests/v94/test_provenance.py; \
+	for t in tests/v93/test_*.py; do \
+	  if [ -f "$$t" ]; then \
+	    run_quiet python3 -m unittest -q "$$t"; \
+	  fi; \
+	done; \
+	BUILD_FUZZ_DIR="$(HOST_CHECK_DIR)/fuzz" FUZZ_RUNS=0 run_quiet bash tests/fuzz/run_fuzz.sh; \
+	BUILD_IMG_FUZZ_DIR="$(HOST_CHECK_DIR)/fuzz-img" FUZZ_RUNS=0 run_quiet bash tests/fuzz/run_image_fuzz.sh; \
+	BUILD_FUZZ_DIR="$(HOST_CHECK_DIR)/fuzz" FUZZ_RUNS=0 run_quiet bash tests/fuzz/run_retrieval_fuzz.sh; \
+	CARGO_OFFLINE_FLAG=""; \
+	if [ "$${CARGO_NET_OFFLINE:-}" = "true" ] || [ -f "$${CARGO_HOME:-$$HOME/.cargo}/config.toml" ] || cargo metadata --manifest-path ui/Cargo.toml --offline --format-version 1 >/dev/null 2>&1; then \
+	  CARGO_OFFLINE_FLAG="--offline"; \
+	fi; \
+	CARGO_TARGET_DIR="$(HOST_CHECK_DIR)/ui-target" run_quiet cargo test --manifest-path ui/Cargo.toml --release --locked $$CARGO_OFFLINE_FLAG -q; \
+	echo "check-host: PASS"
 else
 
 ifeq ($(strip $(PARADOX_BACKEND)),)

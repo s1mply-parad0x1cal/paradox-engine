@@ -1,0 +1,58 @@
+name: Specification Proposal (Hybrid AI-Only Intake)
+description: Propose a bug root-cause specification, wire/protocol contract, or kernel/runtime change for agent implementation
+title: "[Spec]: <concise architectural or bug specification>"
+labels: ["spec-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paradox Engine follows a **Hybrid AI-Only Contribution Policy** ([`CONTRIBUTING.md`](../CONTRIBUTING.md)): unsolicited external code PRs are not merged directly. Submit an actionable specification below—if accepted, maintainers will execute it with an approved coding-agent harness, verify on physical `L6` silicon, and credit you via the `Human-Spec-Author` commit trailer.
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Target Subsystem
+      options:
+        - Runtime / Loopback HTTP & SSE Server (csrc/runtime, csrc/server)
+        - CUDA / Wave32 HIP Kernels (csrc/cuda, csrc/hip)
+        - Pure-CPU Wayland UI (ui/)
+        - Manifests, Profiles, Probe & Release Tooling (manifests/, profiles/, tools/)
+        - Documentation & Governance (docs/)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement or Defect Root Cause
+      description: Describe the exact defect, edge case, or missing capability (include engine version, backend/arch, and minimal reproducer if reporting a bug).
+      placeholder: "e.g., When a chunked HTTP request splits a UTF-8 sequence across..."
+    validations:
+      required: true
+  - type: textarea
+    id: specification
+    attributes:
+      label: Proposed Architectural Specification & Invariants
+      description: Specify the desired behavior, wire/file format contract, and how static-arena (`alloc=1, free=1`), `127.0.0.1` loopback, and 10-arch zero-spill invariants are preserved.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Deterministic Acceptance Criteria & Test Cases
+      description: Define the exact host unit tests, libFuzzer/ASan regressions, or on-silicon checks required to prove the change is correct.
+    validations:
+      required: true
+  - type: input
+    id: attribution
+    attributes:
+      label: Preferred Human-Spec-Author Attribution
+      description: How you would like to be credited in the `Human-Spec-Author` commit trailer if this spec is implemented.
+      placeholder: "e.g., @your-github-handle or Jane Doe <jane@example.com>"
+    validations:
+      required: false
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Policy & License Acknowledgement
+      options:
+        - label: I agree that this specification is contributed under the Apache-2.0 License and understand code implementation will be generated and silicon-verified under CONTRIBUTING.md.
+          required: true

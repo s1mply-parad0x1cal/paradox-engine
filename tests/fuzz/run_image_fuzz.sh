@@ -8,7 +8,8 @@ FUZZ_RUNS="${FUZZ_RUNS:-250000}"
 
 mkdir -p "${OUT_DIR}/corpus"
 
-python3 - "${OUT_DIR}/corpus" <<'PY'
+if [[ ! -f "${OUT_DIR}/corpus/seed_mm_embed.json" ]]; then
+  python3 - "${OUT_DIR}/corpus" <<'PY'
 import base64, json, pathlib, sys
 from PIL import Image
 
@@ -34,22 +35,42 @@ uri = "data:image/png;base64," + base64.b64encode((cdir / "seed.png").read_bytes
     "input": [{"content": [{"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": "chart"}]}],
 }))
 PY
+fi
 
-echo "[1/2] Building and running ASan+UBSan image_io regression suite..."
-"${CXX_FUZZ}" -O2 -g -std=c++20 -fsanitize=address,undefined -fno-omit-frame-pointer \
-  -DPDX_REGRESSION_MAIN \
-  -I"${ROOT}/csrc/common" -I"${ROOT}/csrc/server" \
-  "${ROOT}/tests/fuzz/fuzz_image_io.cpp" \
-  -lz -o "${OUT_DIR}/regression_image_io"
+needs_rebuild() {
+  local bin="$1"
+  [[ ! -x "${bin}" ]] && return 0
+  [[ "${ROOT}/tests/fuzz/fuzz_image_io.cpp" -nt "${bin}" ]] && return 0
+  local hdr
+  for hdr in "${ROOT}"/csrc/common/*.h "${ROOT}"/csrc/common/third_party/*.h "${ROOT}"/csrc/server/*.h; do
+    [[ -e "${hdr}" && "${hdr}" -nt "${bin}" ]] && return 0
+  done
+  return 1
+}
 
+echo "[1/2] Running ASan+UBSan image_io regression suite..."
+if needs_rebuild "${OUT_DIR}/regression_image_io"; then
+  "${CXX_FUZZ}" -O2 -g -std=c++20 -fsanitize=address,undefined -fno-omit-frame-pointer \
+    -DPDX_REGRESSION_MAIN \
+    -I"${ROOT}/csrc/common" -I"${ROOT}/csrc/server" \
+    "${ROOT}/tests/fuzz/fuzz_image_io.cpp" \
+    -lz -o "${OUT_DIR}/regression_image_io"
+fi
 "${OUT_DIR}/regression_image_io" "${OUT_DIR}/corpus"
 
+if [[ "${FUZZ_RUNS}" == "0" ]]; then
+  echo "[2/2] Skipping image_io libFuzzer random iterations (FUZZ_RUNS=0)."
+  exit 0
+fi
+
 echo "[2/2] Building and running image_io libFuzzer+ASan+UBSan soak (${FUZZ_RUNS} runs)..."
-"${CXX_FUZZ}" -O2 -g -std=c++20 -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-  -DPDX_LIBFUZZER -DPDX_FUZZ_MAX_IMAGE_PIXELS=16384 \
-  -I"${ROOT}/csrc/common" -I"${ROOT}/csrc/server" \
-  "${ROOT}/tests/fuzz/fuzz_image_io.cpp" \
-  -lz -o "${OUT_DIR}/fuzz_image_io"
+if needs_rebuild "${OUT_DIR}/fuzz_image_io"; then
+  "${CXX_FUZZ}" -O2 -g -std=c++20 -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+    -DPDX_LIBFUZZER -DPDX_FUZZ_MAX_IMAGE_PIXELS=16384 \
+    -I"${ROOT}/csrc/common" -I"${ROOT}/csrc/server" \
+    "${ROOT}/tests/fuzz/fuzz_image_io.cpp" \
+    -lz -o "${OUT_DIR}/fuzz_image_io"
+fi
 
 "${OUT_DIR}/fuzz_image_io" "${OUT_DIR}/corpus" \
   -runs="${FUZZ_RUNS}" -max_len=65536 -timeout=5 -print_final_stats=1

@@ -10,5 +10,3 @@ __pycache__/
 /artifacts/*.partial
 build/
 ui/target/
-docs/v0.3/storage-handoff.md
-

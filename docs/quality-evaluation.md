@@ -1,4 +1,4 @@
-# Compression Quality & Downstream Task Evaluation (`paradox-inference v0.7.0`)
+# Compression Quality & Downstream Task Evaluation
 
 The historical decoder sections report the compression-fidelity, perplexity, and downstream task-accuracy evidence for Paradox Engine `.pdx v2` models (`Qwen3.5-9B`, `Qwen3.5-27B`, and `Qwen4-35B-A3B` with `PDXE_HOST_Q6` and `PDXE_HOST_Q4`), alongside direct comparisons against `BF16` reference teachers and `llama.cpp` `GGUF` quantization baselines.
 

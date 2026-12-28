@@ -1,16 +1,19 @@
 {
   "schema_version": 2,
-  "release_version": "v0.5.3",
-  "probe_version": "0.2.2",
+  "release_version": "v0.9.4",
+  "probe_version": "0.2.8",
   "status": "PASS",
-  "scope": "Live public GitHub repository (s1mply-parad0x1cal/paradox-engine) and prebuilt v0.5.3 CUDA/ROCm release tarballs",
+  "scope": "Live public GitHub repository (s1mply-parad0x1cal/paradox-engine) and prebuilt v0.9.4 CUDA/ROCm release tarballs",
   "license_and_notice": {
     "root_license_apache_2_0": true,
-    "root_notice_qwen_attributions": true
+    "root_notice_qwen_attributions": true,
+    "root_notice_google_and_meta_attributions": true,
+    "root_notice_pcre2_and_zlib_attributions": true,
+    "root_notice_paradox_ui_rust_attributions": true
   },
   "scans": {
     "tracked_files_scan": {
-      "files_scanned": 129,
+      "files_scanned": 882,
       "category_counts": {
         "local_home_path": 0,
         "local_mnt_path": 0,
@@ -27,7 +30,7 @@
       "total_hits": 0
     },
     "public_git_history_scan": {
-      "existing_commits_scanned": 3,
+      "existing_commits_scanned": 22,
       "category_counts": {
         "local_home_path": 0,
         "local_mnt_path": 0,
@@ -45,8 +48,8 @@
       "git_history_completely_clean": true
     },
     "release_elf_binary_scan": {
-      "binaries_scanned": 20,
-      "build_prefix": "/tmp/paradox-engine-v0.5.3",
+      "binaries_scanned": 32,
+      "build_prefix": "/tmp/cleanroom-v0.9.4",
       "category_counts": {
         "local_home_path": 0,
         "local_mnt_path": 0,
@@ -64,34 +67,34 @@
     },
     "release_tarball_header_scan": {
       "tarballs_scanned": 4,
-      "tar_members_checked": 100,
       "non_root_headers": 0
     },
     "manifest_link_integrity": {
-      "paths_verified_in_public_checkout": 16,
+      "models_verified_in_public_checkout": 7,
+      "profiles_verified_in_public_checkout": 10,
       "all_resolved": true
     }
   },
   "release_assets": [
     {
-      "filename": "paradox-engine-v0.5.3-linux-x86_64-cuda.tar.gz",
-      "bytes": 53009031,
-      "sha256": "64443019d32a0d6e6404ca35e28294c873c7d00a64ebeda709cab8c9a2472711"
+      "filename": "paradox-engine-v0.9.4-linux-x86_64-cuda.tar.gz",
+      "bytes": 75424202,
+      "sha256": "d833660b941543f5aed12be74da0e715eb7fafb24c73e289209200a24051a152"
     },
     {
-      "filename": "paradox-engine-v0.5.3-linux-x86_64-rocm.tar.gz",
-      "bytes": 7074013,
-      "sha256": "d3c037b4d287615333dfad3e89afe9c58dae17aa3d40065c6b2a69ff1a0133a1"
+      "filename": "paradox-engine-v0.9.4-linux-x86_64-rocm.tar.gz",
+      "bytes": 23457535,
+      "sha256": "5e1f0411c578fdbab51fa7c2b3494f676dc24c1321fbae9d0486bafc3decca8a"
     },
     {
-      "filename": "paradox-probe-v0.2.2-v0.5.3-linux-x86_64-cuda.tar.gz",
-      "bytes": 96171021,
-      "sha256": "c032be89d9b24d20535c7b0801bc427c1fce9f67dce7c20d27aef7e7a1bb400e"
+      "filename": "paradox-probe-v0.2.8-v0.9.4-linux-x86_64-cuda.tar.gz",
+      "bytes": 116957440,
+      "sha256": "5a00b48a3118ebb6c094a4d6e898c84a061da4df0ce505bda00f13be1aea2f9c"
     },
     {
-      "filename": "paradox-probe-v0.2.2-v0.5.3-linux-x86_64-rocm.tar.gz",
-      "bytes": 11417559,
-      "sha256": "ca261976b7fd8b7dbac184044d5f71399cfb218bfe78f421a43d135ca39de91a"
+      "filename": "paradox-probe-v0.2.8-v0.9.4-linux-x86_64-rocm.tar.gz",
+      "bytes": 26157893,
+      "sha256": "0f71460b348e885cb27499932278dacf09cc6eed573c892b21071d3137622959"
     }
   ]
 }
