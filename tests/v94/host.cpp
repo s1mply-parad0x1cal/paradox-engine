@@ -17,7 +17,10 @@ struct Worker final : Engine {
     size_t cursor = 0;
     std::string_view model_id() const override { return "stub"; }
     int max_context() const override { return 131072; }
-    int begin(std::span<const int>, int, sampling::Params, int) override {
+    int begin(std::span<const int> ids, int, sampling::Params, int) override {
+        std::ofstream capture("chat_ids");
+        for (int id : ids)
+            capture << id << ' ';
         reply = {111, 107};
         cursor = 0;
         return 0;

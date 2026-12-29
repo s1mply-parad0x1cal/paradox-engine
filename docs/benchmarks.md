@@ -4,6 +4,19 @@ This document consolidates the hardware qualification tiers, static VRAM sizing,
 
 ---
 
+## Warm tool turns
+
+On Qwen3.5-9B, each task primes its opening request and then times a two-turn `pdxh` session through tool execution, citation verification and client exit. The three tasks read JSON, prose and code. All six candidate sessions succeeded. Totals use one timed session per task for v0.9.5 and the mean of three Radeon or two Pascal rotations for the v0.9.4 baseline. The rebuilt v0.9.1 benchmark client reproduced all six opening request hashes.
+
+| GPU and capacity | Baseline | v0.9.5 | Reduction in time |
+| --- | ---: | ---: | ---: |
+| RX 6900 XT, 128K | 5.142 s | 2.918 s | 43.3% |
+| GTX 1070 FE, 64K | 14.749 s | 6.893 s | 53.3% |
+
+Exact repeats reuse state on the GPU, and a prefix cache avoids tokenizing unchanged text. For growing transcripts, a 64-row checkpoint preserves the FP32 accumulator to reproduce the original 512-row computation. These tasks replayed 31–36 prior tokens on Radeon and 15–20 on Pascal. An edited prefix, a short suffix or an unsafe ring position can require more replay.
+
+The gains apply to these warm tasks. On the populated 128K Radeon panel, K=6 measured 137.26 tokens/s against 137.28 for the installed v0.9.4 control. K=4 measured 130.38, below the historical 137.48 target. Cold requests still launched a full 512-row tile. Median cold server prefill time rose from 272.62 to 272.67 ms on Radeon and from 882.87 to 886.05 ms on Pascal across 12 paired prompts per GPU.
+
 ## Hardware Support Matrix (`L6` Physically Qualified, `L2` Silicon Bringup vs `L1` Cross-Compiled)
 
 The [v0.9.4 build audit](v0.9.4/receipts/b/packaged-isa.json) covers five CUDA and five Wave32 HIP targets. It found zero spills, unmasked CUDA warp operations, or forbidden `DT_NEEDED` libraries. The `support_level` in each architecture profile (`../profiles/<arch>.json`) records how far testing has progressed on physical hardware. See the [hardware qualification guide](hardware-qualification.md) to test another GPU with `paradox-probe v0.2.8`.

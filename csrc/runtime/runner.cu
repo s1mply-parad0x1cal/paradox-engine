@@ -104,6 +104,14 @@ __global__ void vis_scatter_bf16_to_bf16_k(U16 *dst_bf16, const uint16_t *src_bf
         dst_bf16[size_t(start_idx) * size_t(H) + idx] = src_bf16[idx];
 }
 
+// The normal convolution stores the last three inputs of the launch.
+// A growing prompt needs those taps at the last full WY block instead.
+__global__ void qwen_checkpoint_conv(U16 *dst, const float *raw, int width, int stride) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < 3 * width)
+        dst[i] = bits_bf(raw[(i / width) * stride + i % width]);
+}
+
 struct Runtime {
     ArchProfile profile{};
     DeviceInventory inventory{};
@@ -786,7 +794,7 @@ struct Runtime {
                 S.kv_heads};
     }
     bool half_columns = false;
-    void recurrent(const Layer &l, const float *raw, const float *norm_in, float *out, int m) {
+    void recurrent(const Layer &l, const float *raw, const float *norm_in, float *out, int m, QwenTile tile) {
         if (use_replay) {
             auto ab = scratch<float2>(7, 44 * MiB, 512 * S.value_heads * sizeof(float2));
             ops.gdn_gates(l.gdn, norm_in, ab, m, stream);
@@ -823,6 +831,17 @@ struct Runtime {
                                ? (reinterpret_cast<float *>(hybrid<U16>(1) + size_t(G) * state_size) +
                                   size_t(l.gdn.layer) * state_size)
                                : scratch<float>(5, 33 << 20);
+        if (tile.resume || tile.capture) {
+            // wy_state writes FP32 after each non-final block. A partial
+            // last block only overwrites BF16, leaving the desired FP32
+            // plane intact. Keep FP32 on the last block iff it is full.
+            state_buf = scratch<float>(5, QwenTile::state_mib(l.gdn.layer) * MiB, state_size * sizeof(float));
+            if (tile.capture) {
+                auto taps = scratch<U16>(5, QwenTile::conv_mib * MiB, G * conv_size * 2);
+                qwen_checkpoint_conv<<<(conv_size + 255) / 256, 256, 0, stream>>>(
+                    taps + l.gdn.layer * conv_size, raw + (QwenTile::floor(m) - 3) * qkvz, conv_width, qkvz);
+            }
+        }
         WY w{scratch<float>(5),
              scratch<float>(5, 8 << 20),
              scratch<float>(5, 16 << 20),
@@ -833,7 +852,8 @@ struct Runtime {
              scratch<float>(5, 35 << 20),
              scratch<float>(5, 36 << 20),
              scratch<float>(5, 37 << 20)};
-        ops.gdn_prefill(l.gdn, w, raw, ab, out, m, coexist_carry_in, coexist_carry_out, stream);
+        ops.gdn_prefill(l.gdn, w, raw, ab, out, m, tile.resume || coexist_carry_in,
+                        tile.capture ? m % QwenTile::rows == 0 : coexist_carry_out, stream);
     }
     void commit(int m, bool include_mtp) {
         if (use_replay) {
@@ -949,14 +969,15 @@ struct Runtime {
             ops.commit_kv(kv, cursor(), m, offset, m, RING, stream);
     }
 
-    void layer(const Layer &l, int m, int offset, int maxpos, bool large, bool keys_only = false, const float *previous_ffn = nullptr) {
+    void layer(const Layer &l, int m, int offset, int maxpos, bool large, bool keys_only = false,
+               const float *previous_ffn = nullptr, QwenTile tile = {}) {
         auto raw = layer_raw(), att = att_out(), norm_input = normalized();
         norm(res(), previous_ffn, l.norm, m, l.in.diag, l.attention < 0 ? norm_input : nullptr);
         project(l.in, m, raw);
         if (l.attention >= 0)
             attention(l, raw, att, m, offset, maxpos, large, keys_only);
         else
-            recurrent(l, raw, norm_input, att, m);
+            recurrent(l, raw, norm_input, att, m, tile);
         if (keys_only)
             return;
         project(l.out, m, add(), att);
@@ -967,7 +988,8 @@ struct Runtime {
         project(l.down, m, add());
     }
 
-    void target(int m, int maxpos, bool prefill, int layer_from = 0, int layer_to = -1, bool allow_sync = true) {
+    void target(int m, int maxpos, bool prefill, int layer_from = 0, int layer_to = -1, bool allow_sync = true,
+                QwenTile tile = {}) {
         if (layer_to < 0)
             layer_to = L;
         if (layer_from == 0) {
@@ -979,7 +1001,7 @@ struct Runtime {
             }
         }
         for (int l = layer_from; l < layer_to; l++) {
-            layer(layers[l], m, 0, maxpos, prefill, false, l ? add() : nullptr);
+            layer(layers[l], m, 0, maxpos, prefill, false, l ? add() : nullptr, tile);
             if (allow_sync && (l + 1 < layer_to)) {
                 if (prefill && (coexist.enabled || coexist.poll_interrupt)) {
                     bool sync_now = false;
@@ -1215,7 +1237,7 @@ struct Runtime {
         }
     }
 
-    void pref(const int *tokens, int m, int pos, bool use_mtp) {
+    void pref(const int *tokens, int m, int pos, bool use_mtp, QwenTile tile = {}) {
         check_stop();
         if (is_gemma) return gemma_pref(tokens, m, pos);
         if (is_muse_dflash) {
@@ -1236,9 +1258,14 @@ struct Runtime {
                            (!use_replay && coexist.enabled && (m >= 64) && (fp32_state_pos == pos) && (pos % 512 != 0));
         coexist_carry_out = (replay_fp32_ok && (m >= 64)) ||
                             (!use_replay && coexist.enabled && (m >= 64) && ((pos + m) % 512 != 0));
-        target(m, pos, m >= 64);
+        if (tile.resume || tile.capture) {
+            require(is_qwen9b && !use_replay && G == 24 && state_size * 4 == 2 * MiB &&
+                    G * conv_size * 2 <= 2 * MiB && m >= QwenTile::rows && pos % QwenTile::rows == 0 &&
+                    pos + m <= QwenTile::end(pos), "invalid Qwen continuation");
+        }
+        target(m, pos, m >= 64, 0, -1, true, tile);
         if (!use_replay || replay_fp32_ok) {
-            fp32_state_pos = coexist_carry_out ? (pos + m) : -1;
+            fp32_state_pos = coexist_carry_out && !tile.capture ? (pos + m) : -1;
             coexist_carry_in = false;
             coexist_carry_out = false;
         }
