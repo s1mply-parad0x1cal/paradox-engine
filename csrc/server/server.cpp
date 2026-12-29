@@ -882,7 +882,7 @@ struct Handler {
             }
             demand(img_idx == req_images.size(), "image placeholder count mismatch");
         } else {
-            tokenizer.encode(prompt, tokens);
+            tokenizer.encode(prompt, tokens, chat_family == "qwen35");
             if (is_gemma)
                 demand(std::find(tokens.begin(), tokens.end(), 258881) == tokens.end(), "missing audio payload");
             if (img_tok_id >= 0)

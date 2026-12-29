@@ -1,10 +1,10 @@
-# Paradox Engine (`paradox-inference v0.9.4`)
+# Paradox Engine (`paradox-inference v0.9.5`)
 
 ![Paradox Workbench in standby, with a striped amber sun above teal mountain contours and Qwen3.5 9B selected in Pi](docs/images/paradox-workbench.png)
 
 Paradox Engine is a static-arena local LLM, multimodal, and embedding inference runtime for NVIDIA CUDA (`sm_61`–`sm_120`) and AMD Wave32 HIP (`gfx1030`–`gfx1201`). Each worker maps a compiled `.pdx v2` slab image into a **single** GPU allocation (`alloc=1, free=1`, zero post-init allocations, `0 B` GTT spill; plus one static `VISION_ARENA` when `--vision` is enabled), pairs lossless on-device speculative verification (`Hot K*`, `Gemma4MTP`, `MTP_DFLASH_16`) with a loopback-only (`127.0.0.1`) OpenAI-compatible HTTP/SSE server, and ships an optional zero-VRAM Rust Wayland HUD & Workbench (`paradox-ui`).
 
-**New in `v0.9.4`:** Opt-in **source-verified structured retrieval** (`retrieval` on `/v1/chat/completions` and `/v1/responses`, returning values only on exact source-record verification; see [wire format and CLI examples](docs/harnesses.md#source-verified-retrieval)), canonical input-tile replay on cached `Qwen3.5-9B` continuations, and first-position [Paradox Harness (`pdxh`)](docs/harnesses.md#paradox-harness-pdxh) picker integration. All 16 shipping model artifacts and context envelopes remain compatible; see [`CHANGELOG.md`](CHANGELOG.md).
+**New in `v0.9.5`** — Qwen3.5-9B reuses exact prompt state on the GPU, caches unchanged prefix tokens and resumes eligible tool transcripts at 64-token checkpoints. Three warm [Paradox Harness](docs/harnesses.md#paradox-harness-pdxh) tasks took **43.3% less time on Radeon at 128K** and **53.3% less time on Pascal at 64K**. See the [measurements and limits](docs/benchmarks.md#warm-tool-turns) and [changelog](CHANGELOG.md).
 
 ## Quickstart
 

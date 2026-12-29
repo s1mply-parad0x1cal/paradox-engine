@@ -19,6 +19,11 @@ class Tokenizer {
     const size_t context_limit;
     std::vector<std::string> pieces;
     std::vector<int> special;
+    // A single rendered Qwen prefix, owned by this tokenizer. Splitting at
+    // an actual special token keeps NFC, regex and BPE runs independent.
+    bool role_boundary_safe = false;
+    std::string role_prefix;
+    std::vector<int> role_ids;
     std::array<int, 256> byte_id{};
     std::vector<int> scalar_id;
     struct Merge {
@@ -372,6 +377,12 @@ class Tokenizer {
         std::sort(special.begin(), special.end(), [&](int a, int b) {
             return pieces[a].size() != pieces[b].size() ? pieces[a].size() > pieces[b].size() : a < b;
         });
+        constexpr View role = "<|im_start|>";
+        role_boundary_safe = pieces[248045] == role &&
+            std::none_of(special.begin(), special.end(), [&](int id) {
+                View piece = pieces[id];
+                return piece.find('<', 1) != View::npos || (id != 248045 && piece.starts_with(role));
+            });
         int norm = j.field(0, "normalizer");
         if (norm >= 0 && j[norm].type == '{') {
             int nt = j.field(norm, "type");
@@ -394,13 +405,19 @@ class Tokenizer {
         pcre2_match_data_free(match);
         pcre2_code_free(regex);
     }
-    void encode(View s, std::vector<int> &out) {
+    void encode(View s, std::vector<int> &out, bool reuse_roles = false) {
         demand(s.size() <= max_input_bytes, "prompt byte limit");
+        reuse_roles = reuse_roles && role_boundary_safe && out.empty();
         if (!scalar_id.empty() && !gemma4) {
             demand(out.size() < context_limit, "context limit");
             out.push_back(2);
         }
         size_t p = 0, plain = 0;
+        size_t prefix_bytes = 0, prefix_tokens = 0;
+        if (reuse_roles && !role_prefix.empty() && s.starts_with(role_prefix)) {
+            out = role_ids;
+            p = plain = role_prefix.size();
+        }
         while ((p = s.find('<', p)) != View::npos) {
             int selected = -1;
             for (int id : special)
@@ -417,6 +434,10 @@ class Tokenizer {
             out.push_back(selected);
             p += pieces[selected].size();
             plain = p;
+            if (reuse_roles && selected == 248045) {
+                prefix_bytes = p;
+                prefix_tokens = out.size();
+            }
         }
         ordinary(s.substr(plain), out);
         if (!scalar_id.empty() && !gemma4) {
@@ -424,6 +445,12 @@ class Tokenizer {
             out.push_back(1);
         }
         demand(out.size() <= context_limit, "context limit");
+        if (prefix_bytes) {
+            // Invalidate the key before changing the value, including on allocation failure.
+            role_prefix.clear();
+            role_ids.assign(out.begin(), out.begin() + prefix_tokens);
+            role_prefix.assign(s.substr(0, prefix_bytes));
+        }
     }
     View piece(int id) const { return pieces.at(id); }
     bool is_gemma4() const { return gemma4; }

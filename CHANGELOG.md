@@ -4,6 +4,13 @@ Public releases are listed newest first. For binaries and checksums, see [GitHub
 
 <!-- Add each release here and replace the single "New in" section in README.md. -->
 
+## v0.9.5
+
+- **Reduced warm Qwen3.5-9B latency.** Exact text repeats reuse device-resident state before the final prompt token. The tokenizer caches unchanged rendered prefixes at role boundaries.
+- **Reduced replay on growing tool transcripts.** Bit-exact 64-token checkpoints retain the FP32 recurrent state. Bulk prefill still uses full 512-token launches, with a conservative fallback when the shorter checkpoint cannot be reused safely.
+- **Kept K=6 as the default.** K=4 saved time and energy on short tool requests but missed the populated-context decode target. See [warm tool measurements](docs/benchmarks.md#warm-tool-turns).
+- **Kept all 16 model artifacts and existing GPU arena sizes.** The engine and UI are v0.9.5. The bundled probe remains v0.2.8.
+
 ## v0.9.4
 
 - **Added** opt-in structured retrieval on both OpenAI endpoints and a loopback helper, `tools/paradox-retrieve`. A verified value includes its source byte range. A failed copy returns no value.

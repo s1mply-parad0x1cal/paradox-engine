@@ -89,6 +89,27 @@ class Retrieval(unittest.TestCase):
         self.proc.stdin.write((' '.join(map(str, line.encode())) + '\n').encode())
         self.proc.stdin.flush()
 
+    def test_rendered_role_cache(self):
+        def ids(messages):
+            status, body = self.request(CHAT, dict(messages=messages, temperature=0, max_tokens=2))
+            self.assertEqual(status, 200, body)
+            return (self.root / 'chat_ids').read_text()
+
+        first = [dict(role='user', content='déploy 123')]
+        follow = first + [dict(role='assistant', content='ok'), dict(role='user', content='résumé')]
+        edited = [dict(role='user', content='déploy 456')] + follow[1:]
+        reset = [dict(role='user', content='reset')]
+        initial = ids(first)
+        self.assertEqual(ids(first), initial)
+        warm = ids(follow)
+        self.assertNotEqual(ids(edited), warm)
+        ids(reset)
+        self.assertEqual(ids(follow), warm)
+        self.assertEqual(ids(first), initial)
+        status, _ = self.request(CHAT, dict(messages=follow + [dict(role='assistant', content='x' * 131072)]))
+        self.assertEqual(status, 400)
+        self.assertEqual(ids(first), initial)
+
     def query(self, path, stream, **options):
         data = dict(retrieval=dict(ids=IDS, **options), stream=stream, temperature=0)
         if path == CHAT:

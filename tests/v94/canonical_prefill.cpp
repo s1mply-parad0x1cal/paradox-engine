@@ -15,6 +15,24 @@ static std::vector<int> reference(int end, int limit) {
 }
 
 int main() {
+    // Three unused ranges of the Qwen checkpoint arena hold 24 FP32
+    // state planes. No two planes may alias each other or live scratch.
+    bool used[192]{};
+    for (int layer = 0; layer < 24; ++layer) {
+        int offset = pdx::QwenTile::state_mib(layer);
+        for (int i = offset; i < offset + 2; ++i) {
+            assert((42 <= i && i < 64) || (140 <= i && i < 144) || (170 <= i && i < 192));
+            assert(!used[i]);
+            used[i] = true;
+        }
+    }
+    for (int n = 0; n <= 131072; ++n) {
+        int pos = pdx::QwenTile::floor(n);
+        assert(pos % 64 == 0 && pos <= n && n - pos < 64);
+        assert(!pdx::QwenTile::can_resume(pos, pos + 63));
+        assert(pdx::QwenTile::can_resume(pos, pos + 64) == (pos % 512 != 0));
+        assert(pdx::QwenTile::end(pos) == (n / 512 + 1) * 512);
+    }
     std::mt19937 rng(94);
     for (int limit = 64; limit <= 512; limit += 64) {
         pdx::CanonicalPrefill input(limit);

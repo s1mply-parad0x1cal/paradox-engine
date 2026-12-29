@@ -52,6 +52,45 @@ class ServingEngine final : public server::Engine {
     int draft_count = 0;
     int cached_prefix_len = 0;
     int cur_ring_pos = 0;
+    Tokens warm_prompt;
+    int warm_boundary = 0, continuation = 0;
+
+    // Text-only, unwrapped Qwen turns keep their KV rows in place. The
+    // general checkpoint remains available for edits and other modes.
+    void exact_state(bool save) {
+        size_t offset = QwenTile::exact_mib * Runtime::MiB;
+        auto transfer = [&](void *live, size_t n) {
+            require(offset + n <= 140 * Runtime::MiB, "Qwen exact checkpoint extent");
+            auto slot = r.scratch<uint8_t>(5, offset, n);
+            PDX_CHECK(pdx::backend::memcpy_d2d_async(save ? slot : live, save ? live : slot, n, r.stream));
+            offset += n;
+        };
+        transfer(r.hybrid<U16>(1), r.G * r.state_size * 2);
+        transfer(r.hybrid<U16>(2), r.G * r.conv_size * 2);
+        transfer(r.last(), r.H * sizeof(float));
+        transfer(r.cursor(), 4096);
+    }
+
+    void save_continuation(int pos, int m) {
+        const int n = QwenTile::floor(m);
+        auto hidden = r.scratch<float>(5, QwenTile::hidden_mib * Runtime::MiB, r.H * sizeof(float));
+        auto cursor = r.scratch<Cursor>(5, QwenTile::hidden_mib * Runtime::MiB + 16384, 4096);
+        PDX_CHECK(pdx::backend::memcpy_d2d_async(hidden, r.target_h() + (n - 1) * r.H, r.H * sizeof(float), r.stream));
+        PDX_CHECK(pdx::backend::memcpy_d2d_async(cursor, r.cursor(), 4096, r.stream));
+        if (n < m)
+            r.ops.advance(cursor, n - m, r.stream);
+        continuation = pos + n;
+    }
+
+    void restore_continuation() {
+        // The FP32 state planes are read directly by the resumed WY block.
+        auto restore = [&](void *live, size_t offset, size_t n) {
+            PDX_CHECK(pdx::backend::memcpy_d2d_async(live, r.scratch<uint8_t>(5, offset, n), n, r.stream));
+        };
+        restore(r.hybrid<U16>(2), QwenTile::conv_mib * Runtime::MiB, r.G * r.conv_size * 2);
+        restore(r.last(), QwenTile::hidden_mib * Runtime::MiB, r.H * sizeof(float));
+        restore(r.cursor(), QwenTile::hidden_mib * Runtime::MiB + 16384, 4096);
+    }
     server::PrefillProgressFn prefill_cb = nullptr;
     void *prefill_cb_ctx = nullptr;
     pdx::backend::GraphExec exec{};
@@ -388,6 +427,8 @@ class ServingEngine final : public server::Engine {
 
         auto mark_dirty = [&]() {
             valid = false;
+            warm_prompt.clear();
+            continuation = 0;
             saved.clear();
             saved_visuals.clear();
             cached_prefix_len = 0;
@@ -400,20 +441,38 @@ class ServingEngine final : public server::Engine {
         const bool canonical = r.is_qwen9b && images.empty();
         CanonicalPrefill input(limit);
         int anchor = shared ? shared : (canonical ? input.checkpoint(boundary, serve_opts.coexist) : boundary);
+        const bool warm = canonical && !shared && !r.use_replay && root > 0 && root + 16 < r.RING;
+        const bool subtile = warm && limit == 512 && root - boundary < QwenTile::rows;
+        bool exact = false, resume = false;
         int cached = 0;
         if (valid && copy_scope == bool(shared) && checkpoint.can_restore(cur_ring_pos) &&
             int(saved.size()) <= anchor &&
             std::equal(saved.begin(), saved.end(), prompt.begin()) &&
             visuals_prefix_match(int(saved.size()))) {
-            checkpoint.copy(false);
-            cached = int(saved.size());
+            if (warm && cur_ring_pos + 16 < r.RING && !warm_prompt.empty()) {
+                exact = warm_boundary == boundary && warm_prompt.size() == prompt.size() &&
+                        std::equal(warm_prompt.begin(), warm_prompt.end(), prompt.begin());
+                resume = !exact && subtile && QwenTile::can_resume(continuation, boundary) &&
+                         std::equal(warm_prompt.begin(), warm_prompt.begin() + continuation, prompt.begin());
+            }
+            if (exact) {
+                exact_state(false);
+                cached = root;
+            } else if (resume) {
+                restore_continuation();
+                cached = continuation;
+            } else {
+                checkpoint.copy(false);
+                cached = int(saved.size());
+            }
         } else {
             mark_dirty();
             r.reset();
         }
         // Invalidate session checkpoint BEFORE any trunk or DFlash ring mutation.
         // It is only re-marked valid after BOTH trunk and DFlash commits complete cleanly.
-        mark_dirty();
+        if (!exact)
+            mark_dirty();
         copy_scope = bool(shared);
         // Count from immutable token IDs so changing penalty settings across turns
         // never reuses a frequency table from a different decode.
@@ -501,10 +560,17 @@ class ServingEngine final : public server::Engine {
             extend(root);
             valid = true;
             stats.trunk_wall_ms = pdx::vision::VisionTrace::since(trunk_start);
+        } else if (exact) {
+            // Decode still consumes the root and uses this request's sampler.
+            require(pos == root, "Qwen exact checkpoint mismatch");
         } else if (images.empty()) {
             auto submit = [&](int m) {
                 require(!server::interrupted(), "request interrupted");
-                r.pref(prompt.data() + pos, m, pos, true);
+                const bool capture = subtile && m >= QwenTile::rows && pos + m == boundary && boundary != anchor;
+                r.pref(prompt.data() + pos, m, pos, true, {resume, capture});
+                resume = false;
+                if (capture)
+                    save_continuation(pos, m);
                 pos += m;
                 cur_ring_pos = pos;
                 if (prefill_cb)
@@ -520,18 +586,30 @@ class ServingEngine final : public server::Engine {
                         submit(chunk(end - pos, limit));
                 }
             };
-            extend(anchor);
-            checkpoint.position = pos;
-            if (!shared || cached != anchor)
-                checkpoint.copy(true);
+            // Finish an interrupted tile before any full 512-row launches.
+            // When resuming beyond the anchor its original snapshot must
+            // remain intact. Never overwrite it with later state.
+            if (resume && pos < anchor)
+                submit(QwenTile::end(pos) - pos);
+            if (pos <= anchor) {
+                extend(anchor);
+                checkpoint.position = pos;
+                if (!shared || cached != anchor)
+                    checkpoint.copy(true);
+            }
             if (shared)
                 r.fp32_state_pos = -1;
-            saved.assign(prompt.begin(), prompt.begin() + pos);
+            saved.assign(prompt.begin(), prompt.begin() + anchor);
             saved_visuals.clear();
             cached_prefix_len = int(saved.size());
             valid = true;
             extend(boundary);
             extend(root);
+            if (warm) {
+                exact_state(true);
+                warm_prompt.assign(prompt.begin(), prompt.end());
+                warm_boundary = boundary;
+            }
         } else {
             std::span<const Runtime::VisualSpan> active_spans(spans_buf.data(), images.size());
             r.prefill_multimodal_range(prompt.data(), pos, boundary, root, active_spans, true, prefill_cb, prefill_cb_ctx, true);
