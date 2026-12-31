@@ -55,5 +55,5 @@ public:
 int main(int argc, char **argv) {
     using namespace pdx::server;
     auto opts = options(argc, argv);
-    serve(listen_local(0), opts, [](const Options &) -> Engine * { return new Stub; });
+    serve(listen_local(0), opts, [](Options &) -> Engine * { return new Stub; });
 }

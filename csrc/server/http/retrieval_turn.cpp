@@ -1,6 +1,10 @@
-// Included in Handler. Keep the source in the owning HTTP slot. Nothing
-// from a copy branch goes through general chat/tool streaming or history.
-View retrieval_source() const {
+#include "handler.h"
+
+namespace pdx::server {
+
+// The source remains in the owning HTTP slot. Copy branches never pass
+// through general chat/tool streaming or history.
+View Handler::retrieval_source() const {
     retrieval::unique_keys(json, 0);
     if (events.enabled)
         return json.str(json.field(0, "input"));
@@ -12,7 +16,7 @@ View retrieval_source() const {
     return json.str(json.field(m + 1, "content"));
 }
 
-void copy_suffix(View id) {
+void Handler::copy_suffix(View id) {
     prompt = "\nCopy each complete matching record line verbatim, including every field, ID and punctuation. "
              "Return only the original lines in requested order, one per ID. The ID is ";
     prompt += id;
@@ -21,7 +25,7 @@ void copy_suffix(View id) {
     tokenizer.encode(prompt, raw_tokens);
 }
 
-void run_copies(int maximum, int shared, PrefillTapCtx &ctx, TurnObserverGuard &observer) {
+void Handler::run_copies(int maximum, int shared, PrefillTapCtx &ctx, TurnObserverGuard &observer) {
     int base = int(tokens.size());
     int zero = tokens.back();
     bool first = true;
@@ -84,7 +88,7 @@ void run_copies(int maximum, int shared, PrefillTapCtx &ctx, TurnObserverGuard &
     }
 }
 
-void execute_retrieval(int fd, int index, uint64_t assigned, bool &started, ClientTag client, WireSurface surface) {
+void Handler::execute_retrieval(int fd, int index, uint64_t assigned, bool &started, ClientTag client, WireSurface surface) {
     auto field = [&](View key) { return json.field(0, key); };
     View source = retrieval_source();
     demand(field("model") < 0 || json.str(field("model")) == engine.model_id(), "unknown model");
@@ -211,3 +215,5 @@ void execute_retrieval(int fd, int index, uint64_t assigned, bool &started, Clie
     std::memcpy(tr.finish_reason, "stop", sizeof("stop"));
     observer.finish({}, engine.cached_prefix());
 }
+
+} // namespace pdx::server

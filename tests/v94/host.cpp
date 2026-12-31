@@ -13,21 +13,28 @@ Traffic traffic() { return {}; }
 void report_exit_traffic() {}
 
 struct Worker final : Engine {
-    std::vector<int> prefix, reply;
+    std::vector<int> prefix, reply, previous;
     size_t cursor = 0;
     std::string_view model_id() const override { return "stub"; }
     int max_context() const override { return 131072; }
-    int begin(std::span<const int> ids, int, sampling::Params, int) override {
+    int begin(std::span<const int> ids, int checkpoint, sampling::Params, int) override {
+        if (checkpoint <= 0 || size_t(checkpoint) >= ids.size() || ids[checkpoint - 1] != 248045)
+            throw std::runtime_error("invalid chat boundary");
+        // Report a cache hit only for exact repeats. Exercise usage propagation
+        // without simulating any of the runtime's device checkpoints.
+        bool repeated = std::equal(ids.begin(), ids.end(), previous.begin(), previous.end());
+        previous.assign(ids.begin(), ids.end());
         std::ofstream capture("chat_ids");
         for (int id : ids)
             capture << id << ' ';
         reply = {111, 107};
         cursor = 0;
-        return 0;
+        return repeated ? int(ids.size()) : 0;
     }
     int begin_copy(std::span<const int> ids, int boundary, int shared, bool first) override {
         if (shared <= 0 || shared >= boundary || ids[boundary - 1] != 248045 || ids.front() != 248045)
             throw std::runtime_error("invalid branch boundary");
+        previous.clear();
         if (first)
             prefix.assign(ids.begin(), ids.begin() + shared);
         else if (!std::equal(prefix.begin(), prefix.end(), ids.begin(), ids.begin() + shared))

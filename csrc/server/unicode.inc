@@ -1,4 +1,5 @@
-constexpr struct {unsigned key, value;} classes[] = {
+struct UnicodeClassesRow {unsigned key, value;};
+inline constexpr UnicodeClassesRow classes[] = {
 {768,230},
 {769,230},
 {770,230},
@@ -934,7 +935,8 @@ constexpr struct {unsigned key, value;} classes[] = {
 {125257,230},
 {125258,7},
 };
-constexpr struct {unsigned key, first, second;} decomp[] = {
+struct UnicodeDecompRow {unsigned key, first, second;};
+inline constexpr UnicodeDecompRow decomp[] = {
 {192,65,768},
 {193,65,769},
 {194,65,770},
@@ -14189,7 +14191,8 @@ constexpr struct {unsigned key, first, second;} decomp[] = {
 {195100,40763,0},
 {195101,173568,0},
 };
-constexpr struct {uint64_t key; unsigned value;} compose[] = {
+struct UnicodeComposeRow {uint64_t key; unsigned value;};
+inline constexpr UnicodeComposeRow compose[] = {
 {125829944,8814},
 {127927096,8800},
 {130024248,8815},

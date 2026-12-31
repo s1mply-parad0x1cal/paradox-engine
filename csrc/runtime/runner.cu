@@ -35,6 +35,11 @@
 
 #include "runner_common.h"
 #include "canonical_prefill.h"
+#ifndef PDX_NO_QUALIFY
+#include "qwen9b_qualify.h"
+#include "gemma_qualify.h"
+#include "muse_audit.h"
+#endif
 
 namespace pdx::runtime {
 
@@ -1643,10 +1648,6 @@ struct Runtime {
 };
 
 constexpr int vocab = 248320;
-using Tokens = std::vector<int>;
-struct Row {
-    Tokens ids, targets;
-};
 
 std::vector<Row> panel(const string &path, int expected_vocab = vocab) {
     std::ifstream in(path, std::ios::binary);
@@ -1674,7 +1675,7 @@ std::vector<Row> panel(const string &path, int expected_vocab = vocab) {
     return rows;
 }
 
-int chunk(int n, int limit = 512) { return n >= 64 ? std::min(limit, n) : std::min(9, n); }
+int chunk(int n, int limit) { return n >= 64 ? std::min(limit, n) : std::min(9, n); }
 
 void fill(Runtime &r, const Tokens &tokens, int end, bool mtp) {
     int limit = r.coexist.enabled ? r.coexist.prefill_chunk : 512;
@@ -1747,7 +1748,7 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
     }
 }
 
-Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared = false, Clock::time_point *first_token = nullptr) {
+Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared, Clock::time_point *first_token) {
     const bool adaptive = r.is_gemma && k == -1;
     r.validate_speculative_mode(adaptive ? 4 : k, hot);
     const int max_k = r.is_muse_dflash ? 15 : 8;
@@ -1902,231 +1903,221 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     return tokens;
 }
 
-struct Prefix {
-    Runtime &r;
-    int position;
-    int32_t saved_prev1 = -1;
-    int32_t saved_prev2 = -1;
-    int32_t saved_last_tok = -1;
-    bool saved_df_synced = false;
-    bool full_bench_backup = false;
-    std::vector<uint8_t> muse_ext_host;
-    Prefix(Runtime &runtime, int pos, bool full_backup = false)
-        : r(runtime), position(pos), full_bench_backup(full_backup) {
-        if (r.is_muse_dflash && full_bench_backup) {
-            constexpr size_t kMuseExtSlots = 2048 - 16;
-            size_t ext_bytes = size_t(r.L) * kMuseExtSlots * 2 * sizeof(muse::MuseKvRow2) +
-                               size_t(muse::kDflashLayers) * kMuseExtSlots * 2 * sizeof(muse::MuseKvRow8);
+Prefix::Prefix(Runtime &runtime, int pos, bool full_backup)
+    : r(runtime), position(pos), full_bench_backup(full_backup) {
+    if (r.is_muse_dflash && full_bench_backup) {
+        constexpr size_t kMuseExtSlots = 2048 - 16;
+        size_t ext_bytes = size_t(r.L) * kMuseExtSlots * 2 * sizeof(muse::MuseKvRow2) +
+                           size_t(muse::kDflashLayers) * kMuseExtSlots * 2 * sizeof(muse::MuseKvRow8);
 #ifdef PDX_SERVER
-            ext_bytes += size_t(r.S.vocab_size) * sizeof(int);
+        ext_bytes += size_t(r.S.vocab_size) * sizeof(int);
 #endif
-            muse_ext_host.assign(ext_bytes, 0);
+        muse_ext_host.assign(ext_bytes, 0);
+    }
+    copy(true);
+}
+
+bool Prefix::can_restore(int current) const {
+    if (r.is_gemma)
+        return current >= position && current <= r.RING &&
+               (current - position <= Runtime::gemma_backup_rows || current <= gemma_attn::kWindow);
+    // The checkpoint holds the first 16 overwritten rows only. Older
+    // slots survive in place until their own ring wraps.
+    return current - position <= 16 ||
+           (current <= r.RING && (!r.is_muse_dflash || current <= muse::kSwaWindow));
+}
+
+void Prefix::copy_muse(bool save) {
+    size_t at = r.muse_ckpt_off;
+    auto transfer = [&](void *live, size_t n) {
+        void *saved_ptr = r.base + r.muse_tail_base_off + at;
+        require(at + n <= r.muse_ckpt_off + r.muse_ckpt_bytes, "Muse checkpoint overflow");
+        CU(pdx::backend::memcpy_d2d_async(save ? saved_ptr : live, save ? live : saved_ptr, n, r.stream));
+        at += n;
+    };
+    if (save) {
+        saved_df_synced = r.muse_df_ctx_synced;
+        saved_last_tok = r.host_last_tok;
+    } else {
+        r.muse_df_ctx_synced = saved_df_synced;
+        r.host_last_tok = saved_last_tok;
+    }
+    transfer(r.v2_cursor, 64);
+    transfer(r.v2_ids, 64);
+    for (int l = 0; l < r.L; ++l) {
+        const auto &st = r.muse_attn_host[l];
+        for (int j = 0; j < 16; ++j) {
+            int slot = (position + j) % st.ring_cap;
+            transfer(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
+            transfer(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
         }
-        copy(true);
     }
-    bool can_restore(int current) const {
-        if (r.is_gemma)
-            return current >= position && current <= r.RING &&
-                   (current - position <= Runtime::gemma_backup_rows || current <= gemma_attn::kWindow);
-        // The checkpoint holds the first 16 overwritten rows only. Older
-        // slots survive in place until their own ring wraps.
-        return current - position <= 16 ||
-               (current <= r.RING && (!r.is_muse_dflash || current <= muse::kSwaWindow));
+    for (int il = 0; il < muse::kDflashLayers; ++il) {
+        const auto &df = r.muse_df_host[il];
+        for (int j = 0; j < 16; ++j) {
+            int slot = (position + j) % muse::kSwaWindow;
+            transfer(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
+            transfer(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
+        }
     }
-    void copy_muse(bool save) {
-        size_t at = r.muse_ckpt_off;
-        auto transfer = [&](void *live, size_t n) {
-            void *saved_ptr = r.base + r.muse_tail_base_off + at;
-            require(at + n <= r.muse_ckpt_off + r.muse_ckpt_bytes, "Muse checkpoint overflow");
-            CU(pdx::backend::memcpy_d2d_async(save ? saved_ptr : live, save ? live : saved_ptr, n, r.stream));
-            at += n;
+    if (full_bench_backup) {
+        size_t h_off = 0;
+        auto transfer_host = [&](void *live, size_t n) {
+            require(h_off + n <= muse_ext_host.size(), "Muse host checkpoint overflow");
+            if (save)
+                CU(pdx::backend::memcpy_d2h_async(muse_ext_host.data() + h_off, live, n, r.stream));
+            else
+                CU(pdx::backend::memcpy_h2d_async(live, muse_ext_host.data() + h_off, n, r.stream));
+            h_off += n;
         };
-        if (save) {
-            saved_df_synced = r.muse_df_ctx_synced;
-            saved_last_tok = r.host_last_tok;
-        } else {
-            r.muse_df_ctx_synced = saved_df_synced;
-            r.host_last_tok = saved_last_tok;
-        }
-        transfer(r.v2_cursor, 64);
-        transfer(r.v2_ids, 64);
         for (int l = 0; l < r.L; ++l) {
             const auto &st = r.muse_attn_host[l];
-            for (int j = 0; j < 16; ++j) {
+            for (int j = 16; j < 2048; ++j) {
                 int slot = (position + j) % st.ring_cap;
-                transfer(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
-                transfer(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
+                transfer_host(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
+                transfer_host(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
             }
         }
         for (int il = 0; il < muse::kDflashLayers; ++il) {
             const auto &df = r.muse_df_host[il];
-            for (int j = 0; j < 16; ++j) {
+            for (int j = 16; j < 2048; ++j) {
                 int slot = (position + j) % muse::kSwaWindow;
-                transfer(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
-                transfer(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
+                transfer_host(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
+                transfer_host(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
             }
         }
-        if (full_bench_backup) {
-            size_t h_off = 0;
-            auto transfer_host = [&](void *live, size_t n) {
-                require(h_off + n <= muse_ext_host.size(), "Muse host checkpoint overflow");
-                if (save)
-                    CU(pdx::backend::memcpy_d2h_async(muse_ext_host.data() + h_off, live, n, r.stream));
-                else
-                    CU(pdx::backend::memcpy_h2d_async(live, muse_ext_host.data() + h_off, n, r.stream));
-                h_off += n;
-            };
-            for (int l = 0; l < r.L; ++l) {
-                const auto &st = r.muse_attn_host[l];
-                for (int j = 16; j < 2048; ++j) {
-                    int slot = (position + j) % st.ring_cap;
-                    transfer_host(st.kv_ring_k + slot, sizeof(muse::MuseKvRow2));
-                    transfer_host(st.kv_ring_v + slot, sizeof(muse::MuseKvRow2));
-                }
-            }
-            for (int il = 0; il < muse::kDflashLayers; ++il) {
-                const auto &df = r.muse_df_host[il];
-                for (int j = 16; j < 2048; ++j) {
-                    int slot = (position + j) % muse::kSwaWindow;
-                    transfer_host(df.kv_ring_k + slot, sizeof(muse::MuseKvRow8));
-                    transfer_host(df.kv_ring_v + slot, sizeof(muse::MuseKvRow8));
-                }
-            }
 #ifdef PDX_SERVER
-            transfer_host(r.v2_hist_ptr, size_t(r.S.vocab_size) * sizeof(int));
+        transfer_host(r.v2_hist_ptr, size_t(r.S.vocab_size) * sizeof(int));
 #endif
-        }
-        CU(pdx::backend::stream_sync(r.stream));
     }
-    void copy_v2(bool save) {
-        size_t at = r.v2_ckpt_off;
-        auto transfer = [&](void *live, size_t n) {
-            void *saved_ptr = r.scratch<uint8_t>(0, at, n);
-            require(at + n <= r.v2_ckpt_off + r.v2_ckpt_bytes, "PDX2 checkpoint overflow");
-            CU(pdx::backend::memcpy_d2d_async(save ? saved_ptr : live, save ? live : saved_ptr, n, r.stream));
+    CU(pdx::backend::stream_sync(r.stream));
+}
+
+void Prefix::copy_v2(bool save) {
+    size_t at = r.v2_ckpt_off;
+    auto transfer = [&](void *live, size_t n) {
+        void *saved_ptr = r.scratch<uint8_t>(0, at, n);
+        require(at + n <= r.v2_ckpt_off + r.v2_ckpt_bytes, "PDX2 checkpoint overflow");
+        CU(pdx::backend::memcpy_d2d_async(save ? saved_ptr : live, save ? live : saved_ptr, n, r.stream));
+        at += n;
+    };
+    for (int g = 0; g < r.G; ++g) {
+        transfer(r.v2_gdn_host[g].state, r.state_size * 4);
+        transfer(r.v2_gdn_host[g].conv_hist, r.conv_size * 4);
+    }
+    transfer(r.v2_ple_conv_hist, 9ull * 4 * r.H * 4);
+    transfer(r.v2_last_hc, 4ull * r.H * 2);
+    transfer(r.v2_draft_hc, 4ull * r.H * 2);
+    transfer(r.v2_cursor, 64);
+    transfer(r.v2_ids, 64);
+
+    const int n_qsa_tot = (r.L - r.G) + 1;
+    const int pool_cap = r.RING / 4;
+    for (int l = 0; l < n_qsa_tot; ++l) {
+        const auto &qs = r.v2_qsa_host[l];
+        transfer(qs.k_raw_ring, 16 * 128 * 4);
+        int p_l = position - (l == n_qsa_tot - 1 ? 1 : 0);
+        if (p_l < 0)
+            p_l = 0;
+        for (int j = 0; j < 16; ++j) {
+            transfer(qs.kv_ring_k + j, sizeof(v2::QsaKvRow));
+            transfer(qs.kv_ring_v + j, sizeof(v2::QsaKvRow));
+        }
+        for (int j = 0; j < 144; ++j) {
+            transfer(qs.kv_ring_k + ((p_l + j) % r.RING), sizeof(v2::QsaKvRow));
+            transfer(qs.kv_ring_v + ((p_l + j) % r.RING), sizeof(v2::QsaKvRow));
+        }
+        for (int db = 0; db < 8; ++db)
+            transfer(qs.k_pool + size_t(db) * 128, 128 * 4);
+        int b0 = p_l >> 2;
+        for (int db = 0; db < 40; ++db)
+            transfer(qs.k_pool + size_t((b0 + db) % pool_cap) * 128, 128 * 4);
+    }
+    CU(pdx::backend::stream_sync(r.stream));
+}
+
+void Prefix::copy(bool save) {
+    if (save) {
+        saved_prev1 = r.host_prev1;
+        saved_prev2 = r.host_prev2;
+        saved_last_tok = r.host_last_tok;
+    } else {
+        r.host_prev1 = saved_prev1;
+        r.host_prev2 = saved_prev2;
+        r.host_last_tok = saved_last_tok;
+    }
+    if (r.is_gemma) {
+        require(save || can_restore(r.gemma_pos), "expired Gemma SWA checkpoint");
+        r.gemma_checkpoint(position, save);
+        return;
+    }
+    if (r.is_muse_dflash) {
+        copy_muse(save);
+        return;
+    }
+    if (r.is_moe_qsa) {
+        copy_v2(save);
+        return;
+    }
+    if (!save)
+        r.fp32_state_pos = -1;
+    if (r.use_replay) {
+        size_t at = 0;
+        auto transfer = [&](void *ptr, void *saved, size_t n) {
+            CU(pdx::backend::memcpy_d2d_async(save ? saved : ptr, save ? ptr : saved, n, r.stream));
+        };
+        for (int i : {1, 2}) {
+            const size_t n = r.hybrid_state.at(i).bytes;
+            transfer(r.hybrid<uint8_t>(i), r.scratch<uint8_t>(0, at, n), n);
+            at += n;
+        }
+        require(at == r.scratchpad.at(0).bytes, "checkpoint extent");
+        at = 32 * Runtime::MiB;
+        auto keep = [&](void *ptr, size_t n) {
+            transfer(ptr, r.scratch<uint8_t>(6, at, n), n);
             at += n;
         };
-        for (int g = 0; g < r.G; ++g) {
-            transfer(r.v2_gdn_host[g].state, r.state_size * 4);
-            transfer(r.v2_gdn_host[g].conv_hist, r.conv_size * 4);
-        }
-        transfer(r.v2_ple_conv_hist, 9ull * 4 * r.H * 4);
-        transfer(r.v2_last_hc, 4ull * r.H * 2);
-        transfer(r.v2_draft_hc, 4ull * r.H * 2);
-        transfer(r.v2_cursor, 64);
-        transfer(r.v2_ids, 64);
-
-        const int n_qsa_tot = (r.L - r.G) + 1;
-        const int pool_cap = r.RING / 4;
-        for (int l = 0; l < n_qsa_tot; ++l) {
-            const auto &qs = r.v2_qsa_host[l];
-            transfer(qs.k_raw_ring, 16 * 128 * 4);
-            int p_l = position - (l == n_qsa_tot - 1 ? 1 : 0);
-            if (p_l < 0)
-                p_l = 0;
-            for (int j = 0; j < 16; ++j) {
-                transfer(qs.kv_ring_k + j, sizeof(v2::QsaKvRow));
-                transfer(qs.kv_ring_v + j, sizeof(v2::QsaKvRow));
+        keep(r.cursor(), 4096);
+        keep(r.last(), r.H * 4);
+        const size_t rb = r.kv_row_bytes();
+        for (int l = 0; l < r.L - r.G + 1; l++) {
+            Kv kv = r.cache(l, false);
+            for (int j = 0; j < 9; ++j) {
+                keep(kv.raw_ptr(kv.k, size_t(j)), rb);
+                keep(kv.raw_ptr(kv.v, size_t(j)), rb);
+                keep(kv.raw_ptr(kv.k, size_t((position + j) % r.RING)), rb);
+                keep(kv.raw_ptr(kv.v, size_t((position + j) % r.RING)), rb);
             }
-            for (int j = 0; j < 144; ++j) {
-                transfer(qs.kv_ring_k + ((p_l + j) % r.RING), sizeof(v2::QsaKvRow));
-                transfer(qs.kv_ring_v + ((p_l + j) % r.RING), sizeof(v2::QsaKvRow));
-            }
-            for (int db = 0; db < 8; ++db)
-                transfer(qs.k_pool + size_t(db) * 128, 128 * 4);
-            int b0 = p_l >> 2;
-            for (int db = 0; db < 40; ++db)
-                transfer(qs.k_pool + size_t((b0 + db) % pool_cap) * 128, 128 * 4);
         }
-        CU(pdx::backend::stream_sync(r.stream));
+    } else {
+        auto move = [&](void *p, size_t offset, size_t bytes) {
+            auto tmp = r.scratch<uint8_t>(5, offset, bytes);
+            CU(pdx::backend::memcpy_d2d_async(save ? tmp : p, save ? p : tmp, bytes, r.stream));
+        };
+        move(r.hybrid<U16>(1), 64 << 20, size_t(r.G) * r.state_size * 2);
+        move(r.hybrid<U16>(2), 88 << 20, size_t(r.G) * r.conv_size * 2);
+        move(r.last(), 90 << 20, 16384);
+        move(r.cursor(), (90 << 20) + 16384, 4096);
+        // The warm checkpoint can rewind up to 16 writes across a wrap.
+        // Keep the ring head and the overwritten rows disjoint in scratch.
+        constexpr int saved_rows = 16;
+        static_assert(9 * 2 * saved_rows * sizeof(KvRow) <= (1 << 20));
+        for (int l = 0; l < 9; l++) {
+            Kv kv = r.cache(l, false);
+            const size_t base = l * 2 * saved_rows;
+            move(kv.k, (91 << 20) + base * sizeof(KvRow), saved_rows * sizeof(KvRow));
+            move(kv.v, (91 << 20) + (base + saved_rows) * sizeof(KvRow), saved_rows * sizeof(KvRow));
+            for (int j = 0; j < saved_rows; j++) {
+                int at = (position + j) % r.RING;
+                move(kv.k + at, (92 << 20) + (base + 2 * j) * sizeof(KvRow), sizeof(KvRow));
+                move(kv.v + at, (92 << 20) + (base + 2 * j + 1) * sizeof(KvRow), sizeof(KvRow));
+            }
+        }
     }
-    void copy(bool save) {
-        if (save) {
-            saved_prev1 = r.host_prev1;
-            saved_prev2 = r.host_prev2;
-            saved_last_tok = r.host_last_tok;
-        } else {
-            r.host_prev1 = saved_prev1;
-            r.host_prev2 = saved_prev2;
-            r.host_last_tok = saved_last_tok;
-        }
-        if (r.is_gemma) {
-            require(save || can_restore(r.gemma_pos), "expired Gemma SWA checkpoint");
-            r.gemma_checkpoint(position, save);
-            return;
-        }
-        if (r.is_muse_dflash) {
-            copy_muse(save);
-            return;
-        }
-        if (r.is_moe_qsa) {
-            copy_v2(save);
-            return;
-        }
-        if (!save)
-            r.fp32_state_pos = -1;
-        if (r.use_replay) {
-            size_t at = 0;
-            auto transfer = [&](void *ptr, void *saved, size_t n) {
-                CU(pdx::backend::memcpy_d2d_async(save ? saved : ptr, save ? ptr : saved, n, r.stream));
-            };
-            for (int i : {1, 2}) {
-                const size_t n = r.hybrid_state.at(i).bytes;
-                transfer(r.hybrid<uint8_t>(i), r.scratch<uint8_t>(0, at, n), n);
-                at += n;
-            }
-            require(at == r.scratchpad.at(0).bytes, "checkpoint extent");
-            at = 32 * Runtime::MiB;
-            auto keep = [&](void *ptr, size_t n) {
-                transfer(ptr, r.scratch<uint8_t>(6, at, n), n);
-                at += n;
-            };
-            keep(r.cursor(), 4096);
-            keep(r.last(), r.H * 4);
-            const size_t rb = r.kv_row_bytes();
-            for (int l = 0; l < r.L - r.G + 1; l++) {
-                Kv kv = r.cache(l, false);
-                for (int j = 0; j < 9; ++j) {
-                    keep(kv.raw_ptr(kv.k, size_t(j)), rb);
-                    keep(kv.raw_ptr(kv.v, size_t(j)), rb);
-                    keep(kv.raw_ptr(kv.k, size_t((position + j) % r.RING)), rb);
-                    keep(kv.raw_ptr(kv.v, size_t((position + j) % r.RING)), rb);
-                }
-            }
-        } else {
-            auto move = [&](void *p, size_t offset, size_t bytes) {
-                auto tmp = r.scratch<uint8_t>(5, offset, bytes);
-                CU(pdx::backend::memcpy_d2d_async(save ? tmp : p, save ? p : tmp, bytes, r.stream));
-            };
-            move(r.hybrid<U16>(1), 64 << 20, size_t(r.G) * r.state_size * 2);
-            move(r.hybrid<U16>(2), 88 << 20, size_t(r.G) * r.conv_size * 2);
-            move(r.last(), 90 << 20, 16384);
-            move(r.cursor(), (90 << 20) + 16384, 4096);
-            // The warm checkpoint can rewind up to 16 writes across a wrap.
-            // Keep the ring head and the overwritten rows disjoint in scratch.
-            constexpr int saved_rows = 16;
-            static_assert(9 * 2 * saved_rows * sizeof(KvRow) <= (1 << 20));
-            for (int l = 0; l < 9; l++) {
-                Kv kv = r.cache(l, false);
-                const size_t base = l * 2 * saved_rows;
-                move(kv.k, (91 << 20) + base * sizeof(KvRow), saved_rows * sizeof(KvRow));
-                move(kv.v, (91 << 20) + (base + saved_rows) * sizeof(KvRow), saved_rows * sizeof(KvRow));
-                for (int j = 0; j < saved_rows; j++) {
-                    int at = (position + j) % r.RING;
-                    move(kv.k + at, (92 << 20) + (base + 2 * j) * sizeof(KvRow), sizeof(KvRow));
-                    move(kv.v + at, (92 << 20) + (base + 2 * j + 1) * sizeof(KvRow), sizeof(KvRow));
-                }
-            }
-        }
-        if (!save)
-            r.fp32_state_pos = -1;
-        CU(pdx::backend::stream_sync(r.stream));
-    }
-};
-
-#ifndef PDX_NO_QUALIFY
-#include "gemma_qualify.inc"
-#endif
+    if (!save)
+        r.fp32_state_pos = -1;
+    CU(pdx::backend::stream_sync(r.stream));
+}
 
 void suite(Runtime &r, const Tokens &prompt, int wanted) {
     int pos = prompt.size() - 1;
@@ -2420,7 +2411,7 @@ void check_rollback_muse(Runtime &r, const Tokens &tokens, int pos, int max_k = 
     }
 }
 
-void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8, bool prepared = false) {
+void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k, bool prepared) {
     if (r.is_muse_dflash) {
         check_rollback_muse(r, tokens, pos, max_k);
         return;
@@ -2531,10 +2522,6 @@ void check_rollback(Runtime &r, const Tokens &tokens, int pos, int max_k = 8, bo
         require(!changed[0] && !changed[1] && !changed[2] && !changed[3], "rollback state mismatch");
     }
 }
-
-#ifndef PDX_NO_QUALIFY
-#include "qwen9b_qualify.inc"
-#endif
 
 void bench(Runtime &r, const std::vector<Row> &rows, int depth) {
     Tokens corpus;
@@ -2937,7 +2924,7 @@ void perplexity(Runtime &r, const Tokens &tokens, int ctx_len, int stride) {
               << std::flush;
 }
 
-static Tokens read_i32_tokens(const string &path, int vocab_size) {
+Tokens read_i32_tokens(const string &path, int vocab_size) {
     size_t n = std::filesystem::file_size(path);
     require(n && n % 4 == 0, "invalid token file");
     Tokens tokens(n / 4);
@@ -2949,7 +2936,224 @@ static Tokens read_i32_tokens(const string &path, int vocab_size) {
 }
 
 #ifndef PDX_NO_QUALIFY
-#include "muse_audit.inc"
+// Backend operations for the offline host drivers. No second runtime, stream
+// or device allocation is created for qualification.
+namespace qual {
+
+void reset(Runtime &r) { r.reset(); }
+void sync(Runtime &r) { CU(pdx::backend::stream_sync(r.stream)); }
+void read(Runtime &r, void *dst, const void *src, size_t bytes) {
+    CU(pdx::backend::memcpy_d2h_async(dst, src, bytes, r.stream));
+}
+void write(Runtime &r, void *dst, const void *src, size_t bytes) {
+    CU(pdx::backend::memcpy_h2d_async(dst, src, bytes, r.stream));
+}
+
+Qwen::Qwen(Runtime &runtime)
+    : r(runtime), ring(r.RING), hidden(r.H), vocab(r.S.vocab_size), prefill_chunk(r.coexist.prefill_chunk),
+      state_bytes(size_t(r.G) * r.state_size * sizeof(U16)), conv_bytes(size_t(r.G) * r.conv_size * sizeof(U16)),
+      kv_row_bytes(r.kv_row_bytes()), coexist(r.coexist.enabled), poll_interrupt(r.coexist.poll_interrupt) {
+    require(r.is_qwen9b && !r.use_replay && r.L == 32 && r.G == 24 && vocab == 248320 &&
+            !r.config.penalties() && r.config.temperature == 0, "expected greedy Qwen3.5-9B and a valid qualification depth");
+}
+
+void Qwen::prefill(const int *ids, int count, int pos, bool draft) const { r.pref(ids, count, pos, draft); }
+
+void Qwen::read_root(int &id) const {
+    r.logits(r.last(), 1, false, false, r.ids());
+    read(r, &id, r.ids(), sizeof(id));
+}
+
+void Qwen::read_logits(float *dst, int count, int first) const {
+    r.logits(first < 0 ? r.last() : r.target_h() + first * hidden, count, false, true, nullptr);
+    read(r, dst, r.logit_buffer(), size_t(count) * vocab * sizeof(float));
+}
+
+void Qwen::warm_graph(int k, bool hot, int bound, bool launch) const {
+    auto exec = r.graph(k, hot, bound);
+    if (launch)
+        CU(pdx::backend::graph_launch(exec, r.stream));
+}
+
+void Qwen::step(int k, bool hot) const { r.step(k, hot, ring + 1); }
+const float *Qwen::hidden_rows() const { return r.target_h(); }
+const void *Qwen::state() const { return r.hybrid<U16>(1); }
+const void *Qwen::convolution() const { return r.hybrid<U16>(2); }
+const void *Qwen::kv(int layer, int start, bool value) const {
+    Kv bank = r.cache(layer, false);
+    return bank.raw_ptr(value ? bank.v : bank.k, start);
+}
+
+// Replace attention only for this one oracle prefill, including on interruption.
+void Qwen::oracle_prefill(const int *ids, int pos) const {
+    const auto original = r.ops.launch_attention;
+    r.ops.launch_attention = [](Kv kv, const Query *q, const Cursor *cur, int offset, int pos, int m, bool mtp,
+                                Partial *parts, const float *raw, float *dst, AttnShape s, pdx::backend::Stream stream) {
+        require(!mtp && !offset && m == 64 &&
+                size_t(s.query_heads) * attention_splits(pos + m) * sizeof(Partial) <=
+                    pdx::backend::prefill_workspace_bytes(pos, m, s), "invalid Qwen oracle geometry");
+        for (int i = 0; i < m; ++i)
+            pdx::backend::kernels::launch_attention_fn(kv, q + i * s.query_heads, cur, i, pos, 1, false, parts,
+                raw + i * s.gated_qkv(), dst + i * s.query_width(), s, stream);
+    };
+    try {
+        prefill(ids, 64, pos, false);
+    } catch (...) {
+        r.ops.launch_attention = original;
+        throw;
+    }
+    r.ops.launch_attention = original;
+}
+
+} // namespace qual
+
+namespace qual {
+
+Gemma::Gemma(Runtime &runtime)
+    : r(runtime), ring(r.RING), hidden(r.H), layers(r.L), vocab(gemma::vocab), position(r.gemma_pos),
+      coexist(r.coexist.enabled), config(r.config), swa(r.gemma_cache.swa),
+      swa_bytes(size_t(40) * gemma_attn::kWindow * gemma_attn::kSwaBytes) {}
+
+Gemma::Layer Gemma::layout(int layer) const {
+    auto a = gemma_attn::layout(r.gemma_cache, layer, false);
+    return {a.ring, a.capacity, a.bytes};
+}
+void Gemma::configure(sampling::Params params) const { r.configure_sampler(params); }
+void Gemma::validate(int k) const { r.validate_speculative_mode(k, false); }
+void Gemma::check_canaries() const { r.gemma_canaries(false); }
+void Gemma::prefill(const int *ids, int count, int start) const { r.gemma_pref(ids, count, start); }
+void Gemma::head() const { r.gemma_head(r.last(), 1); }
+void Gemma::read_root(int &id) const {
+    r.muse_argmax_from_logits(r.logit_buffer(), vocab, 1, true, r.ids(), 0);
+    read(r, &id, r.ids(), sizeof(id));
+}
+void Gemma::upload(const int *ids, int count) const { r.upload(r.ids(), ids, count); }
+Verdict Gemma::single_step() const {
+    Verdict v{};
+    r.gemma_run_step(0, v);
+    return v;
+}
+Verdict Gemma::verify_nine(const int *forced) const {
+    r.gemma_target(9, true);
+    r.upload(r.top(), forced, 9);
+    r.ops.verify(r.ids(), r.top(), 8, r.vote(), r.cursor(), r.stream);
+    Verdict v{};
+    r.gemma_finish(9, v);
+    return v;
+}
+void Gemma::poison(void *dst, size_t bytes) const { CU(pdx::backend::memset_async(dst, 0x55, bytes, r.stream)); }
+void Gemma::restore_swa(const void *src) const { CU(pdx::backend::memcpy_h2d(swa, src, swa_bytes)); }
+const void *Gemma::last() const { return r.last(); }
+const void *Gemma::hist() const { return r.hist(); }
+const void *Gemma::cursor() const { return r.cursor(); }
+
+} // namespace qual
+
+namespace muse_audit {
+template<class Row>
+static Rings rings() {
+    static_assert(offsetof(Row, q) == 0 && offsetof(Row, s) == sizeof(Row::q));
+    static_assert(sizeof(Row) == sizeof(Row::q) + sizeof(Row::s));
+    return {sizeof(Row), sizeof(Row::q), {}};
+}
+
+Device::Device(Runtime &runtime)
+    : r(runtime), enabled(r.is_muse_dflash), vocab(r.S.vocab_size), layers(r.L), hidden(r.H),
+      capacity(r.RING), window(muse::kSwaWindow), audit_rows(Runtime::MuseAudit::rows),
+      last(r.host_last_tok), synced(r.muse_df_ctx_synced), paced(r.coexist.enabled),
+      cursor(enabled ? r.cursor() : nullptr), output_map(r.omap), taps(r.muse_taps_bf16),
+      trunk(rings<muse::MuseKvRow2>()), dflash(rings<muse::MuseKvRow8>()) {
+    for (const auto &l : r.muse_attn_host)
+        trunk.layers.push_back({reinterpret_cast<uint8_t *>(l.kv_ring_k), reinterpret_cast<uint8_t *>(l.kv_ring_v), l.ring_cap});
+    for (const auto &l : r.muse_df_host)
+        dflash.layers.push_back({reinterpret_cast<uint8_t *>(l.kv_ring_k), reinterpret_cast<uint8_t *>(l.kv_ring_v), window});
+}
+
+int Device::prefill(const int *tokens, int n, int pos, bool mtp) const { return r.muse_pref(tokens, n, pos, mtp); }
+void Device::step(int k, bool hot, MuseVerdict &result) const { r.muse_run_step(k, hot, result); }
+void Device::root_token(int id) const {
+    r.host_last_tok = id;
+    r.upload(r.ids(), &r.host_last_tok, 1);
+    r.muse_df_ctx_synced = false;
+}
+const float *Device::prefill_logits(int last_row) const {
+    size_t off = r.muse_stage_off;
+    float *buf = r.muse_ws<float>(off, vocab);
+    r.muse_logits_into(r.v2_target_h + last_row * hidden, 1, false, true, buf, nullptr, 0, off);
+    return buf;
+}
+void Device::sync_slice(bool prefill, bool yield) const { r.sync_slice(prefill, yield); }
+
+struct Audit::State {
+    Runtime &r;
+    Runtime::MuseAudit audit{};
+    Runtime::MuseAudit *previous = r.muse_audit;
+    explicit State(Runtime &runtime) : r(runtime) {}
+};
+Audit::Audit(Runtime &r, bool legacy, bool serial) : state(std::make_unique<State>(r)) {
+    state->audit.legacy_splits = legacy;
+    state->audit.serial_k = serial;
+    enable(true);
+}
+Audit::~Audit() { state->r.muse_audit = state->previous; }
+void Audit::enable(bool enabled) { state->r.muse_audit = enabled ? &state->audit : nullptr; }
+void Audit::capture(float *raw, float *context, uint16_t *residual) {
+    state->audit.raw = raw;
+    state->audit.ctx = context;
+    state->audit.res = residual;
+}
+void Audit::position(int pos, float *scores) {
+    state->audit.pos = pos;
+    state->audit.scores = scores;
+}
+
+struct Trace::State {
+    Runtime &r;
+    Runtime::MuseTrace trace;
+    Runtime::MuseTrace *previous = r.muse_trace;
+    bool paced = r.coexist.enabled;
+    State(Runtime &runtime, int pos) : r(runtime), trace(pos) {}
+};
+Trace::Trace(Runtime &r, int position) : state(std::make_unique<State>(r, position)) {}
+Trace::~Trace() {
+    state->r.muse_trace = state->previous;
+    state->r.coexist.enabled = state->paced;
+}
+void Trace::attach(bool enabled, int position) {
+    state->trace.pos = position;
+    state->r.muse_trace = enabled ? &state->trace : nullptr;
+}
+void Trace::begin() { state->trace.begin(state->r.stream); }
+Trace::Timing Trace::finish(const char *name) {
+    auto &timer = state->trace;
+    Runtime &r = state->r;
+    timer.mark(r.stream, name);
+    if (r.coexist.enabled)
+        r.sync_slice(false, true);
+    else
+        qual::sync(r);
+    const double wall = timer.elapsed(timer.start);
+    return {timer.unix_us, wall, timer.interval(1)};
+}
+
+std::array<ProjectionProbe, 4> projections(Runtime &r) {
+    const auto &layer = r.muse_layers[0];
+    auto probe = [](const char *name, const Group &g) {
+        return ProjectionProbe{name, &g, g.p.blocks * 128, g.p.rows};
+    };
+    return {probe("gate_up", layer.mlp_gu), probe("down", layer.mlp_dn),
+            probe("qkv", layer.attn_in), probe("out", layer.attn_out)};
+}
+ProjectionBuffers projection_buffers(Runtime &r, const ProjectionProbe &probe, int m) {
+    size_t off = r.muse_stage_off;
+    float *x = r.muse_ws<float>(off, size_t(m) * probe.inputs);
+    float *out = r.muse_ws<float>(off, size_t(m) * probe.outputs);
+    return {x, out, off};
+}
+void project(Runtime &r, const ProjectionProbe &probe, int m, ProjectionBuffers buffers) {
+    r.muse_project(*probe.group, m, buffers.output, buffers.input, buffers.offset);
+}
+} // namespace muse_audit
 #endif
 
 static void run_vision_eval(Runtime &r, int pargc, char **pargv) {

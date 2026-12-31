@@ -18,7 +18,8 @@ def build():
     BIN.parent.mkdir(exist_ok=True, parents=True)
     subprocess.run([os.getenv('CXX', 'g++'), '-std=c++20', '-O2', '-Wall', '-Wextra', '-Werror',
                     '-Icsrc/server', '-isystem', 'csrc/common', 'tests/v91/host.cpp',
-                    'csrc/server/server.cpp', 'csrc/server/embeddings.cpp', '-pthread', '-lpcre2-8',
+                    'csrc/server/server.cpp', *sorted((ROOT / 'csrc/server/http').glob('*.cpp')),
+                    'csrc/server/embeddings.cpp', '-pthread', '-lpcre2-8',
                     '-lz', '-ldl', '-o', str(BIN)], check=True, cwd=ROOT)
 
 

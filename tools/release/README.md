@@ -100,3 +100,34 @@ build-host search paths still fail audit.
 ```sh
 python3 tools/check_elf_portability.py --report-only build/v0.9/
 ```
+
+## Telemetry assets for v1.0.0 and later
+
+Publish new large raw telemetry, such as per-iteration traces and profiler
+captures, as assets on the corresponding GitHub Release. Keep compact summary
+receipts and the telemetry asset index in Git. Preserve the published v0.9.5 and
+earlier receipts at their existing paths.
+
+Review and sanitize the contents before packaging telemetry for publication.
+Stage the final files outside the checkout and select each asset by basename.
+Use names starting with an ASCII letter or digit, with letters, digits, dots,
+hyphens and underscores thereafter. End names without a trailing dot.
+
+Set `TELEMETRY_ASSET_DIR` to the directory containing the final files and run
+from the checkout root. Substitute the release tag and filenames for your build.
+
+```bash
+tag=v1.0.0
+index="docs/benchmarks/$tag-telemetry-assets.json"
+python3 tools/release/telemetry_assets.py prepare \
+  --tag "$tag" --assets-dir "$TELEMETRY_ASSET_DIR" \
+  latency-trace.jsonl.gz profiler-capture.tar.gz > "$index"
+python3 tools/release/telemetry_assets.py verify \
+  --assets-dir "$TELEMETRY_ASSET_DIR" "$index"
+```
+
+Commit the generated index. It lists each selected basename, byte count,
+SHA-256 digest and GitHub Release download URL in filename order. Upload the
+verified files to the matching release with their indexed names. To check
+published assets, place local copies in a directory and run `verify` against
+the committed index. Both helper commands run offline.

@@ -33,6 +33,39 @@ Paradox Engine compiles open-weight transformer, hybrid-recurrence (`GDN`), spar
 
 ---
 
+## Loopback HTTP server
+
+`csrc/server/server.cpp` owns the listener, request routing, admission queue and worker
+lifecycle. The worker owns one `http/handler.h` instance across turns. It retains the
+tokenizer and rendered role prefix, retrieval scratch, and stored Responses history.
+Request views borrow the active queue slot or the worker's wire buffer only until
+`execute_turn` returns. The runtime still owns model state and device checkpoints.
+
+Under `csrc/server/http/`, `transport.cpp` handles socket I/O, `options.cpp` parses
+startup options, and `observer_state.cpp` serves the observer endpoints. The worker
+enters `handler.cpp` for turn setup and calls `responses.cpp` or `retrieval_turn.cpp`
+for their respective API operations. Chat preparation, decoding and JSON/SSE output
+live in `chat_request.cpp`, `chat_decode.cpp` and `chat_output.cpp`. The worker passes
+the prepared request directly to decoding while the underlying buffers remain alive.
+
+`make check-host` links those same sources to a deterministic CPU worker for loopback
+tests, including exact-repeat cache accounting, cancellation and response history.
+
+## Runtime qualification
+
+The GPU runner owns the model, dispatch table, streams, arena and checkpoint transfers.
+`csrc/runtime/runner_host.h` exposes the panel rows, token sequences and checkpoint
+operations to ordinary C++ callers. `qualification.h` declares the offline commands.
+The Qwen, Gemma and Muse drivers use the narrow device operations declared beside each
+driver. A driver borrows the loaded runtime for one command. Host buffers used in
+asynchronous transfers must remain alive until the runtime stream synchronizes.
+
+The default build links `qwen9b_qualify.cpp`, `gemma_qualify.cpp` and `muse_audit.cpp`
+as separate host objects. `PARADOX_QUALIFY=0` omits those objects and their runner
+entry points for development. `PARADOX_REPRODUCIBLE=1` always enables qualification.
+Use a separate build directory for reproducible builds. `make check-host` exercises
+the drivers against mock operations and checks both backend link plans without GPU access.
+
 ## Foundational Research
 
 - **Lookup-Free Trellis Quantization & Hadamard Incoherence:** Albert Tseng et al., [*QTIP: Quantization with Trellises and Incoherence Processing*](https://arxiv.org/abs/2406.11235) (`1MAD` bitshift trellis & `FWHT` rotation) and [*QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks*](https://arxiv.org/abs/2402.04396); Elias Frantar et al., [*GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*](https://arxiv.org/abs/2210.17323) (Cholesky Hessian error compensation).
