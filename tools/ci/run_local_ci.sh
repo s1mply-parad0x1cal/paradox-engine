@@ -356,10 +356,13 @@ meta = json.loads(subprocess.check_output([sys.argv[1]], input=payload, text=Tru
 assert meta["verified"] == 1
 PY
                 "$CXX_BIN" -std=c++20 -Wall -Wextra -Werror -O2 -I/src/csrc/server -isystem /src/csrc/common \
-                    /src/tests/v94/host.cpp /src/csrc/server/server.cpp /src/csrc/server/embeddings.cpp \
+                    /src/tests/v94/host.cpp /src/csrc/server/server.cpp /src/csrc/server/http/*.cpp /src/csrc/server/embeddings.cpp \
                     -pthread -lpcre2-8 -lz -ldl -o /work/bin/check-v94-host
                 PDX_TEST_HOST=/work/bin/check-v94-host python3 /src/tests/v94/test_retrieval.py
+                PDX_TEST_HOST=/work/bin/check-v94-host python3 /src/tests/v94/test_server_routes.py
                 python3 /src/tests/v94/test_provenance.py
+                python3 /src/tests/v94/test_pdxh_provenance.py
+                python3 /src/tests/v94/test_telemetry_assets.py
                 python3 /src/tests/v93/test_probe.py
 
                 echo "--- [3] Rust paradox-ui release tests ---"
@@ -409,10 +412,13 @@ meta = json.loads(subprocess.check_output([sys.argv[1]], input=payload, text=Tru
 assert meta["verified"] == 1
 PY
         g++ -std=c++20 -Wall -Wextra -Werror -O2 -I"$REPO/csrc/server" -isystem "$REPO/csrc/common" \
-            "$REPO/tests/v94/host.cpp" "$REPO/csrc/server/server.cpp" "$REPO/csrc/server/embeddings.cpp" \
+            "$REPO/tests/v94/host.cpp" "$REPO/csrc/server/server.cpp" "$REPO"/csrc/server/http/*.cpp "$REPO/csrc/server/embeddings.cpp" \
             -pthread -lpcre2-8 -lz -ldl -o "$work/bin/check-v94-host"
         PDX_TEST_HOST="$work/bin/check-v94-host" python3 "$REPO/tests/v94/test_retrieval.py"
+        PDX_TEST_HOST="$work/bin/check-v94-host" python3 "$REPO/tests/v94/test_server_routes.py"
         python3 "$REPO/tests/v94/test_provenance.py"
+        python3 "$REPO/tests/v94/test_pdxh_provenance.py"
+        python3 "$REPO/tests/v94/test_telemetry_assets.py"
         python3 "$REPO/tests/v93/test_probe.py"
         (cd "$REPO/ui" && CARGO_TARGET_DIR="$work/ui-target" cargo test --frozen --release --jobs "$jobs")
     fi

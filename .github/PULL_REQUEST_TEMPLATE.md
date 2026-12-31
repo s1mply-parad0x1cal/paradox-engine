@@ -17,6 +17,7 @@ Verification-Receipt: <command or receipt path>
 Signed-off-by: <Human Name <email@domain>>
 ```
 
+- [ ] For `pdxh`, include one parent-bound v2 manifest and its `Attestation-Digest` trailer. For approved external specification intake, include `External-Spec` and bind the NDJSON digest. Keep raw events and the ledger private. See [self-hosted changes](../CONTRIBUTING.md#self-hosted-changes-and-external-specifications).
 - [ ] Test delta included under `tests/**` or `ui/tests/**` (or explicit `[no-test-delta: <reason>]` declared if `csrc/**`, `ui/src/**`, or `compiler/**` changed).
 
 ## Verification Checklist

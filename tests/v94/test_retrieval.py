@@ -29,7 +29,7 @@ def tokenizer(path):
     }))
 
 
-class Retrieval(unittest.TestCase):
+class Host(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory(prefix='paradox-v094-host-')
@@ -40,7 +40,8 @@ class Retrieval(unittest.TestCase):
         if not supplied:
             subprocess.run([os.getenv('CXX', 'g++'), '-std=c++20', '-O2', '-Wall', '-Wextra', '-Werror',
                             '-Icsrc/server', '-isystem', 'csrc/common', 'tests/v94/host.cpp',
-                            'csrc/server/server.cpp', 'csrc/server/embeddings.cpp', '-pthread', '-lpcre2-8',
+                            'csrc/server/server.cpp', *sorted((ROOT / 'csrc/server/http').glob('*.cpp')),
+                            'csrc/server/embeddings.cpp', '-pthread', '-lpcre2-8',
                             '-lz', '-ldl', '-o', str(exe)], cwd=ROOT, check=True)
         tok = cls.root / 'tokenizer.json'
         tokenizer(tok)
@@ -89,6 +90,8 @@ class Retrieval(unittest.TestCase):
         self.proc.stdin.write((' '.join(map(str, line.encode())) + '\n').encode())
         self.proc.stdin.flush()
 
+
+class Retrieval(Host):
     def test_rendered_role_cache(self):
         def ids(messages):
             status, body = self.request(CHAT, dict(messages=messages, temperature=0, max_tokens=2))

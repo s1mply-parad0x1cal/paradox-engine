@@ -42,8 +42,8 @@ class ProvenanceValidatorTests(unittest.TestCase):
         res = sp.run([sys.executable, str(SCRIPT), "--self-test"], capture_output=True, text=True, check=True)
         self.assertIn("self-test passed", res.stdout)
 
-    def test_all_approved_harnesses_accepted(self) -> None:
-        for harness in ("pdxh", "antigravity", "codex-cli", "pi", "hermes", "opencode"):
+    def test_other_approved_harnesses_accepted(self) -> None:
+        for harness in ("antigravity", "codex-cli", "pi", "hermes", "opencode"):
             msg = f"Update docs\n\n" + VALID_TRAILERS.replace("antigravity", harness)
             self.assertEqual(cp.validate_commit("sha", msg, ["README.md"]), [], harness)
 
@@ -51,6 +51,7 @@ class ProvenanceValidatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo = pathlib.Path(td)
             _git(repo, "init", "-q", "-b", "main")
+            _git(repo, "config", "commit.gpgsign", "false")
             _git(repo, "config", "user.name", "Test")
             _git(repo, "config", "user.email", "test@example.org")
 

@@ -12,6 +12,11 @@ permissions:
 jobs:
   host-sanitizers-and-fuzz:
     name: Host ASan/UBSan & libFuzzer Surface Gate
+    # The external intake workflow closes unsolicited PRs asynchronously.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.user.login == github.repository_owner ||
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -21,16 +26,37 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang llvm libclang-rt-dev libpcre2-dev zlib1g-dev python3 python3-pil python3-jsonschema pkg-config libxkbcommon-dev fonts-dejavu-core fonts-liberation
+      - name: Provision pinned pdxh v1.1.1 for offline Git verification
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          kit=pdxh-v1.1.1-linux-x86_64
+          curl --proto '=https' --proto-redir '=https' --retry 3 -fsSL -o pdxh.tar.gz \
+            "https://github.com/s1mply-parad0x1cal/paradox-harness/releases/download/v1.1.1/$kit.tar.gz"
+          echo 'dd50c09ffd02c39db0e0b625a0034d09b28a9163c2912077aceafed0cce1f335  pdxh.tar.gz' | sha256sum --strict -c -
+          tar xzf pdxh.tar.gz "$kit/pdxh"
+          sudo install -m 0755 "$kit/pdxh" /usr/local/bin/pdxh-ci
+          echo 'PDXH_BIN=/usr/local/bin/pdxh-ci' >> "$GITHUB_ENV"
+          # The sandboxed Git reader creates a user namespace on Ubuntu 24.04.
+          if grep -qs '^1$' /proc/sys/kernel/apparmor_restrict_unprivileged_userns; then
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile pdxh-ci /usr/local/bin/pdxh-ci flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          fi
       - name: Validate JSON manifests, schemas, and architecture profiles
         run: python3 tools/ci/check_manifests.py
       - name: Validate Hybrid AI-Only provenance rules
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python3 tools/ci/check_provenance.py --self-test
-          if [ "${EVENT_NAME}" = "pull_request" ]; then
+          if [ "${EVENT_NAME}" = "pull_request" ] || [ "$GITHUB_REF" = refs/heads/main ]; then
             python3 tools/ci/check_provenance.py --base "${BASE_SHA}" --head "${HEAD_SHA}"
           fi
       - name: Run ASan/UBSan parser regression & 250k libFuzzer gate
@@ -52,9 +78,14 @@ jobs:
           build/check-prefill
           g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -isystem csrc/common tests/v94/retrieval_replay.cpp -o build/check-retrieval-replay
           python3 -c 'import json,subprocess; m=json.loads(subprocess.check_output(["build/check-retrieval-replay"],input=json.dumps({"source":"KEY A = 7","retrieval":{"mode":"copy","ids":["A"]},"candidates":["KEY A = 7"]})+"\n",text=True)); assert m["verified"]==1'
-          g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -isystem csrc/common tests/v94/host.cpp csrc/server/server.cpp csrc/server/embeddings.cpp -pthread -lpcre2-8 -lz -ldl -o build/check-v94-host
-          PDX_TEST_HOST=build/check-v94-host python3 tests/v94/test_retrieval.py
+          g++ -std=c++20 -Wall -Wextra -Werror -O2 -Icsrc/server -isystem csrc/common tests/v94/host.cpp csrc/server/server.cpp csrc/server/http/*.cpp csrc/server/embeddings.cpp -pthread -lpcre2-8 -lz -ldl -o build/check-v94-host
+          PDX_TEST_HOST=build/check-v94-host python3 -m unittest tests/v94/test_retrieval.py tests/v94/test_server_routes.py
           python3 tests/v94/test_provenance.py
+          python3 tests/v94/test_pdxh_provenance.py
+          python3 tests/v94/test_telemetry_assets.py
+          if [ -f tests/v93/test_public_sync_check.py ]; then
+            python3 tests/v93/test_public_sync_check.py
+          fi
           python3 tests/v93/test_probe.py
           FUZZ_RUNS=250000 bash tests/fuzz/run_retrieval_fuzz.sh
       - name: Run pure-Rust paradox-ui golden raster & mock Wayland tests
@@ -62,6 +93,11 @@ jobs:
 
   cuda-zero-spill-matrix:
     name: CUDA ${{ matrix.arch }} Zero-Spill & Warp-Mask Gate
+    # The external intake workflow closes unsolicited PRs asynchronously.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.user.login == github.repository_owner ||
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -94,6 +130,11 @@ jobs:
 
   rocm-zero-spill-matrix:
     name: ROCm ${{ matrix.arch }} Wave32 Zero-Spill Gate
+    # The external intake workflow closes unsolicited PRs asynchronously.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.user.login == github.repository_owner ||
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
