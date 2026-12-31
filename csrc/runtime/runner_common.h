@@ -2,58 +2,13 @@
 #include "../backends/backend.h"
 #include "../common/image_io.h"
 #include "../common/profile.h"
-#include <chrono>
-#include <csignal>
+#include "runner_host.h"
 #include <cstdio>
-#include <fstream>
 #include <iostream>
-#include <stdexcept>
-#include <string>
-#include <thread>
-#include <vector>
-
-#ifdef PDX_SERVER
-#include "../server/server.h"
-#endif
-
-namespace pdx::runtime {
-
-using std::string;
-using Clock = std::chrono::steady_clock;
 
 #define CU(expr) PDX_CHECK(expr)
 
-inline void require(bool condition, const char *message) {
-    if (!condition)
-        throw std::runtime_error(message);
-}
-
-#ifdef PDX_SERVER
-using pdx::server::quitting;
-#else
-inline volatile sig_atomic_t quitting = 0;
-#endif
-
-inline void check_stop() {
-    if (quitting)
-        throw std::runtime_error("request interrupted");
-}
-
-// Opt-in for correctness replays only. Never pace timed queries here.
-inline void panel_cooldown(const char *sensor) {
-    if (!sensor)
-        return;
-    auto deadline = Clock::now() + std::chrono::seconds(60);
-    for (int threshold = 88000;; threshold = 70000) {
-        check_stop();
-        int junction = 0;
-        require(bool(std::ifstream(sensor) >> junction) && junction > 0, "missing panel junction sensor");
-        require(junction < 100000 && Clock::now() < deadline, "panel junction stop");
-        if (junction <= threshold)
-            return;
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-}
+namespace pdx::runtime {
 
 inline void write_inventory_receipt(const string &json, const char *out_path) {
     std::cerr << json << "\n" << std::flush;

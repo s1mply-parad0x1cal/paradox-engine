@@ -38,6 +38,9 @@ Options:
   --work-dir DIR           Use a persistent scratch build directory instead of mktemp
   --keep-work              Preserve temporary scratch directory on exit
   -h, --help               Show this help
+
+The CUDA and ROCm lanes honor PARADOX_QUALIFY and PARADOX_REPRODUCIBLE.
+Use separate --work-dir paths for normal and reproducible builds.
 EOF
 }
 
@@ -363,6 +366,10 @@ PY
                 python3 /src/tests/v94/test_provenance.py
                 python3 /src/tests/v94/test_pdxh_provenance.py
                 python3 /src/tests/v94/test_telemetry_assets.py
+                python3 /src/tests/v94/test_qualification_build.py
+                if [ -f /src/tests/v93/test_qualification_drivers.py ]; then
+                    python3 /src/tests/v93/test_qualification_drivers.py
+                fi
                 python3 /src/tests/v93/test_probe.py
 
                 echo "--- [3] Rust paradox-ui release tests ---"
@@ -419,6 +426,10 @@ PY
         python3 "$REPO/tests/v94/test_provenance.py"
         python3 "$REPO/tests/v94/test_pdxh_provenance.py"
         python3 "$REPO/tests/v94/test_telemetry_assets.py"
+        python3 "$REPO/tests/v94/test_qualification_build.py"
+        if [[ -f "$REPO/tests/v93/test_qualification_drivers.py" ]]; then
+            python3 "$REPO/tests/v93/test_qualification_drivers.py"
+        fi
         python3 "$REPO/tests/v93/test_probe.py"
         (cd "$REPO/ui" && CARGO_TARGET_DIR="$work/ui-target" cargo test --frozen --release --jobs "$jobs")
     fi
@@ -441,6 +452,7 @@ run_cuda_matrix() {
             --user "$(id -u):$(id -g)" \
             --memory="$mem_limit" --memory-swap="$mem_limit" \
             --env "ARCHES=$arches" \
+            --env PARADOX_QUALIFY --env PARADOX_REPRODUCIBLE \
             --env "CI_JOBS=$jobs" \
             --env NVIDIA_VISIBLE_DEVICES=void \
             --mount "type=bind,src=$REPO,dst=/src,readonly" \
@@ -493,6 +505,7 @@ run_rocm_matrix() {
             --user "$(id -u):$(id -g)" \
             --memory="$mem_limit" --memory-swap="$mem_limit" \
             --env "ARCHES=$arches" \
+            --env PARADOX_QUALIFY --env PARADOX_REPRODUCIBLE \
             --env "CI_JOBS=$jobs" \
             --mount "type=bind,src=$REPO,dst=/src,readonly" \
             --mount "type=bind,src=$work,dst=/work" \

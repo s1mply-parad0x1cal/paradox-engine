@@ -83,6 +83,10 @@ jobs:
           python3 tests/v94/test_provenance.py
           python3 tests/v94/test_pdxh_provenance.py
           python3 tests/v94/test_telemetry_assets.py
+          python3 tests/v94/test_qualification_build.py
+          if [ -f tests/v93/test_qualification_drivers.py ]; then
+            python3 tests/v93/test_qualification_drivers.py
+          fi
           if [ -f tests/v93/test_public_sync_check.py ]; then
             python3 tests/v93/test_public_sync_check.py
           fi

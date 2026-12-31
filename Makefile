@@ -49,7 +49,7 @@ check-host:
 	run_quiet python3 -c 'import json,subprocess,sys; p="\n".join([json.dumps({"source":"KEY A = 7\nKEY B = 9","retrieval":{"ids":["A","C"]}}),json.dumps({"source":"KEY A = 7\nKEY B = 9","retrieval":{"mode":"copy","ids":["A","B"]},"candidates":["KEY A = 7","KEY B = wrong"]})])+"\n"; r=[json.loads(x) for x in subprocess.check_output([sys.argv[1]],input=p,text=True).splitlines()]; assert r[0]["verified"]==1 and r[1]["verified"]==1 and r[1]["rejected_unverified"]==1' "$(HOST_CHECK_DIR)/bin/retrieval_replay"; \
 	build_if_stale "$(HOST_CHECK_DIR)/bin/v94_host" tests/v94/host.cpp -Icsrc/server -isystem csrc/common tests/v94/host.cpp $(SERVER_SOURCES) csrc/server/embeddings.cpp -pthread $(PCRE2_LIB) -lz -ldl; \
 	PDX_TEST_HOST="$(HOST_CHECK_DIR)/bin/v94_host" run_quiet python3 -m unittest -q tests/v94/test_retrieval.py tests/v94/test_server_routes.py; \
-	run_quiet python3 -m unittest -q tests/v94/test_provenance.py tests/v94/test_pdxh_provenance.py tests/v94/test_telemetry_assets.py; \
+	run_quiet python3 -m unittest -q tests/v94/test_provenance.py tests/v94/test_pdxh_provenance.py tests/v94/test_telemetry_assets.py tests/v94/test_qualification_build.py; \
 	for t in tests/v93/test_*.py; do \
 	  if [ -f "$$t" ]; then \
 	    run_quiet python3 -m unittest -q "$$t"; \
@@ -157,6 +157,11 @@ DEP_FLAGS = -MMD -MP -MF $(@:.o=.d) -MT $@
 COMMON_DEFS := -DPDX_SERVER -DPARADOX_ARCH_STR=\"$(PARADOX_ARCH)\" $(QUALIFY_DEFS)
 
 ENCODER_MATH_OBJ := $(HOST_OBJ_DIR)/encoder_math.o
+# The drivers are ordinary host C++. Only runner.o implements their device
+# operations, so a shared host directory is independent of the target arch.
+ifeq ($(EFFECTIVE_QUALIFY),1)
+  QUALIFY_OBJS := $(addprefix $(HOST_OBJ_DIR)/,qwen9b_qualify.o gemma_qualify.o muse_audit.o)
+endif
 EMBEDDINGS_OBJ := $(HOST_OBJ_DIR)/embeddings.o
 SERVER_OBJS := $(patsubst csrc/server/%.cpp,$(HOST_OBJ_DIR)/%.o,$(SERVER_SOURCES))
 ifeq ($(HOST_OBJ_DIR),$(OBJ_DIR))
@@ -164,11 +169,11 @@ ifeq ($(HOST_OBJ_DIR),$(OBJ_DIR))
 else
   TELEMETRY_OBJ := $(HOST_OBJ_DIR)/telemetry-$(PARADOX_BACKEND).o
 endif
-HOST_OBJS := $(SERVER_OBJS) $(EMBEDDINGS_OBJ) $(ENCODER_MATH_OBJ) $(TELEMETRY_OBJ)
+HOST_OBJS := $(QUALIFY_OBJS) $(SERVER_OBJS) $(EMBEDDINGS_OBJ) $(ENCODER_MATH_OBJ) $(TELEMETRY_OBJ)
 
 BATCH_OBJS := $(patsubst %,$(OBJ_DIR)/batch-%.o,$(EFFECTIVE_BATCH_LIST))
 OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(OBJ_DIR)/vision.o $(OBJ_DIR)/encoder.o $(OBJ_DIR)/gemma_mm.o $(OBJ_DIR)/runner.o $(SERVER_OBJS) $(TELEMETRY_OBJ)
-OBJS += $(ENCODER_MATH_OBJ) $(EMBEDDINGS_OBJ)
+OBJS += $(QUALIFY_OBJS) $(ENCODER_MATH_OBJ) $(EMBEDDINGS_OBJ)
 PRIMITIVES_OBJS := $(BATCH_OBJS) $(OBJ_DIR)/prefill.o $(OBJ_DIR)/launch.o $(OBJ_DIR)/sampling.o $(TELEMETRY_OBJ) $(OBJ_DIR)/primitive_suite.o
 
 ifeq ($(PARADOX_BACKEND),cuda)
@@ -217,8 +222,13 @@ $(ENCODER_MATH_OBJ): csrc/runtime/encoder_math.S csrc/runtime/encoder_math.z | $
 $(EMBEDDINGS_OBJ): csrc/server/embeddings.cpp csrc/server/server.h csrc/server/paradox_tap.h csrc/server/tokenizer.h csrc/server/unicode.inc csrc/server/http_parse.h csrc/server/telemetry.h csrc/common/json.h csrc/common/sha256.h csrc/common/image_io.h csrc/common/pdxv_image.h csrc/common/encoder_mm_layout.h | $(HOST_OBJ_DIR)
 	$(CCACHE_PREFIX)$(CXX_HOST) -O3 -std=c++20 $(DEP_FLAGS) -Icsrc/server -Icsrc/common -c $< -o $@
 
-$(OBJ_DIR)/runner.o: csrc/common/gemma_depth.h
-$(OBJ_DIR)/runner.o: csrc/server/server.h csrc/runtime/canonical_prefill.h csrc/runtime/gemma_attention_r2.cuh csrc/runtime/qwen9b_qualify.inc csrc/runtime/runner_common.h csrc/runtime/v2_device_primitives.cuh
+$(OBJ_DIR)/runner.o: csrc/common/gemma_depth.h csrc/runtime/runner_host.h
+ifeq ($(EFFECTIVE_QUALIFY),1)
+$(OBJ_DIR)/runner.o: csrc/runtime/qualification.h csrc/runtime/qwen9b_qualify.h csrc/runtime/gemma_qualify.h csrc/runtime/muse_audit.h
+$(QUALIFY_OBJS): $(HOST_OBJ_DIR)/%.o: csrc/runtime/%.cpp | $(HOST_OBJ_DIR)
+	$(CCACHE_PREFIX)$(CXX_HOST) -O3 -std=c++20 -ffp-contract=off -fPIC -DPDX_SERVER $(DEP_FLAGS) -Icsrc/runtime -Icsrc/common -Icsrc/server -c $< -o $@
+endif
+$(OBJ_DIR)/runner.o: csrc/server/server.h csrc/runtime/canonical_prefill.h csrc/runtime/gemma_attention_r2.cuh csrc/runtime/runner_common.h csrc/runtime/v2_device_primitives.cuh
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/encoder.o $(OBJ_DIR)/primitive_suite.o: csrc/common/sha256.h
 ifeq ($(PARADOX_BACKEND),hip)
 $(OBJ_DIR)/runner.o $(OBJ_DIR)/encoder.o $(OBJ_DIR)/vision.o $(OBJ_DIR)/gemma_mm.o $(OBJ_DIR)/primitive_suite.o: csrc/common/roctx_lazy.h
@@ -254,7 +264,7 @@ $(OBJ_DIR)/encoder.o: csrc/runtime/encoder.cu csrc/runtime/encoder.cuh csrc/runt
 $(OBJ_DIR)/gemma_mm.o: csrc/runtime/gemma_mm.cu csrc/runtime/gemma_mm.h csrc/runtime/gemma_mm.cuh csrc/runtime/v2_device_primitives.cuh csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/common/image_io.h | $(OBJ_DIR) $(LOG_DIR)
 	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -c $< -o $@ 2>$(LOG_DIR)/gemma_mm.ptxas || (cat $(LOG_DIR)/gemma_mm.ptxas >&2; exit 1)
 
-$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu $(RUNNER_FLAGS_STAMP) csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/runtime/ops.cuh csrc/runtime/vision.h csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.h csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/gemma_qualify.inc csrc/runtime/muse_audit.inc csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
+$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu $(RUNNER_FLAGS_STAMP) csrc/backends/backend.h csrc/backends/cuda/api.cuh csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/runtime/ops.cuh csrc/runtime/vision.h csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.h csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc csrc/cuda/gdn_sm61.cuh csrc/cuda/fattn_gqa_sm61.cuh csrc/cuda/mtp_verify_sm61.cuh | $(OBJ_DIR) $(LOG_DIR)
 	$(CCACHE_PREFIX)$(NVCC) $(NVCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -c $< -o $@ 2>$(LOG_DIR)/runner.ptxas || (cat $(LOG_DIR)/runner.ptxas >&2; exit 1)
 
 $(TARGET): $(OBJS)
@@ -287,7 +297,7 @@ $(OBJ_DIR)/encoder.o: csrc/runtime/encoder.cu csrc/runtime/encoder.cuh csrc/runt
 $(OBJ_DIR)/gemma_mm.o: csrc/runtime/gemma_mm.cu csrc/runtime/gemma_mm.h csrc/runtime/gemma_mm.cuh csrc/runtime/v2_device_primitives.cuh csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/gemma_mm_host.h csrc/common/audio_io.h csrc/common/image_io.h | $(OBJ_DIR) $(LOG_DIR)
 	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -DPDX_BACKEND_NO_OPS -x hip -c $< -o $@ >$(LOG_DIR)/gemma_mm.log 2>&1 || (cat $(LOG_DIR)/gemma_mm.log >&2; exit 1)
 
-$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu $(RUNNER_FLAGS_STAMP) csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/gdn_replay_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/runtime/vision.h csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.h csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/gemma_qualify.inc csrc/runtime/muse_audit.inc csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc | $(OBJ_DIR) $(LOG_DIR)
+$(OBJ_DIR)/runner.o: csrc/runtime/runner.cu $(RUNNER_FLAGS_STAMP) csrc/backends/backend.h csrc/backends/hip/api.hiph csrc/common/pdx_math.h csrc/common/pdx_descriptors.h csrc/common/pdx_image.h csrc/common/pdxv_image.h csrc/common/image_io.h csrc/common/profile.h csrc/common/arch_traits.h csrc/common/vram_guard.h csrc/common/json.h csrc/hip/ops_gfx1030.hiph csrc/hip/model_gfx1030.hiph csrc/hip/rsqrt_gfx1030.hiph csrc/hip/gdn_gfx1030.hiph csrc/hip/gdn_replay_gfx1030.hiph csrc/hip/fattn_gqa_gfx1030.hiph csrc/hip/mtp_verify_gfx1030.hiph csrc/runtime/vision.h csrc/runtime/vision_trace.inc csrc/runtime/pdx_v2_kernels.cuh csrc/runtime/muse_kernels.cuh csrc/runtime/runner_v2.inc csrc/runtime/runner_muse.inc csrc/runtime/runner_gemma.inc csrc/runtime/gemma_kernels.cuh csrc/runtime/gemma_attention.cuh csrc/runtime/gemma_mm.h csrc/common/audio_io.h csrc/common/gemma_mm_host.h csrc/runtime/muse_trace.inc csrc/runtime/pdxe_host.h csrc/server/session.inc | $(OBJ_DIR) $(LOG_DIR)
 	$(CCACHE_PREFIX)$(HIPCC) $(HIPCC_FLAGS) $(DEP_FLAGS) -DPDX_PROJECTION_ONLY -x hip -c $< -o $@ >$(LOG_DIR)/runner.log 2>&1 || (cat $(LOG_DIR)/runner.log >&2; exit 1)
 
 $(TARGET): $(OBJS)
@@ -300,7 +310,7 @@ $(PRIMITIVES_TARGET): $(PRIMITIVES_OBJS)
 	$(HIPCC) --offload-arch=$(PARADOX_ARCH) $(HIP_RELEASE_LINK_FLAGS) $(PRIMITIVES_OBJS) $(WRAP_FLAGS) $(LINK_LIBS) -o $@
 endif
 
--include $(SERVER_OBJS:.o=.d) $(EMBEDDINGS_OBJ:.o=.d)
+-include $(QUALIFY_OBJS:.o=.d) $(SERVER_OBJS:.o=.d) $(EMBEDDINGS_OBJ:.o=.d)
 -include $(OBJ_DIR)/vision.d $(OBJ_DIR)/encoder.d $(OBJ_DIR)/gemma_mm.d $(OBJ_DIR)/runner.d
 
 clean:
