@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Paradox Engine follows a **Hybrid AI-Only Contribution Policy** ([`CONTRIBUTING.md`](../CONTRIBUTING.md)): unsolicited external code PRs are not merged directly. Submit an actionable specification below—if accepted, maintainers will execute it with an approved coding-agent harness, verify on physical `L6` silicon, and credit you via the `Human-Spec-Author` commit trailer.
+        Only repository collaborators can open pull requests. Use this form to propose a change under the [Hybrid AI-Only Contribution Policy](https://github.com/s1mply-parad0x1cal/paradox-engine/blob/main/CONTRIBUTING.md). If accepted, maintainers will implement your specification with an approved coding-agent harness, verify it on physical `L6` silicon, and credit you in the `Human-Spec-Author` commit trailer.
   - type: dropdown
     id: subsystem
     attributes:
