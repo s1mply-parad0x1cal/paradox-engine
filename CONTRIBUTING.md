@@ -6,16 +6,12 @@ See [`docs/provenance.md`](docs/provenance.md) for project collaboration history
 
 ---
 
-## 1. Tier-1 External Intake: Specification Issues & Hardware Receipts (No Direct External PRs)
+## 1. Tier-1 External Intake
 
-Unsolicited external code pull requests are **never merged directly** and are automatically closed by [`.github/workflows/external-pr-gate.yml`](.github/workflows/external-pr-gate.yml) without checking out or executing untrusted PR code.
+GitHub limits pull request creation to repository collaborators. External contributors can use either public issue form below. Maintainers implement accepted changes through an approved coding-agent harness.
 
-External contributors participate through two paths:
-
-1. **Specification Issues ([`.github/ISSUE_TEMPLATE/spec_proposal.yml`](.github/ISSUE_TEMPLATE/spec_proposal.yml)):**
-   Propose a bug root-cause specification, wire/protocol refinement, kernel optimization contract, or documentation fix with concrete invariants and acceptance criteria. Accepted specifications are executed by maintainers using an approved agent harness, verified on `L6` reference hardware, and credited to the proposer in the `Human-Spec-Author` commit trailer.
-2. **Hardware Qualification Receipts ([`.github/ISSUE_TEMPLATE/hardware-qualification.yml`](.github/ISSUE_TEMPLATE/hardware-qualification.yml)):**
-   Run `paradox-probe` (`>= v0.2.8`) on an `L1` or `L2` GPU target and attach the redacted `.zip` receipt bundle to promote an architecture tier (see [`docs/hardware-qualification.md`](docs/hardware-qualification.md)).
+1. **[Open a specification proposal](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/new?template=spec_proposal.yml)**. Describe a bug, protocol refinement, kernel optimization or documentation fix with concrete invariants and acceptance criteria. Maintainers verify accepted specifications on `L6` reference hardware and credit the proposer in the `Human-Spec-Author` commit trailer.
+2. **[Submit a hardware qualification receipt](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/new?template=hardware-qualification.yml)**. Run `paradox-probe` (`>= v0.2.8`) on an `L1` or `L2` GPU target and attach the redacted `.zip` receipt bundle to promote an architecture tier (see [`docs/hardware-qualification.md`](docs/hardware-qualification.md)).
 
 For security vulnerabilities, do **not** open a public issue; follow [`SECURITY.md`](SECURITY.md).
 

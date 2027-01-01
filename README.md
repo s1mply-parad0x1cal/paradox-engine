@@ -6,6 +6,8 @@ Paradox Engine is a static-arena local LLM, multimodal, and embedding inference 
 
 **New in `v0.9.5`** — Qwen3.5-9B reuses exact prompt state on the GPU, caches unchanged prefix tokens and resumes eligible tool transcripts at 64-token checkpoints. Three warm [Paradox Harness](docs/harnesses.md#paradox-harness-pdxh) tasks took **43.3% less time on Radeon at 128K** and **53.3% less time on Pascal at 64K**. See the [measurements and limits](docs/benchmarks.md#warm-tool-turns) and [changelog](CHANGELOG.md).
 
+**Contributing** · [Propose a change](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/new?template=spec_proposal.yml) or [submit a redacted hardware qualification receipt](https://github.com/s1mply-parad0x1cal/paradox-engine/issues/new?template=hardware-qualification.yml). Only repository collaborators can open pull requests. See the [contribution policy](CONTRIBUTING.md) and [private security reporting instructions](SECURITY.md#reporting-a-vulnerability).
+
 ## Quickstart
 
 Explicit `PARADOX_BACKEND` and `PARADOX_ARCH` are required (`PARADOX_ARCH=native` is forbidden). Prebuilt Linux x86-64 tarballs are published on [GitHub Releases](https://github.com/s1mply-parad0x1cal/paradox-engine/releases) (use matching engine, `paradox-probe v0.2.8`, and `manifests/models.json`).

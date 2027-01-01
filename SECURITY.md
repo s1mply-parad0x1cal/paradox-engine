@@ -31,7 +31,7 @@ Security fixes apply to the latest release on `main` (currently `v0.9.4` and `pa
    - Official release archives are built offline with `PARADOX_REPRODUCIBLE=1` in digest-pinned containers and audited by `tools/check_elf_portability.py` for minimal `DT_NEEDED` dependencies, `GLIBC_2.34` ceilings, and zero leaked host strings.
 
 5. **Untrusted Pull Request Isolation:**
-   - External pull requests are gated by `.github/workflows/external-pr-gate.yml` without checking out or executing untrusted code (`CONTRIBUTING.md`).
+   - GitHub restricts pull request creation to repository collaborators (`pull_request_creation_policy=collaborators_only`). Each CI job also checks the PR author's association before checkout. External contributors use the [public issue forms](CONTRIBUTING.md#1-tier-1-external-intake).
 
 ---
 

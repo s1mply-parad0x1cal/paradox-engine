@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
+# Keep the author checks on each job even with collaborators-only PR creation.
 jobs:
   host-sanitizers-and-fuzz:
     name: Host ASan/UBSan & libFuzzer Surface Gate
-    # The external intake workflow closes unsolicited PRs asynchronously.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.user.login == github.repository_owner ||
@@ -97,7 +97,6 @@ jobs:
 
   cuda-zero-spill-matrix:
     name: CUDA ${{ matrix.arch }} Zero-Spill & Warp-Mask Gate
-    # The external intake workflow closes unsolicited PRs asynchronously.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.user.login == github.repository_owner ||
@@ -134,7 +133,6 @@ jobs:
 
   rocm-zero-spill-matrix:
     name: ROCm ${{ matrix.arch }} Wave32 Zero-Spill Gate
-    # The external intake workflow closes unsolicited PRs asynchronously.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.user.login == github.repository_owner ||
