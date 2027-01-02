@@ -49,6 +49,7 @@ class ServingEngine final : public server::Engine {
     bool valid = false;
     bool copy_scope = false;
     server::Options serve_opts;
+    AdaptiveSpecController adaptive_ctrl;
     int draft_count = 0;
     int cached_prefix_len = 0;
     int cur_ring_pos = 0;
@@ -113,6 +114,10 @@ class ServingEngine final : public server::Engine {
     int max_context() const override { return r.context_limit(); }
     std::string_view chat_template_family() const override { return r.chat_template_family; }
     int default_speculative_k() const override { return r.is_muse_dflash || r.is_gemma ? 4 : ((!r.is_moe_qsa && r.H <= 2048) ? 4 : 6); }
+    bool adaptive_active() const override { return r.is_moe_qsa && draft_count == -1; }
+    int adaptive_switches() const override { return adaptive_active() ? adaptive_ctrl.switches : 0; }
+    int last_adaptive_k() const override { return adaptive_active() ? adaptive_ctrl.settled_k() : draft_count; }
+    const int *adaptive_depth_hist() const override { return adaptive_active() ? adaptive_ctrl.depth_hist.data() : nullptr; }
     int current_pos() const override { return cur_ring_pos; }
     int cached_prefix() const override { return cached_prefix_len; }
     bool has_vision() const override { return r.has_vision; }
@@ -158,7 +163,7 @@ class ServingEngine final : public server::Engine {
             inf.vision_worker_pid = r.vision_engine.is_cross_device() ? int(r.vision_engine.worker_pid()) : 0;
             inf.vision_role = r.vision_engine.is_cross_device() ? "offload_worker" : "co_resident";
         }
-        inf.spec_mode = r.is_muse_dflash ? "MTP_DFLASH_16" : "MTP";
+        inf.spec_mode = r.is_muse_dflash ? "MTP_DFLASH_16" : (serve_opts.spec_mode == 2 ? "MTP_ADAPTIVE" : "MTP");
         inf.chat_family = r.chat_template_family;
         inf.max_ctx = r.context_limit();
         inf.default_spec_k = default_speculative_k();
@@ -171,12 +176,15 @@ class ServingEngine final : public server::Engine {
             opts.device_selector ? backend::resolve_device_selector(opts.device_selector) : opts.device,
             opts.pdxe, false, -1,
             pdx::parse_pdxe_residency(opts.pdxe_mode ? opts.pdxe_mode : "host"),
-            opts.context_explicit ? opts.context : 0),
+            opts.context_explicit ? opts.context : 0, opts.weight_cache_policy, opts.qsa_kpool_bf16,
+            nullptr, opts.kv_quant_bits, opts.mtp_ring_tokens),
           checkpoint(r, 0), serve_opts(opts) {
         // Publish the device-tier default before creating the tokenizer, HTTP
         // handler and beacon. Explicit limits always take precedence.
         if (r.is_qwen9b && !opts.context_explicit)
             serve_opts.context = opts.context = r.context_limit();
+        serve_opts.spec_mode = opts.spec_mode =
+            pdx::resolve_serve_spec_mode(r.is_moe_qsa, opts.spec_mode, opts.default_spec_k);
         server::prefault(saved, r.RING);
         saved_visuals.reserve(16);
         req_keys_buf.reserve(16);
@@ -192,6 +200,7 @@ class ServingEngine final : public server::Engine {
                 sp.bf16.clear();
             }
         }
+        r.spec_max_k = std::min(opts.spec_max_k, r.is_muse_dflash ? 15 : 8);
         r.spec_p_min = opts.spec_p_min;
         r.coexist.enabled = opts.coexist;
         r.coexist.prefill_chunk = opts.prefill_chunk ? opts.prefill_chunk : (opts.coexist ? Runtime::default_coexist_chunk : 512);
@@ -285,7 +294,10 @@ class ServingEngine final : public server::Engine {
                         r.muse_run_step(k, k != 0, mv);
                     }
                 }
-            r.spec_p_min = opts.spec_p_min;
+            r.spec_max_k = std::min(opts.spec_max_k, r.is_muse_dflash ? 15 : 8);
+        r.spec_p_min = opts.spec_p_min;
+            if (opts.spec_mode == 2)
+                r.v2_precapture_adaptive_graphs(r.spec_max_k, true);
             r.reset();
             r.configure_sampler({});
             PDX_CHECK(pdx::backend::stream_sync(r.stream));
@@ -322,6 +334,8 @@ class ServingEngine final : public server::Engine {
                         r.v2_run_step_eager_or_graphed(k, k != 0, true, wv);
                     }
                 }
+            if (opts.spec_mode == 2)
+                r.v2_precapture_adaptive_graphs(r.spec_max_k, true);
             r.reset();
             r.configure_sampler({});
             PDX_CHECK(pdx::backend::stream_sync(r.stream));
@@ -395,7 +409,8 @@ class ServingEngine final : public server::Engine {
         if (!images.empty())
             require(r.has_vision, "vision sidecar not loaded (--vision PATH.pdxv required)");
         r.configure_sampler(p);
-        r.validate_speculative_mode(r.is_gemma && k == -1 ? 4 : k, k != 0);
+        require(k != -1 || r.is_gemma || r.is_moe_qsa, "adaptive speculative mode requires Qwen4 QSA or Gemma");
+        r.validate_speculative_mode(k == -1 ? (r.is_gemma ? 4 : r.spec_max_k) : k, k != 0);
         r.coexist.reset_metrics();
 
         req_keys_buf.clear();
@@ -643,6 +658,8 @@ class ServingEngine final : public server::Engine {
         PDX_CHECK(pdx::backend::stream_sync(r.stream));
         if (r.is_moe_qsa || r.is_muse_dflash || r.use_replay || r.is_gemma) {
             draft_count = k;
+            if (r.is_moe_qsa && k == -1)
+                adaptive_ctrl.reset(r.spec_max_k);
         } else {
             if (r.coexist.enabled) {
                 seg_exec = &r.segmented_graph(k, k != 0, r.RING + KEY_SEG);
@@ -718,8 +735,13 @@ class ServingEngine final : public server::Engine {
         }
         if (r.is_moe_qsa) {
             Verdict v{};
-            int cur_k = (r.host_prev1 < 0 && draft_count > 0) ? 0 : draft_count;
-            r.v2_run_step_eager_or_graphed(cur_k, cur_k != 0, true, v);
+            const bool is_adap = (draft_count == -1);
+            const int req_k = is_adap ? adaptive_ctrl.current_k() : draft_count;
+            const int cur_k = (r.host_prev1 < 0 && req_k > 0) ? 0 : req_k;
+            double step_sec = 0.0;
+            r.v2_run_step_eager_or_graphed(cur_k, cur_k != 0, true, v, is_adap ? &step_sec : nullptr);
+            if (is_adap && cur_k == req_k)
+                adaptive_ctrl.observe_and_select(cur_k, v.count, step_sec);
             if (capture_drafts && draft_ids && cur_k > 0) {
                 PDX_CHECK(pdx::backend::memcpy_d2h_async(draft_ids, r.ids() + 1, size_t(cur_k) * sizeof(int), r.stream));
                 PDX_CHECK(pdx::backend::stream_sync(r.stream));

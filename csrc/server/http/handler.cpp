@@ -7,8 +7,8 @@ namespace pdx::server {
 Handler::Handler(Engine &e, const Options &o, ParadoxEventRing &r, GpuPowerReader &pw,
                  GpuPowerReader &vpw, bool vis_offload)
     : engine(e), tokenizer(o.tokenizer, o.context), context(o.context),
-      default_spec_k(o.default_spec_k >= 0 ? o.default_spec_k : e.default_speculative_k()),
-      auto_depth(o.default_spec_k < 0 && e.chat_template_family() == "gemma4_unified"),
+      default_spec_k(o.spec_mode == 0 ? 0 : (o.default_spec_k >= 0 ? o.default_spec_k : e.default_speculative_k())),
+      auto_depth((o.default_spec_k < 0 && e.chat_template_family() == "gemma4_unified" && o.spec_mode < 0) || o.spec_mode == 2),
       chat_family((o.render_chat_override && View(o.render_chat_override) != "auto")
                       ? std::string(o.render_chat_override)
                       : std::string(e.chat_template_family())),
@@ -136,7 +136,8 @@ void Handler::execute_turn(int fd, char *body, size_t bytes, bool detached, uint
     tr.wire_surface = surface;
     tr.queued_requests = ring.queued_requests.load(std::memory_order_relaxed);
     tr.prompt_tokens = int(tokens.size());
-    if (request.adaptive) k = gemma::cursor_depth(tr.prompt_tokens - 1);
+    if (request.adaptive)
+        k = tokenizer.is_gemma4() ? gemma::cursor_depth(tr.prompt_tokens - 1) : std::min(3, default_spec_k > 0 ? default_spec_k : 3);
     tr.spec_k = k;
     tr.detached = detached;
 

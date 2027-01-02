@@ -1,5 +1,5 @@
 #pragma once
-#include "v2_device_primitives.cuh"
+#include "v2_kv_formats.cuh"
 
 namespace pdx::v2 {
 
@@ -98,22 +98,17 @@ PDX_DEVICE void v2_emit_q8(float (&v)[4], int *x, float *dx, int block) {
 // Compact Data Structures
 // -----------------------------------------------------------------------------
 
-// Quantized KV row for 2-head 256-dim QSA attention: 512 int8 + 16 fp16 scales = 544 B.
-struct alignas(16) QsaKvRow {
-    int8_t q[2][256];
-    U16 s[2][8];
-};
-static_assert(sizeof(QsaKvRow) == 544, "QsaKvRow must be 544 bytes");
-
 struct V2QsaLayerState {
-    QsaKvRow *kv_ring_k;     // [ring]
-    QsaKvRow *kv_ring_v;     // [ring]
-    QsaKvRow *kv_tent_k;     // [9]
-    QsaKvRow *kv_tent_v;     // [9]
-    float *k_pool;           // [(ring / 4) * 128]
+    void *kv_ring_k;         // [ring_cap] rows of kv_row_bytes
+    void *kv_ring_v;         // [ring_cap] rows of kv_row_bytes
+    void *kv_tent_k;         // [9] rows of kv_row_bytes
+    void *kv_tent_v;         // [9] rows of kv_row_bytes
+    void *k_pool;            // [(ring_cap / 4) * 128] U16 (BF16) or float (FP32)
     float *k_raw_ring;       // [16 * 128]
     float *k_raw_tent;       // [9 * 128]
     const U16 *idx_norm_k;   // [128]
+    int kv_row_bytes;        // 1024 (FP16), 544 (Q8), or 288 (Q4)
+    int ring_cap;            // per-layer KV ring capacity (RING for target, mtp_ring for MTP)
 };
 
 struct V2GdnLayerState {
@@ -962,8 +957,9 @@ __global__ void v2_qsa_index_proj_k(const float *x, const U16 *qk_proj_w, float 
 
 // Transform q_idx[m, 4, 128] (0..3), stage k_raw (4), and build k_pool blocks (5 .. 5+max_new_blks-1).
 // Grid: dim3(5 + max_new_blks, m), Block: 128.
+template <bool KPOOL_BF16 = true>
 __global__ void v2_qsa_idx_q_k(const float *qk_buf, const U16 *q_norm, V2QsaLayerState qs,
-                               float *k_pool_tent, const pdx::Cursor *cur, int fixed_pos, int mtp_offset,
+                               void *k_pool_tent, const pdx::Cursor *cur, int fixed_pos, int mtp_offset,
                                float *q_idx_out, int m, int tent_slot, bool commit_direct, int ring) {
     int h = blockIdx.x;
     int t = blockIdx.y;
@@ -1014,10 +1010,17 @@ __global__ void v2_qsa_idx_q_k(const float *qk_buf, const U16 *q_norm, V2QsaLaye
             v2_sincos(ang, s, c);
             out_v = (d < 32) ? (x0 * c - x1 * s) : (x0 * s + x1 * c);
         }
-        if (commit_direct)
-            qs.k_pool[size_t(b % (ring >> 2)) * 128 + d] = out_v;
-        else
-            k_pool_tent[size_t(b_rel) * 128 + d] = out_v;
+        if constexpr (KPOOL_BF16) {
+            if (commit_direct)
+                static_cast<U16 *>(qs.k_pool)[size_t(b % (ring >> 2)) * 128 + d] = v2_bits_bf(out_v);
+            else
+                static_cast<U16 *>(k_pool_tent)[size_t(b_rel) * 128 + d] = v2_bits_bf(out_v);
+        } else {
+            if (commit_direct)
+                static_cast<float *>(qs.k_pool)[size_t(b % (ring >> 2)) * 128 + d] = out_v;
+            else
+                static_cast<float *>(k_pool_tent)[size_t(b_rel) * 128 + d] = out_v;
+        }
         return;
     }
 
@@ -1066,8 +1069,9 @@ __global__ void v2_qsa_idx_k_ring_update_k(const float *qk_buf, V2QsaLayerState 
     qs.k_raw_ring[size_t(pos & 15) * 128 + d] = qk_buf[size_t(t) * 640 + 512 + d];
 }
 
-// Prepare main Q [m, 16, 256] (FP32, BF16-rounded) and quantize K, V to QsaKvRow[2]
+// Prepare main Q [m, 16, 256] (FP32, BF16-rounded) and store/quantize K, V to FP16/Q8/Q4 rows.
 // Grid: dim3(16 + 4, m), Block: 256 (0..15: Q head, 16..17: K head, 18..19: V head)
+template <int KV_BITS = 8>
 __global__ void v2_qsa_prepare_heads_k(const float *raw, const U16 *qn, const U16 *kn, const pdx::Cursor *cur,
                                        int fixed_pos, int mtp_offset, V2QsaLayerState qs, float *q_out,
                                        int m, int tent_slot, bool commit_direct, int ring,
@@ -1134,39 +1138,21 @@ __global__ void v2_qsa_prepare_heads_k(const float *raw, const U16 *qn, const U1
             val = v2_bf((d < 32) ? (x0 * c - x1 * s) : (x0 * s + x1 * c));
         }
     }
-    // Asymmetric per-32 group Q8 quantization (symmetric [-127, 127])
-    float amax = fabsf(val);
-    amax = v2_warp_max(amax);
-    float sc = (amax > 0.0f) ? (amax / 127.0f) : 0.0f;
-    float inv_sc = (amax > 0.0f) ? (127.0f / amax) : 0.0f;
-    int8_t qi = static_cast<int8_t>(__float2int_rn(val * inv_sc));
-    QsaKvRow *dst = nullptr;
+    constexpr size_t kRowBytes = pdx::qsa_kv_row_bytes(KV_BITS);
+    uint8_t *dst = nullptr;
     if (commit_direct) {
         int slot = pos % ring;
-        dst = is_v ? (qs.kv_ring_v + slot) : (qs.kv_ring_k + slot);
+        dst = static_cast<uint8_t *>(is_v ? qs.kv_ring_v : qs.kv_ring_k) + size_t(slot) * kRowBytes;
     } else {
-        dst = is_v ? (qs.kv_tent_v + (tent_slot + t)) : (qs.kv_tent_k + (tent_slot + t));
+        dst = static_cast<uint8_t *>(is_v ? qs.kv_tent_v : qs.kv_tent_k) + size_t(tent_slot + t) * kRowBytes;
     }
-    dst->q[kvh][d] = qi;
-    if ((d & 31) == 0) {
-#if defined(__CUDACC__)
-        dst->s[kvh][d >> 5] = __half_as_ushort(__float2half_rn(sc));
-#elif defined(__HIP_DEVICE_COMPILE__)
-        union {
-            uint16_t u;
-            _Float16 f;
-        } cvt{0};
-        cvt.f = static_cast<_Float16>(sc);
-        dst->s[kvh][d >> 5] = cvt.u;
-#else
-        dst->s[kvh][d >> 5] = 0;
-#endif
-    }
+    v2_store_kv_vec256<KV_BITS>(dst, kvh, d, val);
 }
 
 // Score k_pool blocks for token t.
 // Grid: dim3(grid_x, m), Block: 256 (8 warps; each warp scores 1 block per loop step).
-__global__ void v2_qsa_score_blks_k(const float *q_idx, V2QsaLayerState qs, const float *k_pool_tent,
+template <bool KPOOL_BF16 = true>
+__global__ void v2_qsa_score_blks_k(const float *q_idx, V2QsaLayerState qs, const void *k_pool_tent,
                                     const pdx::Cursor *cur, int fixed_pos, int mtp_offset, float *scores_out,
                                     int m, int tent_slot, bool commit_direct, int ring) {
     __shared__ alignas(16) float sq[4 * 128]; // 2 KiB
@@ -1180,7 +1166,8 @@ __global__ void v2_qsa_score_blks_k(const float *q_idx, V2QsaLayerState qs, cons
     int base = (fixed_pos >= 0 ? fixed_pos : cur->pos) - mtp_offset;
     int tent_base = commit_direct ? base : (base - tent_slot);
     int qpos = base + t;
-    int vis_start = (qpos - ring + 1 > 0) ? (qpos - ring + 1) : 0;
+    int live_oldest = commit_direct ? (base + m - ring) : (qpos - ring + 1);
+    int vis_start = (live_oldest > 0) ? live_oldest : 0;
     int first_blk = (vis_start + 3) >> 2;
     int end_blk = (qpos + 1) >> 2;
     int nv = end_blk - first_blk;
@@ -1200,9 +1187,22 @@ __global__ void v2_qsa_score_blks_k(const float *q_idx, V2QsaLayerState qs, cons
 
     for (int b_off = (blockIdx.x * 8 + wid); b_off < nv; b_off += gridDim.x * 8) {
         int b = first_blk + b_off;
-        const float *kb = (!commit_direct && b >= b_min_tent) ? (k_pool_tent + size_t(b - b_min_tent) * 128)
-                                                              : (qs.k_pool + size_t(b % pool_cap) * 128);
-        float4 kv = reinterpret_cast<const float4 *>(kb)[lane];
+        float4 kv;
+        if constexpr (KPOOL_BF16) {
+            const U16 *kb = (!commit_direct && b >= b_min_tent)
+                                ? (static_cast<const U16 *>(k_pool_tent) + size_t(b - b_min_tent) * 128)
+                                : (static_cast<const U16 *>(qs.k_pool) + size_t(b % pool_cap) * 128);
+            uint2 kv_u = reinterpret_cast<const uint2 *>(kb)[lane];
+            kv = make_float4(v2_from_bf(static_cast<U16>(kv_u.x & 0xFFFFu)),
+                             v2_from_bf(static_cast<U16>(kv_u.x >> 16)),
+                             v2_from_bf(static_cast<U16>(kv_u.y & 0xFFFFu)),
+                             v2_from_bf(static_cast<U16>(kv_u.y >> 16)));
+        } else {
+            const float *kb = (!commit_direct && b >= b_min_tent)
+                                  ? (static_cast<const float *>(k_pool_tent) + size_t(b - b_min_tent) * 128)
+                                  : (static_cast<const float *>(qs.k_pool) + size_t(b % pool_cap) * 128);
+            kv = reinterpret_cast<const float4 *>(kb)[lane];
+        }
         float d0 = q0.x * kv.x + q0.y * kv.y + q0.z * kv.z + q0.w * kv.w;
         float d1 = q1.x * kv.x + q1.y * kv.y + q1.z * kv.z + q1.w * kv.w;
         float d2 = q2.x * kv.x + q2.y * kv.y + q2.z * kv.z + q2.w * kv.w;
@@ -1226,7 +1226,8 @@ PDX_DEVICE uint32_t v2_float_order_key(float x) {
 // Deterministic radix top-512 over nv block scores + 8-warp parallel ascending emission. Zero local arrays.
 // Grid: m, Block: 256.
 __global__ void v2_qsa_topk_select_k(const float *scores_in, const pdx::Cursor *cur, int fixed_pos, int mtp_offset,
-                                     int *sel_counts, int *sel_keys, int m, int ring, int max_sel_stride) {
+                                     int *sel_counts, int *sel_keys, int m, int ring, int max_sel_stride,
+                                     bool commit_direct = false) {
     __shared__ uint32_t hist[256];
     __shared__ uint32_t s_prefix;
     __shared__ uint32_t s_rem;
@@ -1238,7 +1239,8 @@ __global__ void v2_qsa_topk_select_k(const float *scores_in, const pdx::Cursor *
         return;
     int base = (fixed_pos >= 0 ? fixed_pos : cur->pos) - mtp_offset;
     int qpos = base + t;
-    int vis_start = (qpos - ring + 1 > 0) ? (qpos - ring + 1) : 0;
+    int live_oldest = commit_direct ? (base + m - ring) : (qpos - ring + 1);
+    int vis_start = (live_oldest > 0) ? live_oldest : 0;
     int first_blk = (vis_start + 3) >> 2;
     int end_blk = (qpos + 1) >> 2;
     int nv = end_blk - first_blk;
@@ -1360,12 +1362,12 @@ __global__ void v2_qsa_topk_select_k(const float *scores_in, const pdx::Cursor *
     }
 }
 
-// Fast vectorized Stage 2 Split-K sparse attention for decode / speculative verify (m <= 9, !commit_direct).
-// Uses coalesced int2 loads + 1x v2_warp_sum per key while preserving causal mask & tentative slots.
+// Fast vectorized Stage 2 Split-K sparse attention across FP16/Q8/Q4 KV rows (0 B LDS, coalesced vector loads).
+template <int KV_BITS = 8>
 __global__ void v2_qsa_attn_split_fast_k(const float *q_in, V2QsaLayerState qs, const int *sel_counts,
                                          const int *sel_keys, const pdx::Cursor *cur, int fixed_pos, int mtp_offset,
                                          float *part_m, float *part_l, float *part_o, int m, int tent_slot,
-                                         int ring, int max_sel_stride, int n_splits) {
+                                         int ring, int max_sel_stride, int n_splits, bool commit_direct = false) {
     int kvh = blockIdx.x;    // 0..1
     int t = blockIdx.y;
     int sp = blockIdx.z;
@@ -1379,9 +1381,10 @@ __global__ void v2_qsa_attn_split_fast_k(const float *q_in, V2QsaLayerState qs, 
     int grp = lane >> 2;     // 0..7 (all 8 dims in lane share one fp16 scale)
 
     int base = (fixed_pos >= 0 ? fixed_pos : cur->pos) - mtp_offset;
-    int tent_base = base - tent_slot;
+    int tent_base = commit_direct ? base : (base - tent_slot);
     int qpos = base + t;
-    int vis_start = (qpos - ring + 1 > 0) ? (qpos - ring + 1) : 0;
+    int live_oldest = commit_direct ? (base + m - ring) : (qpos - ring + 1);
+    int vis_start = (live_oldest > 0) ? live_oldest : 0;
     int sc = sel_counts[t];
     int n_keys = (sc < 0) ? (-sc) : sc;
     int start = (n_keys * sp) / n_splits;
@@ -1409,40 +1412,108 @@ __global__ void v2_qsa_attn_split_fast_k(const float *q_in, V2QsaLayerState qs, 
     float o0 = 0.0f, o1 = 0.0f, o2 = 0.0f, o3 = 0.0f;
     float o4 = 0.0f, o5 = 0.0f, o6 = 0.0f, o7 = 0.0f;
     const int *tkeys = sel_keys + size_t(t) * max_sel_stride;
+    constexpr size_t kRowBytes = pdx::qsa_kv_row_bytes(KV_BITS);
 
     for (int i = start; i < stop; ++i) {
         int kp = (sc < 0) ? (vis_start + i) : tkeys[i];
-        const QsaKvRow *kr_row = (kp >= tent_base) ? (qs.kv_tent_k + (kp - tent_base)) : (qs.kv_ring_k + (kp % ring));
-        const QsaKvRow *vr_row = (kp >= tent_base) ? (qs.kv_tent_v + (kp - tent_base)) : (qs.kv_ring_v + (kp % ring));
+        if (commit_direct && kp > qpos)
+            continue;
+        const bool is_tent = (!commit_direct && kp >= tent_base);
+        const size_t row_off = size_t(is_tent ? (kp - tent_base) : (kp % ring)) * kRowBytes;
+        const uint8_t *kr_ptr = static_cast<const uint8_t *>(is_tent ? qs.kv_tent_k : qs.kv_ring_k) + row_off;
+        const uint8_t *vr_ptr = static_cast<const uint8_t *>(is_tent ? qs.kv_tent_v : qs.kv_ring_v) + row_off;
 
-        int2 kq = *reinterpret_cast<const int2 *>(&kr_row->q[kvh][d0]);
-        float sc_k = v2_fp16_to_f32(kr_row->s[kvh][grp]);
-        float dot = q0 * (float(v2_i8_from_word(kq.x, 0)) * sc_k);
-        dot = fmaf(q1, float(v2_i8_from_word(kq.x, 1)) * sc_k, dot);
-        dot = fmaf(q2, float(v2_i8_from_word(kq.x, 2)) * sc_k, dot);
-        dot = fmaf(q3, float(v2_i8_from_word(kq.x, 3)) * sc_k, dot);
-        dot = fmaf(q4, float(v2_i8_from_word(kq.y, 0)) * sc_k, dot);
-        dot = fmaf(q5, float(v2_i8_from_word(kq.y, 1)) * sc_k, dot);
-        dot = fmaf(q6, float(v2_i8_from_word(kq.y, 2)) * sc_k, dot);
-        dot = fmaf(q7, float(v2_i8_from_word(kq.y, 3)) * sc_k, dot);
-        float score = v2_warp_sum(dot);
+        if constexpr (KV_BITS == 16) {
+            const auto *kr_row = reinterpret_cast<const QsaKvRowFp16 *>(kr_ptr);
+            const auto *vr_row = reinterpret_cast<const QsaKvRowFp16 *>(vr_ptr);
+            uint4 ku = *reinterpret_cast<const uint4 *>(&kr_row->h[kvh][d0]);
+            float dot = q0 * v2_fp16_to_f32(static_cast<U16>(ku.x & 0xFFFFu));
+            dot = fmaf(q1, v2_fp16_to_f32(static_cast<U16>(ku.x >> 16)), dot);
+            dot = fmaf(q2, v2_fp16_to_f32(static_cast<U16>(ku.y & 0xFFFFu)), dot);
+            dot = fmaf(q3, v2_fp16_to_f32(static_cast<U16>(ku.y >> 16)), dot);
+            dot = fmaf(q4, v2_fp16_to_f32(static_cast<U16>(ku.z & 0xFFFFu)), dot);
+            dot = fmaf(q5, v2_fp16_to_f32(static_cast<U16>(ku.z >> 16)), dot);
+            dot = fmaf(q6, v2_fp16_to_f32(static_cast<U16>(ku.w & 0xFFFFu)), dot);
+            dot = fmaf(q7, v2_fp16_to_f32(static_cast<U16>(ku.w >> 16)), dot);
+            float score = v2_warp_sum(dot);
 
-        int2 vq = *reinterpret_cast<const int2 *>(&vr_row->q[kvh][d0]);
-        float sc_v = v2_fp16_to_f32(vr_row->s[kvh][grp]);
-        float m_new = fmaxf(m_max, score);
-        float alpha = (m_max == -FLT_MAX) ? 0.0f : expf(m_max - m_new);
-        float w = expf(score - m_new);
-        float wv = w * sc_v;
-        l_sum = l_sum * alpha + w;
-        o0 = fmaf(wv, float(v2_i8_from_word(vq.x, 0)), o0 * alpha);
-        o1 = fmaf(wv, float(v2_i8_from_word(vq.x, 1)), o1 * alpha);
-        o2 = fmaf(wv, float(v2_i8_from_word(vq.x, 2)), o2 * alpha);
-        o3 = fmaf(wv, float(v2_i8_from_word(vq.x, 3)), o3 * alpha);
-        o4 = fmaf(wv, float(v2_i8_from_word(vq.y, 0)), o4 * alpha);
-        o5 = fmaf(wv, float(v2_i8_from_word(vq.y, 1)), o5 * alpha);
-        o6 = fmaf(wv, float(v2_i8_from_word(vq.y, 2)), o6 * alpha);
-        o7 = fmaf(wv, float(v2_i8_from_word(vq.y, 3)), o7 * alpha);
-        m_max = m_new;
+            uint4 vu = *reinterpret_cast<const uint4 *>(&vr_row->h[kvh][d0]);
+            float m_new = fmaxf(m_max, score);
+            float alpha = (m_max == -FLT_MAX) ? 0.0f : expf(m_max - m_new);
+            float w = expf(score - m_new);
+            l_sum = l_sum * alpha + w;
+            o0 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.x & 0xFFFFu)), o0 * alpha);
+            o1 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.x >> 16)), o1 * alpha);
+            o2 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.y & 0xFFFFu)), o2 * alpha);
+            o3 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.y >> 16)), o3 * alpha);
+            o4 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.z & 0xFFFFu)), o4 * alpha);
+            o5 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.z >> 16)), o5 * alpha);
+            o6 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.w & 0xFFFFu)), o6 * alpha);
+            o7 = fmaf(w, v2_fp16_to_f32(static_cast<U16>(vu.w >> 16)), o7 * alpha);
+            m_max = m_new;
+        } else if constexpr (KV_BITS == 4) {
+            const auto *kr_row = reinterpret_cast<const QsaKvRowQ4 *>(kr_ptr);
+            const auto *vr_row = reinterpret_cast<const QsaKvRowQ4 *>(vr_ptr);
+            uint32_t kpk = *reinterpret_cast<const uint32_t *>(&kr_row->q[kvh][lane * 4]);
+            float sc_k = v2_fp16_to_f32(kr_row->s[kvh][grp]);
+            float dot = q0 * (float(int((kpk >> 0) & 0xFu) - 8) * sc_k);
+            dot = fmaf(q1, float(int((kpk >> 4) & 0xFu) - 8) * sc_k, dot);
+            dot = fmaf(q2, float(int((kpk >> 8) & 0xFu) - 8) * sc_k, dot);
+            dot = fmaf(q3, float(int((kpk >> 12) & 0xFu) - 8) * sc_k, dot);
+            dot = fmaf(q4, float(int((kpk >> 16) & 0xFu) - 8) * sc_k, dot);
+            dot = fmaf(q5, float(int((kpk >> 20) & 0xFu) - 8) * sc_k, dot);
+            dot = fmaf(q6, float(int((kpk >> 24) & 0xFu) - 8) * sc_k, dot);
+            dot = fmaf(q7, float(int((kpk >> 28) & 0xFu) - 8) * sc_k, dot);
+            float score = v2_warp_sum(dot);
+
+            uint32_t vpk = *reinterpret_cast<const uint32_t *>(&vr_row->q[kvh][lane * 4]);
+            float sc_v = v2_fp16_to_f32(vr_row->s[kvh][grp]);
+            float m_new = fmaxf(m_max, score);
+            float alpha = (m_max == -FLT_MAX) ? 0.0f : expf(m_max - m_new);
+            float w = expf(score - m_new);
+            float wv = w * sc_v;
+            l_sum = l_sum * alpha + w;
+            o0 = fmaf(wv, float(int((vpk >> 0) & 0xFu) - 8), o0 * alpha);
+            o1 = fmaf(wv, float(int((vpk >> 4) & 0xFu) - 8), o1 * alpha);
+            o2 = fmaf(wv, float(int((vpk >> 8) & 0xFu) - 8), o2 * alpha);
+            o3 = fmaf(wv, float(int((vpk >> 12) & 0xFu) - 8), o3 * alpha);
+            o4 = fmaf(wv, float(int((vpk >> 16) & 0xFu) - 8), o4 * alpha);
+            o5 = fmaf(wv, float(int((vpk >> 20) & 0xFu) - 8), o5 * alpha);
+            o6 = fmaf(wv, float(int((vpk >> 24) & 0xFu) - 8), o6 * alpha);
+            o7 = fmaf(wv, float(int((vpk >> 28) & 0xFu) - 8), o7 * alpha);
+            m_max = m_new;
+        } else {
+            const auto *kr_row = reinterpret_cast<const QsaKvRow *>(kr_ptr);
+            const auto *vr_row = reinterpret_cast<const QsaKvRow *>(vr_ptr);
+            int2 kq = *reinterpret_cast<const int2 *>(&kr_row->q[kvh][d0]);
+            float sc_k = v2_fp16_to_f32(kr_row->s[kvh][grp]);
+            float dot = q0 * (float(v2_i8_from_word(kq.x, 0)) * sc_k);
+            dot = fmaf(q1, float(v2_i8_from_word(kq.x, 1)) * sc_k, dot);
+            dot = fmaf(q2, float(v2_i8_from_word(kq.x, 2)) * sc_k, dot);
+            dot = fmaf(q3, float(v2_i8_from_word(kq.x, 3)) * sc_k, dot);
+            dot = fmaf(q4, float(v2_i8_from_word(kq.y, 0)) * sc_k, dot);
+            dot = fmaf(q5, float(v2_i8_from_word(kq.y, 1)) * sc_k, dot);
+            dot = fmaf(q6, float(v2_i8_from_word(kq.y, 2)) * sc_k, dot);
+            dot = fmaf(q7, float(v2_i8_from_word(kq.y, 3)) * sc_k, dot);
+            float score = v2_warp_sum(dot);
+
+            int2 vq = *reinterpret_cast<const int2 *>(&vr_row->q[kvh][d0]);
+            float sc_v = v2_fp16_to_f32(vr_row->s[kvh][grp]);
+            float m_new = fmaxf(m_max, score);
+            float alpha = (m_max == -FLT_MAX) ? 0.0f : expf(m_max - m_new);
+            float w = expf(score - m_new);
+            float wv = w * sc_v;
+            l_sum = l_sum * alpha + w;
+            o0 = fmaf(wv, float(v2_i8_from_word(vq.x, 0)), o0 * alpha);
+            o1 = fmaf(wv, float(v2_i8_from_word(vq.x, 1)), o1 * alpha);
+            o2 = fmaf(wv, float(v2_i8_from_word(vq.x, 2)), o2 * alpha);
+            o3 = fmaf(wv, float(v2_i8_from_word(vq.x, 3)), o3 * alpha);
+            o4 = fmaf(wv, float(v2_i8_from_word(vq.y, 0)), o4 * alpha);
+            o5 = fmaf(wv, float(v2_i8_from_word(vq.y, 1)), o5 * alpha);
+            o6 = fmaf(wv, float(v2_i8_from_word(vq.y, 2)), o6 * alpha);
+            o7 = fmaf(wv, float(v2_i8_from_word(vq.y, 3)), o7 * alpha);
+            m_max = m_new;
+        }
     }
 
     if (lane == 0) {
@@ -1472,7 +1543,8 @@ __global__ void v2_qsa_attn_split_k(const float *q_in, V2QsaLayerState qs, const
     int base = (fixed_pos >= 0 ? fixed_pos : cur->pos) - mtp_offset;
     int tent_base = commit_direct ? base : (base - tent_slot);
     int qpos = base + t;
-    int vis_start = (qpos - ring + 1 > 0) ? (qpos - ring + 1) : 0;
+    int live_oldest = commit_direct ? (base + m - ring) : (qpos - ring + 1);
+    int vis_start = (live_oldest > 0) ? live_oldest : 0;
     int sc = sel_counts[t];
     int n_keys = (sc < 0) ? (-sc) : sc;
     int start = (n_keys * sp) / n_splits;
@@ -1506,8 +1578,12 @@ __global__ void v2_qsa_attn_split_k(const float *q_in, V2QsaLayerState qs, const
 
     for (int i = start; i < stop; ++i) {
         int kp = (sc < 0) ? (vis_start + i) : tkeys[i];
-        const QsaKvRow *kr_row = (!commit_direct && kp >= tent_base) ? (qs.kv_tent_k + (kp - tent_base)) : (qs.kv_ring_k + (kp % ring));
-        const QsaKvRow *vr_row = (!commit_direct && kp >= tent_base) ? (qs.kv_tent_v + (kp - tent_base)) : (qs.kv_ring_v + (kp % ring));
+        const QsaKvRow *kr_row = (!commit_direct && kp >= tent_base)
+                                     ? (static_cast<const QsaKvRow *>(qs.kv_tent_k) + (kp - tent_base))
+                                     : (static_cast<const QsaKvRow *>(qs.kv_ring_k) + (kp % ring));
+        const QsaKvRow *vr_row = (!commit_direct && kp >= tent_base)
+                                     ? (static_cast<const QsaKvRow *>(qs.kv_tent_v) + (kp - tent_base))
+                                     : (static_cast<const QsaKvRow *>(qs.kv_ring_v) + (kp % ring));
 
         float ws[8];
 #pragma unroll
@@ -1592,6 +1668,7 @@ __global__ void v2_qsa_attn_reduce_fwht_k(const float *part_m, const float *part
 
 // Commit accepted tentative QSA KV rows + raw indexer keys + completed k_pool blocks across all QSA layers.
 // Grid: dim3(n_qsa_layers, 1), Block: 256.
+template <bool KPOOL_BF16 = true>
 __global__ void v2_qsa_commit_kv_k(const V2QsaLayerState *layers, int n_layers, const pdx::Cursor *cur,
                                    int ring, int mtp_layer_idx) {
     __shared__ float s_blk[128];
@@ -1603,15 +1680,17 @@ __global__ void v2_qsa_commit_kv_k(const V2QsaLayerState *layers, int n_layers, 
     if (count <= 0 || pos < 0)
         return;
     const V2QsaLayerState &qs = layers[l];
+    const int l_ring = (qs.ring_cap > 0) ? qs.ring_cap : ring;
 
-    // Copy accepted QsaKvRow (K & V) & k_raw
+    // Copy accepted KV rows (K & V, kv_row_bytes aligned to 16 B) & k_raw
+    const int row_words = qs.kv_row_bytes >> 2;
     for (int t = 0; t < count; ++t) {
-        int dst_slot = (pos + t) % ring;
-        const int *sk = reinterpret_cast<const int *>(qs.kv_tent_k + t);
-        int *dk = reinterpret_cast<int *>(qs.kv_ring_k + dst_slot);
-        const int *sv = reinterpret_cast<const int *>(qs.kv_tent_v + t);
-        int *dv = reinterpret_cast<int *>(qs.kv_ring_v + dst_slot);
-        for (int i = threadIdx.x; i < int(sizeof(QsaKvRow) / 4); i += blockDim.x) {
+        int dst_slot = (pos + t) % l_ring;
+        const int *sk = reinterpret_cast<const int *>(static_cast<const uint8_t *>(qs.kv_tent_k) + size_t(t) * qs.kv_row_bytes);
+        int *dk = reinterpret_cast<int *>(static_cast<uint8_t *>(qs.kv_ring_k) + size_t(dst_slot) * qs.kv_row_bytes);
+        const int *sv = reinterpret_cast<const int *>(static_cast<const uint8_t *>(qs.kv_tent_v) + size_t(t) * qs.kv_row_bytes);
+        int *dv = reinterpret_cast<int *>(static_cast<uint8_t *>(qs.kv_ring_v) + size_t(dst_slot) * qs.kv_row_bytes);
+        for (int i = threadIdx.x; i < row_words; i += blockDim.x) {
             dk[i] = sk[i];
             dv[i] = sv[i];
         }
@@ -1625,7 +1704,7 @@ __global__ void v2_qsa_commit_kv_k(const V2QsaLayerState *layers, int n_layers, 
         return;
     int b_min = pos >> 2;
     int b_max = (end_p - 3) >> 2;
-    int pool_cap = ring >> 2;
+    int pool_cap = l_ring >> 2;
     for (int b = b_min; b <= b_max; ++b) {
         if (threadIdx.x < 128) {
             int d = threadIdx.x;
@@ -1656,7 +1735,10 @@ __global__ void v2_qsa_commit_kv_k(const V2QsaLayerState *layers, int n_layers, 
         v2_sincos(ang, s, c);
                 out_v = (d < 32) ? (x0 * c - x1 * s) : (x0 * s + x1 * c);
             }
-            qs.k_pool[size_t(b % pool_cap) * 128 + d] = out_v;
+            if constexpr (KPOOL_BF16)
+                static_cast<U16 *>(qs.k_pool)[size_t(b % pool_cap) * 128 + d] = v2_bits_bf(out_v);
+            else
+                static_cast<float *>(qs.k_pool)[size_t(b % pool_cap) * 128 + d] = out_v;
         }
         __syncthreads();
     }
@@ -1899,9 +1981,77 @@ PDX_DEVICE void v2_dot_32_quads_grp(const uint32_t *tw, const int (*s_x)[32], in
 #define PDX_MOE_WAVES
 #endif
 
+template <int POLICY>
+struct V2MoeWeightStream {
+#if defined(__HIP_DEVICE_COMPILE__)
+    pdx::WeightStream<POLICY> ws;
+    PDX_DEVICE V2MoeWeightStream(const uint32_t *tile_base, int lane) : ws(tile_base, lane) {}
+    PDX_DEVICE uint32_t load(int wi) const { return ws.load(wi); }
+#else
+    const uint32_t *words;
+    PDX_DEVICE V2MoeWeightStream(const uint32_t *tile_base, int lane) : words(tile_base + lane) {}
+    PDX_DEVICE uint32_t load(int wi) const {
+#if defined(__CUDACC__)
+        return __ldg(words + wi * 32);
+#else
+        return words[wi * 32];
+#endif
+    }
+#endif
+};
+
+template <int B_QUADS, int P_BITS, int POLICY>
+PDX_DEVICE uint32_t v2_extract_state16_policy(V2MoeWeightStream<POLICY> ws) {
+    constexpr int kWordIdx = P_BITS >> 5;
+    constexpr int kRem = P_BITS & 31;
+    if constexpr (kRem == 0) {
+        return ws.load(kWordIdx - 1) & 0xFFFFu;
+    } else {
+        constexpr int kPrevIdx = (kWordIdx == 0) ? (B_QUADS - 1) : (kWordIdx - 1);
+        const uint32_t prev_w = ws.load(kPrevIdx);
+        const uint32_t curr_w = ws.load(kWordIdx);
+#if defined(__CUDACC__)
+        return __funnelshift_l(curr_w, prev_w, kRem) & 0xFFFFu;
+#elif defined(__HIP_DEVICE_COMPILE__)
+        return __builtin_amdgcn_alignbit(prev_w, curr_w, 32u - kRem) & 0xFFFFu;
+#else
+        return ((prev_w << kRem) | (curr_w >> (32 - kRem))) & 0xFFFFu;
+#endif
+    }
+}
+
+template <int RATE, int Q_IDX, int POLICY>
+PDX_DEVICE int32_t v2_decode_quad_policy(V2MoeWeightStream<POLICY> ws) {
+    using Sched = pdx::QuadSchedule<RATE>;
+    constexpr int kBase = Q_IDX * RATE;
+    const uint32_t s0 = v2_extract_state16_policy<RATE, kBase + Sched::b0, POLICY>(ws);
+    const uint32_t s1 = v2_extract_state16_policy<RATE, kBase + Sched::b0 + Sched::b1, POLICY>(ws);
+    const uint32_t s2 = v2_extract_state16_policy<RATE, kBase + Sched::b0 + Sched::b1 + Sched::b2, POLICY>(ws);
+    const uint32_t s3 = v2_extract_state16_policy<RATE, kBase + RATE, POLICY>(ws);
+    return pdx::pack_i8x4(pdx::decode_1mad_i8(s0), pdx::decode_1mad_i8(s1),
+                          pdx::decode_1mad_i8(s2), pdx::decode_1mad_i8(s3));
+}
+
+template <int RATE, int Q_IDX, int POLICY>
+PDX_DEVICE void v2_dot_quad_policy_step(V2MoeWeightStream<POLICY> ws, const int *x_k, int32_t &acc) {
+    int32_t p = v2_decode_quad_policy<RATE, Q_IDX, POLICY>(ws);
+    acc = pdx::dp4a_s8(p, x_k[Q_IDX], acc);
+#if defined(__HIP_DEVICE_COMPILE__)
+    if constexpr ((Q_IDX & 3) == 3)
+        __builtin_amdgcn_sched_barrier(0);
+#endif
+}
+
+template <int RATE, int POLICY, int... QS>
+PDX_DEVICE void v2_dot_32_quads_policy(const uint32_t *tile_base, int lane, const int *x_k, int32_t &acc,
+                                       std::integer_sequence<int, QS...>) {
+    V2MoeWeightStream<POLICY> ws(tile_base, lane);
+    (v2_dot_quad_policy_step<RATE, QS, POLICY>(ws, x_k, acc), ...);
+}
+
 // Active-expert decode GEMM (m == 1): touches ONLY active experts (pair in 0 .. 7).
 // Grid: dim3(N / 32, m * 8), Block: NW * 32 (NW warps split K_blocks; 32 lanes per warp = 32 output rows).
-template <int RATE, int NW>
+template <int RATE, int NW, int POLICY = 0>
 __global__ __launch_bounds__(NW * 32) PDX_MOE_WAVES
 void v2_moe_active_gemm_k(const uint8_t *bank_base, size_t expert_stride_bytes, size_t scale_offset,
                           const int *topk_ids, const int *x_q8, const float *dx, float *out,
@@ -1924,7 +2074,7 @@ void v2_moe_active_gemm_k(const uint8_t *bank_base, size_t expert_stride_bytes, 
     float acc_f = 0.0f;
     for (int kb = wid; kb < K_blocks; kb += NW) {
         int tile = kb * n_tiles + nt;
-        const uint32_t *tw = ewords + size_t(tile) * RATE * 32 + lane;
+        const uint32_t *tile_base = ewords + size_t(tile) * RATE * 32;
         U16 sc16 = escales[tile * 32 + lane];
         float dx_val = dx[tok_x * K_blocks + kb];
 
@@ -1934,7 +2084,7 @@ void v2_moe_active_gemm_k(const uint8_t *bank_base, size_t expert_stride_bytes, 
         __syncwarp(0xFFFFFFFFu);
 #endif
         int32_t acc_i = 0;
-        v2_dot_32_quads_ptr<RATE>(tw, s_x[wid], acc_i, std::make_integer_sequence<int, 32>{});
+        v2_dot_32_quads_policy<RATE, POLICY>(tile_base, lane, s_x[wid], acc_i, std::make_integer_sequence<int, 32>{});
 #if defined(__CUDACC__)
         __syncwarp(0xFFFFFFFFu);
 #endif
@@ -2302,35 +2452,41 @@ inline void launch_moe_active_gemm(const uint8_t *bank_base, size_t stride, size
                                    const int *x_q8, const float *dx, float *out, int m_pairs, int N, int K_blocks,
                                    int rate, bool pair_indexed_x,
 #if defined(__CUDACC__)
-                                   cudaStream_t s
+                                   cudaStream_t s,
 #else
-                                   hipStream_t s
+                                   hipStream_t s,
 #endif
-) {
+                                   int cache_policy = 0) {
     dim3 g((N + 31) / 32, m_pairs);
-    if (K_blocks >= 8) {
+    auto disp = [&](auto nw_tag, auto pol_tag) {
+        constexpr int NW = decltype(nw_tag)::value;
+        constexpr int POL = decltype(pol_tag)::value;
         switch (rate) {
-        case 8:  v2_moe_active_gemm_k<8, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 9:  v2_moe_active_gemm_k<9, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 10: v2_moe_active_gemm_k<10, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 11: v2_moe_active_gemm_k<11, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 12: v2_moe_active_gemm_k<12, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 13: v2_moe_active_gemm_k<13, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 14: v2_moe_active_gemm_k<14, 8><<<g, 256, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 8:  v2_moe_active_gemm_k<8, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 9:  v2_moe_active_gemm_k<9, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 10: v2_moe_active_gemm_k<10, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 11: v2_moe_active_gemm_k<11, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 12: v2_moe_active_gemm_k<12, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 13: v2_moe_active_gemm_k<13, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
+        case 14: v2_moe_active_gemm_k<14, NW, POL><<<g, NW * 32, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
         default: break;
         }
-    } else {
-        switch (rate) {
-        case 8:  v2_moe_active_gemm_k<8, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 9:  v2_moe_active_gemm_k<9, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 10: v2_moe_active_gemm_k<10, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 11: v2_moe_active_gemm_k<11, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 12: v2_moe_active_gemm_k<12, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 13: v2_moe_active_gemm_k<13, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        case 14: v2_moe_active_gemm_k<14, 4><<<g, 128, 0, s>>>(bank_base, stride, sc_off, topk_ids, x_q8, dx, out, N, K_blocks, pair_indexed_x); break;
-        default: break;
+    };
+    auto disp_pol = [&](auto nw_tag) {
+#if defined(__CUDACC__)
+        (void)cache_policy;
+        disp(nw_tag, std::integral_constant<int, 0>{});
+#else
+        switch (cache_policy) {
+        case 1: disp(nw_tag, std::integral_constant<int, 1>{}); break;
+        case 2: disp(nw_tag, std::integral_constant<int, 2>{}); break;
+        case 3: disp(nw_tag, std::integral_constant<int, 3>{}); break;
+        default: disp(nw_tag, std::integral_constant<int, 0>{}); break;
         }
-    }
+#endif
+    };
+    if (K_blocks >= 8) disp_pol(std::integral_constant<int, 8>{});
+    else disp_pol(std::integral_constant<int, 4>{});
 }
 
 inline void launch_moe_active_grouped(const uint8_t *bank_base, size_t stride, size_t sc_off, const MoeWorkTile *tiles,

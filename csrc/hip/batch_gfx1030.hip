@@ -22,16 +22,29 @@ int run(Projection p, int threads, int tiles, Resources *ledger, hipStream_t str
     constexpr int bm = M==512 ? 32 : M;
     int bytes = bm*K_TILE*(M==512 ? 128 : 132);
     if constexpr (M>=4) bytes += 64*(M==512 ? 16 : M)*sizeof(float);
+    auto pick = [&](int pol) {
+        if constexpr (M == 1) {
+            switch (pol) {
+                case 1: return project<M,R,1>;
+                case 2: return project<M,R,2>;
+                case 3: return project<M,R,3>;
+                default: return project<M,R,0>;
+            }
+        } else {
+            return project<M,R,0>;
+        }
+    };
+    auto kernel = pick(p.cache_policy);
     if (ledger) {
         hipFuncAttributes a{};
-        hipError_t e = hipFuncGetAttributes(&a, reinterpret_cast<const void *>(project<M,R>));
+        hipError_t e = hipFuncGetAttributes(&a, reinterpret_cast<const void *>(kernel));
         if (e != hipSuccess) return e;
         int ctas=0;
-        e = hipOccupancyMaxActiveBlocksPerMultiprocessor(&ctas, project<M,R>, threads, bytes);
+        e = hipOccupancyMaxActiveBlocksPerMultiprocessor(&ctas, kernel, threads, bytes);
         *ledger = {threads, int(bytes+a.sharedSizeBytes), a.numRegs, int(a.localSizeBytes), ctas};
         return e;
     }
-    project<M,R><<<dim3(tiles,M/bm,p.split),threads,bytes,stream>>>(p);
+    kernel<<<dim3(tiles,M/bm,p.split),threads,bytes,stream>>>(p);
 #endif
     return hipGetLastError();
 }

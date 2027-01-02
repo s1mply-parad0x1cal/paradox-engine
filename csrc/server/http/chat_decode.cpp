@@ -444,6 +444,8 @@ void Handler::decode(int fd, bool detached, bool &started, const ChatRequest &re
     auto after = traffic();
     tr.completion_tokens = generated;
     tr.steps = steps;
+    if (engine.adaptive_active())
+        tr.spec_k = engine.last_adaptive_k();
     tr.ring_pos = engine.current_pos();
     tr.tg_tok_s = (generated > 0) ? (double(generated) / decode_s) : 0.0;
     tr.total_joules = total_joules;
@@ -492,14 +494,27 @@ void Handler::decode(int fd, bool detached, bool &started, const ChatRequest &re
     set_active_client(-1);
     clear_explicit_abort();
 
-    fprintf(stderr,
-            "{\"request\":%llu,\"prompt_tokens\":%zu,\"cached_tokens\":%d,\"prefilled_tokens\":%zu,"
-            "\"completion_tokens\":%d,\"steps\":%d,\"tool_calls\":%zu,\"disconnect\":%s,\"timed_h2d\":%llu,"
-            "\"timed_d2h\":%llu,\"malloc_calls\":%llu}\n",
-            (unsigned long long)turn, tokens.size(), cached, tokens.size() - cached, generated, steps,
-            parsed_tool_calls.size(), (disconnected || aborted) ? "true" : "false",
-            (unsigned long long)(after.h2d - before.h2d), (unsigned long long)(after.d2h - before.d2h),
-            (unsigned long long)after.allocations);
+    if (const int *dh = engine.adaptive_depth_hist()) {
+        fprintf(stderr,
+                "{\"request\":%llu,\"prompt_tokens\":%zu,\"cached_tokens\":%d,\"prefilled_tokens\":%zu,"
+                "\"completion_tokens\":%d,\"steps\":%d,\"tool_calls\":%zu,\"disconnect\":%s,\"timed_h2d\":%llu,"
+                "\"timed_d2h\":%llu,\"malloc_calls\":%llu,\"spec_mode\":\"adaptive\",\"settled_k\":%d,"
+                "\"adaptive_switches\":%d,\"depth_hist\":[%d,%d,%d,%d,%d,%d,%d,%d,%d]}\n",
+                (unsigned long long)turn, tokens.size(), cached, tokens.size() - cached, generated, steps,
+                parsed_tool_calls.size(), (disconnected || aborted) ? "true" : "false",
+                (unsigned long long)(after.h2d - before.h2d), (unsigned long long)(after.d2h - before.d2h),
+                (unsigned long long)after.allocations, engine.last_adaptive_k(), engine.adaptive_switches(),
+                dh[0], dh[1], dh[2], dh[3], dh[4], dh[5], dh[6], dh[7], dh[8]);
+    } else {
+        fprintf(stderr,
+                "{\"request\":%llu,\"prompt_tokens\":%zu,\"cached_tokens\":%d,\"prefilled_tokens\":%zu,"
+                "\"completion_tokens\":%d,\"steps\":%d,\"tool_calls\":%zu,\"disconnect\":%s,\"timed_h2d\":%llu,"
+                "\"timed_d2h\":%llu,\"malloc_calls\":%llu}\n",
+                (unsigned long long)turn, tokens.size(), cached, tokens.size() - cached, generated, steps,
+                parsed_tool_calls.size(), (disconnected || aborted) ? "true" : "false",
+                (unsigned long long)(after.h2d - before.h2d), (unsigned long long)(after.d2h - before.d2h),
+                (unsigned long long)after.allocations);
+    }
 }
 
 } // namespace pdx::server
