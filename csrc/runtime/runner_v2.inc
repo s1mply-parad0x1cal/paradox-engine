@@ -138,12 +138,16 @@ void init_v2(const MappedPdxImage &image, const char *pdx_path, const char *cli_
         return p;
     };
 
+    const size_t kv_rb = pdx::qsa_kv_row_bytes(v2_kv_bits);
     v2_qsa_host.resize(n_qsa_tot);
     for (int l = 0; l < n_qsa_tot; ++l) {
-        v2_qsa_host[l].kv_ring_k = reinterpret_cast<v2::QsaKvRow *>(hs_alloc(size_t(RING) * sizeof(v2::QsaKvRow)));
-        v2_qsa_host[l].kv_ring_v = reinterpret_cast<v2::QsaKvRow *>(hs_alloc(size_t(RING) * sizeof(v2::QsaKvRow)));
+        const int l_ring = (l == n_qsa_tot - 1) ? v2_mtp_ring : RING;
+        v2_qsa_host[l].kv_ring_k = hs_alloc(size_t(l_ring) * kv_rb);
+        v2_qsa_host[l].kv_ring_v = hs_alloc(size_t(l_ring) * kv_rb);
+        v2_qsa_host[l].kv_row_bytes = int(kv_rb);
+        v2_qsa_host[l].ring_cap = l_ring;
     }
-    const size_t idx_pool_cap = size_t(RING / 4);
+    const size_t kpool_eb = v2_kpool_bf16 ? 2 : 4;
     for (int l = 0; l < n_qsa_tot; ++l) {
         int li = 0;
         for (int ii = 0, q = 0; ii <= L; ++ii)
@@ -151,11 +155,12 @@ void init_v2(const MappedPdxImage &image, const char *pdx_path, const char *cli_
                 li = ii;
                 break;
             }
-        v2_qsa_host[l].k_pool = reinterpret_cast<float *>(hs_alloc(idx_pool_cap * 128 * 4));
+        const size_t idx_pool_cap = size_t((v2_qsa_host[l].ring_cap + 3) / 4);
+        v2_qsa_host[l].k_pool = hs_alloc(idx_pool_cap * 128 * kpool_eb);
         v2_qsa_host[l].k_raw_ring = reinterpret_cast<float *>(hs_alloc(16 * 128 * 4));
         v2_qsa_host[l].k_raw_tent = reinterpret_cast<float *>(hs_alloc(9 * 128 * 4));
-        v2_qsa_host[l].kv_tent_k = reinterpret_cast<v2::QsaKvRow *>(hs_alloc(9 * sizeof(v2::QsaKvRow)));
-        v2_qsa_host[l].kv_tent_v = reinterpret_cast<v2::QsaKvRow *>(hs_alloc(9 * sizeof(v2::QsaKvRow)));
+        v2_qsa_host[l].kv_tent_k = hs_alloc(9 * kv_rb);
+        v2_qsa_host[l].kv_tent_v = hs_alloc(9 * kv_rb);
         v2_qsa_host[l].idx_norm_k = v2_layers[li].idx_kn;
     }
 
@@ -238,10 +243,15 @@ void init_v2(const MappedPdxImage &image, const char *pdx_path, const char *cli_
     v2_stage_off = j_off;
 
     v2_ckpt_bytes = size_t(G) * (state_size + conv_size) * 4 + 9ull * 4 * H * 4 + 2ull * 4ull * H * 2 + 256ull +
-                    size_t(n_qsa_tot) * (16ull * 128 * 4 + 320ull * sizeof(v2::QsaKvRow) + 48ull * 128 * 4);
+                    size_t(n_qsa_tot) * (16ull * 128 * 4 + 320ull * kv_rb + 48ull * 128 * kpool_eb);
     v2_ckpt_bytes = (v2_ckpt_bytes + 4095ull) & ~4095ull;
     require(v2_stage_off + (16ull << 20) <= sp_cap - v2_ckpt_bytes, "PDX2 SCRATCHPAD insufficient headroom");
     v2_ckpt_off = sp_cap - v2_ckpt_bytes;
+
+    record_arena_entry("qsa_kv_and_kpool_and_gdn", "HYBRID_STATE", "persistent",
+                       hybrid_state.at(0).offset, hs_at, 16);
+    record_arena_entry("v2_scratch_and_checkpoint", "SCRATCHPAD", "runtime",
+                       scratchpad.at(0).offset, sp_cap, 4096);
 
     CU(pdx::backend::memcpy_h2d(v2_gdn_dev, v2_gdn_host.data(), size_t(G) * sizeof(v2::V2GdnLayerState)));
     CU(pdx::backend::memcpy_h2d(v2_qsa_dev, v2_qsa_host.data(), size_t(n_qsa_tot) * sizeof(v2::V2QsaLayerState)));
@@ -303,6 +313,7 @@ void v2_project(Group g, int m, float *out, const float *raw, size_t ws_off, siz
         p.dx = v2_ws<float>(ws_off, (dx_bytes + 3) / 4, ws_limit);
     }
     p.output = out;
+    p.cache_policy = (m == 1) ? v2_weight_cache_policy : 0;
 
     int m1_goal = profile.projection.split_k_m1_goal;
     int batch_goal = profile.projection.split_k_batch_goal;
@@ -402,13 +413,15 @@ void v2_qsa(const V2Layer &vl, const float *mixed_in, float *out, int m, int fix
     const bool commit_direct = (m > 9);
     const int q_sub = (m > 64) ? 64 : m;
     const int n_splits = (m <= 9) ? 32 : 2;
-    const int pool_cap = RING / 4;
+    const int eff_ring = qs.ring_cap;
+    const int pool_cap = (eff_ring + 3) / 4;
 
     float *raw = v2_ws<float>(ws_off, size_t(m) * 9216, ws_limit);
     float *q_out = v2_ws<float>(ws_off, size_t(m) * 4096, ws_limit);
     float *qk_buf = v2_ws<float>(ws_off, size_t(m) * 640, ws_limit);
     float *q_idx = v2_ws<float>(ws_off, size_t(m) * 512, ws_limit);
-    float *k_pool_tent = v2_ws<float>(ws_off, 6 * 128, ws_limit);
+    void *k_pool_tent = v2_kpool_bf16 ? static_cast<void *>(v2_ws<U16>(ws_off, 6 * 128, ws_limit))
+                                      : static_cast<void *>(v2_ws<float>(ws_off, 6 * 128, ws_limit));
     int *sel_counts = v2_ws<int>(ws_off, m, ws_limit);
     int *sel_keys = v2_ws<int>(ws_off, size_t(m) * 2064, ws_limit);
 
@@ -421,14 +434,30 @@ void v2_qsa(const V2Layer &vl, const float *mixed_in, float *out, int m, int fix
             mixed_in, vl.idx_qk, qk_buf, vl.in.diag, in_q8, in_dx, m, H);
         v2_project(vl.in, m, raw, nullptr, in_off, ws_limit, in_q8, in_dx);
     }
-    v2::v2_qsa_prepare_heads_k<<<dim3(20, m), 256, 0, stream>>>(
-        raw, vl.qn, vl.kn, v2_cursor, fixed_pos, mtp_offset, qs, q_out, m, tent_slot, commit_direct, RING,
-        active_mrope_thw);
+    if (v2_kv_bits == 16) {
+        v2::v2_qsa_prepare_heads_k<16><<<dim3(20, m), 256, 0, stream>>>(
+            raw, vl.qn, vl.kn, v2_cursor, fixed_pos, mtp_offset, qs, q_out, m, tent_slot, commit_direct, eff_ring,
+            active_mrope_thw);
+    } else if (v2_kv_bits == 4) {
+        v2::v2_qsa_prepare_heads_k<4><<<dim3(20, m), 256, 0, stream>>>(
+            raw, vl.qn, vl.kn, v2_cursor, fixed_pos, mtp_offset, qs, q_out, m, tent_slot, commit_direct, eff_ring,
+            active_mrope_thw);
+    } else {
+        v2::v2_qsa_prepare_heads_k<8><<<dim3(20, m), 256, 0, stream>>>(
+            raw, vl.qn, vl.kn, v2_cursor, fixed_pos, mtp_offset, qs, q_out, m, tent_slot, commit_direct, eff_ring,
+            active_mrope_thw);
+    }
 
     int max_new_blks = (tent_slot + m + 3) / 4 + 1;
-    v2::v2_qsa_idx_q_k<<<dim3(5 + max_new_blks, m), 128, 0, stream>>>(
-        qk_buf, vl.idx_qn, qs, k_pool_tent, v2_cursor, fixed_pos, mtp_offset,
-        q_idx, m, tent_slot, commit_direct, RING);
+    if (v2_kpool_bf16) {
+        v2::v2_qsa_idx_q_k<true><<<dim3(5 + max_new_blks, m), 128, 0, stream>>>(
+            qk_buf, vl.idx_qn, qs, k_pool_tent, v2_cursor, fixed_pos, mtp_offset,
+            q_idx, m, tent_slot, commit_direct, eff_ring);
+    } else {
+        v2::v2_qsa_idx_q_k<false><<<dim3(5 + max_new_blks, m), 128, 0, stream>>>(
+            qk_buf, vl.idx_qn, qs, k_pool_tent, v2_cursor, fixed_pos, mtp_offset,
+            q_idx, m, tent_slot, commit_direct, eff_ring);
+    }
     if (commit_direct)
         v2::v2_qsa_idx_k_ring_update_k<<<std::min(m, 16), 128, 0, stream>>>(
             qk_buf, qs, v2_cursor, fixed_pos, mtp_offset, m);
@@ -448,20 +477,60 @@ void v2_qsa(const V2Layer &vl, const float *mixed_in, float *out, int m, int fix
         int cur_mtp_off = (fixed_pos >= 0) ? mtp_offset : (mtp_offset - t0);
         int cur_tent = commit_direct ? 0 : (tent_slot + t0);
         int grid_x = std::min(256, std::max(1, pool_cap / 8));
-        v2::v2_qsa_score_blks_k<<<dim3(grid_x, cur_m), 256, 0, stream>>>(
-            q_idx + size_t(t0) * 512, qs, k_pool_tent, v2_cursor, cur_fixed, cur_mtp_off,
-            scores, cur_m, cur_tent, commit_direct, RING);
+        if (v2_kpool_bf16) {
+            v2::v2_qsa_score_blks_k<true><<<dim3(grid_x, cur_m), 256, 0, stream>>>(
+                q_idx + size_t(t0) * 512, qs, k_pool_tent, v2_cursor, cur_fixed, cur_mtp_off,
+                scores, cur_m, cur_tent, commit_direct, eff_ring);
+        } else {
+            v2::v2_qsa_score_blks_k<false><<<dim3(grid_x, cur_m), 256, 0, stream>>>(
+                q_idx + size_t(t0) * 512, qs, k_pool_tent, v2_cursor, cur_fixed, cur_mtp_off,
+                scores, cur_m, cur_tent, commit_direct, eff_ring);
+        }
         v2::v2_qsa_topk_select_k<<<cur_m, 256, 0, stream>>>(
             scores, v2_cursor, cur_fixed, cur_mtp_off,
-            sel_counts + t0, sel_keys + size_t(t0) * 2064, cur_m, RING, 2064);
-        if (!commit_direct) {
-            v2::v2_qsa_attn_split_fast_k<<<dim3(2, cur_m, n_splits), 256, 0, stream>>>(
+            sel_counts + t0, sel_keys + size_t(t0) * 2064, cur_m, eff_ring, 2064, commit_direct);
+        if (!v2_qsa_topk_path.empty() && !v2_capturing_graph && vl.qsa_idx < (L - G) && (t0 + cur_m == m)) {
+            int tl = cur_m - 1;
+            int h_sc = 0;
+            Cursor h_cur{};
+            if (cur_fixed < 0)
+                CU(pdx::backend::memcpy_d2h_async(&h_cur, v2_cursor, sizeof(Cursor), stream));
+            CU(pdx::backend::memcpy_d2h_async(&h_sc, sel_counts + t0 + tl, sizeof(int), stream));
+            CU(pdx::backend::stream_sync(stream));
+            int base_p = (cur_fixed >= 0 ? cur_fixed : h_cur.pos) - cur_mtp_off;
+            int qpos = base_p + tl;
+            int live_old = commit_direct ? (base_p + cur_m - eff_ring) : (qpos - eff_ring + 1);
+            int vis_st = (live_old > 0) ? live_old : 0;
+            int fb = (vis_st + 3) >> 2;
+            int eb = (qpos + 1) >> 2;
+            int nv = eb - fb;
+            if (h_sc > 0 && nv > 512) {
+                std::vector<int> h_keys(static_cast<size_t>(h_sc));
+                std::vector<float> h_scores(static_cast<size_t>(nv));
+                CU(pdx::backend::memcpy_d2h_async(h_keys.data(), sel_keys + size_t(t0 + tl) * 2064,
+                                                  size_t(h_sc) * sizeof(int), stream));
+                CU(pdx::backend::memcpy_d2h_async(h_scores.data(), scores + size_t(tl) * pool_cap,
+                                                  size_t(nv) * sizeof(float), stream));
+                CU(pdx::backend::stream_sync(stream));
+                record_qsa_topk_sample(vl.qsa_idx, qpos, fb, nv, h_sc, h_keys, h_scores);
+            }
+        }
+        if (v2_kv_bits == 16) {
+            v2::v2_qsa_attn_split_fast_k<16><<<dim3(2, cur_m, n_splits), 256, 0, stream>>>(
                 q_out + size_t(t0) * 4096, qs, sel_counts + t0, sel_keys + size_t(t0) * 2064,
-                v2_cursor, cur_fixed, cur_mtp_off, part_m, part_l, part_o, cur_m, cur_tent, RING, 2064, n_splits);
+                v2_cursor, cur_fixed, cur_mtp_off, part_m, part_l, part_o, cur_m, cur_tent, eff_ring, 2064, n_splits, commit_direct);
+        } else if (v2_kv_bits == 4) {
+            v2::v2_qsa_attn_split_fast_k<4><<<dim3(2, cur_m, n_splits), 256, 0, stream>>>(
+                q_out + size_t(t0) * 4096, qs, sel_counts + t0, sel_keys + size_t(t0) * 2064,
+                v2_cursor, cur_fixed, cur_mtp_off, part_m, part_l, part_o, cur_m, cur_tent, eff_ring, 2064, n_splits, commit_direct);
+        } else if (!commit_direct) {
+            v2::v2_qsa_attn_split_fast_k<8><<<dim3(2, cur_m, n_splits), 256, 0, stream>>>(
+                q_out + size_t(t0) * 4096, qs, sel_counts + t0, sel_keys + size_t(t0) * 2064,
+                v2_cursor, cur_fixed, cur_mtp_off, part_m, part_l, part_o, cur_m, cur_tent, eff_ring, 2064, n_splits, false);
         } else {
             v2::v2_qsa_attn_split_k<<<dim3(2, cur_m, n_splits), 256, 0, stream>>>(
                 q_out + size_t(t0) * 4096, qs, sel_counts + t0, sel_keys + size_t(t0) * 2064,
-                v2_cursor, cur_fixed, cur_mtp_off, part_m, part_l, part_o, cur_m, cur_tent, commit_direct, RING, 2064, n_splits);
+                v2_cursor, cur_fixed, cur_mtp_off, part_m, part_l, part_o, cur_m, cur_tent, commit_direct, eff_ring, 2064, n_splits);
         }
         v2::v2_qsa_attn_reduce_fwht_k<<<dim3(8, cur_m), 128, 0, stream>>>(
             part_m, part_l, part_o, raw + size_t(t0) * 9216, vl.out.diag,
@@ -514,7 +583,7 @@ void v2_moe(const V2Layer &vl, const float *mixed_in, float *out, int m, size_t 
         if (m == 1) {
             v2::launch_moe_active_gemm(vl.exp_gu.base, vl.exp_gu.stride, vl.exp_gu.scale_offset,
                                        topk_ids, x_q8, x_dx, exp_gu, pairs, vl.exp_gu.n,
-                                       vl.exp_gu.blocks, vl.exp_gu.rate, false, stream);
+                                       vl.exp_gu.blocks, vl.exp_gu.rate, false, stream, v2_weight_cache_policy);
         } else if (m <= 9) {
             v2::launch_moe_active_grouped(vl.exp_gu.base, vl.exp_gu.stride, vl.exp_gu.scale_offset,
                                           tiles, num_tiles, s_pairs, x_q8, x_dx, exp_gu, pairs, vl.exp_gu.n,
@@ -536,7 +605,7 @@ void v2_moe(const V2Layer &vl, const float *mixed_in, float *out, int m, size_t 
     if (m == 1) {
         v2::launch_moe_active_gemm(vl.exp_dn.base, vl.exp_dn.stride, vl.exp_dn.scale_offset,
                                    topk_ids, dn_q8, dn_dx, exp_dn, pairs, vl.exp_dn.n,
-                                   vl.exp_dn.blocks, vl.exp_dn.rate, true, stream);
+                                   vl.exp_dn.blocks, vl.exp_dn.rate, true, stream, v2_weight_cache_policy);
     } else if (m <= 9) {
         v2::launch_moe_active_grouped(vl.exp_dn.base, vl.exp_dn.stride, vl.exp_dn.scale_offset,
                                       tiles, num_tiles, s_pairs, dn_q8, dn_dx, exp_dn, pairs, vl.exp_dn.n,
@@ -717,7 +786,10 @@ void v2_commit(int m, bool include_mtp) {
     const int n_qsa_tot = (L - G) + 1;
     const int n_commit = include_mtp ? n_qsa_tot : (n_qsa_tot - 1);
     const int mtp_idx = include_mtp ? (n_qsa_tot - 1) : -1;
-    v2::v2_qsa_commit_kv_k<<<n_commit, 256, 0, stream>>>(v2_qsa_dev, n_commit, v2_cursor, RING, mtp_idx);
+    if (v2_kpool_bf16)
+        v2::v2_qsa_commit_kv_k<true><<<n_commit, 256, 0, stream>>>(v2_qsa_dev, n_commit, v2_cursor, RING, mtp_idx);
+    else
+        v2::v2_qsa_commit_kv_k<false><<<n_commit, 256, 0, stream>>>(v2_qsa_dev, n_commit, v2_cursor, RING, mtp_idx);
     if (v2_layers[image_ple_layer_idx()].has_ple) {
         v2::v2_ple_commit_k<<<(size_t(9) * 4 * H + 255) / 256, 256, 0, stream>>>(
             v2_ple_conv_hist, v2_ple_norm_v, 0, v2_cursor, 0, 4 * H, v2_ple_tok_hist(), v2_ids);
@@ -756,8 +828,9 @@ void v2_step_draft_range(int j0, int j1, bool hot) {
     }
 }
 
-void v2_step_tail(int k, bool hot) {
+void v2_step_tail(int k, bool hot, bool keep_mtp_live = false) {
     int m = k + 1;
+    const bool commit_mtp = (k != 0) || keep_mtp_live;
 #ifdef PDX_SERVER
     if (config.temperature > 0 && k > 0) {
         auto reg = sampling::select_regime(config);
@@ -781,7 +854,7 @@ void v2_step_tail(int k, bool hot) {
 #endif
     logits(v2_target_h, m, false, false, v2_top);
     ops.verify(v2_ids, v2_top, k, v2_vote, v2_cursor, stream);
-    if (k) {
+    if (commit_mtp) {
         v2::v2_shift_hc_k<<<(size_t(m) * 4 * H + 255) / 256, 256, 0, stream>>>(v2_last_hc, v2_res_hc, v2_mtp_prev_hc, m, 4 * H);
         v2_mtp(v2_ids, v2_mtp_prev_hc, m, -1, 1, false, true);
     }
@@ -789,7 +862,7 @@ void v2_step_tail(int k, bool hot) {
     if (config.penalties())
         sampling::count(v2_hist_ptr, v2_ids, m, &v2_cursor->count, stream);
 #endif
-    v2_commit(m, k != 0);
+    v2_commit(m, commit_mtp);
     v2::v2_finish_step_hc_k<<<1, 256, 0, stream>>>(v2_cursor, v2_vote, v2_res_hc, v2_last_hc, v2_ids, 4 * H);
 }
 
@@ -813,9 +886,103 @@ void v2_advance_host_history(const int32_t *accepted, int count) {
     }
 }
 
-void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v) {
+void v2_clear_step_graphs() {
+    CU(pdx::backend::stream_sync(stream));
+    for (auto &kv : v2_step_graphs)
+        for (auto ex : kv.second)
+            if (ex)
+                (void)pdx::backend::graph_exec_destroy(ex);
+    v2_step_graphs.clear();
+    for (auto &kv : v2_step_seg_graphs)
+        for (auto ex : kv.second)
+            if (ex)
+                (void)pdx::backend::graph_exec_destroy(ex);
+    v2_step_seg_graphs.clear();
+}
+
+uint64_t v2_step_graph_key(int k, bool hot, bool keep_mtp_live) const {
+    const bool eff_mtp = (k != 0) || keep_mtp_live;
+    return uint64_t(uint32_t(graph_key(k, hot, RING))) |
+           (uint64_t(v2_weight_cache_policy & 0x7) << 32) |
+           (uint64_t(v2_kpool_bf16 ? 1 : 0) << 35) |
+           (uint64_t(v2_kv_bits & 0x1F) << 36) |
+           (uint64_t(eff_mtp ? 1 : 0) << 41);
+}
+
+void v2_ensure_step_graph(int k, bool hot, bool keep_mtp_live = false) {
+    int m = k + 1;
+    uint64_t key = v2_step_graph_key(k, hot, keep_mtp_live);
+    struct CaptureFlagGuard {
+        bool &flag;
+        explicit CaptureFlagGuard(bool &f) : flag(f) { flag = true; }
+        ~CaptureFlagGuard() { flag = false; }
+    };
+    if (!coexist.enabled) {
+        if (v2_step_graphs.find(key) != v2_step_graphs.end())
+            return;
+        std::array<pdx::backend::GraphExec, 3> triad{};
+        auto cap = [&](int idx, auto &&fn) {
+            CaptureFlagGuard cg(v2_capturing_graph);
+            CU(pdx::backend::graph_begin_capture(stream));
+            fn();
+            pdx::backend::Graph g{};
+            CU(pdx::backend::graph_end_capture(stream, &g));
+            CU(pdx::backend::graph_instantiate(&triad[idx], g));
+            CU(pdx::backend::graph_destroy(g));
+        };
+        if (k > 0)
+            cap(0, [&]() { v2_step_draft_range(0, k, hot); });
+        cap(1, [&]() { v2_target(m, -1, false, 0, 1, false, false); });
+        cap(2, [&]() {
+            v2_target(m, -1, false, 1, L, false, false);
+            v2_step_tail(k, hot, keep_mtp_live);
+        });
+        v2_step_graphs.emplace(key, triad);
+        return;
+    }
+    if (v2_step_seg_graphs.find(key) != v2_step_seg_graphs.end())
+        return;
+    std::vector<pdx::backend::GraphExec> segs;
+    auto cap_seg = [&](auto &&fn) {
+        CaptureFlagGuard cg(v2_capturing_graph);
+        CU(pdx::backend::graph_begin_capture(stream));
+        fn();
+        pdx::backend::Graph g{};
+        CU(pdx::backend::graph_end_capture(stream, &g));
+        pdx::backend::GraphExec ex{};
+        CU(pdx::backend::graph_instantiate(&ex, g));
+        CU(pdx::backend::graph_destroy(g));
+        segs.push_back(ex);
+    };
+    if (k > 0)
+        cap_seg([&]() { v2_step_draft_range(0, k, hot); });
+    cap_seg([&]() { v2_target(m, -1, false, 0, 1, false, false); });
+    for (int lf = 1; lf < L; lf += 8) {
+        int lt = std::min(L, lf + 8);
+        cap_seg([&]() { v2_target(m, -1, false, lf, lt, false, false); });
+    }
+    cap_seg([&]() { v2_step_tail(k, hot, keep_mtp_live); });
+    v2_step_seg_graphs.emplace(key, std::move(segs));
+}
+
+void v2_precapture_adaptive_graphs(int max_k, bool hot) {
+    if (!v2_qsa_topk_path.empty())
+        return;
+    AdaptiveSpecController ctrl;
+    ctrl.reset(max_k);
+    for (int i = 0; i < ctrl.num_cands; ++i) {
+        int ck = ctrl.cands[i];
+        v2_ensure_step_graph(ck, ck != 0 && hot, max_k > 0);
+    }
+}
+
+void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v, double *exec_sec_out = nullptr,
+                                  bool keep_mtp_live = false) {
+    if (!v2_qsa_topk_path.empty())
+        use_graphs = false;
     int m = k + 1;
     if (!use_graphs) {
+        auto t_exec0 = Clock::now();
         if (k > 0) {
             v2_step_draft_range(0, k, hot);
             if (pdxe.active) {
@@ -838,39 +1005,23 @@ void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v) 
         v2_target(m, -1, false, 1, L, coexist.enabled, pdxe.active);
         if (coexist.enabled)
             sync_slice(false, true);
-        v2_step_tail(k, hot);
+        v2_step_tail(k, hot, keep_mtp_live);
         if (pdxe.active)
             CU(pdx::backend::event_record(pdxe.ple_consumed_ev, stream));
         CU(pdx::backend::memcpy_d2h_async(&v, v2_vote, sizeof(v), stream));
         CU(pdx::backend::stream_sync(stream));
+        if (exec_sec_out)
+            *exec_sec_out = std::chrono::duration<double>(Clock::now() - t_exec0).count();
         d2h += sizeof(v);
         v2_advance_host_history(v.ids, v.count);
         return;
     }
 
-    int key = graph_key(k, hot, RING);
+    v2_ensure_step_graph(k, hot, keep_mtp_live);
+    uint64_t key = v2_step_graph_key(k, hot, keep_mtp_live);
+    auto t_exec0 = Clock::now();
     if (!coexist.enabled) {
-        auto it = v2_step_graphs.find(key);
-        if (it == v2_step_graphs.end()) {
-            std::array<pdx::backend::GraphExec, 3> triad{};
-            auto cap = [&](int idx, auto &&fn) {
-                CU(pdx::backend::graph_begin_capture(stream));
-                fn();
-                pdx::backend::Graph g{};
-                CU(pdx::backend::graph_end_capture(stream, &g));
-                CU(pdx::backend::graph_instantiate(&triad[idx], g));
-                CU(pdx::backend::graph_destroy(g));
-            };
-            if (k > 0)
-                cap(0, [&]() { v2_step_draft_range(0, k, hot); });
-            cap(1, [&]() { v2_target(m, -1, false, 0, 1, false, false); });
-            cap(2, [&]() {
-                v2_target(m, -1, false, 1, L, false, false);
-                v2_step_tail(k, hot);
-            });
-            it = v2_step_graphs.emplace(key, triad).first;
-        }
-        auto &triad = it->second;
+        auto &triad = v2_step_graphs.at(key);
         if (k > 0) {
             CU(pdx::backend::graph_launch(triad[0], stream));
             if (pdxe.active) {
@@ -894,36 +1045,14 @@ void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v) 
             CU(pdx::backend::event_record(pdxe.ple_consumed_ev, stream));
         CU(pdx::backend::memcpy_d2h_async(&v, v2_vote, sizeof(v), stream));
         CU(pdx::backend::stream_sync(stream));
+        if (exec_sec_out)
+            *exec_sec_out = std::chrono::duration<double>(Clock::now() - t_exec0).count();
         d2h += sizeof(v);
         v2_advance_host_history(v.ids, v.count);
         return;
     }
 
-    // Coexist segmented graph triad (split L1..L-1 into 8-layer segments + sync_slice!)
-    auto sit = v2_step_seg_graphs.find(key);
-    if (sit == v2_step_seg_graphs.end()) {
-        std::vector<pdx::backend::GraphExec> segs;
-        auto cap_seg = [&](auto &&fn) {
-            CU(pdx::backend::graph_begin_capture(stream));
-            fn();
-            pdx::backend::Graph g{};
-            CU(pdx::backend::graph_end_capture(stream, &g));
-            pdx::backend::GraphExec ex{};
-            CU(pdx::backend::graph_instantiate(&ex, g));
-            CU(pdx::backend::graph_destroy(g));
-            segs.push_back(ex);
-        };
-        if (k > 0)
-            cap_seg([&]() { v2_step_draft_range(0, k, hot); });
-        cap_seg([&]() { v2_target(m, -1, false, 0, 1, false, false); });
-        for (int lf = 1; lf < L; lf += 8) {
-            int lt = std::min(L, lf + 8);
-            cap_seg([&]() { v2_target(m, -1, false, lf, lt, false, false); });
-        }
-        cap_seg([&]() { v2_step_tail(k, hot); });
-        sit = v2_step_seg_graphs.emplace(key, std::move(segs)).first;
-    }
-    const auto &segs = sit->second;
+    const auto &segs = v2_step_seg_graphs.at(key);
     size_t idx = 0;
     if (k > 0) {
         CU(pdx::backend::graph_launch(segs[idx++], stream));
@@ -953,6 +1082,8 @@ void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v) 
         CU(pdx::backend::event_record(pdxe.ple_consumed_ev, stream));
     CU(pdx::backend::memcpy_d2h_async(&v, v2_vote, sizeof(v), stream));
     CU(pdx::backend::stream_sync(stream));
+    if (exec_sec_out)
+        *exec_sec_out = std::chrono::duration<double>(Clock::now() - t_exec0).count();
     d2h += sizeof(v);
     v2_advance_host_history(v.ids, v.count);
 }

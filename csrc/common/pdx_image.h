@@ -154,6 +154,73 @@ struct PdxImageMetadata {
         arena_bytes -= delta;
         shape.context = context;
     }
+
+    static constexpr int v2_max_context = 262144;
+    void v2_hybrid_and_scratch_bytes(int ctx, bool kpool_bf16, int kv_bits, int mtp_ring_req,
+                                     size_t &hs_bytes_out, size_t &sp_bytes_out) const {
+        auto align16 = [](size_t n) { return (n + 15ull) & ~15ull; };
+        auto align4096 = [](size_t n) { return (n + 4095ull) & ~4095ull; };
+        const int L = shape.decoder_layers;
+        const int G = shape.linear_layers;
+        const int n_qsa_tot = (L - G) + 1;
+        const size_t kv_rb = qsa_kv_row_bytes(kv_bits);
+        const size_t kp_eb = kpool_bf16 ? 2 : 4;
+        const int eff_mtp = effective_mtp_ring(ctx, mtp_ring_req);
+
+        size_t hs = 0;
+        for (int q = 0; q < n_qsa_tot; ++q) {
+            const size_t cap = (q == n_qsa_tot - 1) ? size_t(eff_mtp) : size_t(ctx);
+            hs = align16(hs) + cap * kv_rb;
+            hs = align16(hs) + cap * kv_rb;
+        }
+        for (int q = 0; q < n_qsa_tot; ++q) {
+            const int l_ring = (q == n_qsa_tot - 1) ? eff_mtp : ctx;
+            const size_t pool_cap = size_t((l_ring + 3) / 4);
+            hs = align16(hs) + pool_cap * 128 * kp_eb;
+            hs = align16(hs) + 16ull * 128 * 4;
+            hs = align16(hs) + 9ull * 128 * 4;
+            hs = align16(hs) + 9ull * kv_rb;
+            hs = align16(hs) + 9ull * kv_rb;
+        }
+        for (int g = 0; g < G; ++g) {
+            hs = align16(hs) + size_t(shape.gdn_state_size()) * 4;
+            hs = align16(hs) + size_t(shape.gdn_conv_size()) * 4;
+        }
+        hs = align16(hs) + 9ull * 4 * size_t(shape.hidden) * 4;
+        hs = align16(hs) + 2ull * 4 * size_t(shape.hidden) * 2;
+        hs = align16(hs) + 64 + 528 * 4 * 2 + 64 * 2 + 512 * 4;
+        hs = align16(hs) + size_t(G) * 128 + size_t(n_qsa_tot) * 128 + (64ull << 10);
+        hs_bytes_out = align4096(hs);
+
+        const size_t base_sp = scratchpad.empty() ? (192ull << 20) : scratchpad[0].bytes;
+        sp_bytes_out = align4096(std::max<size_t>(base_sp, 192ull << 20));
+    }
+
+    void size_v2_context(int requested_ctx, bool kpool_bf16 = true, int kv_bits = 8, int mtp_ring_req = 0) {
+        if (!is_moe_qsa || hybrid_state.empty() || scratchpad.empty())
+            throw std::runtime_error("unsupported PDX2 QSA arena layout for resizing");
+        if (kv_bits != 16 && kv_bits != 8 && kv_bits != 4)
+            throw std::runtime_error("unsupported KV quantization bit-width (expected 16, 8, or 4)");
+        if (mtp_ring_req < 0 || (mtp_ring_req > 0 && (mtp_ring_req < 512 || mtp_ring_req > v2_max_context || (mtp_ring_req % 4) != 0)))
+            throw std::runtime_error("invalid MTP ring size");
+        int ctx = requested_ctx > 0 ? requested_ctx : shape.context;
+        if (ctx < 1 || ctx > v2_max_context)
+            throw std::runtime_error("invalid PDX2 context size (1..262144)");
+        if (ctx < 512)
+            ctx = 512;
+        ctx = (ctx + 3) & ~3;
+        if (ctx > v2_max_context)
+            ctx = v2_max_context;
+
+        size_t hs_bytes = 0, sp_bytes = 0;
+        v2_hybrid_and_scratch_bytes(ctx, kpool_bf16, kv_bits, mtp_ring_req, hs_bytes, sp_bytes);
+        shape.context = ctx;
+        hybrid_state[0].offset = file_bytes;
+        hybrid_state[0].bytes = hs_bytes;
+        scratchpad[0].offset = file_bytes + hs_bytes;
+        scratchpad[0].bytes = sp_bytes;
+        arena_bytes = scratchpad[0].offset + sp_bytes;
+    }
 };
 
 class MappedPdxImage {

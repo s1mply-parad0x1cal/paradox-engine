@@ -99,6 +99,10 @@ struct Engine {
     virtual int max_context() const = 0;
     virtual std::string_view chat_template_family() const { return "qwen35"; }
     virtual int default_speculative_k() const { return 6; }
+    virtual bool adaptive_active() const { return false; }
+    virtual int adaptive_switches() const { return 0; }
+    virtual int last_adaptive_k() const { return default_speculative_k(); }
+    virtual const int *adaptive_depth_hist() const { return nullptr; }
     virtual ~Engine() = default;
 };
 struct Options {
@@ -113,8 +117,14 @@ struct Options {
     int port = 0, context = 32768, device = -1;
     bool context_explicit = false;
     bool gemma_depth_option = false;
+    int spec_mode = -1;
+    int spec_max_k = 8;
     int default_spec_k = -1;
     float spec_p_min = 0.0f;
+    int weight_cache_policy = -2;
+    int qsa_kpool_bf16 = -1;
+    int kv_quant_bits = 0;
+    int mtp_ring_tokens = -1;
     size_t vram_reserve_mib = 0;
     bool coexist = false;
     int prefill_chunk = 0;

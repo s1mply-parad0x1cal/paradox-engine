@@ -40,6 +40,21 @@ The optional `qwen35_9b_context` profile field accepts one of those token counts
 
 Use `Qwen3.5-9B-pdx` if that is the ID on your router. On the worker, check `context_length` and `max_model_len` from `/v1/models` and `max_ctx` from `/v1/paradox/state`. Some routers return their own model list. Set Pi’s `contextWindow`, Codex CLI’s `model_context_window` and Hermes’s `context_length` explicitly when the router omits the limit.
 
+## Qwen4-35B-A3B runtime and speculation options
+
+`.pdx` v2 sparse-MoE QSA workers (`Qwen4-35B-A3B`) size their arena dynamically at startup (`--ctx-size` from `4096` through `262144`, default `65536`) subject to `--vram-reserve-mib`:
+
+| Worker option | Values | Default & behavior |
+|---|---|---|
+| `--qsa-kpool` | `bf16` \| `fp32` | `bf16` halves QSA sparse-indexer pool memory; `fp32` retains the full-precision reference path |
+| `--kv-quant` | `fp16` \| `q8` \| `q4` | `q8` (`544 B/row`); `q4` (`288 B/row`) fits `131072` tokens on `16 GiB` GPUs alongside a `768 MiB` reserve floor; `fp16` (`1024 B/row`) provides a reference path |
+| `--mtp-ring` | `full` \| `8k` \| `16k` \| `32k` \| `64k` | `full` matches `--ctx-size`; bounded values cap only the MTP draft QSA ring without truncating target-model history |
+| `--weight-cache-policy` | `auto` \| `temporal` \| `slc` \| `glc-slc` \| `mall-noalloc` | `auto` selects scalar-SRD `mall-noalloc` on `gfx1030` to avoid `128 MiB` Infinity Cache pollution and `temporal` on other targets |
+| `--spec-mode` | `off` \| `fixed` \| `adaptive` | `--serve` defaults to `adaptive` on `.pdx` v2 QSA models (`--spec-max-k 8`, advertising `MTP_ADAPTIVE` in `/v1/paradox/state`); CLI `generate ... hot` remains fixed `K=6` unless `--spec-mode adaptive` is passed |
+| `--spec-k` / `--spec-max-k` | `0..8` | `--spec-k` pins fixed draft depth; `--spec-max-k` bounds adaptive depth selection |
+
+Per-request `"speculative_mode": "off" | "fixed" | "adaptive"` and `"speculative_k": 0..8` on `/v1/chat/completions` and `/v1/responses` override the worker default for a single turn without restarting the worker.
+
 ## Pi
 
 Add this provider to `~/.pi/agent/models.json`. Launch with `pi --model "llama-local/$PDX_MODEL"`. Set the context window to the worker's configured limit.

@@ -101,8 +101,16 @@ Handler::ChatRequest Handler::prepare_chat(bool detached) {
            "invalid sampling parameter");
     const int max_spec_k = is_atem ? 15 : 8;
     const int spec_field = field("speculative_k");
-    const bool adaptive = auto_depth && (spec_field < 0 || json[spec_field].type == 'n');
-    int k = json.number(spec_field, default_spec_k);
+    const int mode_field = field("speculative_mode");
+    int req_mode = -1;
+    if (mode_field >= 0 && json[mode_field].type != 'n') {
+        demand(json[mode_field].type == '"', "speculative_mode must be string");
+        req_mode = pdx::parse_spec_mode(json.str(mode_field));
+        demand(req_mode >= 0, "speculative_mode must be off, fixed, or adaptive");
+    }
+    const bool has_explicit_k = (spec_field >= 0 && json[spec_field].type != 'n');
+    const bool adaptive = (req_mode == 2) || (req_mode < 0 && auto_depth && !has_explicit_k);
+    int k = (req_mode == 0) ? 0 : json.number(spec_field, default_spec_k);
     demand(k >= 0 && k <= max_spec_k, "speculative_k out of range");
     bool stream = (!detached) && json.boolean(field("stream"), false);
     int so = field("stream_options");

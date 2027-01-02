@@ -1,4 +1,5 @@
 #include "../../csrc/backends/backend.h"
+#include "../../csrc/runtime/pdx_v2_kernels.cuh"
 #include "../../csrc/server/sampling.h"
 #include "../../csrc/server/telemetry.h"
 
@@ -730,8 +731,197 @@ TestResult test_folded_q8_and_linear_proj(uint64_t seed, const pdx::backend::OpD
             }
         }
     }
+    {
+        constexpr int rows = 64, blocks = 4, rate = 13, row_tiles = rows / 32;
+        std::vector<uint32_t> h_w(blocks * row_tiles * rate * 32);
+        std::vector<uint16_t> h_wsc(blocks * row_tiles * 32);
+        std::vector<int32_t> h_x(blocks * 32);
+        std::vector<float> h_xdx(blocks);
+        for (auto &w : h_w) w = rng.next_u32();
+        for (auto &sc : h_wsc) sc = f32_to_fp16_bits(0.01f + std::fabs(rng.next_unit_signed()) * 0.1f);
+        for (auto &x : h_x) x = static_cast<int32_t>(rng.next_u32());
+        for (auto &d : h_xdx) d = rng.next_unit_signed() * 0.5f;
+        DevBuf<uint32_t> d_w(h_w.size());
+        DevBuf<uint16_t> d_wsc(h_wsc.size());
+        DevBuf<int32_t> d_x(h_x.size());
+        DevBuf<float> d_xdx(h_xdx.size()), d_out(rows, true);
+        d_w.upload(h_w.data(), h_w.size());
+        d_wsc.upload(h_wsc.data(), h_wsc.size());
+        d_x.upload(h_x.data(), h_x.size());
+        d_xdx.upload(h_xdx.data(), h_xdx.size());
+        std::vector<float> base_out(rows);
+        for (int pol = 0; pol < 4; ++pol) {
+            d_out.zero(s);
+            pdx::Projection proj{};
+            proj.section[0] = {d_w.ptr, d_wsc.ptr, rows, rate};
+            proj.sections = 1;
+            proj.rows = rows;
+            proj.blocks = blocks;
+            proj.split = 1;
+            proj.x = d_x.ptr;
+            proj.dx = d_xdx.ptr;
+            proj.output = d_out.ptr;
+            proj.cache_policy = pol;
+            pdx::Geometry grid{};
+            PDX_CHECK(ops.configure_projection(proj, 1, grid));
+            PDX_CHECK(ops.launch_prepared(proj, 1, grid, s));
+            std::vector<float> got(rows);
+            d_out.download(got.data(), rows, s);
+            if (pol == 0) {
+                base_out = got;
+            } else {
+                for (int r = 0; r < rows; ++r) {
+                    if (std::bit_cast<uint32_t>(got[r]) != std::bit_cast<uint32_t>(base_out[r])) {
+                        res.first_divergence = {true, "cache_policy_" + std::to_string(pol), size_t(r),
+                                                hex_f32(base_out[r]), hex_f32(got[r]), f32_ulp_diff(base_out[r], got[r])};
+                        res.detail = "weight cache_policy diverged from temporal";
+                        return res;
+                    }
+                }
+            }
+        }
+    }
     res.passed = true;
-    res.detail = "FWHT-128 Q8, epilogue (4096), and split=1 linear projections (M=1,4,8 x R=10,12,16,24) 0-ULP parity";
+    res.detail = "FWHT-128 Q8, epilogue (4096), split=1 linear projections (M=1,4,8 x R=10,12,16,24), and 4 cache policies 0-ULP";
+    return res;
+}
+
+TestResult test_v2_kv_quant_rings(uint64_t seed, pdx::backend::Stream s) {
+    TestResult res{"v2_kv_quant_rings_and_rollback", false, "", {}};
+    SplitMix64 rng(seed ^ 0x5156ULL);
+
+    constexpr int RING = 16, PREF = 21, TENT = 5, ACCEPT = 3, SPLITS = 4;
+    std::vector<float> h_raw((PREF + TENT) * 9216);
+    for (auto &x : h_raw) x = rng.next_unit_signed() * 0.65f;
+    std::vector<uint16_t> h_qn(256, 0), h_kn(256, 0), h_ikn(128, 0);
+    std::vector<float> h_diag(4096, 1.0f);
+    DevBuf<float> d_raw(h_raw.size()), d_diag(4096);
+    DevBuf<uint16_t> d_qn(256), d_kn(256), d_ikn(128);
+    d_raw.upload(h_raw.data(), h_raw.size());
+    d_diag.upload(h_diag.data(), 4096);
+    d_qn.upload(h_qn.data(), 256);
+    d_kn.upload(h_kn.data(), 256);
+    d_ikn.upload(h_ikn.data(), 128);
+
+    std::vector<float> fp16_ref_dx;
+    for (int bits : {16, 8, 4}) {
+        const int rb = int(pdx::qsa_kv_row_bytes(bits));
+        DevBuf<uint8_t> d_rk(RING * rb, true), d_rv(RING * rb, true);
+        DevBuf<uint8_t> d_tk(9 * rb, true), d_tv(9 * rb, true);
+        DevBuf<uint16_t> d_kpool((RING / 4) * 128, true), d_kp_tent(6 * 128, true);
+        DevBuf<float> d_kraw(16 * 128, true), d_ktent(9 * 128, true);
+        DevBuf<float> d_qout((PREF + TENT) * 4096, true), d_qidx(PREF * 512, true);
+        DevBuf<float> d_pm(16 * SPLITS), d_pl(16 * SPLITS), d_po(16 * SPLITS * 256);
+        DevBuf<int> d_sc(1), d_sk(2064, true), d_oq8(32 * 32, true);
+        DevBuf<float> d_odx(32, true);
+
+        pdx::v2::V2QsaLayerState qs{d_rk.ptr, d_rv.ptr, d_tk.ptr, d_tv.ptr, d_kpool.ptr,
+                                    d_kraw.ptr, d_ktent.ptr, d_ikn.ptr, rb, RING};
+        constexpr int MTP_RING = 8;
+        DevBuf<uint8_t> d_mtp_rk(MTP_RING * rb, true), d_mtp_rv(MTP_RING * rb, true);
+        DevBuf<uint16_t> d_mtp_kpool((MTP_RING / 4) * 128, true);
+        DevBuf<float> d_mtp_kraw(16 * 128, true);
+        pdx::v2::V2QsaLayerState mtp_qs{d_mtp_rk.ptr, d_mtp_rv.ptr, d_tk.ptr, d_tv.ptr, d_mtp_kpool.ptr,
+                                        d_mtp_kraw.ptr, d_ktent.ptr, d_ikn.ptr, rb, MTP_RING};
+        pdx::v2::V2QsaLayerState h_pair[2]{qs, mtp_qs};
+        DevBuf<pdx::v2::V2QsaLayerState> d_qs(2);
+        d_qs.upload(h_pair, 2);
+
+        int32_t h_cur_words[16]{};
+        DevBuf<int32_t> d_cur_words(16, true);
+        auto *d_cur = reinterpret_cast<pdx::Cursor *>(d_cur_words.ptr);
+
+        auto launch_prep = [&](const float *raw_p, int fixed_pos, float *qo, int m, int tslot, bool direct) {
+            if (bits == 16)
+                pdx::v2::v2_qsa_prepare_heads_k<16><<<dim3(20, m), 256, 0, s>>>(raw_p, d_qn.ptr, d_kn.ptr, d_cur, fixed_pos, 0, qs, qo, m, tslot, direct, RING);
+            else if (bits == 4)
+                pdx::v2::v2_qsa_prepare_heads_k<4><<<dim3(20, m), 256, 0, s>>>(raw_p, d_qn.ptr, d_kn.ptr, d_cur, fixed_pos, 0, qs, qo, m, tslot, direct, RING);
+            else
+                pdx::v2::v2_qsa_prepare_heads_k<8><<<dim3(20, m), 256, 0, s>>>(raw_p, d_qn.ptr, d_kn.ptr, d_cur, fixed_pos, 0, qs, qo, m, tslot, direct, RING);
+        };
+
+        // 1. Direct prefill across ring wraparound (PREF = 21 > RING = 16, partial block 21 % 4 = 1)
+        // using stream-ordered launches of at most RING tokens to prevent intra-grid slot write races.
+        for (int p0 = 0; p0 < PREF; p0 += RING) {
+            int cm = std::min(RING, PREF - p0);
+            launch_prep(d_raw.ptr + p0 * 9216, p0, d_qout.ptr + p0 * 4096, cm, 0, true);
+            pdx::v2::v2_qsa_idx_q_k<true><<<dim3(5 + 7, cm), 128, 0, s>>>(
+                d_raw.ptr + p0 * 9216, d_ikn.ptr, qs, d_kp_tent.ptr, d_cur, p0, 0, d_qidx.ptr + p0 * 512, cm, 0, true, RING);
+            pdx::v2::v2_qsa_idx_k_ring_update_k<<<16, 128, 0, s>>>(d_raw.ptr + p0 * 9216, qs, d_cur, p0, 0, cm);
+        }
+
+        // Snapshot ring slots that would be touched by rejected slots ACCEPT..TENT-1.
+        std::vector<uint8_t> ring_before(RING * rb);
+        d_rk.download(ring_before.data(), RING * rb, s);
+
+        // 2. Tentative decode of TENT=5 tokens at pos=PREF, accepting only ACCEPT=3 (verifying rollback of 3..4
+        // on both full target RING=16 and bounded MTP_RING=8 at pos=PREF-1).
+        h_cur_words[0] = PREF;
+        h_cur_words[1] = ACCEPT;
+        d_cur_words.upload(h_cur_words, 16);
+        launch_prep(d_raw.ptr + PREF * 9216, -1, d_qout.ptr + PREF * 4096, TENT, 0, false);
+        pdx::v2::v2_qsa_commit_kv_k<true><<<2, 256, 0, s>>>(d_qs.ptr, 2, d_cur, RING, 1);
+
+        std::vector<uint8_t> ring_after(RING * rb), mtp_after(MTP_RING * rb), tent_k(TENT * rb);
+        d_rk.download(ring_after.data(), RING * rb, s);
+        d_mtp_rk.download(mtp_after.data(), MTP_RING * rb, s);
+        d_tk.download(tent_k.data(), TENT * rb, s);
+        for (int rej = ACCEPT; rej < TENT; ++rej) {
+            int slot = (PREF + rej) % RING;
+            if (std::memcmp(ring_before.data() + slot * rb, ring_after.data() + slot * rb, rb) != 0) {
+                res.detail = "rejected tentative KV slot mutated ring on bits=" + std::to_string(bits);
+                return res;
+            }
+            int mslot = (PREF - 1 + rej) % MTP_RING;
+            for (int b = 0; b < rb; ++b) {
+                if (mtp_after[mslot * rb + b] != 0) {
+                    res.detail = "rejected tentative KV slot mutated bounded MTP ring on bits=" + std::to_string(bits);
+                    return res;
+                }
+            }
+        }
+        for (int acc = 0; acc < ACCEPT; ++acc) {
+            int mslot = (PREF - 1 + acc) % MTP_RING;
+            if (std::memcmp(mtp_after.data() + mslot * rb, tent_k.data() + acc * rb, rb) != 0) {
+                res.detail = "accepted tentative KV slot missing in bounded MTP ring on bits=" + std::to_string(bits);
+                return res;
+            }
+        }
+
+        // 3. Attention query at new committed position PREF + ACCEPT - 1 over wrapped ring.
+        h_cur_words[0] = PREF + ACCEPT - 1;
+        h_cur_words[1] = 1;
+        d_cur_words.upload(h_cur_words, 16);
+        int neg_vis = -RING;
+        d_sc.upload(&neg_vis, 1);
+        const float *q_cur = d_qout.ptr + (PREF + ACCEPT - 1) * 4096;
+        if (bits == 16)
+            pdx::v2::v2_qsa_attn_split_fast_k<16><<<dim3(2, 1, SPLITS), 256, 0, s>>>(q_cur, qs, d_sc.ptr, d_sk.ptr, d_cur, PREF + ACCEPT - 1, 0, d_pm.ptr, d_pl.ptr, d_po.ptr, 1, 0, RING, 2064, SPLITS, true);
+        else if (bits == 4)
+            pdx::v2::v2_qsa_attn_split_fast_k<4><<<dim3(2, 1, SPLITS), 256, 0, s>>>(q_cur, qs, d_sc.ptr, d_sk.ptr, d_cur, PREF + ACCEPT - 1, 0, d_pm.ptr, d_pl.ptr, d_po.ptr, 1, 0, RING, 2064, SPLITS, true);
+        else
+            pdx::v2::v2_qsa_attn_split_fast_k<8><<<dim3(2, 1, SPLITS), 256, 0, s>>>(q_cur, qs, d_sc.ptr, d_sk.ptr, d_cur, PREF + ACCEPT - 1, 0, d_pm.ptr, d_pl.ptr, d_po.ptr, 1, 0, RING, 2064, SPLITS, true);
+        pdx::v2::v2_qsa_attn_reduce_fwht_k<<<dim3(8, 1), 128, 0, s>>>(
+            d_pm.ptr, d_pl.ptr, d_po.ptr, d_raw.ptr + (PREF + ACCEPT - 1) * 9216, d_diag.ptr, d_oq8.ptr, d_odx.ptr, 1, SPLITS);
+
+        std::vector<float> got_dx(32);
+        d_odx.download(got_dx.data(), 32, s);
+        if (bits == 16) {
+            fp16_ref_dx = got_dx;
+        } else {
+            float tol = (bits == 8) ? 0.03f : 0.20f;
+            for (int b = 0; b < 32; ++b) {
+                if (!std::isfinite(got_dx[b]) || std::fabs(got_dx[b] - fp16_ref_dx[b]) > tol * (std::fabs(fp16_ref_dx[b]) + 1e-2f)) {
+                    res.first_divergence = {true, "kv_bits_" + std::to_string(bits), size_t(b),
+                                            hex_f32(fp16_ref_dx[b]), hex_f32(got_dx[b]), f32_ulp_diff(fp16_ref_dx[b], got_dx[b])};
+                    res.detail = "KV quant attention diverged beyond tolerance";
+                    return res;
+                }
+            }
+        }
+    }
+    res.passed = true;
+    res.detail = "QSA FP16/Q8/Q4 (1024/544/288 B) ring wraparound, partial blocks, rollback, and split-K parity";
     return res;
 }
 
@@ -1941,6 +2131,7 @@ int main(int argc, char **argv) {
     results.push_back(test_1mad_exhaustive(seed, inject_idx, stream));
     results.push_back(test_q6_unpack_and_dot(seed, stream));
     results.push_back(test_folded_q8_and_linear_proj(seed, ops, stream));
+    results.push_back(test_v2_kv_quant_rings(seed, stream));
     results.push_back(test_bf16_fp16_rsqrt_sweep(seed, stream));
     results.push_back(test_gdn_state_update_and_rollback(seed, ops, stream));
     results.push_back(test_causal_split_kv_perturbation(seed, ops, stream));

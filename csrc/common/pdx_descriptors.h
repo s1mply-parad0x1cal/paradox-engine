@@ -30,6 +30,7 @@ struct Projection {
     float *dx;
     float *output, *workspace;
     int *audit; // Optional [K block, section, token, lane] mid-super-tile dots.
+    int cache_policy = 0; // 0=temporal, 1=slc, 2=glc_slc, 3=mall_noalloc
 };
 
 struct Geometry {
@@ -126,6 +127,104 @@ struct ModelShape {
 // physical KV addressing wraps, including at non-power-of-two capacities.
 PDX_HD constexpr unsigned qwen_ring_row(unsigned absolute, unsigned context) {
     return absolute < context ? absolute : absolute % context;
+}
+
+constexpr int parse_weight_cache_policy(std::string_view s) {
+    if (s == "auto" || s == "-1") return -1;
+    if (s == "temporal" || s == "t0" || s == "0") return 0;
+    if (s == "slc" || s == "nt-builtin" || s == "1") return 1;
+    if (s == "glc-slc" || s == "glc_slc" || s == "2") return 2;
+    if (s == "mall-noalloc" || s == "mall_noalloc" || s == "srd-noalloc" || s == "3") return 3;
+    return -2;
+}
+
+constexpr int resolve_weight_cache_policy(int requested, std::string_view compiled_arch,
+                                          std::string_view detected_arch = {}) {
+    if (requested == -1)
+        return (compiled_arch == "gfx1030" && (detected_arch.empty() || detected_arch == "gfx1030")) ? 3 : 0;
+    return (requested >= 0 && requested <= 3) ? requested : 0;
+}
+
+constexpr const char *weight_cache_policy_name(int pol) {
+    switch (pol) {
+    case 1: return "slc";
+    case 2: return "glc-slc";
+    case 3: return "mall-noalloc";
+    default: return "temporal";
+    }
+}
+
+constexpr int parse_qsa_kpool_bf16(std::string_view s) {
+    if (s == "bf16" || s == "bfloat16" || s == "1") return 1;
+    if (s == "fp32" || s == "f32" || s == "float32" || s == "0") return 0;
+    return -1;
+}
+
+PDX_HD constexpr size_t qsa_kv_row_bytes(int bits) {
+    return bits == 16 ? 1024 : (bits == 4 ? 288 : 544);
+}
+
+constexpr int parse_kv_quant_bits(std::string_view s) {
+    if (s == "fp16" || s == "f16" || s == "16") return 16;
+    if (s == "q8" || s == "q8_0" || s == "8") return 8;
+    if (s == "q4" || s == "q4_0" || s == "4") return 4;
+    return 0;
+}
+
+constexpr const char *kv_quant_bits_name(int bits) {
+    return bits == 16 ? "fp16" : (bits == 4 ? "q4" : "q8");
+}
+
+// Returns 0 for full target history, positive multiple of 4 (512..262144) for bounded MTP, or -1 on error.
+constexpr int parse_mtp_ring_tokens(std::string_view s) {
+    if (s == "full" || s == "0") return 0;
+    if (s == "4k" || s == "4K" || s == "4096") return 4096;
+    if (s == "8k" || s == "8K" || s == "8192") return 8192;
+    if (s == "16k" || s == "16K" || s == "16384") return 16384;
+    if (s == "32k" || s == "32K" || s == "32768") return 32768;
+    if (s == "64k" || s == "64K" || s == "65536") return 65536;
+    if (s == "128k" || s == "128K" || s == "131072") return 131072;
+    if (s == "256k" || s == "256K" || s == "262144") return 262144;
+    if (s.empty()) return -1;
+    int mult = 1;
+    if (s.back() == 'k' || s.back() == 'K') {
+        mult = 1024;
+        s.remove_suffix(1);
+        if (s.empty()) return -1;
+    }
+    long long v = 0;
+    for (char c : s) {
+        if (c < '0' || c > '9') return -1;
+        v = v * 10 + (c - '0');
+        if (v * mult > 262144) return -1;
+    }
+    long long tok = v * mult;
+    if (tok < 512 || tok > 262144 || (tok % 4) != 0) return -1;
+    return static_cast<int>(tok);
+}
+
+PDX_HD constexpr int effective_mtp_ring(int target_ctx, int requested_mtp_ring) {
+    return (requested_mtp_ring <= 0 || requested_mtp_ring >= target_ctx) ? target_ctx : requested_mtp_ring;
+}
+
+// Returns 0 for off, 1 for fixed, 2 for adaptive, or -2 on invalid input.
+constexpr int parse_spec_mode(std::string_view s) {
+    if (s == "off" || s == "none") return 0;
+    if (s == "fixed") return 1;
+    if (s == "adaptive" || s == "auto") return 2;
+    return -2;
+}
+
+constexpr const char *spec_mode_name(int mode) {
+    return mode == 0 ? "off" : (mode == 2 ? "adaptive" : "fixed");
+}
+
+constexpr int resolve_serve_spec_mode(bool is_moe_qsa, int spec_mode, int default_spec_k) {
+    return (is_moe_qsa && spec_mode < 0 && default_spec_k < 0) ? 2 : spec_mode;
+}
+
+constexpr bool supports_adaptive_spec_mode(bool is_moe_qsa, bool is_gemma) {
+    return is_moe_qsa || is_gemma;
 }
 
 struct AttnShape {

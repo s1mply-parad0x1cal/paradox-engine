@@ -1,4 +1,5 @@
 #include "server.h"
+#include "pdx_descriptors.h"
 #include "tokenizer.h"
 #include "gemma_depth.h"
 #include "chat_template.h"
@@ -94,6 +95,13 @@ Options options(int argc, char **argv) {
             demand(o.default_spec_k < 0 && !o.gemma_depth_option, "conflicting speculative options");
             o.gemma_depth_option = true;
             o.default_spec_k = gemma::parse_depth(value);
+        } else if (key == "--spec-mode") {
+            demand(!o.gemma_depth_option, "conflicting speculative options");
+            o.spec_mode = pdx::parse_spec_mode(value);
+            demand(o.spec_mode >= 0, "spec-mode must be off, fixed, or adaptive");
+        } else if (key == "--spec-max-k") {
+            o.spec_max_k = integer(value);
+            demand(o.spec_max_k >= 0 && o.spec_max_k <= 15, "spec-max-k must be 0..15");
         } else if (key == "--spec-k") {
             demand(!o.gemma_depth_option, "conflicting speculative options");
             o.default_spec_k = integer(value);
@@ -102,6 +110,18 @@ Options options(int argc, char **argv) {
             o.spec_p_min = std::stof(std::string(value));
             demand(std::isfinite(o.spec_p_min) && o.spec_p_min >= 0.0f && o.spec_p_min <= 1.0f,
                    "spec-p-min must be in 0..1");
+        } else if (key == "--weight-cache-policy") {
+            o.weight_cache_policy = pdx::parse_weight_cache_policy(value);
+            demand(o.weight_cache_policy >= -1, "weight-cache-policy must be auto, temporal, slc, glc-slc, or mall-noalloc");
+        } else if (key == "--qsa-kpool") {
+            o.qsa_kpool_bf16 = pdx::parse_qsa_kpool_bf16(value);
+            demand(o.qsa_kpool_bf16 >= 0, "qsa-kpool must be bf16 or fp32");
+        } else if (key == "--kv-quant") {
+            o.kv_quant_bits = pdx::parse_kv_quant_bits(value);
+            demand(o.kv_quant_bits != 0, "kv-quant must be fp16, q8, or q4");
+        } else if (key == "--mtp-ring") {
+            o.mtp_ring_tokens = pdx::parse_mtp_ring_tokens(value);
+            demand(o.mtp_ring_tokens >= 0, "mtp-ring must be full, 8k, 16k, 32k, or 64k");
         } else if (key == "--render-chat") {
             demand(value == "auto" || value == "qwen35" || value == "qwen4" || value == "muse_atem" || value == "gemma4_unified",
                    "render-chat mode must be auto, qwen35, qwen4, muse_atem, or gemma4_unified");
@@ -115,6 +135,10 @@ Options options(int argc, char **argv) {
         demand(o.prefill_chunk >= 64 && o.prefill_chunk <= 512 && (o.prefill_chunk % 64 == 0),
                "invalid prefill-chunk");
     demand(o.yield_budget_ms >= 0 && o.coexist_yield_us >= 0, "invalid coexist budget");
+    demand(!(o.spec_mode == 2 && o.default_spec_k >= 0), "conflicting --spec-mode adaptive and --spec-k");
+    demand(!(o.spec_mode == 0 && o.default_spec_k > 0), "conflicting --spec-mode off and --spec-k");
+    if (o.spec_mode == 0)
+        o.default_spec_k = 0;
     demand(o.port >= 0 && o.port <= 65535 && o.context > 0 && o.context <= kMaxServerContext && o.image && o.tokenizer,
            "invalid serve options");
     return o;

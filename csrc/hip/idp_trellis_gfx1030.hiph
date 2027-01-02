@@ -59,11 +59,11 @@ PDX_DEVICE void rolling_dot(const uint32_t *stream, const int *x, int (&dot)[TOK
 
 // Read the common 32-bit suffix once. It covers the oldest state used by
 // any of the four weights, even at the highest trellis rate.
-template<int R, int Q, int END, int M>
-PDX_DEVICE void static_quads(const uint32_t *words, const int *x, int (&dot)[M]) {
+template<int R, int Q, int END, int M, int POLICY = 0>
+PDX_DEVICE void static_quads(pdx::WeightStream<POLICY> ws, const int *x, int (&dot)[M]) {
     constexpr int bits=(Q+1)*R, wi=(bits-1)/32, rem=bits%32;
-    uint32_t hi=cached(words+wi*32);
-    if constexpr(rem) hi=window_left(hi,cached(words+((wi+R-1)%R)*32),rem);
+    uint32_t hi=ws.load(wi);
+    if constexpr(rem) hi=window_left(hi,ws.load((wi+R-1)%R),rem);
     int packed;
     if constexpr(R==24) {
         packed=pack_i8x4(decode_field<R>(hi>>18),decode_field<R>(hi>>12),
@@ -76,17 +76,17 @@ PDX_DEVICE void static_quads(const uint32_t *words, const int *x, int (&dot)[M])
     #pragma unroll
     for(int t=0;t<M;t++) dot[t]=dp4a_s8(packed,x[t*K_TILE*32+Q],dot[t]);
     if constexpr(Q%4==3) __builtin_amdgcn_sched_barrier(0);
-    if constexpr(Q+1<END) static_quads<R,Q+1,END>(words,x,dot);
+    if constexpr(Q+1<END) static_quads<R,Q+1,END,M,POLICY>(ws,x,dot);
 }
-template<int R,int M>
-PDX_DEVICE void dot_block(const uint32_t *words,const int *x,int (&dot)[M]) {
-    if constexpr(M==1) static_quads<R,0,32>(words,x,dot);
-    else rolling_dot<R>(words,x,dot);
+template<int R,int M,int POLICY=0>
+PDX_DEVICE void dot_block(const uint32_t *tile_base,int lane,const int *x,int (&dot)[M]) {
+    if constexpr(M==1) static_quads<R,0,32,M,POLICY>(pdx::WeightStream<POLICY>(tile_base,lane),x,dot);
+    else rolling_dot<R>(tile_base + lane,x,dot);
 }
 
 // For BM32 each pair of warps covers the same 32 output rows and two groups
 // of sixteen tokens. The two groups share a single staged 32-token tile.
-template<int M, int R>
+template<int M, int R, int POLICY = 0>
 __global__ void __launch_bounds__(64) PDX_HIP_WAVES_16 project(Projection p) {
     constexpr int BM = M == 512 ? 32 : M;
     constexpr int T = M == 512 ? 16 : M;
@@ -133,21 +133,21 @@ __global__ void __launch_bounds__(64) PDX_HIP_WAVES_16 project(Projection p) {
             for (int b=0; b<span; ++b) {
                 int kb = base+b;
                 int tile_index = kb*(s.rows/32) + row/32;
-                const uint32_t *stream = s.words + tile_index*s.rate*32 + lane;
+                const uint32_t *tile_base = s.words + size_t(tile_index)*s.rate*32;
                 const int *x = stage + ((warp%copies)*T*K_TILE+b)*32;
                 int dot[T] = {};
-                if constexpr (R != 0) dot_block<R>(stream, x, dot);
+                if constexpr (R != 0) dot_block<R, T, POLICY>(tile_base, lane, x, dot);
                 else switch (s.rate) {
-                    case 8: dot_block<8>(stream, x, dot); break;
-                    case 9: dot_block<9>(stream, x, dot); break;
-                    case 10: dot_block<10>(stream, x, dot); break;
-                    case 11: dot_block<11>(stream, x, dot); break;
-                    case 12: dot_block<12>(stream, x, dot); break;
-                    case 13: dot_block<13>(stream, x, dot); break;
-                    case 14: dot_block<14>(stream, x, dot); break;
-                    case 15: dot_block<15>(stream, x, dot); break;
-                    case 16: dot_block<16>(stream, x, dot); break;
-                    case 24: dot_block<24>(stream, x, dot); break;
+                    case 8: dot_block<8, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 9: dot_block<9, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 10: dot_block<10, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 11: dot_block<11, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 12: dot_block<12, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 13: dot_block<13, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 14: dot_block<14, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 15: dot_block<15, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 16: dot_block<16, T, POLICY>(tile_base, lane, x, dot); break;
+                    case 24: dot_block<24, T, POLICY>(tile_base, lane, x, dot); break;
                 }
                 float dw = __half2float(__ushort_as_half(cached(s.scales+tile_index*32+lane)));
                 #pragma unroll

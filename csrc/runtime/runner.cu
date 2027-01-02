@@ -5,6 +5,7 @@
 #include "pdxe_host.h"
 #include "vision.h"
 #include "gemma_kernels.cuh"
+#include "../common/adaptive_spec.h"
 #include "../common/gemma_depth.h"
 #include "gemma_attention.cuh"
 #include "gemma_mm.h"
@@ -216,6 +217,79 @@ struct Runtime {
     std::vector<v2::V2QsaLayerState> v2_qsa_host;
     v2::V2GdnLayerState *v2_gdn_dev = nullptr;
     v2::V2QsaLayerState *v2_qsa_dev = nullptr;
+    int v2_weight_cache_policy = 0;
+    bool v2_kpool_bf16 = true;
+    int v2_kv_bits = 8;
+    int v2_mtp_ring = 0;
+    int spec_max_k = 8;
+    struct QsaTopkRec {
+        int qsa_idx = 0;
+        int qpos = 0;
+        int nv_blocks = 0;
+        int sel_count = 0;
+        float pivot_512 = 0.0f;
+        float next_513 = 0.0f;
+        int near_tie_1e3 = 0;
+        int near_tie_1e2 = 0;
+        std::vector<int> sel_blocks;
+        std::vector<float> sel_scores;
+    };
+    std::string v2_qsa_topk_path;
+    std::vector<QsaTopkRec> v2_qsa_topk_recs;
+    bool v2_capturing_graph = false;
+
+    void record_qsa_topk_sample(int qsa_idx, int qpos, int first_blk, int nv, int sel_count,
+                                const std::vector<int> &keys, const std::vector<float> &scores) {
+        QsaTopkRec rec;
+        rec.qsa_idx = qsa_idx;
+        rec.qpos = qpos;
+        rec.nv_blocks = nv;
+        rec.sel_count = sel_count;
+        rec.sel_blocks.reserve(512);
+        rec.sel_scores.reserve(512);
+        for (int s = 0; s < 512 && s * 4 < sel_count; ++s) {
+            int b = keys[s * 4] >> 2;
+            rec.sel_blocks.push_back(b);
+            int boff = b - first_blk;
+            rec.sel_scores.push_back((boff >= 0 && boff < nv) ? scores[boff] : 0.0f);
+        }
+        std::vector<float> sorted = scores;
+        std::nth_element(sorted.begin(), sorted.begin() + 511, sorted.end(), std::greater<float>());
+        rec.pivot_512 = sorted[511];
+        std::nth_element(sorted.begin() + 512, sorted.begin() + 512, sorted.end(), std::greater<float>());
+        rec.next_513 = sorted[512];
+        for (float sc : scores) {
+            float d = std::fabs(sc - rec.pivot_512);
+            if (d <= 1e-3f) ++rec.near_tie_1e3;
+            if (d <= 1e-2f) ++rec.near_tie_1e2;
+        }
+        v2_qsa_topk_recs.push_back(std::move(rec));
+    }
+
+    void flush_qsa_topk() const {
+        if (v2_qsa_topk_path.empty())
+            return;
+        std::ofstream out(v2_qsa_topk_path, std::ios::trunc);
+        require(bool(out), "cannot open --dump-qsa-topk output");
+        out << "{\"model_id\":\"" << model_id << "\",\"kpool\":\"" << (v2_kpool_bf16 ? "bf16" : "fp32")
+            << "\",\"context\":" << RING << ",\"records\":[";
+        for (size_t i = 0; i < v2_qsa_topk_recs.size(); ++i) {
+            const auto &rc = v2_qsa_topk_recs[i];
+            if (i) out << ",";
+            out << "{\"qsa_idx\":" << rc.qsa_idx << ",\"qpos\":" << rc.qpos
+                << ",\"nv_blocks\":" << rc.nv_blocks << ",\"sel_count\":" << rc.sel_count
+                << ",\"pivot_512\":" << rc.pivot_512 << ",\"next_513\":" << rc.next_513
+                << ",\"near_tie_1e3\":" << rc.near_tie_1e3 << ",\"near_tie_1e2\":" << rc.near_tie_1e2
+                << ",\"sel_blocks\":[";
+            for (size_t j = 0; j < rc.sel_blocks.size(); ++j)
+                out << (j ? "," : "") << rc.sel_blocks[j];
+            out << "],\"sel_scores\":[";
+            for (size_t j = 0; j < rc.sel_scores.size(); ++j)
+                out << (j ? "," : "") << rc.sel_scores[j];
+            out << "]}";
+        }
+        out << "]}\n";
+    }
     float *v2_ple_conv_hist = nullptr;
     U16 *v2_last_hc = nullptr, *v2_draft_hc = nullptr;
     Cursor *v2_cursor = nullptr;
@@ -321,8 +395,8 @@ struct Runtime {
     size_t v2_gdn_journal_end = 0;
     float *v2_logit_buf_ptr = nullptr;
     char *v2_sort_ws_ptr = nullptr;
-    std::map<int, std::array<pdx::backend::GraphExec, 3>> v2_step_graphs;
-    std::map<int, std::vector<pdx::backend::GraphExec>> v2_step_seg_graphs;
+    std::map<uint64_t, std::array<pdx::backend::GraphExec, 3>> v2_step_graphs;
+    std::map<uint64_t, std::vector<pdx::backend::GraphExec>> v2_step_seg_graphs;
 
 #ifdef PDX_SERVER
     sampling::Params config{};
@@ -429,10 +503,40 @@ struct Runtime {
             std::string_view expected_sha = {}, const char *inventory_out = nullptr,
             int requested_device = -1, const char *cli_pdxe = nullptr,
             bool verify_pdxe_sha = false, long long simulate_avail_mib = -1,
-            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host, int requested_context = 0) {
+            pdx::PdxeResidency pdxe_mode_req = pdx::PdxeResidency::Host, int requested_context = 0,
+            int req_cache_policy = -2, int req_kpool_bf16 = -1, const char *req_qsa_topk = nullptr,
+            int req_kv_bits = 0, int req_mtp_ring = -1) {
         MappedPdxImage image(fname, expected_sha);
+        if (const char *ev = std::getenv("PDX_WEIGHT_CACHE_POLICY"); req_cache_policy == -2 && ev && *ev) {
+            req_cache_policy = pdx::parse_weight_cache_policy(ev);
+            require(req_cache_policy >= -1, "invalid PDX_WEIGHT_CACHE_POLICY");
+        }
+        if (req_cache_policy == -2)
+            req_cache_policy = -1;
+        if (const char *ev = std::getenv("PDX_QSA_KPOOL"); req_kpool_bf16 < 0 && ev && *ev) {
+            req_kpool_bf16 = pdx::parse_qsa_kpool_bf16(ev);
+            require(req_kpool_bf16 >= 0, "invalid PDX_QSA_KPOOL (expected bf16|fp32)");
+        }
+        v2_kpool_bf16 = (req_kpool_bf16 < 0) ? true : (req_kpool_bf16 != 0);
+        if (const char *ev = std::getenv("PDX_KV_QUANT"); !req_kv_bits && ev && *ev) {
+            req_kv_bits = pdx::parse_kv_quant_bits(ev);
+            require(req_kv_bits != 0, "invalid PDX_KV_QUANT (expected fp16|q8|q4)");
+        }
+        v2_kv_bits = req_kv_bits ? req_kv_bits : 8;
+        if (const char *ev = std::getenv("PDX_MTP_RING"); req_mtp_ring < 0 && ev && *ev) {
+            req_mtp_ring = pdx::parse_mtp_ring_tokens(ev);
+            require(req_mtp_ring >= 0, "invalid PDX_MTP_RING (expected full|8k|16k|32k|64k)");
+        }
+        if (req_mtp_ring < 0)
+            req_mtp_ring = 0;
+        if (const char *ev = std::getenv("PDX_DUMP_QSA_TOPK"); !req_qsa_topk && ev && *ev)
+            req_qsa_topk = ev;
+        if (req_qsa_topk)
+            v2_qsa_topk_path = req_qsa_topk;
         if (requested_context && image.meta.chat_template_family == "gemma4_unified")
             image.meta.size_gemma_context(requested_context);
+        if (image.meta.is_moe_qsa)
+            image.meta.size_v2_context(requested_context, v2_kpool_bf16, v2_kv_bits, req_mtp_ring);
         is_qwen9b = image.meta.is_qwen9b();
         if (is_qwen9b)
             require(requested_context >= 0 && requested_context <= PdxImageMetadata::qwen9b_max_context,
@@ -452,6 +556,7 @@ struct Runtime {
         L = S.decoder_layers;
         G = S.linear_layers;
         RING = S.context;
+        v2_mtp_ring = pdx::effective_mtp_ring(RING, req_mtp_ring);
         key_width = S.key_width();
         value_width = S.value_width();
         conv_width = S.conv_width();
@@ -492,6 +597,8 @@ struct Runtime {
             pdxe_probe.present ? pdx::required_host_ram_for_sidecar(pdxe_probe.file_size, eff_pdxe_mode) : 0;
         profile = validate_preflight(profile_path, inventory_out, inventory, false,
                                      requested_device, min_host_ram, simulate_avail_mib);
+        v2_weight_cache_policy = pdx::resolve_weight_cache_policy(
+            req_cache_policy, pdx::compiled_arch_str(), inventory.detected_arch);
         if (is_qwen9b) {
             static_assert(sizeof(PackedKV) == PdxImageMetadata::packed_kv_bytes);
             static_assert(sizeof(Partial) == PdxImageMetadata::partial_bytes);
@@ -910,6 +1017,7 @@ struct Runtime {
             return;
         }
         auto &p = g.p;
+        p.cache_policy = (m == 1) ? v2_weight_cache_policy : 0;
         p.x = q8();
         p.dx = dx();
         p.output = out;
@@ -1750,20 +1858,24 @@ void score(Runtime &r, const std::vector<Row> &rows, const char *out, int from, 
 
 Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, bool graphs, bool prepared, Clock::time_point *first_token) {
     const bool adaptive = r.is_gemma && k == -1;
-    r.validate_speculative_mode(adaptive ? 4 : k, hot);
+    const bool v2_adaptive = r.is_moe_qsa && k == -2;
+    const int eff_max_k = std::min(r.spec_max_k, r.is_muse_dflash ? 15 : 8);
+    r.validate_speculative_mode(adaptive ? 4 : (v2_adaptive ? eff_max_k : k), hot);
     const int max_k = r.is_muse_dflash ? 15 : 8;
-    require(!prompt.empty() && length > 0 && (adaptive || k >= 0) && k <= max_k, "invalid generation shape");
+    require(!prompt.empty() && length > 0 && (adaptive || v2_adaptive || k >= 0) && k <= max_k, "invalid generation shape");
     int pos = prompt.size() - 1;
     if (r.is_qwen9b)
         require(length <= r.context_limit() - pos, "Qwen3.5-9B context exhausted");
     r.coexist.reset_metrics();
     if (!prepared) {
         r.reset();
-        fill(r, prompt, pos, k > 0);
+        fill(r, prompt, pos, v2_adaptive ? (eff_max_k > 0) : (k > 0));
         r.fp32_state_pos = -1;
         r.upload(r.ids(), prompt.data() + pos, 1);
         CU(pdx::backend::stream_sync(r.stream));
     }
+    if (v2_adaptive && graphs)
+        r.v2_precapture_adaptive_graphs(eff_max_k, hot);
     require(int64_t(pos) + length + 16 <= INT_MAX, "absolute position overflow");
     int bound = std::min(r.RING + KEY_SEG, pos + length + 9);
     const Runtime::SegmentedGraph *seg = nullptr;
@@ -1796,6 +1908,9 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
             kernel_nodes = r.graph_kernels.at(exec);
         }
     }
+    AdaptiveSpecController v2_ctrl;
+    if (v2_adaptive)
+        v2_ctrl.reset(eff_max_k);
     r.h2d = r.d2h = 0;
     Tokens tokens;
     int steps = 0, total = 0;
@@ -1829,9 +1944,14 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
             r.gemma_run_step(adaptive ? gemma::cursor_depth(r.gemma_pos) : k, v);
             expected_v2_d2h += sizeof(v);
         } else if (r.is_moe_qsa) {
-            int cur_k = (steps == 0 && pos == 0 && k > 0) ? 0 : k;
+            int req_k = v2_adaptive ? v2_ctrl.current_k() : k;
+            int cur_k = (steps == 0 && pos == 0 && req_k > 0) ? 0 : req_k;
             bool cur_hot = (cur_k != 0) && hot;
-            r.v2_run_step_eager_or_graphed(cur_k, cur_hot, graphs, v);
+            bool keep_mtp_live = (v2_adaptive && eff_max_k > 0) || (req_k > 0);
+            double step_sec = 0.0;
+            r.v2_run_step_eager_or_graphed(cur_k, cur_hot, graphs, v, v2_adaptive ? &step_sec : nullptr, keep_mtp_live);
+            if (v2_adaptive && cur_k == req_k)
+                v2_ctrl.observe_and_select(cur_k, v.count, step_sec);
             if (r.coexist.enabled) {
                 double ms = std::chrono::duration<double, std::milli>(Clock::now() - r.coexist.last_sync).count();
                 r.coexist.max_decode_slice_ms = std::max(r.coexist.max_decode_slice_ms, ms);
@@ -1872,7 +1992,7 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     if (r.is_muse_dflash) {
         auto traffic_after = pdx::server::traffic();
         require(traffic_after.h2d - traffic_before.h2d == 0, "unexpected Muse timed H2D copy");
-    } else if (r.is_moe_qsa || r.is_gemma) {
+    } else if ((r.is_moe_qsa || r.is_gemma) && r.v2_qsa_topk_path.empty()) {
         auto traffic_after = pdx::server::traffic();
         require(traffic_after.h2d - traffic_before.h2d == expected_v2_h2d &&
                     traffic_after.d2h - traffic_before.d2h == expected_v2_d2h,
@@ -1888,10 +2008,17 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
     auto unix_us = std::chrono::duration_cast<std::chrono::microseconds>(wall_start.time_since_epoch()).count();
     std::cout << "{\"pos\":" << pos << ",\"unix_us\":" << unix_us
               << ",\"kernel_nodes_per_step\":" << kernel_nodes
-              << ",\"k\":" << k << ",\"hot\":" << int(hot) << ",\"graph\":" << int(graphs)
+              << ",\"k\":" << (v2_adaptive ? v2_ctrl.settled_k() : k) << ",\"hot\":" << int(hot) << ",\"graph\":" << int(graphs)
               << ",\"steps\":" << steps << ",\"seconds\":" << sec
               << ",\"drafts_accepted\":" << total - steps << ",\"timed_h2d\":" << r.h2d
               << ",\"timed_d2h\":" << r.d2h;
+    if (v2_adaptive) {
+        std::cout << ",\"spec_mode\":\"adaptive\",\"spec_max_k\":" << eff_max_k
+                  << ",\"mode_switches\":" << v2_ctrl.switches << ",\"depth_hist\":[";
+        for (int di = 0; di <= 8; ++di)
+            std::cout << (di ? "," : "") << v2_ctrl.depth_hist[di];
+        std::cout << "]";
+    }
     if (r.coexist.enabled)
         std::cout << ",\"max_slice_ms\":" << r.coexist.max_slice_ms
                   << ",\"max_prefill_slice_ms\":" << r.coexist.max_prefill_slice_ms
@@ -1921,6 +2048,9 @@ bool Prefix::can_restore(int current) const {
     if (r.is_gemma)
         return current >= position && current <= r.RING &&
                (current - position <= Runtime::gemma_backup_rows || current <= gemma_attn::kWindow);
+    if (r.is_moe_qsa)
+        return current >= position &&
+               (current - position <= 144 || (current <= r.RING && current <= r.v2_mtp_ring));
     // The checkpoint holds the first 16 overwritten rows only. Older
     // slots survive in place until their own ring wraps.
     return current - position <= 16 ||
@@ -2012,26 +2142,34 @@ void Prefix::copy_v2(bool save) {
     transfer(r.v2_ids, 64);
 
     const int n_qsa_tot = (r.L - r.G) + 1;
-    const int pool_cap = r.RING / 4;
+    const size_t kp_eb = r.v2_kpool_bf16 ? 2 : 4;
+    const size_t kv_rb = pdx::qsa_kv_row_bytes(r.v2_kv_bits);
     for (int l = 0; l < n_qsa_tot; ++l) {
         const auto &qs = r.v2_qsa_host[l];
+        const int l_ring = qs.ring_cap;
+        const int l_pool_cap = (l_ring + 3) / 4;
         transfer(qs.k_raw_ring, 16 * 128 * 4);
         int p_l = position - (l == n_qsa_tot - 1 ? 1 : 0);
         if (p_l < 0)
             p_l = 0;
+        uint8_t *rk = static_cast<uint8_t *>(qs.kv_ring_k);
+        uint8_t *rv = static_cast<uint8_t *>(qs.kv_ring_v);
         for (int j = 0; j < 16; ++j) {
-            transfer(qs.kv_ring_k + j, sizeof(v2::QsaKvRow));
-            transfer(qs.kv_ring_v + j, sizeof(v2::QsaKvRow));
+            int slot = j % l_ring;
+            transfer(rk + size_t(slot) * kv_rb, kv_rb);
+            transfer(rv + size_t(slot) * kv_rb, kv_rb);
         }
         for (int j = 0; j < 144; ++j) {
-            transfer(qs.kv_ring_k + ((p_l + j) % r.RING), sizeof(v2::QsaKvRow));
-            transfer(qs.kv_ring_v + ((p_l + j) % r.RING), sizeof(v2::QsaKvRow));
+            int slot = (p_l + j) % l_ring;
+            transfer(rk + size_t(slot) * kv_rb, kv_rb);
+            transfer(rv + size_t(slot) * kv_rb, kv_rb);
         }
+        uint8_t *kp_base = static_cast<uint8_t *>(qs.k_pool);
         for (int db = 0; db < 8; ++db)
-            transfer(qs.k_pool + size_t(db) * 128, 128 * 4);
+            transfer(kp_base + size_t(db % l_pool_cap) * 128 * kp_eb, 128 * kp_eb);
         int b0 = p_l >> 2;
         for (int db = 0; db < 40; ++db)
-            transfer(qs.k_pool + size_t((b0 + db) % pool_cap) * 128, 128 * 4);
+            transfer(kp_base + size_t((b0 + db) % l_pool_cap) * 128 * kp_eb, 128 * kp_eb);
     }
     CU(pdx::backend::stream_sync(r.stream));
 }
@@ -2165,17 +2303,22 @@ void check_rollback_v2(Runtime &r, const Tokens &tokens, int pos) {
         }
         pull(r.v2_ple_conv_hist, 9ull * 4 * r.H * 4);
         pull(r.v2_last_hc, 4ull * r.H * 2);
+        const size_t kv_rb = pdx::qsa_kv_row_bytes(r.v2_kv_bits);
         for (int l = 0; l < n_qsa_tot - 1; ++l) {
             const auto &qs = r.v2_qsa_host[l];
             pull(qs.k_raw_ring, 16 * 128 * 4);
+            const uint8_t *rk = static_cast<const uint8_t *>(qs.kv_ring_k);
+            const uint8_t *rv = static_cast<const uint8_t *>(qs.kv_ring_v);
             for (int j = 0; j < 9; ++j) {
                 int slot = (pos + j) % r.RING;
-                pull(qs.kv_ring_k + slot, sizeof(v2::QsaKvRow));
-                pull(qs.kv_ring_v + slot, sizeof(v2::QsaKvRow));
+                pull(rk + size_t(slot) * kv_rb, kv_rb);
+                pull(rv + size_t(slot) * kv_rb, kv_rb);
             }
             int b0 = pos >> 2;
+            const size_t kp_eb = r.v2_kpool_bf16 ? 2 : 4;
+            const uint8_t *kp_base = static_cast<const uint8_t *>(qs.k_pool);
             for (int db = 0; db < 4; ++db)
-                pull(qs.k_pool + size_t((b0 + db) % pool_cap) * 128, 128 * 4);
+                pull(kp_base + size_t((b0 + db) % pool_cap) * 128 * kp_eb, 128 * kp_eb);
         }
         CU(pdx::backend::stream_sync(r.stream));
         return at;
@@ -3337,6 +3480,14 @@ int main(int argc, char **argv) try {
     int cli_yield_budget_ms = 0;
     int cli_yield_us = 0;
     float cli_spec_p_min = 0.0f;
+    int cli_cache_policy = -2;
+    int cli_kpool_bf16 = -1;
+    int cli_kv_bits = 0;
+    int cli_mtp_ring = -1;
+    int cli_spec_mode = -1;
+    int cli_spec_k = -1;
+    int cli_spec_max_k = 8;
+    const char *cli_dump_qsa_topk = nullptr;
     std::vector<char *> pos_args;
     pos_args.push_back(argv[0]);
 
@@ -3412,6 +3563,37 @@ int main(int argc, char **argv) try {
             require(i + 1 < argc, "--spec-p-min requires float");
             cli_spec_p_min = std::stof(argv[++i]);
             require(cli_spec_p_min >= 0.f && cli_spec_p_min <= 1.f, "invalid --spec-p-min");
+        } else if (a == "--weight-cache-policy") {
+            require(i + 1 < argc, "--weight-cache-policy requires auto|temporal|slc|glc-slc|mall-noalloc");
+            cli_cache_policy = pdx::parse_weight_cache_policy(argv[++i]);
+            require(cli_cache_policy >= -1, "invalid --weight-cache-policy");
+        } else if (a == "--qsa-kpool") {
+            require(i + 1 < argc, "--qsa-kpool requires bf16|fp32");
+            cli_kpool_bf16 = pdx::parse_qsa_kpool_bf16(argv[++i]);
+            require(cli_kpool_bf16 >= 0, "invalid --qsa-kpool (expected bf16|fp32)");
+        } else if (a == "--kv-quant") {
+            require(i + 1 < argc, "--kv-quant requires fp16|q8|q4");
+            cli_kv_bits = pdx::parse_kv_quant_bits(argv[++i]);
+            require(cli_kv_bits != 0, "invalid --kv-quant (expected fp16|q8|q4)");
+        } else if (a == "--mtp-ring") {
+            require(i + 1 < argc, "--mtp-ring requires full|8k|16k|32k|64k");
+            cli_mtp_ring = pdx::parse_mtp_ring_tokens(argv[++i]);
+            require(cli_mtp_ring >= 0, "invalid --mtp-ring (expected full|8k|16k|32k|64k)");
+        } else if (a == "--spec-mode") {
+            require(i + 1 < argc, "--spec-mode requires off|fixed|adaptive");
+            cli_spec_mode = pdx::parse_spec_mode(argv[++i]);
+            require(cli_spec_mode >= 0, "invalid --spec-mode (expected off|fixed|adaptive)");
+        } else if (a == "--spec-k") {
+            require(i + 1 < argc, "--spec-k requires integer 0..15");
+            cli_spec_k = std::stoi(argv[++i]);
+            require(cli_spec_k >= 0 && cli_spec_k <= 15, "invalid --spec-k (expected 0..15)");
+        } else if (a == "--spec-max-k") {
+            require(i + 1 < argc, "--spec-max-k requires integer 0..15");
+            cli_spec_max_k = std::stoi(argv[++i]);
+            require(cli_spec_max_k >= 0 && cli_spec_max_k <= 15, "invalid --spec-max-k (expected 0..15)");
+        } else if (a == "--dump-qsa-topk") {
+            require(i + 1 < argc, "--dump-qsa-topk requires output path");
+            cli_dump_qsa_topk = argv[++i];
 #ifdef PDX_SERVER
         } else if (a == "--temperature") {
             require(i + 1 < argc, "--temperature requires float");
@@ -3477,20 +3659,43 @@ int main(int argc, char **argv) try {
     string mode = pargv[2];
     {
         Runtime r(pargv[1], profile_path, vram_reserve_mib, expect_sha, inventory_out,
-                  requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode, cli_context);
+                  requested_device, cli_pdxe, verify_pdxe_sha, simulate_avail_mib, cli_pdxe_mode, cli_context,
+                  cli_cache_policy, cli_kpool_bf16, cli_dump_qsa_topk, cli_kv_bits, cli_mtp_ring);
         require(!r.is_gemma || mode == "init" || mode == "generate" || mode == "score" ||
                 mode == "panel-generate" || mode == "gemma-mm-eval" || mode == "gemma-mm-logits" ||
                 mode == "gemma-check" || mode == "gemma-depth" || mode == "gemma-calibrate" ||
                 mode == "gemma-replay", "unsupported Gemma command");
         require(!cli_depth || (r.is_gemma && (mode == "generate" || mode == "panel-generate")),
                 "--spec-depth requires Gemma generation");
+        require(!(cli_spec_mode == 2 && cli_spec_k >= 0), "conflicting --spec-mode adaptive and --spec-k");
+        require(!(cli_spec_mode == 0 && cli_spec_k > 0), "conflicting --spec-mode off and --spec-k > 0");
+        require(cli_spec_mode != 2 || pdx::supports_adaptive_spec_mode(r.is_moe_qsa, r.is_gemma),
+                "--spec-mode adaptive requires Qwen4 QSA or Gemma");
+        r.spec_max_k = cli_spec_max_k;
         auto parse_k = [&](const char *raw) {
-            if (!raw) return pdx::gemma::parse_depth(cli_depth ? cli_depth : "auto");
+            if (!raw) {
+                if (cli_depth) return pdx::gemma::parse_depth(cli_depth);
+                if (cli_spec_mode == 0) return 0;
+                if (cli_spec_mode == 2) {
+                    require(r.is_moe_qsa || r.is_gemma, "--spec-mode adaptive requires Qwen4 QSA or Gemma");
+                    return r.is_gemma ? -1 : -2;
+                }
+                if (cli_spec_k >= 0) return cli_spec_k;
+                if (cli_spec_mode == 1) return r.is_muse_dflash || r.is_gemma ? 4 : ((!r.is_moe_qsa && r.H <= 2048) ? 4 : 6);
+                return pdx::gemma::parse_depth("auto");
+            }
             require(!cli_depth, "choose either --spec-depth or positional K");
+            require(cli_spec_k < 0, "choose either --spec-k or positional K");
             if (r.is_gemma && string(raw) == "auto") return -1;
+            if (r.is_moe_qsa && (string(raw) == "adaptive" || string(raw) == "auto")) {
+                require(cli_spec_mode < 0 || cli_spec_mode == 2, "positional adaptive conflicts with --spec-mode");
+                return -2;
+            }
             size_t end = 0;
             int k = std::stoi(raw, &end);
             require(end == std::strlen(raw) && k >= 0, "invalid draft depth");
+            require(cli_spec_mode != 0 || k == 0, "--spec-mode off requires K=0");
+            require(cli_spec_mode != 2, "--spec-mode adaptive conflicts with fixed positional K");
             return k;
         };
         r.spec_p_min = cli_spec_p_min;
@@ -3687,7 +3892,8 @@ int main(int argc, char **argv) try {
             require(pargc == 5, "stochastic-bench PANEL DEPTH");
             stochastic_bench(r, panel(pargv[3], r.S.vocab_size), std::stoi(pargv[4]));
         } else if (mode == "panel-generate") {
-            require(pargc == 8 || (r.is_gemma && pargc == 7), "panel-generate PANEL COUNT LENGTH [K] full|hot");
+            const bool can_omit = r.is_gemma || cli_spec_mode >= 0 || cli_spec_k >= 0;
+            require(pargc == 8 || (can_omit && pargc == 7), "panel-generate PANEL COUNT LENGTH [K] full|hot");
             auto rows = panel(pargv[3], r.S.vocab_size);
             int cnt = std::stoi(pargv[4]);
             int len = std::stoi(pargv[5]);
@@ -3712,7 +3918,8 @@ int main(int argc, char **argv) try {
             int stride = (pargc == 6) ? std::stoi(pargv[5]) : ctx_len;
             perplexity(r, tokens, ctx_len, stride);
         } else if (mode == "generate" || mode == "suite") {
-            const bool omit_k = r.is_gemma && pargc >= 6 && (string(pargv[5]) == "full" || string(pargv[5]) == "hot");
+            const bool omit_k = (r.is_gemma || cli_spec_mode >= 0 || cli_spec_k >= 0) && pargc >= 6 &&
+                                (string(pargv[5]) == "full" || string(pargv[5]) == "hot");
             const int draft_mode = omit_k ? 5 : 6;
             require((mode == "suite" && pargc == 5) ||
                     (mode == "generate" && (pargc == draft_mode+1 || pargc == draft_mode+2)),
@@ -3735,6 +3942,7 @@ int main(int argc, char **argv) try {
         } else
             throw std::runtime_error("unknown command");
         check_stop();
+        r.flush_qsa_topk();
         if (r.is_gemma) {
             r.gemma_canaries(false);
             std::cerr << "Gemma fences intact\n";

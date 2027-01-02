@@ -224,8 +224,9 @@ inline HistoryRange normalize_responses(const Json &j, ResponseStore &store, std
     demand(j[0].type == '{', "expected object");
     out = "{";
     for (View k : {"model", "store", "stream", "temperature", "top_p", "top_k", "seed", "tool_choice",
-                   "parallel_tool_calls", "metadata", "speculative_k", "presence_penalty", "frequency_penalty",
-                   "previous_response_id", "reasoning", "text", "instructions", "max_output_tokens"}) {
+                   "parallel_tool_calls", "metadata", "speculative_k", "speculative_mode", "presence_penalty",
+                   "frequency_penalty", "previous_response_id", "reasoning", "text", "instructions",
+                   "max_output_tokens"}) {
         int v = j.field(0, k);
         if (v >= 0 && j[v].type != 'n')
             wire::property(out, k, j, v);

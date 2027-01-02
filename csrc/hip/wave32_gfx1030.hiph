@@ -12,6 +12,54 @@ static_assert(__AMDGCN_WAVEFRONT_SIZE == 32, "Wave32 required");
 #define PDX_HIP_WAVES_16 __attribute__((amdgpu_waves_per_eu(16)))
 namespace pdx {
 template<class T> PDX_DEVICE T cached(const T *p) { return *p; }
+#if defined(__HIP_DEVICE_COMPILE__) && defined(__gfx1030__)
+using PdxSrdI32x4 = int32_t __attribute__((ext_vector_type(4)));
+__device__ uint32_t pdx_llvm_raw_buf_load_u32(PdxSrdI32x4 rsrc, int32_t voff, int32_t soff, int32_t aux)
+    __asm("llvm.amdgcn.raw.buffer.load.i32");
+template<int POLICY>
+PDX_DEVICE PdxSrdI32x4 make_weight_srd(const uint32_t *tile_base) {
+    uint64_t addr = reinterpret_cast<uint64_t>(tile_base);
+    int32_t lo = __builtin_amdgcn_readfirstlane(static_cast<int32_t>(addr));
+    int32_t hi = __builtin_amdgcn_readfirstlane(static_cast<int32_t>(addr >> 32)) & 0xFFFF;
+    // RDNA2 SQ_BUF_RSRC_WORD3: RESOURCE_LEVEL=1(bit24), LLC_NOALLOC=3(bits26..27 on policy 3), OOB_SELECT_RAW=3(bits28..29).
+    constexpr uint32_t w3 = (POLICY == 3) ? 0x3D014FACu : 0x31014FACu;
+    return PdxSrdI32x4{lo, hi, 0x7FFFFFFF, static_cast<int32_t>(w3)};
+}
+#endif
+template<int POLICY> struct WeightStream {
+    const uint32_t *words;
+    PDX_DEVICE WeightStream(const uint32_t *tile_base, int lane) : words(tile_base + lane) {}
+    PDX_DEVICE uint32_t load(int wi) const {
+#ifdef __HIP_DEVICE_COMPILE__
+        if constexpr (POLICY == 1) return __builtin_nontemporal_load(words + wi * 32);
+#endif
+        return words[wi * 32];
+    }
+};
+#if defined(__HIP_DEVICE_COMPILE__) && defined(__gfx1030__)
+template<> struct WeightStream<2> {
+    PdxSrdI32x4 srd;
+    int32_t voff;
+    PDX_DEVICE WeightStream(const uint32_t *tile_base, int lane)
+        : srd(make_weight_srd<2>(tile_base)), voff(lane << 2) {}
+    PDX_DEVICE uint32_t load(int wi) const {
+        return pdx_llvm_raw_buf_load_u32(srd, voff, wi * 128, 3);
+    }
+};
+template<> struct WeightStream<3> {
+    PdxSrdI32x4 srd;
+    int32_t voff;
+    PDX_DEVICE WeightStream(const uint32_t *tile_base, int lane)
+        : srd(make_weight_srd<3>(tile_base)), voff(lane << 2) {}
+    PDX_DEVICE uint32_t load(int wi) const {
+        return pdx_llvm_raw_buf_load_u32(srd, voff, wi * 128, 0);
+    }
+};
+#endif
+template<int POLICY>
+PDX_DEVICE uint32_t stream_weight_word(const uint32_t *tile_base, int wi, int lane) {
+    return WeightStream<POLICY>(tile_base, lane).load(wi);
+}
 // The HIP alignbit operand order is (high, low, right shift).
 PDX_DEVICE uint32_t window_left(uint32_t low,uint32_t high,unsigned shift) {
     return shift ? __builtin_amdgcn_alignbit(high,low,32-shift) : high;
