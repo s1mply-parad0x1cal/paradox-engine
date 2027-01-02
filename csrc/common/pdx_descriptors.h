@@ -223,6 +223,10 @@ constexpr int resolve_serve_spec_mode(bool is_moe_qsa, int spec_mode, int defaul
     return (is_moe_qsa && spec_mode < 0 && default_spec_k < 0) ? 2 : spec_mode;
 }
 
+constexpr bool supports_adaptive_spec_mode(bool is_moe_qsa, bool is_gemma) {
+    return is_moe_qsa || is_gemma;
+}
+
 struct AttnShape {
     int query_heads = 16;
     int kv_heads = 4;

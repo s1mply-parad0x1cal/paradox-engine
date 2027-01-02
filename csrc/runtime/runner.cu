@@ -236,6 +236,7 @@ struct Runtime {
     };
     std::string v2_qsa_topk_path;
     std::vector<QsaTopkRec> v2_qsa_topk_recs;
+    bool v2_capturing_graph = false;
 
     void record_qsa_topk_sample(int qsa_idx, int qpos, int first_blk, int nv, int sel_count,
                                 const std::vector<int> &keys, const std::vector<float> &scores) {
@@ -394,8 +395,8 @@ struct Runtime {
     size_t v2_gdn_journal_end = 0;
     float *v2_logit_buf_ptr = nullptr;
     char *v2_sort_ws_ptr = nullptr;
-    std::map<int, std::array<pdx::backend::GraphExec, 3>> v2_step_graphs;
-    std::map<int, std::vector<pdx::backend::GraphExec>> v2_step_seg_graphs;
+    std::map<uint64_t, std::array<pdx::backend::GraphExec, 3>> v2_step_graphs;
+    std::map<uint64_t, std::vector<pdx::backend::GraphExec>> v2_step_seg_graphs;
 
 #ifdef PDX_SERVER
     sampling::Params config{};
@@ -1946,8 +1947,9 @@ Tokens generate(Runtime &r, const Tokens &prompt, int length, int k, bool hot, b
             int req_k = v2_adaptive ? v2_ctrl.current_k() : k;
             int cur_k = (steps == 0 && pos == 0 && req_k > 0) ? 0 : req_k;
             bool cur_hot = (cur_k != 0) && hot;
+            bool keep_mtp_live = (v2_adaptive && eff_max_k > 0) || (req_k > 0);
             double step_sec = 0.0;
-            r.v2_run_step_eager_or_graphed(cur_k, cur_hot, graphs, v, v2_adaptive ? &step_sec : nullptr);
+            r.v2_run_step_eager_or_graphed(cur_k, cur_hot, graphs, v, v2_adaptive ? &step_sec : nullptr, keep_mtp_live);
             if (v2_adaptive && cur_k == req_k)
                 v2_ctrl.observe_and_select(cur_k, v.count, step_sec);
             if (r.coexist.enabled) {
@@ -3667,6 +3669,8 @@ int main(int argc, char **argv) try {
                 "--spec-depth requires Gemma generation");
         require(!(cli_spec_mode == 2 && cli_spec_k >= 0), "conflicting --spec-mode adaptive and --spec-k");
         require(!(cli_spec_mode == 0 && cli_spec_k > 0), "conflicting --spec-mode off and --spec-k > 0");
+        require(cli_spec_mode != 2 || pdx::supports_adaptive_spec_mode(r.is_moe_qsa, r.is_gemma),
+                "--spec-mode adaptive requires Qwen4 QSA or Gemma");
         r.spec_max_k = cli_spec_max_k;
         auto parse_k = [&](const char *raw) {
             if (!raw) {

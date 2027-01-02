@@ -122,6 +122,10 @@ int main() {
     assert(pdx::resolve_serve_spec_mode(true, -1, 0) == -1);
     assert(pdx::resolve_serve_spec_mode(false, -1, -1) == -1);
 
+    assert(pdx::supports_adaptive_spec_mode(true, false));
+    assert(pdx::supports_adaptive_spec_mode(false, true));
+    assert(!pdx::supports_adaptive_spec_mode(false, false));
+
     {
         std::string raw = R"({"model":"Qwen4-35B-A3B-pdx","input":"hi","speculative_mode":"fixed","speculative_k":4})";
         pdx::server::Json j(256);

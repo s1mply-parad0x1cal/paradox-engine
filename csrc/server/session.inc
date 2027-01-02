@@ -185,6 +185,8 @@ class ServingEngine final : public server::Engine {
             serve_opts.context = opts.context = r.context_limit();
         serve_opts.spec_mode = opts.spec_mode =
             pdx::resolve_serve_spec_mode(r.is_moe_qsa, opts.spec_mode, opts.default_spec_k);
+        require(opts.spec_mode != 2 || pdx::supports_adaptive_spec_mode(r.is_moe_qsa, r.is_gemma),
+                "--spec-mode adaptive requires Qwen4 QSA or Gemma");
         server::prefault(saved, r.RING);
         saved_visuals.reserve(16);
         req_keys_buf.reserve(16);
@@ -294,10 +296,7 @@ class ServingEngine final : public server::Engine {
                         r.muse_run_step(k, k != 0, mv);
                     }
                 }
-            r.spec_max_k = std::min(opts.spec_max_k, r.is_muse_dflash ? 15 : 8);
-        r.spec_p_min = opts.spec_p_min;
-            if (opts.spec_mode == 2)
-                r.v2_precapture_adaptive_graphs(r.spec_max_k, true);
+            r.spec_p_min = opts.spec_p_min;
             r.reset();
             r.configure_sampler({});
             PDX_CHECK(pdx::backend::stream_sync(r.stream));
@@ -738,8 +737,9 @@ class ServingEngine final : public server::Engine {
             const bool is_adap = (draft_count == -1);
             const int req_k = is_adap ? adaptive_ctrl.current_k() : draft_count;
             const int cur_k = (r.host_prev1 < 0 && req_k > 0) ? 0 : req_k;
+            const bool keep_mtp_live = (is_adap && r.spec_max_k > 0) || (req_k > 0);
             double step_sec = 0.0;
-            r.v2_run_step_eager_or_graphed(cur_k, cur_k != 0, true, v, is_adap ? &step_sec : nullptr);
+            r.v2_run_step_eager_or_graphed(cur_k, cur_k != 0, true, v, is_adap ? &step_sec : nullptr, keep_mtp_live);
             if (is_adap && cur_k == req_k)
                 adaptive_ctrl.observe_and_select(cur_k, v.count, step_sec);
             if (capture_drafts && draft_ids && cur_k > 0) {
@@ -814,6 +814,8 @@ int serve_main(int argc, char **argv) {
     auto opts = server::options(argc, argv);
     const auto family = MappedPdxImage::read_chat_template_family(opts.image);
     require(!opts.gemma_depth_option || family == "gemma4_unified", "--spec-depth requires Gemma");
+    require(opts.spec_mode != 2 || family == "qwen4" || family == "gemma4_unified",
+            "--spec-mode adaptive requires Qwen4 QSA or Gemma");
     if (family == "gemma4_unified") {
         if (!opts.context_explicit)
             opts.context = 262144;

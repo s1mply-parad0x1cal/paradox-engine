@@ -489,7 +489,7 @@ void v2_qsa(const V2Layer &vl, const float *mixed_in, float *out, int m, int fix
         v2::v2_qsa_topk_select_k<<<cur_m, 256, 0, stream>>>(
             scores, v2_cursor, cur_fixed, cur_mtp_off,
             sel_counts + t0, sel_keys + size_t(t0) * 2064, cur_m, eff_ring, 2064, commit_direct);
-        if (!v2_qsa_topk_path.empty() && vl.qsa_idx < (L - G) && (t0 + cur_m == m)) {
+        if (!v2_qsa_topk_path.empty() && !v2_capturing_graph && vl.qsa_idx < (L - G) && (t0 + cur_m == m)) {
             int tl = cur_m - 1;
             int h_sc = 0;
             Cursor h_cur{};
@@ -828,8 +828,9 @@ void v2_step_draft_range(int j0, int j1, bool hot) {
     }
 }
 
-void v2_step_tail(int k, bool hot) {
+void v2_step_tail(int k, bool hot, bool keep_mtp_live = false) {
     int m = k + 1;
+    const bool commit_mtp = (k != 0) || keep_mtp_live;
 #ifdef PDX_SERVER
     if (config.temperature > 0 && k > 0) {
         auto reg = sampling::select_regime(config);
@@ -853,7 +854,7 @@ void v2_step_tail(int k, bool hot) {
 #endif
     logits(v2_target_h, m, false, false, v2_top);
     ops.verify(v2_ids, v2_top, k, v2_vote, v2_cursor, stream);
-    if (k) {
+    if (commit_mtp) {
         v2::v2_shift_hc_k<<<(size_t(m) * 4 * H + 255) / 256, 256, 0, stream>>>(v2_last_hc, v2_res_hc, v2_mtp_prev_hc, m, 4 * H);
         v2_mtp(v2_ids, v2_mtp_prev_hc, m, -1, 1, false, true);
     }
@@ -861,7 +862,7 @@ void v2_step_tail(int k, bool hot) {
     if (config.penalties())
         sampling::count(v2_hist_ptr, v2_ids, m, &v2_cursor->count, stream);
 #endif
-    v2_commit(m, k != 0);
+    v2_commit(m, commit_mtp);
     v2::v2_finish_step_hc_k<<<1, 256, 0, stream>>>(v2_cursor, v2_vote, v2_res_hc, v2_last_hc, v2_ids, 4 * H);
 }
 
@@ -899,14 +900,28 @@ void v2_clear_step_graphs() {
     v2_step_seg_graphs.clear();
 }
 
-void v2_ensure_step_graph(int k, bool hot) {
+uint64_t v2_step_graph_key(int k, bool hot, bool keep_mtp_live) const {
+    return uint64_t(uint32_t(graph_key(k, hot, RING))) |
+           (uint64_t(v2_weight_cache_policy & 0x7) << 32) |
+           (uint64_t(v2_kpool_bf16 ? 1 : 0) << 35) |
+           (uint64_t(v2_kv_bits & 0x1F) << 36) |
+           (uint64_t(keep_mtp_live ? 1 : 0) << 41);
+}
+
+void v2_ensure_step_graph(int k, bool hot, bool keep_mtp_live = false) {
     int m = k + 1;
-    int key = graph_key(k, hot, RING) ^ (v2_weight_cache_policy << 24) ^ (int(v2_kpool_bf16) << 26) ^ (v2_kv_bits << 27);
+    uint64_t key = v2_step_graph_key(k, hot, keep_mtp_live);
+    struct CaptureFlagGuard {
+        bool &flag;
+        explicit CaptureFlagGuard(bool &f) : flag(f) { flag = true; }
+        ~CaptureFlagGuard() { flag = false; }
+    };
     if (!coexist.enabled) {
         if (v2_step_graphs.find(key) != v2_step_graphs.end())
             return;
         std::array<pdx::backend::GraphExec, 3> triad{};
         auto cap = [&](int idx, auto &&fn) {
+            CaptureFlagGuard cg(v2_capturing_graph);
             CU(pdx::backend::graph_begin_capture(stream));
             fn();
             pdx::backend::Graph g{};
@@ -919,7 +934,7 @@ void v2_ensure_step_graph(int k, bool hot) {
         cap(1, [&]() { v2_target(m, -1, false, 0, 1, false, false); });
         cap(2, [&]() {
             v2_target(m, -1, false, 1, L, false, false);
-            v2_step_tail(k, hot);
+            v2_step_tail(k, hot, keep_mtp_live);
         });
         v2_step_graphs.emplace(key, triad);
         return;
@@ -928,6 +943,7 @@ void v2_ensure_step_graph(int k, bool hot) {
         return;
     std::vector<pdx::backend::GraphExec> segs;
     auto cap_seg = [&](auto &&fn) {
+        CaptureFlagGuard cg(v2_capturing_graph);
         CU(pdx::backend::graph_begin_capture(stream));
         fn();
         pdx::backend::Graph g{};
@@ -944,20 +960,25 @@ void v2_ensure_step_graph(int k, bool hot) {
         int lt = std::min(L, lf + 8);
         cap_seg([&]() { v2_target(m, -1, false, lf, lt, false, false); });
     }
-    cap_seg([&]() { v2_step_tail(k, hot); });
+    cap_seg([&]() { v2_step_tail(k, hot, keep_mtp_live); });
     v2_step_seg_graphs.emplace(key, std::move(segs));
 }
 
 void v2_precapture_adaptive_graphs(int max_k, bool hot) {
+    if (!v2_qsa_topk_path.empty())
+        return;
     AdaptiveSpecController ctrl;
     ctrl.reset(max_k);
     for (int i = 0; i < ctrl.num_cands; ++i) {
         int ck = ctrl.cands[i];
-        v2_ensure_step_graph(ck, ck != 0 && hot);
+        v2_ensure_step_graph(ck, ck != 0 && hot, ck == 0 && max_k > 0);
     }
 }
 
-void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v, double *exec_sec_out = nullptr) {
+void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v, double *exec_sec_out = nullptr,
+                                  bool keep_mtp_live = false) {
+    if (!v2_qsa_topk_path.empty())
+        use_graphs = false;
     int m = k + 1;
     if (!use_graphs) {
         auto t_exec0 = Clock::now();
@@ -983,7 +1004,7 @@ void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v, 
         v2_target(m, -1, false, 1, L, coexist.enabled, pdxe.active);
         if (coexist.enabled)
             sync_slice(false, true);
-        v2_step_tail(k, hot);
+        v2_step_tail(k, hot, keep_mtp_live);
         if (pdxe.active)
             CU(pdx::backend::event_record(pdxe.ple_consumed_ev, stream));
         CU(pdx::backend::memcpy_d2h_async(&v, v2_vote, sizeof(v), stream));
@@ -995,8 +1016,8 @@ void v2_run_step_eager_or_graphed(int k, bool hot, bool use_graphs, Verdict &v, 
         return;
     }
 
-    v2_ensure_step_graph(k, hot);
-    int key = graph_key(k, hot, RING) ^ (v2_weight_cache_policy << 24) ^ (int(v2_kpool_bf16) << 26) ^ (v2_kv_bits << 27);
+    v2_ensure_step_graph(k, hot, keep_mtp_live);
+    uint64_t key = v2_step_graph_key(k, hot, keep_mtp_live);
     auto t_exec0 = Clock::now();
     if (!coexist.enabled) {
         auto &triad = v2_step_graphs.at(key);
