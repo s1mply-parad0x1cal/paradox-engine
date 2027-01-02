@@ -901,11 +901,12 @@ void v2_clear_step_graphs() {
 }
 
 uint64_t v2_step_graph_key(int k, bool hot, bool keep_mtp_live) const {
+    const bool eff_mtp = (k != 0) || keep_mtp_live;
     return uint64_t(uint32_t(graph_key(k, hot, RING))) |
            (uint64_t(v2_weight_cache_policy & 0x7) << 32) |
            (uint64_t(v2_kpool_bf16 ? 1 : 0) << 35) |
            (uint64_t(v2_kv_bits & 0x1F) << 36) |
-           (uint64_t(keep_mtp_live ? 1 : 0) << 41);
+           (uint64_t(eff_mtp ? 1 : 0) << 41);
 }
 
 void v2_ensure_step_graph(int k, bool hot, bool keep_mtp_live = false) {
@@ -971,7 +972,7 @@ void v2_precapture_adaptive_graphs(int max_k, bool hot) {
     ctrl.reset(max_k);
     for (int i = 0; i < ctrl.num_cands; ++i) {
         int ck = ctrl.cands[i];
-        v2_ensure_step_graph(ck, ck != 0 && hot, ck == 0 && max_k > 0);
+        v2_ensure_step_graph(ck, ck != 0 && hot, max_k > 0);
     }
 }
 

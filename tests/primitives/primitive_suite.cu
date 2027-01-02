@@ -840,11 +840,15 @@ TestResult test_v2_kv_quant_rings(uint64_t seed, pdx::backend::Stream s) {
                 pdx::v2::v2_qsa_prepare_heads_k<8><<<dim3(20, m), 256, 0, s>>>(raw_p, d_qn.ptr, d_kn.ptr, d_cur, fixed_pos, 0, qs, qo, m, tslot, direct, RING);
         };
 
-        // 1. Direct prefill across ring wraparound (PREF = 21 > RING = 16, partial block 21 % 4 = 1).
-        launch_prep(d_raw.ptr, 0, d_qout.ptr, PREF, 0, true);
-        pdx::v2::v2_qsa_idx_q_k<true><<<dim3(5 + 7, PREF), 128, 0, s>>>(
-            d_raw.ptr, d_ikn.ptr, qs, d_kp_tent.ptr, d_cur, 0, 0, d_qidx.ptr, PREF, 0, true, RING);
-        pdx::v2::v2_qsa_idx_k_ring_update_k<<<16, 128, 0, s>>>(d_raw.ptr, qs, d_cur, 0, 0, PREF);
+        // 1. Direct prefill across ring wraparound (PREF = 21 > RING = 16, partial block 21 % 4 = 1)
+        // using stream-ordered launches of at most RING tokens to prevent intra-grid slot write races.
+        for (int p0 = 0; p0 < PREF; p0 += RING) {
+            int cm = std::min(RING, PREF - p0);
+            launch_prep(d_raw.ptr + p0 * 9216, p0, d_qout.ptr + p0 * 4096, cm, 0, true);
+            pdx::v2::v2_qsa_idx_q_k<true><<<dim3(5 + 7, cm), 128, 0, s>>>(
+                d_raw.ptr + p0 * 9216, d_ikn.ptr, qs, d_kp_tent.ptr, d_cur, p0, 0, d_qidx.ptr + p0 * 512, cm, 0, true, RING);
+            pdx::v2::v2_qsa_idx_k_ring_update_k<<<16, 128, 0, s>>>(d_raw.ptr + p0 * 9216, qs, d_cur, p0, 0, cm);
+        }
 
         // Snapshot ring slots that would be touched by rejected slots ACCEPT..TENT-1.
         std::vector<uint8_t> ring_before(RING * rb);
